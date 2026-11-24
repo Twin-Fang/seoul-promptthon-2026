@@ -9,6 +9,6 @@ No service code is written before the event: the rules require core code to be b
 ---
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## 최신 버전 : v0.0.1
+## 최신 버전 : v0.0.1 (2026-11-24)
 
 [전체 버전 기록 보기](CHANGELOG.md)
