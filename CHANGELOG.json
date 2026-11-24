@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "lastUpdated": "2026-11-24T16:24:04Z",
+    "currentVersion": "0.0.2",
+    "projectType": "basic",
+    "projectTypes": [
+      "basic"
+    ],
+    "totalReleases": 1
+  },
+  "releases": [
+    {
+      "version": "0.0.2",
+      "project_type": "basic",
+      "project_types": [
+        "basic"
+      ],
+      "date": "2026-11-24",
+      "pr_number": 2,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **문서**\n  * 팀 브레인 읽기·쓰기 규칙과 팀원 사용 안내 추가\n  * 서울 챗봇 페르소나 리서치와 gbrain UI 개선 이슈 초안 추가\n  * 서비스명을 서울릿(SEOULIT)으로 바꾼 개발계획서 A-v2·B-v2 추가\n  * 개발계획서 초안을 A·B로 구분하고 버전 규칙 수정\n  * 개발계획서 초안을 v1·v2로 구분하고 버전 안내 추가\n  * 릴스 레이더 개발계획서 두 번째 초안 추가\n  * 릴스 레이더 개발계획서를 공유용 초안으로 교체\n  * 릴스 레이더 신청서 전면 개정 및 내부 검토 표현 정리\n  * C안 개발계획서 초안 작성·2회 채점 반영, 트립게더 언급 제거\n  * 아이디어 A~E 비교 페이지(ideas.html) 추가\n  * 아이디어 A~E 명세서와 명세 기반 재채점 결과 추가\n  * 아이디어 브레인스토밍 정리와 pro-judge 대회 자료·아이디어 채점 결과 추가\n\n* **기타**\n  * projectops basic 설치와 seoulit 팀 브레인 지식 규칙 추가\n  * Initial commit",
+      "parsed_changes": {
+        "문서": {
+          "title": "문서",
+          "items": [
+            "팀 브레인 읽기·쓰기 규칙과 팀원 사용 안내 추가",
+            "서울 챗봇 페르소나 리서치와 gbrain UI 개선 이슈 초안 추가",
+            "서비스명을 서울릿(SEOULIT)으로 바꾼 개발계획서 A-v2·B-v2 추가",
+            "개발계획서 초안을 A·B로 구분하고 버전 규칙 수정",
+            "개발계획서 초안을 v1·v2로 구분하고 버전 안내 추가",
+            "릴스 레이더 개발계획서 두 번째 초안 추가",
+            "릴스 레이더 개발계획서를 공유용 초안으로 교체",
+            "릴스 레이더 신청서 전면 개정 및 내부 검토 표현 정리",
+            "C안 개발계획서 초안 작성·2회 채점 반영, 트립게더 언급 제거",
+            "아이디어 A~E 비교 페이지(ideas.html) 추가",
+            "아이디어 A~E 명세서와 명세 기반 재채점 결과 추가",
+            "아이디어 브레인스토밍 정리와 pro-judge 대회 자료·아이디어 채점 결과 추가"
+          ]
+        },
+        "기타": {
+          "title": "기타",
+          "items": [
+            "projectops basic 설치와 seoulit 팀 브레인 지식 규칙 추가",
+            "Initial commit"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    }
+  ]
+}
