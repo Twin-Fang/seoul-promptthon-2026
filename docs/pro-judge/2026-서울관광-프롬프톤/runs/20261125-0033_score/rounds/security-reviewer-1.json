@@ -1,0 +1,74 @@
+{
+  "model": "claude-opus-5-5",
+  "gate_score": 8,
+  "items": {
+    "topic-understanding": {
+      "score": 7,
+      "quotes": [
+        "외국인 여행자는 쇼츠·릴스로 서울 장소를 고르지만 영상에는 장소명·주소·운영시간이 없어 방문으로 이어지지 않고, 서울관광재단은 외국인이 지금 어떤 장소를 보고 있는지, 그중 비짓서울에 없거나 언어판이 빈 곳이 어디인지 잴 수단이 없습니다.",
+        "- 재단 MCP 보유 데이터(한국어 기준): 명소 1,104 · 축제 1,243 · 맛집 1,246 · 쇼핑 307 · 숙박 17건"
+      ],
+      "cap_applied": null,
+      "unlock_hint": "수요 측 숫자(표본 영상 수, 장소명 포함 비율, 재단 MCP 매칭 수)가 【팀 입력】으로 비어 있습니다. 이 숫자가 출처와 함께 채워지면 9점까지 갑니다."
+    },
+    "implementation-feasibility": {
+      "score": 8,
+      "quotes": [
+        "F1 엔진: YouTube 링크 → 장소 추출 → 재단 MCP 대조 → 도시데이터 결합, 호출 로그 저장",
+        "04:00 F1~F3 통합 점검(중단 기준)",
+        "- 재단 공식 MCP(PlayMCP 58367713495527550): search_contents, get_content_detail, get_sync_status. 클라이언트는 @modelcontextprotocol/sdk"
+      ],
+      "cap_applied": null,
+      "unlock_hint": "MCP 8초 타임아웃·캐시 대안은 있으나 재단 MCP가 인증 없는 외부 서비스라 행사 중 장애·호출 한도에 대한 실측(응답 시간 ms)이 없습니다. 사전 호출로 잰 응답 시간 숫자가 있으면 9점입니다."
+    },
+    "creativity": {
+      "score": 8,
+      "quotes": [
+        "1. 비짓서울 AI 챗봇(7개 언어): 여행자의 질문에 답하고 추천·테마 일정을 제공합니다. 릴스 레이더는 질문이 아니라 영상 링크를 입력으로 받고, 결과를 재단 데이터의 공백 리포트로 되돌립니다.",
+        "S2 추출(LLM, 도구 없음): 장소 후보를 JSON으로만 출력"
+      ],
+      "cap_applied": null,
+      "unlock_hint": "민간 비교 대상이 【팀 입력(선택): 비교한 민간 소셜 리스닝·영상 분석 서비스명】으로 비어 있습니다. 확인한 민간 서비스명과 기능 차이가 있으면 9점입니다."
+    },
+    "acquisition-value": {
+      "score": 6,
+      "quotes": [
+        "1. 디지털마케팅 업무 '비짓서울 SNS 콘텐츠 모니터링 및 트렌드 조사', '(글로벌) 관광동향 및 트렌드 분석'(재단 조직도 기재 업무)"
+      ],
+      "cap_applied": null,
+      "unlock_hint": "줄어드는 일의 기준선(【팀 입력: 쇼츠 20개 수작업 대조 소요 시간(분)】)과 LLM 월 비용(【팀 확인: 공식 단가로 계산한 월 비용】)이 비어 있습니다. 두 숫자가 채워져야 8점 이상입니다."
+    },
+    "working-completeness": {
+      "score": 3,
+      "quotes": [],
+      "cap_applied": "claim-not-verified",
+      "unlock_hint": "작동하는 화면·배포 주소·호출 로그가 없습니다. 실제 MCP 호출 결과로 핵심 시나리오가 끝까지 도는 시연이나 접속 주소가 있어야 4점을 넘습니다."
+    },
+    "acquisition-fit": {
+      "score": 4,
+      "quotes": [
+        "- README(설치·실행 5단계), 환경변수 목록(YOUTUBE_API_KEY, LLM_API_KEY, SEOUL_OPENAPI_KEY, ADMIN_PASSWORD_HASH)"
+      ],
+      "cap_applied": "claim-not-verified",
+      "unlock_hint": "라이선스 목록과 license-checker·CycloneDX 계획은 의도일 뿐입니다. 실제 package.json·lock 파일 기준 CycloneDX SBOM과 license-checker 통과 결과(전이 의존성 포함)가 있어야 4점을 넘습니다. better-sqlite3 같은 네이티브 모듈의 빌드 의존성 라이선스도 확인 안 됨."
+    },
+    "tech-utilization": {
+      "score": 4,
+      "quotes": [
+        "S4 대조(LLM 판정 + 코드 검증): 후보 1~5건 중 같은 장소를 LLM이 고르고, 좌표 거리·지역명으로 코드가 재검증"
+      ],
+      "cap_applied": "claim-not-verified",
+      "unlock_hint": "S1~S7 구조는 문장으로만 있고 코드·호출 로그·응답 시간·비용 숫자가 없습니다. 구조와 일치하는 코드와 로그가 있어야 4점을 넘습니다."
+    },
+    "security-stability": {
+      "score": 4,
+      "quotes": [
+        "영상 텍스트는 누구나 쓸 수 있는 외부 입력입니다. 그래서 이 텍스트를 읽는 모델에는 도구 권한을 주지 않습니다.",
+        "2. 키 관리: 모든 키는 서버 환경변수(.env, 저장소에는 .env.example만). 외부 호출은 서버 API 라우트에서만 해 브라우저로 키가 가지 않습니다. 커밋 전 gitleaks로 검사합니다."
+      ],
+      "cap_applied": "claim-not-verified",
+      "unlock_hint": "도구 분리·스키마 검증·보관 기간(90일/12개월)까지 설계는 적혀 있으나, '인젝션 사례 10개를 자동 테스트로 둡니다'는 예정입니다. 인젝션 입력이 막히는 테스트 기록·시연, gitleaks 통과 결과, 저장소 커밋 이력이 있어야 4점을 넘습니다."
+    }
+  },
+  "summary": "서류 항목은 주제 7·구현 8·창의 8·인수가치 6, 본선 항목은 구현 전이라 전부 claim-not-verified 상한 4점 이하입니다. 가장 큰 구멍은 본문에 【팀 입력】【팀 확인】 자리가 수요 측 숫자·수작업 기준선·월 비용에 그대로 남아 있다는 것이고, 보안 설계는 점검표 기준으로 충실하지만 \"인젝션 사례 10개를 자동 테스트로 둡니다\"와 \"커밋 전 gitleaks로 검사합니다\"는 모두 약속일 뿐 확인 안 됨입니다. 인젝션 탐지를 코드가 \"ignore previous\", \"system prompt\" 등 명령형 패턴으로 검사한다는 부분은 다국어·우회 표현에 약하므로 본선에서 한국어·일본어·중국어 인젝션 입력으로 막히는 것을 보여야 합니다."
+}
