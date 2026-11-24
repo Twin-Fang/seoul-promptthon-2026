@@ -1,0 +1,15 @@
+{
+  "model": "claude-haiku-5-5",
+  "gate_score": 8,
+  "items": {
+    "topic-understanding": {"score": 5, "quotes": ["외국인 여행자가 저장해 둔 유튜브 쇼츠·인스타 릴스 링크(인스타는 캡션 붙여넣기)를 넣으면"], "cap_applied": null, "unlock_hint": null},
+    "implementation-feasibility": {"score": 5, "quotes": ["서울시 실시간 도시데이터 API(121곳 혼잡도·12시간 혼잡 예측·날씨)"], "cap_applied": "no-24h-plan", "unlock_hint": "24시간 안에 만들 기능 목록과 시간 배분이 원문에 있어야 넘는다"},
+    "creativity": {"score": 5, "quotes": ["재단 기존 챗봇은 질문을 입력받지만 이 서비스는 영상을 입력받는다"], "cap_applied": null, "unlock_hint": null},
+    "acquisition-value": {"score": 2, "quotes": [], "cap_applied": null, "unlock_hint": null},
+    "working-completeness": {"score": 6, "quotes": ["서울관광재단 공식 MCP(PlayMCP 58367713495527550: search_contents/get_content_detail, 7개 언어)로 공식 정보(주소·운영시간·지하철역·다국어 설명)를 붙이며"], "cap_applied": null, "unlock_hint": null},
+    "acquisition-fit": {"score": 2, "quotes": [], "cap_applied": null, "unlock_hint": null},
+    "tech-utilization": {"score": 4, "quotes": [], "cap_applied": null, "unlock_hint": null},
+    "security-stability": {"score": 0, "quotes": [], "cap_applied": null, "unlock_hint": null}
+  },
+  "summary": "문제 정의는 외국인 여행자와 저장한 릴스 속 장소 찾기라는 상황까지만 특정되고, 불편의 규모 숫자와 출처가 없습니다. 24시간 시간 배분, 재단 사업·부서 연결, 매뉴얼·SBOM, 보안 대책이 원문에 없어 해당 항목이 낮습니다. 재단 MCP와 서울시 도시데이터를 조합하는 흐름은 적혀 있으나 구조도·코드·응답 시간이 없어 기술 활용도는 4점입니다."
+}

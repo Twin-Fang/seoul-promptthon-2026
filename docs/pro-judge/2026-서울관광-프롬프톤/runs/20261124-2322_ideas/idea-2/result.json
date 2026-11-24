@@ -1,0 +1,474 @@
+{
+  "kind": "score",
+  "contest": "2026 서울관광 프롬프톤",
+  "run": "idea-2",
+  "created_at": "2026-11-24T23:24",
+  "target": "B안. 외국인 관심 장소 레이더 (재단 디지털마케팅팀용)",
+  "total": 51.7,
+  "total_range": null,
+  "raw_total": 51.68,
+  "gate": {
+    "source": "inferred",
+    "score": 7.75,
+    "multiplier": 1.0,
+    "warning": false
+  },
+  "items": [
+    {
+      "id": "topic-understanding",
+      "name": "주제 이해도 (서류 30)",
+      "source": "official",
+      "points_total": 15.0,
+      "earned": 10.12,
+      "score_mean": 6.75,
+      "by_persona": {
+        "ai-engineer": 6.0,
+        "security-reviewer": 7.0,
+        "sto-ai-innovation": 7.0,
+        "tourism-content": 7.0
+      },
+      "group_scores": {
+        "screening": 6.75
+      },
+      "spread": 1.0,
+      "caps": [],
+      "quotes": [
+        "비짓서울TV 일반 쇼츠 조회수가 대부분 1천 회 안팎이라 외국인 관심 장소를 측정할 신호로 쓰기 어렵고, 재단에 외국인 트렌드 측정 수단이 확인되지 않음.",
+        "비짓서울 맛집 콘텐츠는 한국어 157페이지 대비 러시아어 56페이지로 언어별 격차가 있음.",
+        "근거: 비짓서울TV 일반 쇼츠 조회수가 대부분 1천 회 안팎이라 외국인 관심 장소를 측정할 신호로 쓰기 어렵고, 재단에 외국인 트렌드 측정 수단이 확인되지 않음.",
+        "비짓서울TV 일반 쇼츠 조회수가 대부분 1천 회 안팎이라 외국인 관심 장소를 측정할 신호로 쓰기 어렵고",
+        "비짓서울 맛집 콘텐츠는 한국어 157페이지 대비 러시아어 56페이지로 언어별 격차가 있음"
+      ],
+      "unlock_hints": [
+        "선택 트랙을 명시하고, 외국인 관광객 규모·트렌드 측정 공백을 통계 출처(기관명·연도)로 보이면 9점 이상이 된다",
+        "문제 규모의 숫자 출처(조회 시점, 집계 방법)와 현장 사례가 있으면 9점"
+      ],
+      "inferred_dependent": false,
+      "delta": null,
+      "run_range": 0.0
+    },
+    {
+      "id": "implementation-feasibility",
+      "name": "구현 타당성 (서류 30)",
+      "source": "official",
+      "points_total": 15.0,
+      "earned": 7.5,
+      "score_mean": 5.0,
+      "by_persona": {
+        "ai-engineer": 5.0,
+        "security-reviewer": 5.0,
+        "sto-ai-innovation": 5.0,
+        "tourism-content": 5.0
+      },
+      "group_scores": {
+        "screening": 5.0
+      },
+      "spread": 0.0,
+      "caps": [
+        "no-24h-plan"
+      ],
+      "quotes": [
+        "YouTube Data API로 영어·일본어·중국어 '서울' 관련 인기 쇼츠를 매주 자동 수집하고"
+      ],
+      "unlock_hints": [
+        "24시간 안에 만들 기능 목록과 시간 배분이 원문에 있어야 넘는다",
+        "24시간 안에 만들 기능 목록·시간 배분, PlayMCP 도구명(search_contents 등), YouTube API 쿼터 초과·호출 실패 시 대안이 원문에 있어야 넘는다",
+        "24시간 안에 만들 필수 기능 목록·시간대별 배분, 사용할 LLM·AI 코딩 에이전트 이름, PlayMCP 도구명(search_contents 등), YouTube·도시데이터 호출 실패 시 대안이 원문에 있어야 넘는다",
+        "24시간 안에 만들 기능 목록과 시간대별 배분, MCP·API 호출 실패 시 대안이 원문에 있어야 넘는다"
+      ],
+      "inferred_dependent": true,
+      "delta": null,
+      "run_range": 0.0
+    },
+    {
+      "id": "creativity",
+      "name": "창의성/혁신성 (서류 20)",
+      "source": "official",
+      "points_total": 10.0,
+      "earned": 5.0,
+      "score_mean": 5.0,
+      "by_persona": {
+        "ai-engineer": 5.0,
+        "security-reviewer": 5.0,
+        "sto-ai-innovation": 6.0,
+        "tourism-content": 4.0
+      },
+      "group_scores": {
+        "screening": 5.0
+      },
+      "spread": 2.0,
+      "caps": [],
+      "quotes": [
+        "각 장소를 재단 공식 MCP 데이터와 대조해 '비짓서울에 없는 곳', '영어·일본어 등 언어별 정보가 빈 곳'을 표시하고"
+      ],
+      "unlock_hints": [
+        "장소 추출·대조에 쓰는 시스템 프롬프트·도구 호출 순서·출력 형식을 문장이나 도식으로 보이고, 민간 트렌드 도구와의 차이를 기능 단위로 적어야 7점 이상이 된다",
+        "장소 추출·대조 프롬프트(시스템 프롬프트·도구 호출 순서·출력 형식)를 문장이나 도식으로 보이고, VisitSeoul 챗봇·민간 트렌드 도구와 다른 기능을 이름으로 비교해야 7점 이상이 된다",
+        "재단 VisitSeoul AI 챗봇·큐레이션과의 기능 차이를 이름으로 적고, 장소 추출 시스템 프롬프트·도구 호출 순서를 보이면 7점 이상"
+      ],
+      "inferred_dependent": false,
+      "delta": null,
+      "run_range": 0.0
+    },
+    {
+      "id": "acquisition-value",
+      "name": "인수 가치 (서류 20)",
+      "source": "official",
+      "points_total": 10.0,
+      "earned": 6.25,
+      "score_mean": 6.25,
+      "by_persona": {
+        "ai-engineer": 6.0,
+        "security-reviewer": 7.0,
+        "sto-ai-innovation": 6.0,
+        "tourism-content": 6.0
+      },
+      "group_scores": {
+        "screening": 6.25
+      },
+      "spread": 1.0,
+      "caps": [],
+      "quotes": [
+        "대상 업무: 재단 조직도상 디지털마케팅팀 '비짓서울 SNS 콘텐츠 모니터링 및 트렌드 조사', '(글로벌) 관광동향 및 트렌드 분석'."
+      ],
+      "unlock_hints": [
+        "그 업무에서 줄어드는 작업 시간 숫자, 월 운영 비용(LLM·API 쿼터), 데이터 갱신 책임자가 적혀야 9점 이상이 된다",
+        "인수 후 월 YouTube API 쿼터·LLM 비용, 담당자가 줄이는 주간 작업 시간, 리포트 갱신 주기·운영 주체가 숫자로 있어야 7점 이상이 된다",
+        "업무 시간 절감 숫자와 YouTube API 쿼터·월 비용, 데이터 갱신 주체가 적히면 8점 이상"
+      ],
+      "inferred_dependent": false,
+      "delta": null,
+      "run_range": 0.0
+    },
+    {
+      "id": "working-completeness",
+      "name": "실제 구동 및 완성도 (본선 35)",
+      "source": "official",
+      "points_total": 17.5,
+      "earned": 10.5,
+      "score_mean": 6.0,
+      "by_persona": {
+        "ai-engineer": 4.0,
+        "security-reviewer": 7.0,
+        "sto-ai-innovation": 7.0,
+        "tourism-content": 6.0
+      },
+      "group_scores": {
+        "final": 6.0
+      },
+      "spread": 3.0,
+      "caps": [],
+      "quotes": [
+        "서울시 실시간 도시데이터로 해당 지역 현재 혼잡도를 붙인 주간 트렌드 리포트를 생성한다."
+      ],
+      "unlock_hints": [
+        "심사위원이 직접 리포트를 생성해 볼 접속 주소와 3분 시연 흐름이 적혀야 9점 이상이 된다",
+        "심사위원이 직접 눌러 볼 접속 주소와 3분 시연 시나리오가 원문에 있어야 더 오른다",
+        "시연 화면에 실제 장소 이름과 MCP 대조 결과(없음/언어 빈 곳 표시) 예시가 적히면 8점"
+      ],
+      "inferred_dependent": false,
+      "delta": null,
+      "run_range": 0.0
+    },
+    {
+      "id": "acquisition-fit",
+      "name": "인수 적합성 (본선 30)",
+      "source": "official",
+      "points_total": 15.0,
+      "earned": 6.75,
+      "score_mean": 4.5,
+      "by_persona": {
+        "ai-engineer": 3.0,
+        "security-reviewer": 5.0,
+        "sto-ai-innovation": 5.0,
+        "tourism-content": 5.0
+      },
+      "group_scores": {
+        "final": 4.5
+      },
+      "spread": 2.0,
+      "caps": [],
+      "quotes": [
+        "대상 업무: 재단 조직도상 디지털마케팅팀 '비짓서울 SNS 콘텐츠 모니터링 및 트렌드 조사', '(글로벌) 관광동향 및 트렌드 분석'."
+      ],
+      "unlock_hints": [
+        "의존성 목록과 라이선스(GPL·AGPL 없음), SBOM, 환경변수 목록, YouTube 데이터 이용약관상 재단 재사용 가능 여부, 설치·실행 매뉴얼이 적혀야 7점 이상이 된다. 확인 안 됨",
+        "설치·실행 매뉴얼, 환경변수 목록(YouTube·서울시 API 키), 시스템 프롬프트, SBOM·라이선스 확인, 리포트 전달 방식(메일·대시보드)이 원문에 있어야 넘는다",
+        "매뉴얼·환경변수·SBOM·라이선스(YouTube API 약관 포함) 확인이 적히면 7점 이상"
+      ],
+      "inferred_dependent": false,
+      "delta": null,
+      "run_range": 0.0
+    },
+    {
+      "id": "tech-utilization",
+      "name": "기술 활용도 (본선 20)",
+      "source": "official",
+      "points_total": 10.0,
+      "earned": 5.0,
+      "score_mean": 5.0,
+      "by_persona": {
+        "ai-engineer": 4.0,
+        "security-reviewer": 6.0,
+        "sto-ai-innovation": 5.0,
+        "tourism-content": 5.0
+      },
+      "group_scores": {
+        "final": 5.0
+      },
+      "spread": 2.0,
+      "caps": [],
+      "quotes": [
+        "AI가 제목·설명·자막에서 장소를 추출해 '외국인이 요즘 많이 보는 서울 장소 TOP 20'을 만든다."
+      ],
+      "unlock_hints": [
+        "YouTube API→LLM 장소 추출→MCP 대조→도시데이터 결합 흐름을 구조도로 보이고, 장소 추출 정확도·응답 시간·비용 숫자와 AI 코딩 에이전트 활용 방식이 있어야 7점 이상이 된다",
+        "YouTube API·LLM 추출·재단 MCP·도시데이터의 호출 흐름 구조도, 장소명 정규화·순위 산정 방식, 응답 시간·비용 숫자, 바이브코딩 활용 방식이 원문에 있어야 넘는다",
+        "에이전트·MCP 도구(search_contents, get_content_detail) 호출 흐름 구조도와 응답 시간·비용 숫자가 있으면 7점 이상"
+      ],
+      "inferred_dependent": false,
+      "delta": null,
+      "run_range": 0.0
+    },
+    {
+      "id": "security-stability",
+      "name": "보안 및 안정성 (본선 15)",
+      "source": "official",
+      "points_total": 7.5,
+      "earned": 0.56,
+      "score_mean": 0.75,
+      "by_persona": {
+        "ai-engineer": 0.0,
+        "security-reviewer": 1.0,
+        "sto-ai-innovation": 1.0,
+        "tourism-content": 1.0
+      },
+      "group_scores": {
+        "final": 0.75
+      },
+      "spread": 1.0,
+      "caps": [
+        "no-injection-test",
+        "no-specifics"
+      ],
+      "quotes": [],
+      "unlock_hints": [
+        "외부 YouTube 제목·설명·자막을 LLM에 넣는 간접 프롬프트 인젝션 방어와 그 차단 테스트, YouTube·서울시 API 키의 환경변수 분리, 수집 데이터(채널·작성자 정보) 보관·파기 방식, API 실패 시 대체 응답이 원문에 있어야 넘는다. 현재 보안 대책 언급이 전혀 없다",
+        "자막·설명 텍스트를 통한 프롬프트 인젝션 방어, API 키 환경변수 분리, 수집 데이터의 개인정보(채널·댓글 작성자) 처리, 외부 API 실패 시 대체 동작이 원문에 있어야 넘는다",
+        "API 키 환경변수 분리, 인젝션 방어(자막·제목 속 악성 문구), 외부 호출 실패 시 대체 동작이 원문에 있어야 한다"
+      ],
+      "inferred_dependent": true,
+      "delta": null,
+      "run_range": 0.0
+    }
+  ],
+  "deviation_alerts": [
+    "working-completeness"
+  ],
+  "instability_alerts": [],
+  "quotes_verified": true,
+  "calibration": false,
+  "consensus_gaps": [
+    "implementation-feasibility",
+    "acquisition-fit",
+    "security-stability"
+  ],
+  "fix_priority": [
+    {
+      "item": "implementation-feasibility",
+      "name": "구현 타당성 (서류 30)",
+      "gain": 7.5,
+      "level": 5.0,
+      "next_anchor": 10,
+      "next_anchor_text": "도구 이름별 쓰임새, 필수 기능 3개 이하의 범위, 시간대별 배분, 연동 실패 시 대안이 모두 적혀 있다",
+      "max_gain": 7.5,
+      "caps": [
+        "no-24h-plan"
+      ],
+      "unlock_hints": [
+        "24시간 안에 만들 기능 목록과 시간 배분이 원문에 있어야 넘는다",
+        "24시간 안에 만들 기능 목록·시간 배분, PlayMCP 도구명(search_contents 등), YouTube API 쿼터 초과·호출 실패 시 대안이 원문에 있어야 넘는다",
+        "24시간 안에 만들 필수 기능 목록·시간대별 배분, 사용할 LLM·AI 코딩 에이전트 이름, PlayMCP 도구명(search_contents 등), YouTube·도시데이터 호출 실패 시 대안이 원문에 있어야 넘는다",
+        "24시간 안에 만들 기능 목록과 시간대별 배분, MCP·API 호출 실패 시 대안이 원문에 있어야 넘는다"
+      ]
+    },
+    {
+      "item": "working-completeness",
+      "name": "실제 구동 및 완성도 (본선 35)",
+      "gain": 7.0,
+      "level": 6.0,
+      "next_anchor": 10,
+      "next_anchor_text": "핵심 시나리오가 라이브로 끝까지 돌고, 응답이 실제 MCP·API 호출 결과이며, 접속 주소에서 심사위원이 같은 흐름을 재현할 수 있다",
+      "max_gain": 7.0,
+      "caps": [],
+      "unlock_hints": [
+        "심사위원이 직접 리포트를 생성해 볼 접속 주소와 3분 시연 흐름이 적혀야 9점 이상이 된다",
+        "심사위원이 직접 눌러 볼 접속 주소와 3분 시연 시나리오가 원문에 있어야 더 오른다",
+        "시연 화면에 실제 장소 이름과 MCP 대조 결과(없음/언어 빈 곳 표시) 예시가 적히면 8점"
+      ]
+    },
+    {
+      "item": "creativity",
+      "name": "창의성/혁신성 (서류 20)",
+      "gain": 5.0,
+      "level": 5.0,
+      "next_anchor": 10,
+      "next_anchor_text": "재단 기존 서비스와 민간 서비스를 이름으로 들어 다른 기능 2개 이상을 적고, 시스템 프롬프트·도구 호출 순서 등 프롬프트 설계를 문장·도식으로 보인다",
+      "max_gain": 5.0,
+      "caps": [],
+      "unlock_hints": [
+        "장소 추출·대조에 쓰는 시스템 프롬프트·도구 호출 순서·출력 형식을 문장이나 도식으로 보이고, 민간 트렌드 도구와의 차이를 기능 단위로 적어야 7점 이상이 된다",
+        "장소 추출·대조 프롬프트(시스템 프롬프트·도구 호출 순서·출력 형식)를 문장이나 도식으로 보이고, VisitSeoul 챗봇·민간 트렌드 도구와 다른 기능을 이름으로 비교해야 7점 이상이 된다",
+        "재단 VisitSeoul AI 챗봇·큐레이션과의 기능 차이를 이름으로 적고, 장소 추출 시스템 프롬프트·도구 호출 순서를 보이면 7점 이상"
+      ]
+    },
+    {
+      "item": "tech-utilization",
+      "name": "기술 활용도 (본선 20)",
+      "gain": 5.0,
+      "level": 5.0,
+      "next_anchor": 10,
+      "next_anchor_text": "에이전트·MCP 호출 흐름이 구조도와 코드·로그로 일치하고, 도구 2개 이상을 조합한 이유와 응답 시간·비용 숫자가 있으며, AI 코딩 에이전트 활용 방식이 설명된다",
+      "max_gain": 5.0,
+      "caps": [],
+      "unlock_hints": [
+        "YouTube API→LLM 장소 추출→MCP 대조→도시데이터 결합 흐름을 구조도로 보이고, 장소 추출 정확도·응답 시간·비용 숫자와 AI 코딩 에이전트 활용 방식이 있어야 7점 이상이 된다",
+        "YouTube API·LLM 추출·재단 MCP·도시데이터의 호출 흐름 구조도, 장소명 정규화·순위 산정 방식, 응답 시간·비용 숫자, 바이브코딩 활용 방식이 원문에 있어야 넘는다",
+        "에이전트·MCP 도구(search_contents, get_content_detail) 호출 흐름 구조도와 응답 시간·비용 숫자가 있으면 7점 이상"
+      ]
+    },
+    {
+      "item": "topic-understanding",
+      "name": "주제 이해도 (서류 30)",
+      "gain": 4.9,
+      "level": 6.75,
+      "next_anchor": 10,
+      "next_anchor_text": "대상·상황·원인이 한 문장으로 특정되고, 규모 숫자와 출처(통계·기관명)가 있고, 트랙 출발점(T1 시나리오 / T2 재단 데이터·MCP 도구명)이 문제 정의에 직접 연결된다",
+      "max_gain": 4.9,
+      "caps": [],
+      "unlock_hints": [
+        "선택 트랙을 명시하고, 외국인 관광객 규모·트렌드 측정 공백을 통계 출처(기관명·연도)로 보이면 9점 이상이 된다",
+        "문제 규모의 숫자 출처(조회 시점, 집계 방법)와 현장 사례가 있으면 9점"
+      ]
+    }
+  ],
+  "losses": [
+    {
+      "item": "acquisition-fit",
+      "name": "인수 적합성 (본선 30)",
+      "lost": 8.2,
+      "caps": []
+    },
+    {
+      "item": "implementation-feasibility",
+      "name": "구현 타당성 (서류 30)",
+      "lost": 7.5,
+      "caps": [
+        "no-24h-plan"
+      ]
+    },
+    {
+      "item": "working-completeness",
+      "name": "실제 구동 및 완성도 (본선 35)",
+      "lost": 7.0,
+      "caps": []
+    }
+  ],
+  "personas": [
+    {
+      "name": "ai-engineer",
+      "groups": [
+        "screening",
+        "final"
+      ],
+      "model": "claude-haiku-5-5",
+      "independent": true,
+      "summary": "대상은 YouTube Data API 쇼츠 수집, AI 장소 추출, 재단 공식 MCP 대조, 서울시 도시데이터 혼잡도를 묶은 주간 리포트이며 재단 디지털마케팅팀 업무와 연결된다. 그러나 24시간 기능 목록과 시간 배분, 접속 주소, 매뉴얼·SBOM, 바이브코딩 활용 방식, 인젝션·키 관리 대책이 원문에 없다. 보안 항목은 언급이 없어 0점이다."
+    },
+    {
+      "name": "security-reviewer",
+      "groups": [
+        "screening",
+        "final"
+      ],
+      "model": "claude-opus-5-5",
+      "independent": true,
+      "summary": "보안 대책이 한 줄도 없습니다. 외부 YouTube 제목·설명·자막을 그대로 LLM에 넣는 구조라 간접 프롬프트 인젝션 위험이 가장 큰데 방어·테스트가 확인 안 됨이고, API 키 관리·라이선스·SBOM도 확인 안 됨입니다. 재단 부서·업무 연결과 언어별 격차 숫자는 구체적이어서 서류 항목은 중간 이상입니다."
+    },
+    {
+      "name": "sto-ai-innovation",
+      "groups": [
+        "screening",
+        "final"
+      ],
+      "model": "claude-opus-5-5",
+      "independent": true,
+      "summary": "VisitSeoul 챗봇을 다시 만드는 안이 아니고 디지털마케팅팀의 구체 업무 이름에 붙였으며 조회수·페이지 수 숫자도 있어 문제 정의와 인수 대상은 분명합니다. 그러나 월 API·LLM 비용, 24시간 구현 계획, 프롬프트 설계, 매뉴얼·SBOM, 보안 대책이 한 줄도 없어 '그래서 저희가 받아서 매주 얼마 들여 뭘 하죠?'에 답하지 못합니다. 보안 항목은 언급이 없어 1점입니다."
+    },
+    {
+      "name": "tourism-content",
+      "groups": [
+        "screening",
+        "final"
+      ],
+      "model": "claude-sonnet-5-5",
+      "independent": true,
+      "summary": "재단 디지털마케팅팀의 실제 업무명과 비짓서울 언어별 격차 숫자(한국어 157페이지 대비 러시아어 56페이지)로 문제 정의와 재단 데이터 활용 지점은 분명합니다. 그러나 24시간 범위, 프롬프트 설계, 보안, 인수 조건, MCP 동기화 지연·한국어 원문만 있는 콘텐츠 처리는 한 줄도 없습니다. 이 부분이 채워지면 점수가 올라갑니다."
+    }
+  ],
+  "participation": {
+    "expected": 4,
+    "succeeded": 4
+  },
+  "missing_personas": [],
+  "failed": {},
+  "warnings": [],
+  "independent": true,
+  "inferred_share": 0.23,
+  "no_official_criteria": false,
+  "calibrated": false,
+  "inferred_rules": [
+    "evaluator_groups(screening): 공고의 1차 서류(100점)는 본선 20팀을 고르는 관문이고 본선(100점)과 합산되지 않는다. 한 점수표에 두 단계를 담으려고 50:50으로 나눴다 — 단계별 점수는 해당 단계 항목 합×2로 읽는다",
+    "evaluator_groups(final): 2차 본선 100점을 50으로 환산(위와 같은 이유). 심사위원 구성이 공개되지 않아 두 단계 모두 같은 추정 페르소나가 심사한다",
+    "gate: 공고에 취지 미달 감점·탈락 규정은 없다. 서울관광·선택 트랙과 무관한 주제는 경보만 띄우고 배율은 걸지 않는다",
+    "items[topic-understanding] 질문 '누가(관광객·기획자·재단 실무자) 어떤 순간에 무엇 때문에 막히는지 한 문장으로 말하는가': 문제 정의의 명확성은 대상·상황·원인이 특정될 때만 확인된다",
+    "items[topic-understanding] 질문 '그 문제가 선택한 트랙의 출발점과 맞는가 (T1: 외래객 현장 불편 시나리오 / T2: 재단 데이터셋·공식 MCP를 새로 가공·연결)': 공고가 트랙별 '출발점'을 따로 정해 두었다 — T1 '구체적인 페르소나와 불편 상황', T2 '재단 보유 데이터 및 공식 서울관광 MCP 서버를 어떻게 새롭게 가공·연결할 것인가'",
+    "items[topic-understanding] 질문 '문제의 크기를 숫자와 출처로 밝히는가': 공공데이터 대회 관행 — 규모 없는 문제는 우선순위를 비교할 수 없다",
+    "items[topic-understanding] 상한 track-mismatch(4): 공고가 트랙별 출발점을 명시했다. 트랙과 어긋난 문제 정의는 '선택한 트랙에 대한' 이해로 보기 어렵다",
+    "items[implementation-feasibility] 질문 '쓸 AI 코딩 에이전트·LLM·MCP·API를 이름으로 밝히고, 각각 어느 기능에 쓰는지 말하는가': '도구 활용 계획의 구체성'은 도구 이름과 쓰임새가 짝지어질 때만 확인된다",
+    "items[implementation-feasibility] 질문 '24시간 안에 만들 범위(필수 기능)와 버릴 범위를 시간표로 나눴는가': '24시간 내 프로토타입 완성 가능성'은 범위·시간 배분으로만 판단된다",
+    "items[implementation-feasibility] 질문 '외부 데이터·MCP 호출이 실패하거나 느릴 때의 대비가 있는가': 공고가 '외부 데이터 및 시스템과 실시간 연동'을 요구하므로 연동 실패가 완성의 가장 큰 위험이다",
+    "items[implementation-feasibility] 상한 no-24h-plan(5): 공고 문구 '24시간 내 프로토타입 완성 가능성'을 확인할 유일한 근거다",
+    "items[implementation-feasibility] 상한 no-data-source(4): public-data 추천 규칙 — 출처 없는 데이터 계획은 구현 근거가 되지 않는다",
+    "items[creativity] 질문 '기존 솔루션(재단 VisitSeoul AI 챗봇·테마코스·큐레이션, 민간 앱)을 이름으로 들고 무엇이 다른지 기능 단위로 말하는가': '기존 솔루션과 차별화'는 비교 대상이 이름으로 있어야 확인된다. 재단은 이미 7개 언어 AI 챗봇·테마코스·큐레이션을 운영한다",
+    "items[creativity] 질문 '프롬프트 설계(시스템 프롬프트·도구 호출 흐름·출력 형식)를 실제 문장이나 구조로 보여 주는가': 공고가 '프롬프트 설계'를 독창성 대상으로 명시했다 — 설계를 보여 주지 않으면 판단할 수 없다",
+    "items[creativity] 상한 duplicates-existing(5): 재단은 7개 언어 AI 챗봇을 이미 운영한다(visitseoul.net). 같은 것을 다시 만드는 안은 인수할 이유가 약하다",
+    "items[acquisition-value] 질문 '재단의 어느 사업·채널·업무(예: VisitSeoul, 챗봇 고도화, 관광 기획, 안내 실무)에 붙는지 이름으로 말하는가': 공고 목적이 '향후 재단 사업 및 실제 서비스 도입'이고, 운영 부서(AI혁신팀) 업무에 'AI 기반 서울관광 기획 및 발굴', '생성형 AI 챗봇 운영 및 고도화'가 있다",
+    "items[acquisition-value] 질문 '인수 후 재단이 운영할 때 필요한 것(데이터 갱신, 비용, 관리 화면)을 밝히는가': 인수 대상이 소스코드·시스템 프롬프트·MCP 서버 코드·매뉴얼 일체이므로 재단이 이어서 돌릴 수 있어야 가치가 있다",
+    "items[acquisition-value] 상한 no-foundation-fit(5): 공고 문구 '재단 사업 및 내부 업무에 실제 적용'은 대상이 특정될 때만 확인된다",
+    "items[working-completeness] 질문 '3분 라이브 시연에서 핵심 시나리오가 처음부터 끝까지 실제 데이터로 도는가': 공고: '현장에서 라이브 시연이 가능한 웹·앱·에이전트', 발표·시연 팀당 3분",
+    "items[working-completeness] 질문 '외부 데이터·MCP를 실시간으로 호출하는가, 미리 박아 둔 가짜 데이터인가': 공고 미션이 '외부 데이터·시스템과 실시간 연동되는 작동형 서비스'다",
+    "items[working-completeness] 질문 '심사위원이 직접 눌러 볼 수 있는 주소가 있는가': ai-tech 관행 — 발표자가 조작한 화면보다 직접 조작이 강한 근거",
+    "items[working-completeness] 상한 mock-data(5): 실시간 연동이 대회 미션이다. 목업 데이터는 '실제 작동'으로 인정하기 어렵다",
+    "items[working-completeness] 상한 prebuilt-code(0): 공고는 사전 제작물을 '심사 제외 및 선정 취소'로 정한다. 점수표에서는 0으로 표현했다",
+    "items[acquisition-fit] 질문 '재단이 받아서 바로 돌릴 수 있는가 — 설치·실행 매뉴얼, 환경변수 목록, 시스템 프롬프트가 넘겨줄 형태로 있는가': 인수 산출물이 '소스코드, 시스템 프롬프트, MCP 서버 코드, 매뉴얼 일체'로 정해져 있다",
+    "items[acquisition-fit] 질문 '라이선스가 인수 가능한가 — GPL·AGPL 의존성이 없고 SBOM을 낼 수 있는가': 공고가 전염성 라이선스를 제한하고 인수 시 SBOM을 의무 제출받는다",
+    "items[acquisition-fit] 질문 '재단 기존 채널(VisitSeoul 7개 언어 등)과 맞물리는가': 공고 목적 '재단 사업 및 실제 서비스 도입'",
+    "items[acquisition-fit] 상한 copyleft-dependency(4): 공고가 전염성 라이선스를 제한한다. 인수 후 공개 의무가 생기면 재단이 쓸 수 없다",
+    "items[tech-utilization] 질문 '에이전트·MCP 구조(어떤 도구를 언제 왜 부르는지)를 그림이나 코드로 보여 주는가': 공고 문구 '에이전트/MCP 구조 설계'를 판단할 근거는 구조도와 코드다",
+    "items[tech-utilization] 질문 'AI 코딩 에이전트를 어떻게 썼는지(작업 분할·검증 방법)를 말하는가': 공고 문구 '바이브코딩'",
+    "items[tech-utilization] 질문 'LLM 호출 한 번 위에 화면만 씌운 것이 아니라 직접 만든 부분(도구 조합·데이터 가공·평가)이 있는가': ai-tech 추천 규칙 thin-wrapper",
+    "items[tech-utilization] 상한 thin-wrapper(5): ai-tech 추천 규칙 — API 호출만으로는 '구조 설계'를 인정하기 어렵다",
+    "items[security-stability] 질문 '프롬프트 인젝션·시스템 프롬프트 유출 시도를 막는 장치가 있고, 시연이나 테스트로 보여 주는가': 공고 문구 '프롬프트 인젝션 방지', 신청서 자가점검 '시스템 프롬프트 유출 보호 및 악성 입력(탈옥 등) 방어'",
+    "items[security-stability] 질문 'API 키가 코드에 없고 환경변수로 분리돼 있는가, 개인정보를 모으면 최소화·비식별화하는가': 공고가 API Key 하드코딩을 금지하고 개인정보보호를 평가 요소로 명시했다",
+    "items[security-stability] 질문 '외부 호출 실패·빈 결과에서 서비스가 멈추지 않는가': 항목명 '안정성'",
+    "items[security-stability] 상한 hardcoded-key(2): 공고가 API Key 하드코딩을 '금지'로 명시했다. 상한 숫자는 추정",
+    "items[security-stability] 상한 no-injection-test(5): 방어를 주장만 하면 확인할 수 없다(공통 상한 claim-not-verified와 같은 취지)"
+  ],
+  "previous": null,
+  "narrative": {
+    "overall": "",
+    "personas": {}
+  },
+  "evidence": null
+}

@@ -1,0 +1,66 @@
+{
+  "model": "claude-opus-5-5",
+  "gate_score": 8,
+  "items": {
+    "topic-understanding": {
+      "score": 7,
+      "quotes": [
+        "비짓서울TV 일반 쇼츠 조회수가 대부분 1천 회 안팎이라 외국인 관심 장소를 측정할 신호로 쓰기 어렵고, 재단에 외국인 트렌드 측정 수단이 확인되지 않음.",
+        "비짓서울 맛집 콘텐츠는 한국어 157페이지 대비 러시아어 56페이지로 언어별 격차가 있음."
+      ],
+      "cap_applied": null,
+      "unlock_hint": "선택 트랙을 명시하고, 외국인 관광객 규모·트렌드 측정 공백을 통계 출처(기관명·연도)로 보이면 9점 이상이 된다"
+    },
+    "implementation-feasibility": {
+      "score": 5,
+      "quotes": [
+        "YouTube Data API로 영어·일본어·중국어 '서울' 관련 인기 쇼츠를 매주 자동 수집하고"
+      ],
+      "cap_applied": "no-24h-plan",
+      "unlock_hint": "24시간 안에 만들 기능 목록·시간 배분, PlayMCP 도구명(search_contents 등), YouTube API 쿼터 초과·호출 실패 시 대안이 원문에 있어야 넘는다"
+    },
+    "creativity": {
+      "score": 5,
+      "quotes": [
+        "각 장소를 재단 공식 MCP 데이터와 대조해 '비짓서울에 없는 곳', '영어·일본어 등 언어별 정보가 빈 곳'을 표시하고"
+      ],
+      "cap_applied": null,
+      "unlock_hint": "장소 추출·대조에 쓰는 시스템 프롬프트·도구 호출 순서·출력 형식을 문장이나 도식으로 보이고, 민간 트렌드 도구와의 차이를 기능 단위로 적어야 7점 이상이 된다"
+    },
+    "acquisition-value": {
+      "score": 7,
+      "quotes": [
+        "대상 업무: 재단 조직도상 디지털마케팅팀 '비짓서울 SNS 콘텐츠 모니터링 및 트렌드 조사', '(글로벌) 관광동향 및 트렌드 분석'."
+      ],
+      "cap_applied": null,
+      "unlock_hint": "그 업무에서 줄어드는 작업 시간 숫자, 월 운영 비용(LLM·API 쿼터), 데이터 갱신 책임자가 적혀야 9점 이상이 된다"
+    },
+    "working-completeness": {
+      "score": 7,
+      "quotes": [
+        "서울시 실시간 도시데이터로 해당 지역 현재 혼잡도를 붙인 주간 트렌드 리포트를 생성한다."
+      ],
+      "cap_applied": null,
+      "unlock_hint": "심사위원이 직접 리포트를 생성해 볼 접속 주소와 3분 시연 흐름이 적혀야 9점 이상이 된다"
+    },
+    "acquisition-fit": {
+      "score": 5,
+      "quotes": [],
+      "cap_applied": null,
+      "unlock_hint": "의존성 목록과 라이선스(GPL·AGPL 없음), SBOM, 환경변수 목록, YouTube 데이터 이용약관상 재단 재사용 가능 여부, 설치·실행 매뉴얼이 적혀야 7점 이상이 된다. 확인 안 됨"
+    },
+    "tech-utilization": {
+      "score": 6,
+      "quotes": [],
+      "cap_applied": null,
+      "unlock_hint": "YouTube API→LLM 장소 추출→MCP 대조→도시데이터 결합 흐름을 구조도로 보이고, 장소 추출 정확도·응답 시간·비용 숫자와 AI 코딩 에이전트 활용 방식이 있어야 7점 이상이 된다"
+    },
+    "security-stability": {
+      "score": 1,
+      "quotes": [],
+      "cap_applied": "no-injection-test",
+      "unlock_hint": "외부 YouTube 제목·설명·자막을 LLM에 넣는 간접 프롬프트 인젝션 방어와 그 차단 테스트, YouTube·서울시 API 키의 환경변수 분리, 수집 데이터(채널·작성자 정보) 보관·파기 방식, API 실패 시 대체 응답이 원문에 있어야 넘는다. 현재 보안 대책 언급이 전혀 없다"
+    }
+  },
+  "summary": "보안 대책이 한 줄도 없습니다. 외부 YouTube 제목·설명·자막을 그대로 LLM에 넣는 구조라 간접 프롬프트 인젝션 위험이 가장 큰데 방어·테스트가 확인 안 됨이고, API 키 관리·라이선스·SBOM도 확인 안 됨입니다. 재단 부서·업무 연결과 언어별 격차 숫자는 구체적이어서 서류 항목은 중간 이상입니다."
+}

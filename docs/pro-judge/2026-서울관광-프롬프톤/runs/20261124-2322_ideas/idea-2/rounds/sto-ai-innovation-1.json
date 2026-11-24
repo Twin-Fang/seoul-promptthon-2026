@@ -1,0 +1,70 @@
+{
+  "model": "claude-opus-5-5",
+  "gate_score": 8,
+  "items": {
+    "topic-understanding": {
+      "score": 7,
+      "quotes": [
+        "근거: 비짓서울TV 일반 쇼츠 조회수가 대부분 1천 회 안팎이라 외국인 관심 장소를 측정할 신호로 쓰기 어렵고, 재단에 외국인 트렌드 측정 수단이 확인되지 않음.",
+        "비짓서울 맛집 콘텐츠는 한국어 157페이지 대비 러시아어 56페이지로 언어별 격차가 있음."
+      ],
+      "cap_applied": null,
+      "unlock_hint": null
+    },
+    "implementation-feasibility": {
+      "score": 5,
+      "quotes": [
+        "YouTube Data API로 영어·일본어·중국어 '서울' 관련 인기 쇼츠를 매주 자동 수집하고"
+      ],
+      "cap_applied": "no-24h-plan",
+      "unlock_hint": "24시간 안에 만들 필수 기능 목록·시간대별 배분, 사용할 LLM·AI 코딩 에이전트 이름, PlayMCP 도구명(search_contents 등), YouTube·도시데이터 호출 실패 시 대안이 원문에 있어야 넘는다"
+    },
+    "creativity": {
+      "score": 6,
+      "quotes": [
+        "각 장소를 재단 공식 MCP 데이터와 대조해 '비짓서울에 없는 곳', '영어·일본어 등 언어별 정보가 빈 곳'을 표시하고"
+      ],
+      "cap_applied": null,
+      "unlock_hint": "장소 추출·대조 프롬프트(시스템 프롬프트·도구 호출 순서·출력 형식)를 문장이나 도식으로 보이고, VisitSeoul 챗봇·민간 트렌드 도구와 다른 기능을 이름으로 비교해야 7점 이상이 된다"
+    },
+    "acquisition-value": {
+      "score": 6,
+      "quotes": [
+        "대상 업무: 재단 조직도상 디지털마케팅팀 '비짓서울 SNS 콘텐츠 모니터링 및 트렌드 조사', '(글로벌) 관광동향 및 트렌드 분석'."
+      ],
+      "cap_applied": null,
+      "unlock_hint": "인수 후 월 YouTube API 쿼터·LLM 비용, 담당자가 줄이는 주간 작업 시간, 리포트 갱신 주기·운영 주체가 숫자로 있어야 7점 이상이 된다"
+    },
+    "working-completeness": {
+      "score": 7,
+      "quotes": [
+        "서울시 실시간 도시데이터로 해당 지역 현재 혼잡도를 붙인 주간 트렌드 리포트를 생성한다."
+      ],
+      "cap_applied": null,
+      "unlock_hint": "심사위원이 직접 눌러 볼 접속 주소와 3분 시연 시나리오가 원문에 있어야 더 오른다"
+    },
+    "acquisition-fit": {
+      "score": 5,
+      "quotes": [
+        "대상 업무: 재단 조직도상 디지털마케팅팀 '비짓서울 SNS 콘텐츠 모니터링 및 트렌드 조사', '(글로벌) 관광동향 및 트렌드 분석'."
+      ],
+      "cap_applied": null,
+      "unlock_hint": "설치·실행 매뉴얼, 환경변수 목록(YouTube·서울시 API 키), 시스템 프롬프트, SBOM·라이선스 확인, 리포트 전달 방식(메일·대시보드)이 원문에 있어야 넘는다"
+    },
+    "tech-utilization": {
+      "score": 5,
+      "quotes": [
+        "AI가 제목·설명·자막에서 장소를 추출해 '외국인이 요즘 많이 보는 서울 장소 TOP 20'을 만든다."
+      ],
+      "cap_applied": null,
+      "unlock_hint": "YouTube API·LLM 추출·재단 MCP·도시데이터의 호출 흐름 구조도, 장소명 정규화·순위 산정 방식, 응답 시간·비용 숫자, 바이브코딩 활용 방식이 원문에 있어야 넘는다"
+    },
+    "security-stability": {
+      "score": 1,
+      "quotes": [],
+      "cap_applied": "no-injection-test",
+      "unlock_hint": "자막·설명 텍스트를 통한 프롬프트 인젝션 방어, API 키 환경변수 분리, 수집 데이터의 개인정보(채널·댓글 작성자) 처리, 외부 API 실패 시 대체 동작이 원문에 있어야 넘는다"
+    }
+  },
+  "summary": "VisitSeoul 챗봇을 다시 만드는 안이 아니고 디지털마케팅팀의 구체 업무 이름에 붙였으며 조회수·페이지 수 숫자도 있어 문제 정의와 인수 대상은 분명합니다. 그러나 월 API·LLM 비용, 24시간 구현 계획, 프롬프트 설계, 매뉴얼·SBOM, 보안 대책이 한 줄도 없어 '그래서 저희가 받아서 매주 얼마 들여 뭘 하죠?'에 답하지 못합니다. 보안 항목은 언급이 없어 1점입니다."
+}

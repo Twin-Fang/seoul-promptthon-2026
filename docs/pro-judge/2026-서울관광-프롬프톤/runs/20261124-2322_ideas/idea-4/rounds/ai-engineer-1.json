@@ -1,0 +1,55 @@
+{
+  "model": "claude-haiku-5-5",
+  "gate_score": 8,
+  "items": {
+    "topic-understanding": {
+      "score": 6,
+      "quotes": ["여행자가 오늘 가려는 코스(장소 목록)를 넣으면", "서울시 실시간 도시데이터(121곳 혼잡도 4단계·12시간 혼잡 예측·날씨·사고통제)"],
+      "cap_applied": null,
+      "unlock_hint": "대상(예: 어떤 국적·상황의 여행자)과 붐빔으로 생기는 불편을 한 문장으로 특정하면 상위 구간으로 올라갈 수 있다"
+    },
+    "implementation-feasibility": {
+      "score": 5,
+      "quotes": ["서울시 실시간 도시데이터", "서울관광재단 공식 MCP(PlayMCP 58367713495527550)"],
+      "cap_applied": "no-24h-plan",
+      "unlock_hint": "24시간 안에 만들 기능 목록과 시간 배분이 원문에 있어야 넘는다. 연동 실패 시 대안도 함께 있어야 상위 구간이 된다"
+    },
+    "creativity": {
+      "score": 6,
+      "quotes": ["비짓서울 '실시간 관광가이드'는 지역별 혼잡 조회 화면만 있고 추천·코스에 혼잡이 반영되지 않음"],
+      "cap_applied": null,
+      "unlock_hint": "기존 서비스와의 차이를 기능 2개 이상으로 적고, 시스템 프롬프트 또는 도구 호출 순서를 문장이나 도식으로 보이면 상위 구간이 된다"
+    },
+    "acquisition-value": {
+      "score": 3,
+      "quotes": [],
+      "cap_applied": null,
+      "unlock_hint": "붙일 재단 사업·채널·업무의 이름과 적용 방식이 원문에 있어야 넘는다. 운영에 필요한 데이터 갱신과 월 비용도 있어야 상위 구간이 된다"
+    },
+    "working-completeness": {
+      "score": 5,
+      "quotes": ["각 장소의 현재·예측 혼잡을 확인하고"],
+      "cap_applied": null,
+      "unlock_hint": "핵심 시나리오가 실제 호출 결과로 끝까지 도는 주소나 로그가 있어야 상위 구간이 된다"
+    },
+    "acquisition-fit": {
+      "score": 2,
+      "quotes": [],
+      "cap_applied": null,
+      "unlock_hint": "실행 매뉴얼, 환경변수, SBOM, 라이선스 확인, 재단 채널·부서 특정이 원문에 있어야 상위 구간이 된다"
+    },
+    "tech-utilization": {
+      "score": 5,
+      "quotes": ["붐비는 곳은 서울관광재단 공식 MCP(PlayMCP 58367713495527550)에서 비슷한 성격의 한산한 대체 장소를 찾아 교체하거나 방문 순서를 바꿔"],
+      "cap_applied": null,
+      "unlock_hint": "에이전트·MCP 호출 흐름을 구조도와 코드 또는 로그로 보이고, 도구 조합 이유와 응답 시간·비용 숫자를 적으면 상위 구간이 된다"
+    },
+    "security-stability": {
+      "score": 0,
+      "quotes": [],
+      "cap_applied": null,
+      "unlock_hint": "API 키의 환경변수 분리, 프롬프트 인젝션 대책, 개인정보 수집·보관 방식, 외부 호출 실패 시 대체 응답이 원문에 있어야 넘는다"
+    }
+  },
+  "summary": "서울시 실시간 도시데이터와 재단 공식 MCP를 묶어 붐비는 장소를 대체하거나 순서를 바꾸는 구조는 주제와 트랙 취지에 잘 맞는다. 그러나 24시간 시간 배분, 재단 사업 연결, 실행 방법, 보안 대책이 원문에 없어 서류와 본선 모두 점수가 낮다. 구조 설명은 한 단락뿐이라 기술 활용도도 중간에 머문다."
+}

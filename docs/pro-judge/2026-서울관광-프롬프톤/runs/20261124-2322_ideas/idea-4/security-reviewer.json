@@ -1,0 +1,74 @@
+{
+  "persona": "security-reviewer",
+  "model": "claude-opus-5-5",
+  "independent": true,
+  "runs": [
+    {
+      "gate_score": 8,
+      "items": {
+        "topic-understanding": {
+          "score": 5,
+          "quotes": [
+            "여행자가 오늘 가려는 코스(장소 목록)를 넣으면"
+          ],
+          "cap_applied": null,
+          "unlock_hint": "혼잡으로 코스가 틀어지는 여행자 규모를 숫자와 출처(통계·기관명)로 밝히고, 선택 트랙을 명시해야 10점에 가깝다"
+        },
+        "implementation-feasibility": {
+          "score": 4,
+          "quotes": [
+            "서울시 실시간 도시데이터(121곳 혼잡도 4단계·12시간 혼잡 예측·날씨·사고통제)",
+            "서울관광재단 공식 MCP(PlayMCP 58367713495527550)"
+          ],
+          "cap_applied": "no-24h-plan",
+          "unlock_hint": "24시간 안에 만들 기능 목록·시간 배분, 사용할 LLM·AI 코딩 도구 이름, 도시데이터·MCP 호출 실패 시 대안이 원문에 있어야 5점을 넘는다"
+        },
+        "creativity": {
+          "score": 5,
+          "quotes": [
+            "비짓서울 '실시간 관광가이드'는 지역별 혼잡 조회 화면만 있고 추천·코스에 혼잡이 반영되지 않음."
+          ],
+          "cap_applied": null,
+          "unlock_hint": "시스템 프롬프트·도구 호출 순서·출력 형식 등 프롬프트 설계를 문장이나 도식으로 보여야 한다. 재단 AI 챗봇과의 차이는 '확인되지 않음'으로 남아 있다"
+        },
+        "acquisition-value": {
+          "score": 4,
+          "quotes": [
+            "재단 기존 AI 챗봇이 일정 생성을 하는지는 확인되지 않음."
+          ],
+          "cap_applied": "no-foundation-fit",
+          "unlock_hint": "붙일 재단 사업·채널(예: VisitSeoul 실시간 관광가이드, AI 챗봇)과 적용 방식, 운영 비용·데이터 갱신 조건이 원문에 있어야 5점을 넘는다"
+        },
+        "working-completeness": {
+          "score": 7,
+          "quotes": [
+            "각 장소의 현재·예측 혼잡을 확인하고, 붐비는 곳은 서울관광재단 공식 MCP(PlayMCP 58367713495527550)에서 비슷한 성격의 한산한 대체 장소를 찾아 교체하거나 방문 순서를 바꿔 '지금 기준 최적 코스'를 7개 언어로 제시하고 이유를 설명한다."
+          ],
+          "cap_applied": null,
+          "unlock_hint": "심사위원이 직접 재현할 접속 주소와 3분 시연 시나리오가 원문에 있어야 더 오른다"
+        },
+        "acquisition-fit": {
+          "score": 3,
+          "quotes": [],
+          "cap_applied": null,
+          "unlock_hint": "설치·실행 매뉴얼, 환경변수 목록(서울시 도시데이터 API 키), 의존성·라이선스 목록(SBOM), GPL·AGPL 배제 확인, 붙일 재단 채널·부서가 원문에 있어야 5점 이상이 된다"
+        },
+        "tech-utilization": {
+          "score": 5,
+          "quotes": [
+            "서울시 실시간 도시데이터(121곳 혼잡도 4단계·12시간 혼잡 예측·날씨·사고통제)로 각 장소의 현재·예측 혼잡을 확인하고"
+          ],
+          "cap_applied": null,
+          "unlock_hint": "에이전트·MCP 호출 흐름(search_contents·get_content_detail를 언제 부르는지) 구조도, 응답 시간·비용 숫자, AI 코딩 에이전트 활용 방식이 원문에 있어야 더 오른다"
+        },
+        "security-stability": {
+          "score": 1,
+          "quotes": [],
+          "cap_applied": "no-injection-test",
+          "unlock_hint": "프롬프트 인젝션·시스템 프롬프트 유출 방어와 그 테스트, 서울시 API 키의 환경변수 분리, 여행자 코스(위치) 입력의 보관·파기 방침, 도시데이터·MCP 실패 시 대체 응답이 원문에 있어야 한다"
+        }
+      },
+      "summary": "보안 점검표 기준 확인 안 됨이 대부분입니다. 인젝션 방어, API 키 관리, 여행자 위치·코스 입력의 보관·파기, 라이선스·SBOM이 한 줄도 없어 보안 및 안정성 1점, 인수 적합성 3점입니다. 서울시 도시데이터와 재단 PlayMCP를 결합한 실시간 코스 교체 기능은 명세상 구체적이고 취지에 맞습니다."
+    }
+  ]
+}

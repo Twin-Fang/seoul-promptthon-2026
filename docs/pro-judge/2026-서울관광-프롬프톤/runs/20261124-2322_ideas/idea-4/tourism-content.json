@@ -1,0 +1,75 @@
+{
+  "persona": "tourism-content",
+  "model": "claude-sonnet-5-5",
+  "independent": true,
+  "runs": [
+    {
+      "gate_score": 8,
+      "items": {
+        "topic-understanding": {
+          "score": 5,
+          "quotes": [
+            "여행자가 오늘 가려는 코스(장소 목록)를 넣으면"
+          ],
+          "cap_applied": null,
+          "unlock_hint": "붐비는 장소로 인한 불편의 규모 숫자와 출처(통계·현장 사례)가 원문에 있으면 7점 이상"
+        },
+        "implementation-feasibility": {
+          "score": 4,
+          "quotes": [
+            "서울관광재단 공식 MCP(PlayMCP 58367713495527550)에서 비슷한 성격의 한산한 대체 장소를 찾아"
+          ],
+          "cap_applied": "no-24h-plan",
+          "unlock_hint": "24시간 안에 만들 기능 목록, 시간대별 배분, MCP 도구명(search_contents 등)별 쓰임새, 연동 실패 시 대안이 원문에 있어야 넘는다"
+        },
+        "creativity": {
+          "score": 5,
+          "quotes": [
+            "비짓서울 '실시간 관광가이드'는 지역별 혼잡 조회 화면만 있고 추천·코스에 혼잡이 반영되지 않음"
+          ],
+          "cap_applied": null,
+          "unlock_hint": "재단 챗봇·테마코스 및 민간 서비스와 다른 기능 2개 이상과 시스템 프롬프트·도구 호출 순서 등 프롬프트 설계가 원문에 있어야 한다"
+        },
+        "acquisition-value": {
+          "score": 3,
+          "quotes": [
+            "재단 기존 AI 챗봇이 일정 생성을 하는지는 확인되지 않음"
+          ],
+          "cap_applied": "no-foundation-fit",
+          "unlock_hint": "붙일 재단 사업·채널 이름과 적용 방식, 줄어드는 업무량 숫자, 데이터 갱신·월 비용이 원문에 있어야 넘는다"
+        },
+        "working-completeness": {
+          "score": 7,
+          "quotes": [
+            "서울시 실시간 도시데이터(121곳 혼잡도 4단계·12시간 혼잡 예측·날씨·사고통제)로 각 장소의 현재·예측 혼잡을 확인하고"
+          ],
+          "cap_applied": null,
+          "unlock_hint": "실제 관광지·축제 이름이 든 시연 시나리오와 데이터 결측·MCP 동기화 지연 대응이 있으면 8점 이상"
+        },
+        "acquisition-fit": {
+          "score": 3,
+          "quotes": [
+            "7개 언어로 제시하고 이유를 설명한다"
+          ],
+          "cap_applied": null,
+          "unlock_hint": "실행 매뉴얼, 환경변수, 시스템 프롬프트, SBOM·라이선스 확인과 붙일 재단 채널·부서가 원문에 있어야 한다"
+        },
+        "tech-utilization": {
+          "score": 5,
+          "quotes": [
+            "붐비는 곳은 서울관광재단 공식 MCP(PlayMCP 58367713495527550)에서 비슷한 성격의 한산한 대체 장소를 찾아 교체하거나 방문 순서를 바꿔"
+          ],
+          "cap_applied": "thin-wrapper",
+          "unlock_hint": "도구 호출 순서 구조도, 직접 만든 코스 재배열 로직, 응답 시간·비용 숫자, AI 코딩 에이전트 활용 방식이 원문에 있어야 넘는다"
+        },
+        "security-stability": {
+          "score": 1,
+          "quotes": [],
+          "cap_applied": "no-injection-test",
+          "unlock_hint": "API 키 환경변수 분리, 인젝션 입력 차단 예시, 개인정보 수집 항목, 외부 호출 실패 시 대체 응답이 원문에 있어야 한다"
+        }
+      },
+      "summary": "재단 MCP와 서울시 실시간 도시데이터를 결합해 혼잡 반영 코스를 만드는 점은 비짓서울 실시간 관광가이드와 구분되는 분명한 차별점이다. 그러나 문제 규모 숫자, 24시간 계획, 재단 사업 연결, 보안 대책이 원문에 전혀 없고 MCP 도구명과 결측·동기화 지연 대응도 없다. 데이터가 실제로 흐르는 구조는 인정하나 나머지 항목은 근거가 없어 낮다."
+    }
+  ]
+}

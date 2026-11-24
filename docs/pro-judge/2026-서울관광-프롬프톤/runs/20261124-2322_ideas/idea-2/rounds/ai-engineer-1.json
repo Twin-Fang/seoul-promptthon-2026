@@ -1,0 +1,55 @@
+{
+  "model": "claude-haiku-5-5",
+  "gate_score": 7,
+  "items": {
+    "topic-understanding": {
+      "score": 6,
+      "quotes": [],
+      "cap_applied": null,
+      "unlock_hint": null
+    },
+    "implementation-feasibility": {
+      "score": 5,
+      "quotes": [],
+      "cap_applied": "no-24h-plan",
+      "unlock_hint": "24시간 안에 만들 기능 목록과 시간 배분이 원문에 있어야 넘는다"
+    },
+    "creativity": {
+      "score": 5,
+      "quotes": [],
+      "cap_applied": null,
+      "unlock_hint": null
+    },
+    "acquisition-value": {
+      "score": 6,
+      "quotes": [],
+      "cap_applied": null,
+      "unlock_hint": null
+    },
+    "working-completeness": {
+      "score": 4,
+      "quotes": [],
+      "cap_applied": null,
+      "unlock_hint": null
+    },
+    "acquisition-fit": {
+      "score": 3,
+      "quotes": [],
+      "cap_applied": null,
+      "unlock_hint": null
+    },
+    "tech-utilization": {
+      "score": 4,
+      "quotes": [],
+      "cap_applied": null,
+      "unlock_hint": null
+    },
+    "security-stability": {
+      "score": 0,
+      "quotes": [],
+      "cap_applied": null,
+      "unlock_hint": null
+    }
+  },
+  "summary": "대상은 YouTube Data API 쇼츠 수집, AI 장소 추출, 재단 공식 MCP 대조, 서울시 도시데이터 혼잡도를 묶은 주간 리포트이며 재단 디지털마케팅팀 업무와 연결된다. 그러나 24시간 기능 목록과 시간 배분, 접속 주소, 매뉴얼·SBOM, 바이브코딩 활용 방식, 인젝션·키 관리 대책이 원문에 없다. 보안 항목은 언급이 없어 0점이다."
+}

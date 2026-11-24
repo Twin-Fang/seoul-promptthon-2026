@@ -1,0 +1,77 @@
+{
+  "persona": "tourism-content",
+  "model": "claude-sonnet-5-5",
+  "independent": true,
+  "runs": [
+    {
+      "gate_score": 9,
+      "items": {
+        "topic-understanding": {
+          "score": 5,
+          "quotes": [
+            "비짓서울TV 영상 설명란에 장소 정보가 없고 자막이 한국어뿐"
+          ],
+          "cap_applied": "no-specifics",
+          "unlock_hint": "외래객이 쇼츠를 보고도 장소를 못 찾는 규모를 숫자와 출처(통계·기관명)로 적어야 넘는다"
+        },
+        "implementation-feasibility": {
+          "score": 5,
+          "quotes": [
+            "YouTube Data API로 매주 자동 수집한 영어·일본어·중국어 서울 인기 쇼츠"
+          ],
+          "cap_applied": "no-24h-plan",
+          "unlock_hint": "24시간 안에 만들 기능 목록과 시간대별 배분, MCP·API 실패 시 대안이 원문에 있어야 넘는다"
+        },
+        "creativity": {
+          "score": 6,
+          "quotes": [
+            "재단 기존 챗봇은 질문 입력 방식"
+          ],
+          "cap_applied": null,
+          "unlock_hint": "시스템 프롬프트·도구 호출 순서 등 프롬프트 설계를 문장이나 도식으로 보이면 7점 이상"
+        },
+        "acquisition-value": {
+          "score": 6,
+          "quotes": [
+            "디지털마케팅팀 트렌드 조사 업무"
+          ],
+          "cap_applied": null,
+          "unlock_hint": "줄어드는 업무량 또는 늘어나는 이용을 숫자로, 데이터 갱신·월 비용을 적으면 7점 이상"
+        },
+        "working-completeness": {
+          "score": 7,
+          "quotes": [
+            "재단 공식 MCP(PlayMCP 58367713495527550) 정보(주소·운영시간·지하철역·7개 언어)와 서울시 실시간 도시데이터(혼잡도·12시간 예측·날씨)를 붙인 장소 카드와 동선 코스를 만든다"
+          ],
+          "cap_applied": null,
+          "unlock_hint": "실제 장소·축제 이름을 넣은 시연 시나리오와 MCP 결측·동기화 지연 대응(get_sync_status 사용)이 있으면 8점 이상"
+        },
+        "acquisition-fit": {
+          "score": 4,
+          "quotes": [
+            "'외국인이 요즘 저장·시청하는 서울 장소 순위'와 그중 '비짓서울에 없는 곳/언어별 정보가 빈 곳'을 보여 주는 주간 리포트"
+          ],
+          "cap_applied": null,
+          "unlock_hint": "README·환경변수·시스템 프롬프트·SBOM·라이선스 확인과 붙일 재단 채널이 적혀 있어야 7점 이상"
+        },
+        "tech-utilization": {
+          "score": 5,
+          "quotes": [
+            "하나의 '쇼츠·릴스 → 장소 추출' 엔진 위에 두 화면을 만든다."
+          ],
+          "cap_applied": null,
+          "unlock_hint": "MCP 도구(search_contents, get_content_detail)를 부르는 순서와 이유, 응답 시간·비용 숫자, AI 코딩 에이전트 활용 방식이 있어야 넘는다"
+        },
+        "security-stability": {
+          "score": 1,
+          "quotes": [
+            "쇼츠 링크를 넣으면 영상 속 장소를 추출해"
+          ],
+          "cap_applied": "no-injection-test",
+          "unlock_hint": "외부 영상 제목·설명란을 통한 프롬프트 인젝션 방어, API 키 환경변수 분리, 수집 개인정보 항목, 호출 실패 시 대체 응답이 원문에 있어야 넘는다"
+        }
+      },
+      "summary": "재단 MCP와 서울시 실시간 도시데이터를 붙이고 비짓서울의 빈칸을 찾는다는 구조는 Track 2와 재단 실무(디지털마케팅팀)에 닿아 있습니다. 그러나 문제의 규모 숫자·출처가 없고, 24시간 계획·프롬프트 설계·운영 조건·보안 대책이 원문에 없습니다. 재단 데이터를 쓰는 지점은 분명하지만 MCP 결측과 동기화 지연, 한국어뿐인 원문의 다국어 처리 대응이 적혀 있지 않습니다."
+    }
+  ]
+}
