@@ -1,14 +1,39 @@
 {
   "metadata": {
-    "lastUpdated": "2026-11-24T16:24:04Z",
-    "currentVersion": "0.0.2",
+    "lastUpdated": "2026-11-24T16:26:40Z",
+    "currentVersion": "0.0.3",
     "projectType": "basic",
     "projectTypes": [
       "basic"
     ],
-    "totalReleases": 1
+    "totalReleases": 2
   },
   "releases": [
+    {
+      "version": "0.0.3",
+      "project_type": "basic",
+      "project_types": [
+        "basic"
+      ],
+      "date": "2026-11-24",
+      "pr_number": 3,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **문서**\n  * Codex 등 다른 에이전트도 팀 브레인 규칙을 따르도록 AGENTS.md 추가\n\n* **기타**\n  * v0.0.2 릴리즈 버전 확정 및 릴리즈 문서 업데이트 (PR )",
+      "parsed_changes": {
+        "문서": {
+          "title": "문서",
+          "items": [
+            "Codex 등 다른 에이전트도 팀 브레인 규칙을 따르도록 AGENTS.md 추가"
+          ]
+        },
+        "기타": {
+          "title": "기타",
+          "items": [
+            "v0.0.2 릴리즈 버전 확정 및 릴리즈 문서 업데이트 (PR )"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.0.2",
       "project_type": "basic",
