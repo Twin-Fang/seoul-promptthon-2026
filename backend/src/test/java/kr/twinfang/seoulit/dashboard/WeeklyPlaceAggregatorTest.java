@@ -29,7 +29,7 @@ class WeeklyPlaceAggregatorTest {
 
     private final WeeklyPlaceAggregator weeklyPlaceAggregator =
             new WeeklyPlaceAggregator(new InterestScoreCalculator(new SeoulitProperties(
-                    null, null, null, null, null,
+                    null, null, null, null,
                     new SeoulitProperties.InterestScore(1.0, 0.5, 0.5, TRAVELER_SUBMITTED_BONUS), null)));
     private long nextMentionId = 1L;
 

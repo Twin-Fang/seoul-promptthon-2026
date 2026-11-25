@@ -47,8 +47,6 @@ DB를 설정하지 않으면 `backend/data/` 아래 H2 파일로 뜹니다. 키�
 | `LLM_FALLBACK_MODEL` | 선택 | `claude-sonnet-5-5` | 1차 모델 실패 시 1회 시도하는 모델 | 기본 2차 모델 사용 |
 | `YOUTUBE_API_KEY` | 선택 | 없음 | YouTube Data API v3 키 | 링크는 제목·채널명만 읽음(oEmbed), YouTube 수집 불가, 샘플 수집은 가능 |
 | `SEOUL_OPENAPI_KEY` | 선택 | 없음 | 서울 열린데이터광장 키 | 혼잡 정보가 "예시 데이터"로 표시됨 (광화문·덕수궁 주변만 실제 값) |
-| `ADMIN_PASSWORD` | 선택 | 없음 | 대시보드 비밀번호 | 대시보드가 비밀번호 없이 열림 (로컬 시연용) |
-| `ADMIN_PASSWORD_REQUIRED` | 선택 | `false` | 운영 배포용 강제 스위치 | `true`인데 비밀번호가 없으면 대시보드 API가 503 |
 | `MCP_SERVER_TOKEN` | 선택 | 없음 | `/mcp` 접근 토큰 | `/mcp`가 인증 없이 열림 |
 | `DATABASE_URL` | 선택 | 없음 | 예: `jdbc:postgresql://host:5432/seoulit` | H2 파일 DB, RAG 꺼짐 |
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | 선택 | 없음 | DB 계정 | `DATABASE_URL`과 함께 씀 |
@@ -102,7 +100,6 @@ Ollama 호환 API 하나면 됩니다. 요청 `POST {EMBEDDING_BASE_URL}/api/emb
 | YouTube 키 | 캡션 붙여넣기 분석, 링크의 제목·채널명 읽기, 샘플 수집 | 설명란·태그 읽기, YouTube 수집 |
 | 서울 열린데이터 키 | 장소 카드, 코스, 예시 혼잡 값("예시 데이터" 배지) | 실제 혼잡 값 (광화문·덕수궁 주변 제외) |
 | PostgreSQL / 임베딩 서버 | 키워드 검색으로 대조 | 의미 검색(RAG), 색인 다시 만들기 |
-| 대시보드 비밀번호 | 대시보드 전체 | (보호 없음. 운영 배포에서는 `ADMIN_PASSWORD_REQUIRED=true`) |
 | MCP 토큰 | `/mcp` 호출 | (보호 없음. 외부 공개 전 토큰 설정) |
 
 ### 점검 명령
@@ -121,6 +118,6 @@ scripts/check-licenses.sh        # SBOM 재생성 + 라이선스 점검 (GPL·AG
 ---
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## 최신 버전 : v0.2.1 (2026-11-25)
+## 최신 버전 : v0.3.0 (2026-11-25)
 
 [전체 버전 기록 보기](CHANGELOG.md)

@@ -6,10 +6,9 @@
 export * from "./seoulitDashboardApiTypes";
 export * from "./seoulitEvaluationApiTypes";
 
-// 오류 코드 8개 (DEV-SPEC 6절 표)
+// 오류 코드 7개 (DEV-SPEC 6절 표)
 export type ApiErrorCode =
   | "INVALID_INPUT"
-  | "UNAUTHORIZED"
   | "NOT_FOUND"
   | "RATE_LIMITED"
   | "LLM_NOT_CONFIGURED"
