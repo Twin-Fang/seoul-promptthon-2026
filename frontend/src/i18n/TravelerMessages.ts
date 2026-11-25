@@ -53,7 +53,7 @@ export interface TravelerMessages {
   pipelineStepLabelByStepId: Record<string, string>;
 
   // 결과 머리
-  // 제목: "<영상 이름> + 이 문구" (이름만 라벤더)
+  // 제목: "<영상 이름> + 이 문구" (이름만 주홍)
   resultHeadingRest: string;
   savedResultBadge: string;
   restoredFromSessionNotice: string;
@@ -83,6 +83,20 @@ export interface TravelerMessages {
   insightFoodsLabel: string;
   insightTipsLabel: string;
   formatFoodAtPlace: (foodName: string, placeName: string) => string;
+
+  // 결과 요약 띠: 찾은 수·걸린 시간·공식 확인 수·데이터에 없는 수 한 문장
+  formatResultSummary: (
+    placeCount: number,
+    elapsedText: string,
+    verifiedPlaceCount: number,
+    missingPlaceCount: number,
+  ) => string;
+
+  // 장소 도장 아래 줄 (공식 확인, 데이터에 없음, 예시), 자치구·분류를 모를 때 위 줄
+  stampVerifiedText: string;
+  stampMissingText: string;
+  stampSampleText: string;
+  stampFallbackTopLabel: string;
 
   // 장소 카드
   verifiedBadge: string;

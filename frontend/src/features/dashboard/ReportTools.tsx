@@ -111,7 +111,7 @@ export function ReportTools({
 
       {summaryLines !== null && (
         <div className="animate-rise pt-2">
-          <p className="text-sm font-semibold text-link">AI 요약</p>
+          <p className="label-caps">AI 요약</p>
           <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-base text-text">
             {summaryLines.map((summaryLine) => (
               <li key={summaryLine}>{summaryLine}</li>

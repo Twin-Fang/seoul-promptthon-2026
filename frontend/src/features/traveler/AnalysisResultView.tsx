@@ -10,6 +10,7 @@ import { AnalysisResultCards } from "./AnalysisResultCards";
 import { ModelOutputModal } from "./ModelOutputModal";
 import { PipelineStepper } from "./PipelineStepper";
 import { ResultSkeleton } from "./ResultSkeleton";
+import { ResultSummaryBand } from "./ResultSummaryBand";
 import { ShareActions } from "./ShareActions";
 import { toTravelerErrorText } from "./toTravelerErrorText";
 import type {
@@ -27,7 +28,7 @@ interface AnalysisResultViewProps {
   onAnalysisRequested: (submittedInput: SubmittedInput) => void;
 }
 
-/** 결과 화면(연회색 바탕): 입력 줄 > 한 줄 상태 > 실시간 단계 > 결과 카드 (실패해도 이전 결과 유지) */
+/** 결과 화면: 입력 줄 > 한 줄 상태 > 단계 띠(탑승권) > 결과 요약 띠 > 결과 카드 (실패해도 이전 결과 유지) */
 export function AnalysisResultView({
   runnerState,
   uiLanguage,
@@ -51,7 +52,7 @@ export function AnalysisResultView({
     : (completed?.stepViews ?? []);
 
   return (
-    <div className="flex-1 bg-canvas-muted">
+    <div className="flex-1 bg-canvas">
       <div className="mx-auto flex w-full max-w-landing flex-col gap-7 px-4 py-7 sm:px-6">
         <Card>{searchForm}</Card>
 
@@ -102,29 +103,33 @@ export function AnalysisResultView({
         )}
 
         {stepViews.length > 0 && (
-          <Card>
-            <div className="flex flex-col gap-6">
-              <SectionHeading
-                title={isRunning ? messages.progressTitle : messages.pipelineTitle}
-                description={
-                  isRunning
-                    ? hintByProgressMode[runnerState.progressMode]
-                    : messages.pipelineDescription
-                }
-                action={
-                  !isRunning &&
-                  completed !== null && (
-                    <p className="text-title font-semibold text-text tabular-nums">
-                      {formatDuration(completed.analysis.elapsedMilliseconds)}
-                    </p>
-                  )
-                }
-              />
-              <PipelineStepper stepViews={stepViews} messages={messages} />
-            </div>
-          </Card>
+          <section className="flex flex-col gap-4 pt-3">
+            <SectionHeading
+              title={isRunning ? messages.progressTitle : messages.pipelineTitle}
+              description={
+                isRunning
+                  ? hintByProgressMode[runnerState.progressMode]
+                  : messages.pipelineDescription
+              }
+              action={
+                !isRunning &&
+                completed !== null && (
+                  <p className="font-mono text-title font-semibold text-text tabular-nums">
+                    {formatDuration(completed.analysis.elapsedMilliseconds)}
+                  </p>
+                )
+              }
+            />
+            <PipelineStepper stepViews={stepViews} messages={messages} />
+          </section>
         )}
+      </div>
 
+      {!isRunning && completed !== null && (
+        <ResultSummaryBand analysis={completed.analysis} messages={messages} />
+      )}
+
+      <div className="mx-auto flex w-full max-w-landing flex-col gap-7 px-4 py-7 sm:px-6">
         {isRunning && <ResultSkeleton label={messages.progressTitle} />}
         {!isRunning && completed !== null && (
           <AnalysisResultCards

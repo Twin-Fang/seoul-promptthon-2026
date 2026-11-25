@@ -10,14 +10,17 @@ interface AccordionProps {
   items: AccordionItem[];
 }
 
-/** 아코디언: 질문 목록, 항목 사이 1px 선 (촘촘한 목록이라 테두리 사용) */
+/** 아코디언: 질문 목록 (위 잉크 선, 항목 사이 절취선, 질문은 명조) */
 export function Accordion({ items }: AccordionProps) {
   return (
-    <div className="divide-y divide-border rounded-lg border border-border">
+    <div className="border-t border-text">
       {items.map((item) => (
-        <div key={item.itemKey} className="px-5 py-6 sm:px-14">
-          <Collapsible summary={item.question} summaryClassName="text-lead font-semibold">
-            <p className="max-w-prose pt-4 text-base text-text-muted">
+        <div key={item.itemKey} className="perforation-bottom py-5 sm:py-6">
+          <Collapsible
+            summary={item.question}
+            summaryClassName="font-display text-lg sm:text-lead font-semibold"
+          >
+            <p className="max-w-prose pt-3 text-base text-text-muted">
               {item.answer}
             </p>
           </Collapsible>

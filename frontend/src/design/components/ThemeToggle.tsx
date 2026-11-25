@@ -48,7 +48,7 @@ export function ThemeToggle({ label }: ThemeToggleProps) {
       aria-label={label}
       title={label}
       onClick={onThemeTogglePressed}
-      className="flex size-11 shrink-0 items-center justify-center rounded-full text-text transition-[background-color,transform] duration-(--seoulit-duration-fast) ease-spring hover:bg-surface-muted active:scale-[0.98]"
+      className="flex size-11 shrink-0 items-center justify-center rounded-sm text-text transition-[background-color,transform] duration-(--seoulit-duration-fast) ease-spring hover:bg-surface-muted active:scale-[0.98]"
     >
       <Icon name="theme" className="size-5" />
     </button>

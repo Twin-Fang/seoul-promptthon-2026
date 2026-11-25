@@ -185,7 +185,7 @@ function PlaceIndexBody({
                 ? "-"
                 : formatPercent(retrieval.hybridMatchRate)
             }
-            trailingBadge={<Badge tone="blue">HYBRID</Badge>}
+            trailingBadge={<Badge tone="ink">HYBRID</Badge>}
             hint={`분석 ${formatCount(retrieval.hybridAnalysisCount)}건`}
           />
           <MetricCard
@@ -195,7 +195,7 @@ function PlaceIndexBody({
                 ? "-"
                 : formatPercent(retrieval.keywordOnlyMatchRate)
             }
-            trailingBadge={<Badge tone="orange">KEYWORD</Badge>}
+            trailingBadge={<Badge tone="outline">KEYWORD</Badge>}
             hint={`분석 ${formatCount(retrieval.keywordOnlyAnalysisCount)}건`}
           />
         </div>

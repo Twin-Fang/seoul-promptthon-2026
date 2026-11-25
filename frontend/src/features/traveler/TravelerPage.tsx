@@ -103,9 +103,7 @@ function TravelerScreen({
         searchForm={searchForm}
         onAnalysisRequested={onAnalysisRequested}
       />
-      <div className="bg-canvas-muted">
-        <TravelerFooter messages={messages} />
-      </div>
+      <TravelerFooter messages={messages} />
     </>
   ) : (
     <>
@@ -134,7 +132,7 @@ export function TravelerPage() {
           <Button
             variant="outline"
             size="small"
-            className="sm:h-11 sm:px-6 sm:text-base"
+            className="sm:h-10 sm:px-5"
             onClick={() =>
               runWithCrossFade(() =>
                 setUiLanguage(uiLanguage === "en" ? "ko" : "en"),

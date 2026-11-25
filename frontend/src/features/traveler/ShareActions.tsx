@@ -6,6 +6,7 @@ import { Button } from "@/design/components/Button";
 import { CopyButton } from "@/design/components/CopyButton";
 import { Icon } from "@/design/components/Icon";
 import { Modal } from "@/design/components/Modal";
+import { PlaceStamp } from "@/design/components/PlaceStamp";
 import { QrCode } from "@/design/components/QrCode";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 
@@ -21,7 +22,7 @@ function toShareUrl(shareId: string): string {
   return `${window.location.origin}/r/${encodeURIComponent(shareId)}`;
 }
 
-/** 공유 조작: 공유 알약(기기 공유 시트, 없으면 링크 복사) + QR 코드 모달 */
+/** 공유 조작: 공유 버튼(기기 공유 시트, 없으면 링크 복사) + QR 코드 모달(서비스 도장 + QR) */
 export function ShareActions({ shareId, placeNames, messages }: ShareActionsProps) {
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isLinkCopied, setIsLinkCopied] = useState(false);
@@ -70,12 +71,23 @@ export function ShareActions({ shareId, placeNames, messages }: ShareActionsProp
       >
         {isQrModalOpen && (
           <div className="flex flex-col items-center gap-5">
-            <QrCode
-              content={toShareUrl(shareId)}
-              codeLabel={messages.qrCodeLabel}
-              className="size-56"
-            />
-            <p className="text-sm break-all text-text-muted">
+            <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-7">
+              <QrCode
+                content={toShareUrl(shareId)}
+                codeLabel={messages.qrCodeLabel}
+                className="size-52"
+              />
+              <PlaceStamp
+                tone="brand"
+                topLabel="SEOULIT"
+                name={placeNames[0] ?? messages.stampFallbackTopLabel}
+                statusText={messages.formatPlaceCount(placeNames.length)}
+                rotationDegrees={7}
+                isPressed
+                pressOrder={2}
+              />
+            </div>
+            <p className="font-mono text-xs break-all text-text-muted">
               {toShareUrl(shareId)}
             </p>
             <CopyButton

@@ -1,0 +1,131 @@
+/* 장소 도장: 이중 원 테두리, 기울기, 인주 얼룩 (CSS 만 사용, 크기는 em 기준 > 글자 크기로 전체 배율) */
+
+.seoulit-stamp {
+  --seoulit-stamp-ink: var(--seoulit-text-muted);
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  width: 10em;
+  height: 10em;
+  padding: 0.95em;
+  border: 0.17em solid var(--seoulit-stamp-ink);
+  border-radius: var(--radius-full);
+  color: var(--seoulit-stamp-ink);
+  text-align: center;
+  transform: rotate(var(--seoulit-stamp-rotation, -6deg));
+  /* 인주가 덜 묻은 자리: 옅은 농도 차 + 작은 빈 점 */
+  mask-image:
+    linear-gradient(118deg, rgb(0 0 0 / 0.86), black 30%, black 68%, rgb(0 0 0 / 0.9)),
+    radial-gradient(circle at 16% 34%, transparent 0 0.05em, black 0.1em),
+    radial-gradient(circle at 73% 9%, transparent 0 0.06em, black 0.11em),
+    radial-gradient(circle at 88% 61%, transparent 0 0.04em, black 0.09em),
+    radial-gradient(circle at 39% 93%, transparent 0 0.07em, black 0.12em),
+    radial-gradient(circle at 57% 47%, transparent 0 0.03em, black 0.07em),
+    radial-gradient(circle at 8% 71%, transparent 0 0.05em, black 0.1em);
+  mask-composite: intersect;
+}
+
+/* 안쪽 가는 원 */
+.seoulit-stamp::before {
+  content: "";
+  position: absolute;
+  inset: 0.34em;
+  border: 0.055em solid currentColor;
+  border-radius: inherit;
+}
+
+/* 크기 3개: 지름 12.5rem(첫 화면), 10.5rem(장소 카드·모달), 6.5rem(빈 상태) */
+.seoulit-stamp[data-size="large"] {
+  font-size: 1.25rem;
+}
+
+.seoulit-stamp[data-size="medium"] {
+  font-size: 1.05rem;
+}
+
+.seoulit-stamp[data-size="small"] {
+  font-size: 0.65rem;
+}
+
+/* 색 3개: 공식 확인 초록, 데이터에 없음·서비스 도장 주홍, 예시·중립 보조색 */
+.seoulit-stamp[data-tone="verified"] {
+  --seoulit-stamp-ink: var(--seoulit-verified);
+}
+
+.seoulit-stamp[data-tone="missing"],
+.seoulit-stamp[data-tone="brand"] {
+  --seoulit-stamp-ink: var(--seoulit-accent-text);
+}
+
+/* 찍지 않은 도장 자리: 옅은 점선 원 (빈 상태) */
+.seoulit-stamp[data-tone="blank"] {
+  --seoulit-stamp-ink: var(--seoulit-border-strong);
+  border-style: dashed;
+  border-width: 0.1em;
+  mask-image: none;
+  opacity: 0.7;
+}
+
+.seoulit-stamp[data-tone="blank"]::before {
+  border-style: dashed;
+}
+
+.seoulit-stamp-top {
+  font-size: 0.66em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* 장소 이름: 명조, 크기는 이름 길이에 맞춰 컴포넌트가 정함 (원 안에 3줄까지) */
+.seoulit-stamp-name {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: var(--seoulit-stamp-name-size, 1.85em);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: var(--tracking-tight);
+  /* 한글 이름은 낱말 단위로 줄바꿈 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.seoulit-stamp-status {
+  font-size: 0.7em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* 누름 움직임 (나타날 때 1회) + 인주 번짐 */
+.seoulit-stamp[data-pressed="true"] {
+  animation: var(--animate-stamp-press);
+}
+
+.seoulit-stamp[data-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -0.17em;
+  border: 0.17em solid currentColor;
+  border-radius: inherit;
+  opacity: 0;
+  animation: seoulit-ink-spread var(--seoulit-duration-slow) ease-out
+    var(--seoulit-duration-stamp) both;
+  pointer-events: none;
+}
+
+.seoulit-stamp[data-pressed="true"].seoulit-stagger::after {
+  animation-delay: calc(
+    var(--seoulit-stagger-order, 0) * var(--seoulit-stagger-step) +
+      var(--seoulit-duration-stamp)
+  );
+}

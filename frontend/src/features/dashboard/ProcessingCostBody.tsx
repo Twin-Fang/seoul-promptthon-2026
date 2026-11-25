@@ -54,7 +54,7 @@ export function ProcessingCostBody({
           label="수작업 절감 추정"
           value={processingSummary.estimatedManualMinutesSaved}
           formatValue={formatKoreanMinutes}
-          trailingBadge={<Badge tone="orange">가정값</Badge>}
+          trailingBadge={<Badge tone="outline">가정값</Badge>}
           hint={`가정: 사람이 영상 1건을 보고 옮겨 적는 데 ${assumptionMinutes}분`}
         />
       </div>

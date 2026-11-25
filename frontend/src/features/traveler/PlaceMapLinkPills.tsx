@@ -15,7 +15,7 @@ const mapApplications: Array<{ linkKey: keyof PlaceMapLinks; name: string }> = [
   { linkKey: "kakaoMap", name: "Kakao Map" },
 ];
 
-/** 지도에서 열기 알약: 서버가 준 지도 주소만 (새 탭) */
+/** 지도에서 열기 버튼: 서버가 준 지도 주소만 (새 탭) */
 export function PlaceMapLinkPills({ mapLinks, messages }: PlaceMapLinkPillsProps) {
   const availableApplications = mapApplications.filter(
     (mapApplication) => mapLinks[mapApplication.linkKey],

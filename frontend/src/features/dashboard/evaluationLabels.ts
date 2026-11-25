@@ -13,18 +13,18 @@ interface OutcomeBadge {
 }
 
 const extractionBadgeByOutcome: Record<ExtractionOutcome, OutcomeBadge> = {
-  FOUND: { label: "추출", tone: "green" },
-  MISSED: { label: "놓침", tone: "orange" },
-  UNEXPECTED: { label: "정답에 없는 곳", tone: "orange" },
+  FOUND: { label: "추출", tone: "verified" },
+  MISSED: { label: "놓침", tone: "alert" },
+  UNEXPECTED: { label: "정답에 없는 곳", tone: "alert" },
   OPTIONAL: { label: "채점 제외", tone: "neutral" },
 };
 
 const matchBadgeByOutcome: Record<MatchOutcome, OutcomeBadge> = {
-  CORRECT_MATCH: { label: "정답 항목과 대조", tone: "green" },
-  WRONG_MATCH: { label: "다른 항목과 대조", tone: "orange" },
-  MISSED_MATCH: { label: "대조 못 함", tone: "orange" },
-  CORRECT_UNVERIFIED: { label: "없는 곳을 미확인으로 둠", tone: "green" },
-  FALSE_MATCH: { label: "없는 곳을 대조", tone: "orange" },
+  CORRECT_MATCH: { label: "정답 항목과 대조", tone: "verified" },
+  WRONG_MATCH: { label: "다른 항목과 대조", tone: "alert" },
+  MISSED_MATCH: { label: "대조 못 함", tone: "alert" },
+  CORRECT_UNVERIFIED: { label: "없는 곳을 미확인으로 둠", tone: "verified" },
+  FALSE_MATCH: { label: "없는 곳을 대조", tone: "alert" },
   UNLABELLED: { label: "채점 제외", tone: "neutral" },
 };
 

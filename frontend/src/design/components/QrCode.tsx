@@ -34,7 +34,7 @@ export function QrCode({ content, codeLabel, className = "size-48" }: QrCodeProp
       aria-label={codeLabel}
       viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
       shapeRendering="crispEdges"
-      className={`rounded-sm ${className}`}
+      className={`rounded-sm border border-border ${className}`}
     >
       <rect width={viewBoxSize} height={viewBoxSize} className="fill-qr-light" />
       <path d={filledModulesPath} className="fill-qr-dark" />

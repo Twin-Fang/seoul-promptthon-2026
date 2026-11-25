@@ -4,7 +4,7 @@
 
 - 점검일: 2026-11-25
 - 결과: FAIL
-- 실패 2건, 미확인 0건, 검토 필요 0건, 이중 라이선스 4건, 통과 130건 (전체 136개)
+- 실패 2건, 미확인 0건, 검토 필요 0건, 이중 라이선스 4건, 통과 133건 (전체 139개)
 - 대상: `sbom-backend.cdx.json` (Gradle runtimeClasspath), `sbom-frontend.cdx.json` (npm 운영 의존성, 개발 의존성 제외)
 
 ## 판정 규칙
@@ -63,14 +63,14 @@
 | GNU Library General Public License v2.1 or later | 1 |
 | MPL-2.0 OR EPL-1.0 | 1 |
 
-### 프론트엔드 (컴포넌트 48개)
+### 프론트엔드 (컴포넌트 51개)
 
 | 라이선스 | 개수 |
 |---|---|
 | MIT | 28 |
 | ISC | 8 |
 | Apache-2.0 | 5 |
-| OFL-1.1 | 2 |
+| OFL-1.1 | 5 |
 | 0BSD | 1 |
 | BSD-2-Clause | 1 |
 | BSD-3-Clause | 1 |
@@ -181,7 +181,10 @@
 | 백엔드 | org.springframework:spring-web | 6.2.19 | Apache-2.0 | 통과 | SBOM |
 | 백엔드 | org.springframework:spring-webmvc | 6.2.19 | Apache-2.0 | 통과 | SBOM |
 | 백엔드 | org.yaml:snakeyaml | 2.4 | Apache-2.0 | 통과 | SBOM |
+| 프론트엔드 | @fontsource-variable/fraunces | 5.3.0 | OFL-1.1 | 통과 | SBOM |
 | 프론트엔드 | @fontsource-variable/inter | 5.3.0 | OFL-1.1 | 통과 | SBOM |
+| 프론트엔드 | @fontsource-variable/jetbrains-mono | 5.3.0 | OFL-1.1 | 통과 | SBOM |
+| 프론트엔드 | @fontsource/gowun-batang | 5.3.0 | OFL-1.1 | 통과 | SBOM |
 | 프론트엔드 | leaflet | 1.9.4 | BSD-2-Clause | 통과 | SBOM |
 | 프론트엔드 | next | 16.4.6 | MIT | 통과 | SBOM |
 | 프론트엔드 | pretendard | 1.3.9 | OFL-1.1 | 통과 | SBOM |

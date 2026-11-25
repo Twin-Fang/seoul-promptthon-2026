@@ -12,7 +12,7 @@ interface ModelOutputModalProps {
   messages: TravelerMessages;
 }
 
-/** AI가 낸 JSON 보기: 알약 버튼 > 모달에 추출·판정 출력 2개 (복사 가능) */
+/** AI가 낸 JSON 보기: 버튼 > 모달에 추출·판정 출력 2개 (복사 가능) */
 export function ModelOutputModal({
   rawModelOutputs,
   messages,

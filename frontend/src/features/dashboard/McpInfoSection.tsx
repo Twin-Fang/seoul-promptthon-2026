@@ -46,7 +46,7 @@ function McpInfoBody({ mcpInfo }: { mcpInfo: McpInfo }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm font-semibold text-link">엔드포인트</span>
+        <span className="label-caps">엔드포인트</span>
         <code className="font-mono text-sm break-all text-text">
           POST {endpointUrl}
         </code>
@@ -64,7 +64,7 @@ function McpInfoBody({ mcpInfo }: { mcpInfo: McpInfo }) {
       </InlineStatus>
 
       <div>
-        <p className="text-sm font-semibold text-link">
+        <p className="label-caps">
           도구 {mcpInfo.tools.length}개
         </p>
         <ul className="mt-2 flex flex-col border-t border-border-strong">

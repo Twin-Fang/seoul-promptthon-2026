@@ -58,7 +58,7 @@ export function LlmFailureBreakdown({ llmFailureBreakdown }: LlmFailureBreakdown
   }
   return (
     <div>
-      <p className="mb-2 text-sm font-semibold text-link">Claude 호출 실패 내역</p>
+      <p className="label-caps mb-2">Claude 호출 실패 내역</p>
       <DataTable
         caption="Claude 호출 실패 내역"
         columns={failureColumns}

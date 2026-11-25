@@ -17,7 +17,7 @@ export function ShareBar({ segments }: ShareBarProps) {
     <div
       role="img"
       aria-label={segments.map((segment) => segment.label).join(", ")}
-      className="flex h-1.5 w-full origin-left animate-grow-x overflow-hidden rounded-full bg-surface-muted"
+      className="flex h-1.5 w-full origin-left animate-grow-x overflow-hidden bg-border"
     >
       {segments.map((segment) => (
         <div

@@ -92,7 +92,7 @@ const caseColumns: Array<DataTableColumn<CaseRow>> = [
     header: "판정",
     renderCell: ({ place }) => {
       if (place === null) {
-        return <Badge tone="green">정답</Badge>;
+        return <Badge tone="verified">정답</Badge>;
       }
       const extractionBadge = toExtractionOutcomeBadge(place.extractionOutcome);
       const matchBadge = toMatchOutcomeBadge(place.matchOutcome);

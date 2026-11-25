@@ -28,11 +28,11 @@ const FOCUSABLE_SELECTOR =
 
 const panelClassNameByPlacement: Record<ModalPlacement, string> = {
   center:
-    "max-h-[85dvh] w-full rounded-t-lg sm:max-w-dialog sm:rounded-sm",
-  side: "max-h-[85dvh] w-full rounded-t-lg sm:h-full sm:max-h-none sm:max-w-sheet sm:rounded-none",
+    "max-h-[85dvh] w-full border-t border-text sm:max-w-dialog sm:rounded-sm sm:border",
+  side: "max-h-[85dvh] w-full border-t border-text sm:h-full sm:max-h-none sm:max-w-sheet sm:border-t-0 sm:border-l",
 };
 
-/** 모달: 가림막 페이드, 패널 등장·퇴장 움직임, 초점 가두기, Esc·가림막 닫기, 바탕 스크롤 잠금 */
+/** 모달(잉크 1px 선, 그림자 없음, 머리 아래 절취선): 가림막 페이드, 패널 등장·퇴장 움직임, 초점 가두기, Esc·가림막 닫기, 바탕 스크롤 잠금 */
 export function Modal({
   isOpen,
   title,
@@ -145,13 +145,13 @@ export function Modal({
           }
         }}
         className={joinClassNames(
-          "seoulit-modal-panel relative flex flex-col bg-surface shadow-overlay outline-none",
+          "seoulit-modal-panel relative flex flex-col bg-surface outline-none",
           panelClassNameByPlacement[placement],
         )}
       >
-        <header className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 sm:px-8">
+        <header className="perforation-bottom mx-6 flex items-start justify-between gap-4 pt-6 pb-4 sm:mx-8">
           <div className="min-w-0">
-            <h2 className="text-title break-words text-text">{title}</h2>
+            <h2 className="font-display text-title break-words text-text">{title}</h2>
             {description && (
               <p className="mt-2 text-sm text-text-muted">{description}</p>
             )}
@@ -161,12 +161,12 @@ export function Modal({
             aria-label={closeLabel}
             title={closeLabel}
             onClick={onCloseRequested}
-            className="flex size-9 shrink-0 items-center justify-center rounded-full text-text transition-[background-color,transform] duration-(--seoulit-duration-fast) ease-spring hover:bg-surface-muted active:scale-[0.98]"
+            className="flex size-9 shrink-0 items-center justify-center rounded-sm text-text transition-[background-color,transform] duration-(--seoulit-duration-fast) ease-spring hover:bg-surface-muted active:scale-[0.98]"
           >
             <Icon name="close" className="size-5" />
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 sm:px-8">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-6 sm:px-8">
           {children}
         </div>
         {footer && (

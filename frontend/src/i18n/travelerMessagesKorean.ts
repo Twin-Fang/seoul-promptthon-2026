@@ -80,6 +80,25 @@ export const travelerMessagesKorean: TravelerMessages = {
   insightTipsLabel: "영상 속 팁",
   formatFoodAtPlace: (foodName, placeName) => `${foodName} (${placeName})`,
 
+  formatResultSummary: (
+    placeCount,
+    elapsedText,
+    verifiedPlaceCount,
+    missingPlaceCount,
+  ) =>
+    [
+      `${elapsedText} 만에 장소 ${placeCount}곳`,
+      `공식 데이터 확인 ${verifiedPlaceCount}곳`,
+      ...(missingPlaceCount > 0
+        ? [`비짓서울에 아직 없음 ${missingPlaceCount}곳`]
+        : []),
+    ].join(" · "),
+
+  stampVerifiedText: "✓ 비짓서울",
+  stampMissingText: "데이터에 없음",
+  stampSampleText: "예시",
+  stampFallbackTopLabel: "서울",
+
   verifiedBadge: "비짓서울 공식 데이터",
   unverifiedBadge: "미확인",
   unverifiedBody:

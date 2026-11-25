@@ -18,7 +18,7 @@ interface LinkButtonProps {
   children: ReactNode;
 }
 
-/** 알약 모양 링크: 안쪽 이동은 Link, 바깥 주소는 새 탭 + noopener */
+/** 버튼 모양 링크: 안쪽 이동은 Link, 바깥 주소는 새 탭 + noopener */
 export function LinkButton({
   href,
   variant = "dark",

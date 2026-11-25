@@ -1,5 +1,5 @@
 /*
- * 디자인 토큰 단일 원본: 색, 글자 크기, 간격, 반경, 그림자, 움직임
+ * 디자인 토큰 단일 원본 (서울 스탬프: 종이 바탕, 주홍 한 색, 명조 제목): 색, 글꼴, 글자 크기, 간격, 반경, 움직임
  * light-dark(라이트, 다크) 한 줄에 두 값 > color-scheme 으로 전환
  */
 
@@ -7,68 +7,40 @@
   /* 시스템 설정 따름, data-theme 으로 수동 전환 */
   color-scheme: light dark;
 
-  /* 바탕: 첫 화면(흰색), 결과·대시보드(연회색) */
-  --seoulit-canvas: light-dark(#ffffff, #10140e);
-  --seoulit-canvas-muted: light-dark(#f0f1f2, #0b0e09);
-  /* 면: 카드, 눌린 칩, 색 구획(민트·연라벤더) */
-  --seoulit-surface: light-dark(#ffffff, #1a2017);
-  --seoulit-surface-muted: light-dark(#f0f1f2, #262d22);
-  --seoulit-mint: light-dark(#dceeeb, #1c2b28);
-  --seoulit-lavender-soft: light-dark(#edd9ff, #2c2340);
-  --seoulit-border: light-dark(#d1d2d5, #3a4136);
-  --seoulit-border-strong: light-dark(#6c6e79, #8b8f96);
+  /* 바탕: 여행 수첩 종이 (모든 화면 공통) */
+  --seoulit-canvas: light-dark(#fbf6ec, #16130f);
+  /* 면: 카드(흰 종이), 안쪽 눌린 면(짙은 종이) */
+  --seoulit-surface: light-dark(#ffffff, #211d18);
+  --seoulit-surface-muted: light-dark(#f5eedf, #2b261f);
+  /* 선: 1px 구분선, 점선 절취선·빈 도장 테두리(진한 선) */
+  --seoulit-border: light-dark(#e4daca, #3a332b);
+  --seoulit-border-strong: light-dark(#8a7f70, #7d7365);
 
   /* 글자: 잉크, 보조 */
-  --seoulit-text: light-dark(#181e15, #f3f5f0);
-  --seoulit-text-muted: light-dark(#6c6e79, #a9adb3);
+  --seoulit-text: light-dark(#1f1b16, #f4ede0);
+  --seoulit-text-muted: light-dark(#6b6258, #a39a8c);
 
-  /* 포인트 라벤더 (글자는 항상 잉크) */
-  --seoulit-accent: light-dark(#c190ff, #c190ff);
-  --seoulit-accent-hover: light-dark(#b072ff, #d1adff);
-  --seoulit-on-accent: #181e15;
-  /* 큰 숫자·제목 속 이름용 라벤더 글자 */
-  --seoulit-accent-text: light-dark(#b072ff, #c190ff);
+  /* 포인트 주홍 (도장 인주): 면, 누름, 면 위 글자 */
+  --seoulit-accent: light-dark(#d23b2e, #f0584a);
+  --seoulit-accent-hover: light-dark(#b83226, #f4776b);
+  --seoulit-on-accent: light-dark(#ffffff, #16130f);
+  /* 종이 위 주홍 글자·도장 선 (AA 대비를 위해 면 색보다 한 단계 어둡게) */
+  --seoulit-accent-text: light-dark(#c4321f, #f36c5f);
 
-  /* 어두운 알약 버튼 (다크에서는 밝은 면으로 뒤집음) */
-  --seoulit-inverse: light-dark(#181e15, #f3f5f0);
-  --seoulit-inverse-hover: light-dark(#31382d, #d9dcd5);
-  --seoulit-on-inverse: light-dark(#ffffff, #181e15);
+  /* 공식 확인 초록 (두 번째이자 마지막 색): 도장 선·글자 */
+  --seoulit-verified: light-dark(#1f6f54, #4fb08c);
 
-  /* 라벨·링크 파랑, 증감, 주의 */
-  --seoulit-link: light-dark(#2969ff, #8fb0ff);
-  --seoulit-increase: light-dark(#0c8a6e, #3fd0ae);
-  --seoulit-decrease: light-dark(#e03131, #ff7a7a);
-  --seoulit-warning: light-dark(#b96a00, #f0b45a);
-
-  /* 배지 짝 4개: 바탕 / 글자 (글자는 AA 대비를 위해 한 단계 어둡게) */
-  --seoulit-badge-blue: light-dark(#bdd1ff, #1f3266);
-  --seoulit-on-badge-blue: light-dark(#1a4fd6, #bdd1ff);
-  --seoulit-badge-orange: light-dark(#ffe09d, #4a3610);
-  --seoulit-on-badge-orange: light-dark(#8a5200, #ffe09d);
-  --seoulit-badge-green: light-dark(#c9efe4, #14382f);
-  --seoulit-on-badge-green: light-dark(#0a6e58, #9fe6d3);
-  --seoulit-badge-red: light-dark(#ffd6d6, #4a1c1c);
-  --seoulit-on-badge-red: light-dark(#b42323, #ffc2c2);
-
-  /* 첫 화면 세로 그라데이션 3단: 민트 > 라벤더 > 바탕 */
-  --seoulit-hero-gradient: linear-gradient(
-    light-dark(#dceeeb, #1a2b27) 0%,
-    light-dark(#e8e1ff, #241d3a) 75%,
-    var(--seoulit-canvas) 100%
-  );
-
-  /* JSON 보기 글자색 4개: 키, 문자열, 숫자, 불리언·null */
-  --seoulit-json-key: light-dark(#2969ff, #8fb0ff);
-  --seoulit-json-string: light-dark(#0a6e58, #7fdcc5);
-  --seoulit-json-number: light-dark(#9a4dff, #d1adff);
-  --seoulit-json-literal: light-dark(#b96a00, #f0b45a);
+  /* 뒤집은 잉크 블록 (다크에서는 밝은 종이로 뒤집음) */
+  --seoulit-inverse: light-dark(#1f1b16, #f4ede0);
+  --seoulit-inverse-hover: light-dark(#3a332b, #e0d6c4);
+  --seoulit-on-inverse: light-dark(#fbf6ec, #16130f);
 
   /* QR 코드: 테마와 무관하게 흰 바탕 + 잉크 (인식률) */
   --seoulit-qr-light: #ffffff;
-  --seoulit-qr-dark: #181e15;
+  --seoulit-qr-dark: #1f1b16;
 
   /* 모달 뒤 가림막 */
-  --seoulit-overlay: light-dark(rgb(24 30 21 / 0.48), rgb(0 0 0 / 0.64));
+  --seoulit-overlay: light-dark(rgb(31 27 22 / 0.5), rgb(0 0 0 / 0.66));
 
   /* 움직임: 시간 3단(빠름 180, 보통 280, 느림 420), 스프링풍 가속 */
   --seoulit-duration-fast: 180ms;
@@ -77,6 +49,8 @@
   --seoulit-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   /* 목록 카드가 차례로 나타나는 간격 */
   --seoulit-stagger-step: 60ms;
+  /* 도장 누름 (크기 1.15 > 1 + 기울기 자리잡기) */
+  --seoulit-duration-stamp: 200ms;
 }
 
 :root[data-theme="light"] {
@@ -96,11 +70,8 @@
   --ease-*: initial;
 
   --color-canvas: var(--seoulit-canvas);
-  --color-canvas-muted: var(--seoulit-canvas-muted);
   --color-surface: var(--seoulit-surface);
   --color-surface-muted: var(--seoulit-surface-muted);
-  --color-mint: var(--seoulit-mint);
-  --color-lavender-soft: var(--seoulit-lavender-soft);
   --color-border: var(--seoulit-border);
   --color-border-strong: var(--seoulit-border-strong);
   --color-text: var(--seoulit-text);
@@ -109,38 +80,32 @@
   --color-accent-hover: var(--seoulit-accent-hover);
   --color-on-accent: var(--seoulit-on-accent);
   --color-accent-text: var(--seoulit-accent-text);
+  --color-verified: var(--seoulit-verified);
   --color-inverse: var(--seoulit-inverse);
   --color-inverse-hover: var(--seoulit-inverse-hover);
   --color-on-inverse: var(--seoulit-on-inverse);
-  --color-link: var(--seoulit-link);
-  --color-increase: var(--seoulit-increase);
-  --color-decrease: var(--seoulit-decrease);
-  --color-warning: var(--seoulit-warning);
-  --color-badge-blue: var(--seoulit-badge-blue);
-  --color-on-badge-blue: var(--seoulit-on-badge-blue);
-  --color-badge-orange: var(--seoulit-badge-orange);
-  --color-on-badge-orange: var(--seoulit-on-badge-orange);
-  --color-badge-green: var(--seoulit-badge-green);
-  --color-on-badge-green: var(--seoulit-on-badge-green);
-  --color-badge-red: var(--seoulit-badge-red);
-  --color-on-badge-red: var(--seoulit-on-badge-red);
-  --color-json-key: var(--seoulit-json-key);
-  --color-json-string: var(--seoulit-json-string);
-  --color-json-number: var(--seoulit-json-number);
-  --color-json-literal: var(--seoulit-json-literal);
   --color-qr-light: var(--seoulit-qr-light);
   --color-qr-dark: var(--seoulit-qr-dark);
   --color-overlay: var(--seoulit-overlay);
   --color-transparent: transparent;
 
-  /* 글꼴: Inter(라틴) + Pretendard(한글), 둘 다 npm 자체 호스팅 (OFL) */
+  /* 글꼴 5개, 모두 npm 자체 호스팅 (OFL): 본문 Inter + Pretendard, 제목 Fraunces + 고운바탕, 숫자 JetBrains Mono */
   --font-sans:
     "Inter Variable", "Pretendard Variable", "Pretendard", -apple-system,
     BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Noto Sans KR",
     sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* 제목·장소 이름·구역 제목 전용 (본문에는 쓰지 않음) */
+  --font-display:
+    "Fraunces Variable", "Gowun Batang", "Iowan Old Style", "Apple SD Gothic Neo",
+    Georgia, serif;
+  /* 숫자·좌표·ID */
+  --font-mono:
+    "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas,
+    monospace;
 
-  /* 글자 크기 (크기 / 줄 높이): 12, 14, 16, 18, 21, 28, 40, 46, 64, 110 */
+  /* 글자 크기 (크기 / 줄 높이): 12(대문자 라벨), 12, 14, 16, 18, 21, 28, 40, 46, 76, 110 */
+  --text-caps: 0.75rem;
+  --text-caps--line-height: 1rem;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.125rem;
   --text-sm: 0.875rem;
@@ -157,16 +122,17 @@
   --text-heading--line-height: 3rem;
   --text-display: 2.875rem;
   --text-display--line-height: 3rem;
-  --text-hero: 4rem;
-  --text-hero--line-height: 4.375rem;
+  --text-hero: 4.75rem;
+  --text-hero--line-height: 5rem;
   --text-numeral: 6.875rem;
   --text-numeral--line-height: 1;
 
-  /* 자간: 본문 -2%, 큰 제목 -4% */
-  --tracking-body: -0.02em;
-  --tracking-tight: -0.04em;
+  /* 자간: 본문 -1%, 큰 명조 제목 -2%, 작은 대문자 라벨 +12% */
+  --tracking-body: -0.01em;
+  --tracking-tight: -0.02em;
+  --tracking-caps: 0.12em;
 
-  /* 간격 단위 (p-4 = 단위 x 4): h-14 입력·주 버튼 56, h-11 결과 화면 알약 44, h-21 상단 바 84 */
+  /* 간격 단위 (p-4 = 단위 x 4): h-14 입력·주 버튼 56, h-11 결과 화면 버튼 44, h-18 상단 바 72 */
   --spacing: 0.25rem;
 
   /* 폭: 첫 화면 1112, 결과·대시보드 1280, 글줄 */
@@ -176,16 +142,9 @@
   --container-dialog: 32.5rem;
   --container-sheet: 36rem;
 
-  /* 모서리 반경: 담는 것 6, 작은 칩 4, 여러 줄 입력 28, 눌리는 것 알약 */
-  --radius-xs: 0.25rem;
-  --radius-sm: 0.375rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.75rem;
-  --radius-full: 6.25rem;
-
-  /* 그림자: 입력 실선 그림자, 모달 */
-  --shadow-hairline: 0 1px 2px rgb(0 0 0 / 0.05);
-  --shadow-overlay: 0 24px 64px -16px rgb(0 0 0 / 0.32);
+  /* 모서리 2종뿐: 각진 것 2 (입력·버튼·카드·표), 원 (도장·상태 인장) / 그림자 없음 */
+  --radius-sm: 0.125rem;
+  --radius-full: 9999px;
 
   /* 움직임 */
   --ease-spring: var(--seoulit-ease-spring);
@@ -198,4 +157,6 @@
     var(--seoulit-ease-spring) both;
   --animate-shimmer: seoulit-shimmer 1.4s linear infinite;
   --animate-pulse-dot: seoulit-pulse-dot 1.2s ease-in-out infinite;
+  --animate-stamp-press: seoulit-stamp-press var(--seoulit-duration-stamp)
+    var(--seoulit-ease-spring) both;
 }

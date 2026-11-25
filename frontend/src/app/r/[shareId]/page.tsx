@@ -21,7 +21,7 @@ export async function generateMetadata({
     analysis?.insight?.summary ??
     (placeNames.length > 0
       ? placeNames.slice(0, MAXIMUM_DESCRIPTION_PLACE_COUNT).join(" · ")
-      : messages.landing.heroLeadStrong);
+      : messages.landing.heroLead);
   const thumbnailUrl = analysis?.video.thumbnailUrl ?? null;
   return {
     title,

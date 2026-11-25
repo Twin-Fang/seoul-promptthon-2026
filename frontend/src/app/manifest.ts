@@ -21,7 +21,7 @@ export default function manifest(): ManifestWithShareTarget {
     start_url: "/",
     display: "standalone",
     background_color: readTokenColor("canvas").light,
-    theme_color: readTokenColor("mint").light,
+    theme_color: readTokenColor("accent").light,
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

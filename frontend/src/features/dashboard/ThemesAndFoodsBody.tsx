@@ -37,7 +37,7 @@ export function ThemesAndFoodsBody({
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
       {barLists.map((barList) => (
         <div key={barList.title}>
-          <p className="mb-3 text-sm font-semibold text-link">{barList.title}</p>
+          <p className="label-caps mb-3">{barList.title}</p>
           {barList.items === undefined ? (
             <p className="text-sm text-text-muted">준비 중</p>
           ) : barList.items.length === 0 ? (

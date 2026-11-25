@@ -6,7 +6,7 @@ interface ExternalLinkProps {
   children: ReactNode;
 }
 
-/** 외부 링크: http(s) 주소만 링크, 아니면 글자만 */
+/** 외부 링크: http(s) 주소만 링크(잉크 글자 + 밑줄), 아니면 글자만 */
 export function ExternalLink({ externalUrl, children }: ExternalLinkProps) {
   const safeUrl = toSafeExternalUrl(externalUrl);
   if (safeUrl === null) {
@@ -17,7 +17,7 @@ export function ExternalLink({ externalUrl, children }: ExternalLinkProps) {
       href={safeUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-link underline-offset-4 hover:underline"
+      className="text-text underline decoration-border-strong underline-offset-4 transition-colors duration-(--seoulit-duration-fast) hover:text-accent-text hover:decoration-accent-text"
     >
       {children}
     </a>

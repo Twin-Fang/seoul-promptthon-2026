@@ -2,12 +2,20 @@ import type { LandingMessages } from "./LandingMessages";
 
 /** 여행자 첫 화면 구역 문구: 한국어 */
 export const landingMessagesKorean: LandingMessages = {
-  heroTitle: "쇼츠 속 서울 장소 찾기",
-  heroPoweredBy: "서울관광재단 공식 데이터와 대조",
-  heroLeadStrong: "쇼츠에 나온 서울 장소를 모두 찾아 드립니다.",
-  heroLeadRest:
-    "YouTube 쇼츠 링크나 인스타그램 캡션을 붙여 넣으면 공식 주소, 운영시간, 지하철 출구, 지금 혼잡도를 보여 줍니다.",
-  youWillSeeTitle: "이런 것을 볼 수 있습니다:",
+  heroEyebrow: "쇼츠 속 서울 장소 찾기",
+  heroTitleFirstLine: "링크를 붙여 넣으면,",
+  heroTitleSecondLine: { before: "그 안의 ", accent: "서울", after: "을 찾아 드립니다." },
+  heroLead:
+    "영상 속 장소마다 비짓서울 공식 주소, 운영시간, 지하철 출구를 도장처럼 찍어 드립니다.",
+  heroFactLabels: {
+    languageEditions: "개 언어판 공식 페이지 확인",
+    pipelineSteps: "단계, 단계마다 걸린 시간 표시",
+    inventedAddresses: "건, 지어낸 주소",
+  },
+  heroStampsLabel: "장소 도장 예시",
+  heroBandSentence:
+    "지어내지 않습니다. 비짓서울 데이터에 없는 장소는 주소 없이 ‘데이터에 없음’ 도장만 찍습니다.",
+  youWillSeeTitle: "결과마다 보여 주는 것",
   youWillSeeItems: [
     "영상에 나온 모든 장소와 근거가 된 구절",
     "공식 주소, 운영시간, 가까운 지하철 출구",

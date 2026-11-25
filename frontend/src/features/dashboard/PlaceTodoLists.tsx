@@ -5,6 +5,7 @@ import type {
 } from "@/api/seoulitApiTypes";
 import { toKoreanLanguageName } from "@/core/languageLabels";
 import { Badge } from "@/design/components/Badge";
+import { StatusSeal } from "@/design/components/StatusSeal";
 
 interface PlaceTodoListsProps {
   missingFromVisitSeoul: MissingFromVisitSeoulPlace[];
@@ -29,18 +30,20 @@ function TodoList({
 }: TodoListProps) {
   return (
     <div>
-      <h3 className="flex flex-wrap items-baseline gap-2 text-lg font-semibold text-text">
+      <h3 className="flex flex-wrap items-baseline gap-2 font-display text-lg font-semibold text-text">
         {title}
-        <span className="text-accent-text tabular-nums">{placeCount}곳</span>
+        <span className="font-mono text-base text-accent-text tabular-nums">
+          {placeCount}곳
+        </span>
       </h3>
-      <p className="mt-1 text-sm font-semibold text-link">{nextAction}</p>
+      <p className="label-caps mt-1.5">{nextAction}</p>
       <p className="mt-1 text-sm text-text-muted">{description}</p>
       {placeCount === 0 ? (
         <p className="mt-4 text-sm text-text-muted">
           이번 주에는 해당하는 곳이 없습니다
         </p>
       ) : (
-        <ul className="mt-3 flex flex-col border-t border-border-strong">
+        <ul className="mt-3 flex flex-col border-t border-text">
           {children}
         </ul>
       )}
@@ -48,7 +51,7 @@ function TodoList({
   );
 }
 
-/** 할 일 목록 2개: 자동 대조에서 찾지 못한 곳, 관심 높은데 언어판이 빈 곳 */
+/** 할 일 목록 2개: 자동 대조에서 찾지 못한 곳(검수 필요 인장), 관심 높은데 언어판이 빈 곳 */
 export function PlaceTodoLists({
   missingFromVisitSeoul,
   languageGaps,
@@ -69,9 +72,12 @@ export function PlaceTodoLists({
             <span className="min-w-0 text-sm font-semibold break-words text-text">
               {place.displayName}
             </span>
-            <span className="shrink-0 text-sm text-text-muted tabular-nums">
-              관심점수 {place.interestScore.toFixed(1)} · 영상{" "}
-              {place.videoCount}건
+            <span className="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
+              <span className="font-mono text-xs text-text-muted tabular-nums">
+                관심점수 {place.interestScore.toFixed(1)} · 영상{" "}
+                {place.videoCount}건
+              </span>
+              <StatusSeal tone="review" label="검수 필요" />
             </span>
           </li>
         ))}

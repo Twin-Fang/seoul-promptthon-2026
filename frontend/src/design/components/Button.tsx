@@ -12,7 +12,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
 }
 
-// primary 라벤더 + 잉크 글자, dark 잉크 + 흰 글자, outline 잉크 실선, ghost 글자만
+// primary 주홍 면, dark 잉크 면, outline 잉크 1px 선, ghost 글자만
 const classNameByVariant: Record<ButtonVariant, string> = {
   primary: "bg-accent text-on-accent hover:bg-accent-hover border border-transparent",
   dark: "bg-inverse text-on-inverse hover:bg-inverse-hover border border-transparent",
@@ -23,19 +23,19 @@ const classNameByVariant: Record<ButtonVariant, string> = {
 
 // 높이: small 32, medium 44, large 56
 const classNameBySize: Record<ButtonSize, string> = {
-  small: "h-8 px-3.5 text-sm gap-1.5",
-  medium: "h-11 px-6 text-base gap-2",
+  small: "h-8 px-3 text-sm gap-1.5",
+  medium: "h-11 px-5 text-base gap-2",
   large: "h-14 px-8 text-base gap-2",
 };
 
-/** 알약 버튼 공통 클래스 (링크 모양 버튼도 같은 값 사용) */
+/** 각진 버튼 공통 클래스 (링크 모양 버튼도 같은 값 사용) */
 export function toButtonClassName(
   variant: ButtonVariant,
   size: ButtonSize,
   className?: string,
 ): string {
   return joinClassNames(
-    "inline-flex shrink-0 items-center justify-center rounded-full font-semibold whitespace-nowrap",
+    "inline-flex shrink-0 items-center justify-center rounded-sm font-semibold whitespace-nowrap",
     "transition-[background-color,transform,opacity] duration-(--seoulit-duration-fast) ease-spring active:scale-[0.98]",
     "disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100",
     classNameByVariant[variant],
@@ -44,7 +44,7 @@ export function toButtonClassName(
   );
 }
 
-/** 알약 버튼: 종류 4개, 크기 3개, 누르면 살짝 줄어듦, 진행 중 점 표시 */
+/** 각진 버튼(반경 2): 종류 4개, 크기 3개, 누르면 살짝 줄어듦, 진행 중 점 표시 */
 export function Button({
   variant = "primary",
   size = "medium",

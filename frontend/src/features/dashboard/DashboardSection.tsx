@@ -11,8 +11,8 @@ import { isFeatureNotReady, toDashboardErrorText } from "./dashboardLabels";
 interface DashboardSectionProps<Data> {
   // 보조 내비 앵커 id
   sectionId?: string;
-  // 제목에서 라벤더로 강조할 이름
-  subject?: string;
+  // 제목 위 작은 대문자 줄 (주간 등)
+  eyebrow?: string;
   title: string;
   description?: string;
   // 제목 오른쪽 행동
@@ -29,7 +29,7 @@ interface DashboardSectionProps<Data> {
  */
 export function DashboardSection<Data>({
   sectionId,
-  subject,
+  eyebrow,
   title,
   description,
   action,
@@ -50,7 +50,7 @@ export function DashboardSection<Data>({
     <Card id={sectionId}>
       <div className="flex flex-col gap-6">
         <SectionHeading
-          subject={subject}
+          eyebrow={eyebrow}
           title={title}
           description={description}
           action={action}

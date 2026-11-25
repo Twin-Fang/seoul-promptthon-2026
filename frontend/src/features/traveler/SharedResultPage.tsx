@@ -17,6 +17,7 @@ import { AppTopBar } from "@/features/shared/AppTopBar";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
 import { AnalysisResultCards } from "./AnalysisResultCards";
 import { ResultSkeleton } from "./ResultSkeleton";
+import { ResultSummaryBand } from "./ResultSummaryBand";
 import { ShareActions } from "./ShareActions";
 import { toTravelerErrorText } from "./toTravelerErrorText";
 import { TravelerFooter } from "./TravelerFooter";
@@ -30,7 +31,7 @@ interface SharedResultPageProps {
   shareId: string;
 }
 
-/** 공유 결과 화면 (/r/{shareId}): 저장된 결과를 읽기 전용으로, 내 영상으로 해 보기 알약 */
+/** 공유 결과 화면 (/r/{shareId}): 저장된 결과를 읽기 전용으로, 내 영상으로 해 보기 버튼 */
 export function SharedResultPage({ shareId }: SharedResultPageProps) {
   const [uiLanguage, setUiLanguage] = useState<UiLanguage>("en");
   const [reloadCount, setReloadCount] = useState(0);
@@ -79,7 +80,7 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
           <Button
             variant="outline"
             size="small"
-            className="sm:h-11 sm:px-6 sm:text-base"
+            className="sm:h-10 sm:px-5"
             onClick={() =>
               runWithCrossFade(() =>
                 setUiLanguage(uiLanguage === "en" ? "ko" : "en"),
@@ -90,7 +91,10 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
           </Button>
         }
       />
-      <main className="flex-1 bg-canvas-muted">
+      <main className="flex-1 bg-canvas">
+        {viewState.phase === "loaded" && (
+          <ResultSummaryBand analysis={viewState.analysis} messages={messages} />
+        )}
         <div className="mx-auto flex w-full max-w-landing flex-col gap-7 px-4 py-7 sm:px-6">
           {viewState.phase === "loading" && (
             <ResultSkeleton label={messages.sharedResultLoadingText} />
@@ -144,9 +148,7 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
           )}
         </div>
       </main>
-      <div className="bg-canvas-muted">
-        <TravelerFooter messages={messages} />
-      </div>
+      <TravelerFooter messages={messages} />
     </div>
   );
 }
