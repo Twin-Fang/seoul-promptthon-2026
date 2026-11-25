@@ -43,7 +43,7 @@ NAS 호스트 :8097 ──▶ 컨테이너 seoul-promptthon-2026 (Spring :8080)
 
 | 무엇 | 어디에 | 언제 적용 |
 |---|---|---|
-| 백엔드 비밀값 (API 키, DB 접속, 대시보드 비밀번호) | NAS `/volume1/projects/seoul-promptthon-2026/backend.env` (소유 10001, 권한 400) | 컨테이너 시작할 때 |
+| 백엔드 비밀값 (API 키, DB 접속, MCP 토큰) | NAS `/volume1/projects/seoul-promptthon-2026/backend.env` (소유 10001, 권한 400) | 컨테이너 시작할 때 |
 | 백엔드 운영 설정 (비밀 아님) | Secret `APPLICATION_PROD_YML` → jar 안 `application-prod.yml` | 빌드할 때 |
 | 프론트 빌드 값 | Secret `ENV_FILE` → `frontend/.env` | 빌드할 때 |
 
@@ -60,7 +60,7 @@ seoulit:
 
 - 워크플로가 컨테이너를 `SPRING_PROFILES_ACTIVE=prod` 로 띄우므로 위 파일이 읽히고, 그 파일이 서버의 `backend.env` 를 불러온다.
 - `backend.env` 가 없거나 읽을 수 없으면 백엔드가 기동에 실패하고, 워크플로가 이전 이미지로 되돌린다 (H2로 조용히 뜨는 사고 방지).
-- `backend.env` 의 키는 `backend/.env.example` 과 같다. 운영 값 차이: `DATABASE_URL=jdbc:postgresql://172.17.0.1:5430/seoulit`, `ADMIN_PASSWORD` (생성한 강한 값), `ADMIN_PASSWORD_REQUIRED=true`.
+- `backend.env` 의 키는 `backend/.env.example` 과 같다. 운영 값 차이: `DATABASE_URL=jdbc:postgresql://172.17.0.1:5430/seoulit`. 전에 쓰던 `ADMIN_PASSWORD`, `ADMIN_PASSWORD_REQUIRED` 줄은 더 읽지 않으므로 지워도 된다.
 - `ENV_FILE` 내용: `BACKEND_ORIGIN=http://172.17.0.1:8097`, `NEXT_PUBLIC_EXAMPLE_VIDEO_URL=...`. 둘 다 빌드 결과에 굳으므로 바꾸면 프론트를 다시 배포해야 한다.
 
 ## 3. GitHub Secrets (이름만)
@@ -82,7 +82,6 @@ seoulit:
 |---|---|
 | `backend.env` 값 변경 | NAS에서 파일 수정 (sudo) 후 `sudo docker restart seoul-promptthon-2026`. 재배포는 필요 없음 |
 | `backend.env` 소유·권한 | 컨테이너 실행 계정 번호 10001 (`backend/Dockerfile` 의 `APPLICATION_USER_ID`) 소유, 권한 400. 새로 만들면 `chown 10001:10001`, `chmod 400` |
-| 대시보드 비밀번호 | `backend.env` 의 `ADMIN_PASSWORD`. 사본은 운영자 PC의 launch 자격 증명 저장소 `seoulit-admin` |
 | 도메인·인증서 | 5절. 한 번만 설정, Let's Encrypt 갱신은 DSM이 자동 |
 
 NAS의 docker 는 PATH에 없다: `/var/packages/ContainerManager/target/usr/bin/docker`.
@@ -100,7 +99,7 @@ NAS의 docker 는 PATH에 없다: `/var/packages/ContainerManager/target/usr/bin
    - WebSocket 을 쓰지 않으므로 사용자 지정 머리글은 필요 없다.
 3. **인증서** (제어판 > 보안 > 인증서): Let's Encrypt 로 `seoulit.suhsaechan.kr` 발급 → 설정에서 위 443 규칙에 연결. 같은 도메인은 168시간에 5회까지만 발급된다.
 
-연결 후 확인: `https://seoulit.suhsaechan.kr/api/dashboard/auth-status` 가 `{"isPasswordRequired":true}`.
+연결 후 확인: `https://seoulit.suhsaechan.kr/api/dashboard/auth-status` 가 `{"isPasswordRequired":false}` (항상 같은 값, 상태 확인용).
 
 ## 6. 배포 흐름
 
@@ -172,6 +171,8 @@ curl -s http://localhost:3011/api/dashboard/auth-status         # 프론트 경�
 
 - 프론트 워크플로는 러너에서 `npm run build` 를 한 번 하고 Docker 안에서 한 번 더 한다 (템플릿 단계, 결과는 같고 시간만 더 든다).
 - 실시간 단계 스트림(SSE): Next.js 는 `compress: false` 로 바로 흘려보내지만 DSM 역방향 프록시(nginx)가 모아서 보낼 수 있다. 첫 배포 뒤 공개 주소에서 단계가 하나씩 뜨는지 확인하고, 한꺼번에 뜨면 백엔드 스트림 응답에 `X-Accel-Buffering: no` 머리글을 넣는다.
+- **대시보드(`/dashboard`, `/api/dashboard/**`)는 비밀번호·로그인 없이 열려 있다.** 공개 주소를 아는 누구나 볼 수 있고, API 호출을 쓰는 버튼(수집 실행, AI 요약, 평가 실행, 검색 색인 다시 만들기)도 누를 수 있다. 막아야 하면 DSM 역방향 프록시의 접근 제어 프로필 등 앞단에서 막는다.
+- `/api/dashboard/auth-status` 는 워크플로 성공 판정이 부르므로 남겨 두었다. 항상 `{"isPasswordRequired":false}` 를 돌려준다.
 - `/mcp` 는 운영에서 토큰이 필요하다(2026-11-25 설정). 토큰 없이는 401, `Authorization: Bearer <토큰>` 으로 호출한다. 값은 서버의 `backend.env` `MCP_SERVER_TOKEN` 에 있고 사본은 자격 저장소 `seoulit-mcp-token` 에 있다. `MCP_SERVER_TOKEN` 을 비우면 인증 없이 열리므로 비우지 않는다.
 - `SEOUL_OPENAPI_KEY` 가 비어 있으면 혼잡 정보가 나오지 않는다.
 - 백엔드 힙 상한은 `backend/Dockerfile` 의 `JAVA_OPTS` (`-Xmx768m`).

@@ -27,7 +27,7 @@ npm test         # 화면 코드 규칙 검사 + 시연 대비 로직(스트림 
 |---|---|
 | `/` | 여행자 화면. `?url=`·`?text=`·`?title=` 로 들어오면 입력을 채우고 바로 찾기 시작(Android 공유 시트, 딥링크) |
 | `/r/{shareId}` | 공유된 결과(읽기 전용) |
-| `/dashboard` | 재단 대시보드. `?weekStart=yyyy-MM-dd` 로 주간 지정 |
+| `/dashboard` | 재단 대시보드 (비밀번호·로그인 없이 바로 열림). `?weekStart=yyyy-MM-dd` 로 주간 지정 |
 
 ## 구조 (`src`)
 

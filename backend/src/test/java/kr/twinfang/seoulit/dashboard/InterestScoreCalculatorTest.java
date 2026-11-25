@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class InterestScoreCalculatorTest {
 
     private final InterestScoreCalculator interestScoreCalculator = new InterestScoreCalculator(new SeoulitProperties(
-            null, null, null, null, null, new SeoulitProperties.InterestScore(1.0, 0.5, 0.5, 3.0), null));
+            null, null, null, null, new SeoulitProperties.InterestScore(1.0, 0.5, 0.5, 3.0), null));
 
     @Test
     void calculatesScoreFromPublicMetrics() {

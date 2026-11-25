@@ -12,7 +12,6 @@ public record SeoulitProperties(
         Youtube youtube,
         SeoulOpenApi seoulOpenApi,
         VisitSeoul visitSeoul,
-        Admin admin,
         InterestScore interestScore,
         Web web) {
 
@@ -45,21 +44,6 @@ public record SeoulitProperties(
     }
 
     public record VisitSeoul(String endpointUrl, int timeoutSeconds) {
-    }
-
-    /**
-     * 대시보드 인증 설정 (isPasswordRequired: 운영 배포용 강제 스위치, 켰는데 비밀번호가 없으면 대시보드 API가 503)
-     */
-    public record Admin(String password, boolean isPasswordRequired) {
-
-        public boolean isPasswordConfigured() {
-            return hasText(password);
-        }
-
-        // 강제 스위치가 켜졌는데 비밀번호가 없는 잘못된 배포 상태
-        public boolean isPasswordMissingWhileRequired() {
-            return isPasswordRequired && !isPasswordConfigured();
-        }
     }
 
     public record InterestScore(

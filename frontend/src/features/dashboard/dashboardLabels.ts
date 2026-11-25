@@ -8,7 +8,6 @@ import type { BadgeTone } from "@/design/components/Badge";
 // 오류 코드 > 실무자용 한국어 문구
 const errorTextByCode: Record<string, string> = {
   INVALID_INPUT: "요청 값이 올바르지 않습니다.",
-  UNAUTHORIZED: "인증이 필요합니다. 비밀번호를 다시 입력해 주세요.",
   NOT_FOUND: "대상을 찾지 못했습니다.",
   RATE_LIMITED: "요청이 너무 많습니다. 1분 뒤에 다시 시도해 주세요.",
   LLM_NOT_CONFIGURED: "Claude 연동 전이라 엔진을 실행할 수 없습니다.",
@@ -17,8 +16,6 @@ const errorTextByCode: Record<string, string> = {
     "YouTube 연동 전이라 수집할 수 없습니다. 샘플 수집은 사용할 수 있습니다.",
   EXTERNAL_QUOTA_LIMIT:
     "YouTube 하루 사용 한도를 다 써서 새 영상을 모으지 못했습니다. 지금까지 모은 자료는 그대로 볼 수 있습니다.",
-  ADMIN_PASSWORD_NOT_CONFIGURED:
-    "대시보드 비밀번호가 아직 정해지지 않아 열 수 없습니다. 운영 담당자에게 문의해 주세요.",
   INTERNAL_ERROR: "서버에서 예상하지 못한 오류가 났습니다.",
   NETWORK_ERROR: "서버에 연결하지 못했습니다. 네트워크를 확인해 주세요.",
   UNEXPECTED_RESPONSE:

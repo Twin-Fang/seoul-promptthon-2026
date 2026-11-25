@@ -27,10 +27,6 @@ seoulit:
   visit-seoul:
     endpoint-url: https://mcp.namu.ai.kr/mcp
     timeout-seconds: 8
-  admin:
-    password: ${ADMIN_PASSWORD:}
-    # 운영 배포용: true인데 비밀번호가 없으면 대시보드 API가 503 (열린 채 배포되는 사고 방지)
-    is-password-required: ${ADMIN_PASSWORD_REQUIRED:false}
   mcp-server:
     # 비우면 /mcp가 인증 없이 열림, 값이 있으면 Authorization: Bearer 필수
     token: ${MCP_SERVER_TOKEN:}

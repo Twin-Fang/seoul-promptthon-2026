@@ -21,7 +21,7 @@ class ClaudeClientRequestTest {
 
     private final ClaudeClient claudeClient = new ClaudeClient(
             null,
-            new SeoulitProperties(new SeoulitProperties.Llm("test-key", "", 60), null, null, null, null, null, null),
+            new SeoulitProperties(new SeoulitProperties.Llm("test-key", "", 60), null, null, null, null, null),
             ExpansionPropertiesFixture.create());
 
     // 네트워크 없이 요청 본문 구성만 확인

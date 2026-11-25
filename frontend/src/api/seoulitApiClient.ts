@@ -1,19 +1,16 @@
 /**
- * Spring API 호출 단일 지점: 경로, 관리자 토큰, 오류 변환
+ * Spring API 호출 단일 지점: 경로, 오류 변환
  * 모의 모드(NEXT_PUBLIC_USE_MOCK_API=1)면 src/api/mock 고정 응답 사용
  */
 import {
   toSeoulitApiError,
   toSeoulitApiErrorFromResponse,
 } from "./SeoulitApiError";
-import { readAdminToken, saveAdminToken } from "./adminTokenStore";
 import type {
   AnalysisRequest,
   AnalysisResponse,
   CollectionResult,
   CollectionSource,
-  DashboardAuthStatus,
-  DashboardLoginResponse,
   EngineStatus,
   EvaluationKind,
   EvaluationStartResponse,
@@ -29,24 +26,9 @@ import type {
 // 개발 도구 전용 (기본 꺼짐): 1 이면 백엔드 없이 고정 응답
 export const isMockApiEnabled = process.env.NEXT_PUBLIC_USE_MOCK_API === "1";
 
-const ADMIN_TOKEN_HEADER_NAME = "X-Admin-Token";
 // 실시간 단계 스트림만 직접 부를 백엔드 주소 (비우면 같은 출처 프록시)
 const STREAM_ORIGIN = process.env.NEXT_PUBLIC_STREAM_ORIGIN ?? "";
 const ANALYSIS_STREAM_PATH = "/api/analyses/stream";
-
-// 토큰 만료·오류(401) 알림을 받을 곳 (대시보드 잠금 화면 전환용)
-const unauthorizedListeners = new Set<() => void>();
-const DASHBOARD_LOGIN_PATH = "/api/dashboard/login";
-
-export { readAdminToken } from "./adminTokenStore";
-
-/** 401 알림 구독, 반환값은 구독 해제 함수 */
-export function subscribeToUnauthorized(listener: () => void): () => void {
-  unauthorizedListeners.add(listener);
-  return () => {
-    unauthorizedListeners.delete(listener);
-  };
-}
 
 interface ApiRequestOptions {
   method: "GET" | "POST";
@@ -67,10 +49,6 @@ async function sendRequest(options: ApiRequestOptions): Promise<Response> {
   if (options.requestBody !== undefined) {
     headers["Content-Type"] = "application/json";
   }
-  const adminToken = readAdminToken();
-  if (adminToken !== null && options.path.startsWith("/api/dashboard/")) {
-    headers[ADMIN_TOKEN_HEADER_NAME] = adminToken;
-  }
 
   let response: Response;
   try {
@@ -88,13 +66,7 @@ async function sendRequest(options: ApiRequestOptions): Promise<Response> {
     throw toSeoulitApiError(caughtError);
   }
   if (!response.ok) {
-    const apiError = await toSeoulitApiErrorFromResponse(response);
-    // 로그인 실패(비밀번호 틀림)는 제외, 그 밖의 401 은 토큰 폐기 후 알림
-    if (apiError.code === "UNAUTHORIZED" && options.path !== DASHBOARD_LOGIN_PATH) {
-      saveAdminToken(null);
-      unauthorizedListeners.forEach((listener) => listener());
-    }
-    throw apiError;
+    throw await toSeoulitApiErrorFromResponse(response);
   }
   return response;
 }
@@ -174,20 +146,6 @@ export function createRoute(analysisId: number): Promise<RouteResponse> {
 }
 
 // ───── 대시보드 ─────
-
-export function fetchDashboardAuthStatus(): Promise<DashboardAuthStatus> {
-  return requestJson({ method: "GET", path: "/api/dashboard/auth-status" });
-}
-
-/** 로그인 성공 시 토큰 저장까지 */
-export async function loginToDashboard(password: string): Promise<void> {
-  const loginResponse = await requestJson<DashboardLoginResponse>({
-    method: "POST",
-    path: DASHBOARD_LOGIN_PATH,
-    requestBody: { password },
-  });
-  saveAdminToken(loginResponse.token);
-}
 
 export function fetchWeeklyReport(
   weekStart: string | null,

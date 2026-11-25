@@ -3,18 +3,6 @@
  * 2차 확장 필드는 서버가 아직 안 줄 수 있어 모두 선택(?)
  */
 
-export interface DashboardAuthStatus {
-  isPasswordRequired: boolean;
-}
-
-export interface DashboardLoginRequest {
-  password: string;
-}
-
-export interface DashboardLoginResponse {
-  token: string;
-}
-
 export interface VideoCounts {
   total: number;
   collected: number;
