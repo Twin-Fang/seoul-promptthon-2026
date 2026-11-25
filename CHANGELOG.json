@@ -1,15 +1,52 @@
 {
   "metadata": {
-    "lastUpdated": "2026-11-25T09:48:10Z",
-    "currentVersion": "0.2.0",
+    "lastUpdated": "2026-11-25T10:34:43Z",
+    "currentVersion": "0.2.1",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 4
+    "totalReleases": 5
   },
   "releases": [
+    {
+      "version": "0.2.1",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-11-25",
+      "pr_number": 20,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **버그 수정**\n  * 코스의 방문 시각이 경유 순서대로 제안됩니다\n  * 결과 화면에서 첫 화면으로 돌아갈 수 있습니다\n  * 대시보드에서 같은 장소가 둘로 나뉘던 문제를 고쳤습니다\n  * 어두운 화면과 언어 선택이 새로고침 뒤에도 유지됩니다\n\n* **개선**\n  * 분석 단계 설명이 화면 언어로 표시됩니다\n  * 수집과 요약 실행 전에 확인 창이 뜹니다\n  * 없는 주소에 안내 화면을 보여 줍니다\n\n* **문서**\n  * 개발계획서 개정본과 완료 보고서를 추가했습니다",
+      "parsed_changes": {
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "코스의 방문 시각이 경유 순서대로 제안됩니다",
+            "결과 화면에서 첫 화면으로 돌아갈 수 있습니다",
+            "대시보드에서 같은 장소가 둘로 나뉘던 문제를 고쳤습니다",
+            "어두운 화면과 언어 선택이 새로고침 뒤에도 유지됩니다"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "분석 단계 설명이 화면 언어로 표시됩니다",
+            "수집과 요약 실행 전에 확인 창이 뜹니다",
+            "없는 주소에 안내 화면을 보여 줍니다"
+          ]
+        },
+        "문서": {
+          "title": "문서",
+          "items": [
+            "개발계획서 개정본과 완료 보고서를 추가했습니다"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.2.0",
       "project_type": "spring",
