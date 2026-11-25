@@ -17,6 +17,10 @@ public enum ErrorCode {
     LLM_NOT_CONFIGURED(HttpStatus.SERVICE_UNAVAILABLE, "LLM_API_KEY is not configured on the server."),
     LLM_FAILED(HttpStatus.BAD_GATEWAY, "The language model call failed. Try again or paste the caption."),
     EXTERNAL_KEY_REQUIRED(HttpStatus.BAD_REQUEST, "This feature needs an external API key that is not configured."),
+    ADMIN_PASSWORD_NOT_CONFIGURED(
+            HttpStatus.SERVICE_UNAVAILABLE, "The dashboard password is required but not configured on the server."),
+    EXTERNAL_QUOTA_LIMIT(
+            HttpStatus.TOO_MANY_REQUESTS, "The external API daily quota is used up. Showing data collected so far."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error.");
 
     private final HttpStatus httpStatus;

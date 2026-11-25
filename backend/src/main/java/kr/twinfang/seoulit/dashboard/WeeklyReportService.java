@@ -1,20 +1,26 @@
 package kr.twinfang.seoulit.dashboard;
 
-import java.util.Comparator;
-import kr.twinfang.seoulit.calllog.CallLogRecorder;
-import kr.twinfang.seoulit.calllog.CallLogRecorder.TokenUsage;
-import kr.twinfang.seoulit.dashboard.WeeklyInsightAggregator.WeeklyInsightSummary;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import kr.twinfang.seoulit.analysis.Analysis;
 import kr.twinfang.seoulit.analysis.AnalysisRepository;
+import kr.twinfang.seoulit.analysis.MatchStatus;
+import kr.twinfang.seoulit.analysis.PlaceMention;
 import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
+import kr.twinfang.seoulit.calllog.CallLogRecorder.TokenUsage;
+import kr.twinfang.seoulit.calllog.CallLogRecorder;
 import kr.twinfang.seoulit.common.SeoulTime;
+import kr.twinfang.seoulit.dashboard.CollectionFunnelCalculator.FunnelMention;
+import kr.twinfang.seoulit.dashboard.WeeklyInsightAggregator.WeeklyInsightSummary;
 import kr.twinfang.seoulit.dashboard.WeeklyPlaceAggregator.WeeklyPlaceAggregation;
+import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.CollectionFunnel;
 import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.LanguageGap;
 import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.MissingPlace;
 import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.TopPlace;
@@ -52,8 +58,9 @@ public class WeeklyReportService {
         LocalDate weekStart = resolveWeekStart(requestedWeekStart);
         Instant rangeStart = SeoulTime.toStartOfDayInstant(weekStart);
         Instant rangeEnd = SeoulTime.toStartOfDayInstant(weekStart.plusDays(DAYS_PER_WEEK));
-        WeeklyPlaceAggregation placeAggregation = weeklyPlaceAggregator.aggregatePlaces(
-                placeMentionRepository.findCompletedMentionsInRange(rangeStart, rangeEnd));
+        List<PlaceMention> completedMentions =
+                placeMentionRepository.findCompletedMentionsInRange(rangeStart, rangeEnd);
+        WeeklyPlaceAggregation placeAggregation = weeklyPlaceAggregator.aggregatePlaces(completedMentions);
         List<TopPlace> rankedPlaces = placeAggregation.rankedPlaces();
         List<Analysis> completedAnalyses = analysisRepository.findCompletedInRange(rangeStart, rangeEnd);
         WeeklyInsightSummary insightSummary =
@@ -75,7 +82,25 @@ public class WeeklyReportService {
                         completedAnalyses.size(),
                         completedAnalyses.stream().mapToLong(Analysis::getElapsedMilliseconds).sum(),
                         tokenUsage.inputTokens(),
-                        tokenUsage.outputTokens()));
+                        tokenUsage.outputTokens()),
+                calculateCollectionFunnel(completedAnalyses, completedMentions));
+    }
+
+    // 수집(COLLECTED) 영상만 대상
+    private CollectionFunnel calculateCollectionFunnel(
+            List<Analysis> completedAnalyses, List<PlaceMention> completedMentions) {
+        Set<String> collectedVideoKeys = completedAnalyses.stream()
+                .map(Analysis::getVideo)
+                .filter(video -> video.getSource() == VideoSource.COLLECTED)
+                .map(Video::getExternalVideoId)
+                .collect(Collectors.toSet());
+        List<FunnelMention> funnelMentions = completedMentions.stream()
+                .map(placeMention -> new FunnelMention(
+                        placeMention.getAnalysis().getVideo().getExternalVideoId(),
+                        placeMention.getPlaceKey(),
+                        placeMention.getMatchStatus() == MatchStatus.MATCHED))
+                .toList();
+        return CollectionFunnelCalculator.calculate(collectedVideoKeys, funnelMentions);
     }
 
     // 영상별 가장 최근 분석의 요약 정보 (분석 ID 오름차순으로 넣어 뒤의 값이 남게 함)

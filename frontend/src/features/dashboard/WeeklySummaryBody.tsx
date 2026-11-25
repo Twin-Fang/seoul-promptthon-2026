@@ -3,13 +3,14 @@ import { toKoreanLanguageName } from "@/core/languageLabels";
 import { formatCount, formatSeoulDateTime } from "@/core/seoulitFormatters";
 import { BarList } from "@/design/components/BarList";
 import { MetricCard } from "@/design/components/MetricCard";
+import { CollectionFunnelRow } from "./CollectionFunnelRow";
 import { toSyncStatusName } from "./dashboardLabels";
 
 interface WeeklySummaryBodyProps {
   report: WeeklyReport;
 }
 
-/** 주간 요약 본문: 재단 데이터 기준 시각, 영상 수 지표 4개, 언어별 영상 수 막대 */
+/** 주간 요약 본문: 재단 데이터 기준 시각, 영상 수 지표 4개, 언어별 영상 수 막대, 수집 영상 깔때기 */
 export function WeeklySummaryBody({ report }: WeeklySummaryBodyProps) {
   const { videoCounts, foundationDataStatus } = report;
   const languageBarItems = Object.entries(videoCounts.byLanguage).map(
@@ -64,6 +65,10 @@ export function WeeklySummaryBody({ report }: WeeklySummaryBodyProps) {
           )}
         </div>
       </div>
+
+      {report.collectionFunnel && (
+        <CollectionFunnelRow collectionFunnel={report.collectionFunnel} />
+      )}
     </div>
   );
 }

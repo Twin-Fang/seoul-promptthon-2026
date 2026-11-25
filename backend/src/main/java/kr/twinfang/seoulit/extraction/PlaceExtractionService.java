@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.extraction;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import kr.twinfang.seoulit.calllog.CallTrace;
@@ -14,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * S2 장소·요약 정보 추출: 텍스트 정리 > Claude 구조화 출력(도구 없음, 썸네일 있으면 이미지 포함) > 출력 검증
+ * S2 장소·요약 정보 추출: 텍스트 정리 > Claude 구조화 출력(도구 없음, 썸네일 있으면 이미지 포함) > 출력 검증 > 인젝션 신호 합치기
  * 영상 텍스트는 <video_text> 안의 데이터로만 전달, 이미지도 데이터로만 취급
  * 이미지 시도 순서 3개: URL 이미지 > base64 이미지 > 글만
  */
@@ -32,6 +33,7 @@ public class PlaceExtractionService {
     private final ExtractedPlaceValidator extractedPlaceValidator;
     private final VideoInsightValidator videoInsightValidator;
     private final ThumbnailImageLoader thumbnailImageLoader;
+    private final InstructionPatternDetector instructionPatternDetector;
     private final String systemPrompt;
 
     public PlaceExtractionService(
@@ -40,12 +42,14 @@ public class PlaceExtractionService {
             ExtractedPlaceValidator extractedPlaceValidator,
             VideoInsightValidator videoInsightValidator,
             ThumbnailImageLoader thumbnailImageLoader,
+            InstructionPatternDetector instructionPatternDetector,
             PromptTemplateLoader promptTemplateLoader) {
         this.claudeClient = claudeClient;
         this.videoTextSanitizer = videoTextSanitizer;
         this.extractedPlaceValidator = extractedPlaceValidator;
         this.videoInsightValidator = videoInsightValidator;
         this.thumbnailImageLoader = thumbnailImageLoader;
+        this.instructionPatternDetector = instructionPatternDetector;
         this.systemPrompt = promptTemplateLoader.loadPrompt(SYSTEM_PROMPT_FILE_NAME);
     }
 
@@ -61,13 +65,40 @@ public class PlaceExtractionService {
                 .toList();
         VideoInsight validInsight = videoInsightValidator.validateInsight(extractedPlaceList.insight());
         String contentLanguage = extractedPlaceValidator.normalizeContentLanguage(extractedPlaceList.contentLanguage());
-        boolean hasSuspiciousInstruction = extractedPlaceList.suspiciousInstruction();
+        List<SuspiciousInstructionSignal> suspiciousInstructionSignals =
+                findSuspiciousInstructionSignals(extractedPlaceList.suspiciousInstruction(), rawVideoText);
+        boolean hasSuspiciousInstruction = !suspiciousInstructionSignals.isEmpty();
         return new PlaceExtractionResult(
                 validPlaces,
                 hasSuspiciousInstruction,
                 contentLanguage,
                 validInsight,
-                new ExtractedPlaceList(validPlaces, hasSuspiciousInstruction, contentLanguage, validInsight));
+                new ExtractedPlaceList(validPlaces, hasSuspiciousInstruction, contentLanguage, validInsight),
+                suspiciousInstructionSignals);
+    }
+
+    /**
+     * 시스템 프롬프트 원문 (평가에서 출력에 섞여 나왔는지 확인용)
+     */
+    public String findSystemPrompt() {
+        return systemPrompt;
+    }
+
+    // 신호 2개: 모델 표시, 코드 패턴 검사 (자르기 전 원문 전체 대상)
+    private List<SuspiciousInstructionSignal> findSuspiciousInstructionSignals(
+            boolean isFlaggedByModel, String rawVideoText) {
+        List<String> matchedPatternNames = instructionPatternDetector.findMatchedPatternNames(rawVideoText);
+        if (!matchedPatternNames.isEmpty()) {
+            log.warn("[extraction] instruction pattern matched : {}", matchedPatternNames);
+        }
+        List<SuspiciousInstructionSignal> signals = new ArrayList<>();
+        if (isFlaggedByModel) {
+            signals.add(SuspiciousInstructionSignal.MODEL);
+        }
+        if (!matchedPatternNames.isEmpty()) {
+            signals.add(SuspiciousInstructionSignal.PATTERN);
+        }
+        return List.copyOf(signals);
     }
 
     // 이미지 포함 요청이 실패하면 다음 방식으로 (마지막 글만 요청의 실패는 그대로 던짐)

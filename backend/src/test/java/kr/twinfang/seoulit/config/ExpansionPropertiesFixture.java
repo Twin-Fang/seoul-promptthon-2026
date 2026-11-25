@@ -18,7 +18,7 @@ public final class ExpansionPropertiesFixture {
                 new SeoulitExpansionProperties.Embedding("http://embedding.invalid", "key", "", 1, 64, 2),
                 new SeoulitExpansionProperties.Pricing(4.0, 20.0, 3),
                 new SeoulitExpansionProperties.Citydata(isDemoFillEnabled),
-                new SeoulitExpansionProperties.Collection(5),
+                new SeoulitExpansionProperties.Collection(5, null),
                 new SeoulitExpansionProperties.Fallback("", 25, 120, false, List.of()));
     }
 

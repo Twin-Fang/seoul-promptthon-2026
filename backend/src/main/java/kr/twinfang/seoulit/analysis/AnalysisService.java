@@ -1,6 +1,7 @@
 package kr.twinfang.seoulit.analysis;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import kr.twinfang.seoulit.analysis.SavedAnalysisResultService.SavedResult;
@@ -17,6 +18,7 @@ import kr.twinfang.seoulit.config.SeoulitExpansionProperties;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
 import kr.twinfang.seoulit.extraction.PlaceExtractionResult;
 import kr.twinfang.seoulit.extraction.PlaceExtractionService;
+import kr.twinfang.seoulit.extraction.SuspiciousInstructionSignal;
 import kr.twinfang.seoulit.video.CollectedVideo;
 import kr.twinfang.seoulit.video.VideoTextCollector;
 import lombok.RequiredArgsConstructor;
@@ -189,7 +191,21 @@ public class AnalysisService {
                         .limit(MAXIMUM_DETAIL_NAME_COUNT)
                         .map(ExtractedPlace::nameOriginal)
                         .reduce((leftName, rightName) -> leftName + ", " + rightName)
-                        .orElse("no place found"));
+                        .orElse("no place found")
+                        + describeSuspiciousInstruction(extractionResult.suspiciousInstructionSignals()));
+    }
+
+    // 인젝션 의심 표기: 걸린 신호를 여행자가 읽는 말로 (없으면 빈 문자열)
+    static String describeSuspiciousInstruction(List<SuspiciousInstructionSignal> signals) {
+        if (signals.isEmpty()) {
+            return "";
+        }
+        boolean isFlaggedByModel = signals.contains(SuspiciousInstructionSignal.MODEL);
+        boolean isFlaggedByPattern = signals.contains(SuspiciousInstructionSignal.PATTERN);
+        String flaggedBy = isFlaggedByModel && isFlaggedByPattern
+                ? "the AI reader and the keyword check"
+                : isFlaggedByModel ? "the AI reader" : "the keyword check";
+        return "; instruction-like text ignored (flagged by " + flaggedBy + ")";
     }
 
     private String resolveUiLanguage(String requestedUiLanguage) {

@@ -70,6 +70,10 @@ export const travelerMessagesKorean: TravelerMessages = {
   suspiciousInstructionBody:
     "이 영상의 글에서 명령처럼 보이는 문구를 발견해 무시했습니다. 영상 글을 읽는 모델에는 도구 권한이 없습니다.",
 
+  suspiciousInstructionSignalModel: "(AI가 알아챔)",
+  suspiciousInstructionSignalPattern: "(문형 검사에 걸림)",
+  suspiciousInstructionSignalBoth: "(AI와 문형 검사 모두 알아챔)",
+
   insightThemesLabel: "주제",
   insightHashtagsLabel: "해시태그",
   insightFoodsLabel: "언급된 음식",

@@ -1,7 +1,9 @@
 package kr.twinfang.seoulit.video;
 
+import java.time.Instant;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -21,4 +23,15 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
               and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
             """)
     long countCompletedAnalyses(@Param("externalVideoId") String externalVideoId);
+
+    /**
+     * 분석이 하나도 남지 않은 오래된 영상 삭제 > 삭제 건수
+     */
+    @Modifying
+    @Query("""
+            delete from Video video
+            where video.createdAt < :cutoff
+              and not exists (select 1 from Analysis analysis where analysis.video = video)
+            """)
+    int deleteOrphanVideosCreatedBefore(@Param("cutoff") Instant cutoff);
 }

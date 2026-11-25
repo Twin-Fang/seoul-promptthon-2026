@@ -1,6 +1,9 @@
 package kr.twinfang.seoulit.config;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -53,7 +56,50 @@ public record SeoulitExpansionProperties(
     public record Citydata(boolean isDemoFillEnabled) {
     }
 
-    public record Collection(int youtubeVideoCountPerLanguage) {
+    /**
+     * 수집 한도 (youtubeVideoCountPerLanguage: 언어별 영상 수 한도)
+     */
+    public record Collection(int youtubeVideoCountPerLanguage, Youtube youtube) {
+
+        public Collection {
+            youtube = youtube == null ? new Youtube(null, 0, 0) : youtube;
+        }
+    }
+
+    /**
+     * YouTube 수집 검색 설정: 언어별 여행 의도 검색어, 전체 영상 수 한도, 1회 수집의 검색 호출 수 한도
+     * 검색 1회 = 할당량 100 단위 (일일 기본 10,000). 값이 없거나 0 이하면 기본값
+     */
+    public record Youtube(Map<String, List<String>> queriesByLanguage, int totalVideoCount, int maximumSearchCallCount) {
+
+        private static final int DEFAULT_TOTAL_VIDEO_COUNT = 30;
+        private static final int DEFAULT_MAXIMUM_SEARCH_CALL_COUNT = 9;
+
+        public Youtube {
+            queriesByLanguage = queriesByLanguage == null || queriesByLanguage.isEmpty()
+                    ? buildDefaultQueriesByLanguage()
+                    : copyInOrder(queriesByLanguage);
+            totalVideoCount = totalVideoCount > 0 ? totalVideoCount : DEFAULT_TOTAL_VIDEO_COUNT;
+            maximumSearchCallCount =
+                    maximumSearchCallCount > 0 ? maximumSearchCallCount : DEFAULT_MAXIMUM_SEARCH_CALL_COUNT;
+        }
+
+        private static Map<String, List<String>> buildDefaultQueriesByLanguage() {
+            Map<String, List<String>> defaultQueriesByLanguage = new LinkedHashMap<>();
+            defaultQueriesByLanguage.put("en", List.of(
+                    "Seoul travel", "Seoul cafe", "Seoul food", "things to do in Seoul", "Seoul hidden gems"));
+            defaultQueriesByLanguage.put("ja", List.of("ソウル 旅行", "ソウル カフェ", "ソウル グルメ"));
+            defaultQueriesByLanguage.put("zh", List.of("首尔 旅行", "首尔 咖啡", "首尔 美食"));
+            return Collections.unmodifiableMap(defaultQueriesByLanguage);
+        }
+
+        // 설정에 적은 언어 순서 유지
+        private static Map<String, List<String>> copyInOrder(Map<String, List<String>> queriesByLanguage) {
+            Map<String, List<String>> orderedQueriesByLanguage = new LinkedHashMap<>();
+            queriesByLanguage.forEach((language, queries) ->
+                    orderedQueriesByLanguage.put(language, queries == null ? List.of() : List.copyOf(queries)));
+            return Collections.unmodifiableMap(orderedQueriesByLanguage);
+        }
     }
 
     /**

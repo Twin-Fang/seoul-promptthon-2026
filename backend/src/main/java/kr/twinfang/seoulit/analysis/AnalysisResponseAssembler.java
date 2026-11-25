@@ -58,7 +58,8 @@ public class AnalysisResponseAssembler {
                 toRawModelOutputs(extractionResult, matchingOutcome.judgementOutput()),
                 analysis.getShareId(),
                 SeoulTime.toOffsetDateTime(analysis.getCreatedAt()),
-                false);
+                false,
+                extractionResult.suspiciousInstructionSignals().stream().map(Enum::name).toList());
     }
 
     private RawModelOutputs toRawModelOutputs(

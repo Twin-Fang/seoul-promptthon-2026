@@ -29,6 +29,9 @@ public class McpRequestDispatcher {
     public static final int ERROR_INVALID_REQUEST = -32600;
     public static final int ERROR_METHOD_NOT_FOUND = -32601;
     public static final int ERROR_INVALID_PARAMS = -32602;
+    // 서버 정의 오류 코드 (JSON-RPC 예약 범위 -32000 ~ -32099): 토큰 없음·틀림
+    public static final int ERROR_UNAUTHORIZED = -32001;
+    private static final String MESSAGE_UNAUTHORIZED = "Unauthorized. Send Authorization: Bearer <token>.";
     private static final String METHOD_INITIALIZE = "initialize";
     private static final String METHOD_PING = "ping";
     private static final String METHOD_TOOLS_LIST = "tools/list";
@@ -65,6 +68,14 @@ public class McpRequestDispatcher {
             case METHOD_TOOLS_CALL -> callTool(requestId, params);
             default -> buildError(requestId, ERROR_METHOD_NOT_FOUND, "Method not found: " + method);
         });
+    }
+
+    /**
+     * 토큰 없음·틀림 응답 본문 (요청 id를 읽을 수 있으면 그대로 돌려줌)
+     */
+    public Map<String, Object> buildUnauthorizedError(JsonNode rpcRequest) {
+        JsonNode requestId = rpcRequest != null && rpcRequest.isObject() ? rpcRequest.get("id") : null;
+        return buildError(requestId, ERROR_UNAUTHORIZED, MESSAGE_UNAUTHORIZED);
     }
 
     public List<McpToolDefinition> findToolDefinitions() {

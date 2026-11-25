@@ -4,6 +4,7 @@
  * 대시보드 쪽은 seoulitDashboardApiTypes.ts (여기서 다시 내보냄)
  */
 export * from "./seoulitDashboardApiTypes";
+export * from "./seoulitEvaluationApiTypes";
 
 // 오류 코드 8개 (DEV-SPEC 6절 표)
 export type ApiErrorCode =
@@ -188,6 +189,8 @@ export interface AnalysisResponse {
   status: AnalysisStatus;
   video: AnalyzedVideo;
   hasSuspiciousInstruction: boolean;
+  // 의심을 낸 신호 (MODEL, PATTERN), 예전 저장 결과는 없음
+  suspiciousInstructionSignals?: string[];
   elapsedMilliseconds: number;
   places: AnalyzedPlace[];
   pipelineSteps: PipelineStep[];

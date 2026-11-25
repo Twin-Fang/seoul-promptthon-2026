@@ -97,6 +97,7 @@ export interface WeeklyReport {
   topThemes?: ThemeCount[];
   topFoods?: FoodCount[];
   processingSummary?: ProcessingSummary | null;
+  collectionFunnel?: CollectionFunnel | null;
 }
 
 export interface ThemeCount {
@@ -139,6 +140,23 @@ export interface CollectionResult {
   skippedVideoCount: number;
   failedVideoCount: number;
   elapsedMilliseconds: number;
+  // YouTube 수집만: 검색어 > 그 검색어로 찾은 대상 영상 수
+  foundVideoCountsByQuery?: Record<string, number>;
+  searchCallCount?: number;
+  // 할당량 소진으로 검색을 중간에 멈췄으면 true
+  isQuotaExceeded?: boolean;
+  // 이번 실행에서 새로 분석한 영상만의 측정값
+  collectionFunnel?: CollectionFunnel | null;
+  analyzedVideoCountsByLanguage?: Record<string, number>;
+}
+
+// 수집 영상 깔때기 (측정값, 표본 = collectedVideoCount)
+export interface CollectionFunnel {
+  collectedVideoCount: number;
+  videosWithPlaceCount: number;
+  // 서로 다른 장소 수
+  extractedPlaceCount: number;
+  matchedPlaceCount: number;
 }
 
 export interface MismatchRequest {
@@ -193,6 +211,17 @@ export interface EngineStatus {
   callsByTarget: CallsByTarget[];
   recentCalls: RecentCall[];
   retrieval?: RetrievalStatistics | null;
+  llmFailureBreakdown?: LlmFailureGroup[];
+}
+
+// 실패한 Claude 호출 묶음 (model: 2차 모델 호출이면 그 이름, 1차 모델 호출이면 null)
+export interface LlmFailureGroup {
+  operation: string;
+  model: string | null;
+  errorKind: string;
+  failureCount: number;
+  firstOccurredAt: string;
+  lastOccurredAt: string;
 }
 
 // ───── 11.2 검색 색인 (RAG) ─────
@@ -223,4 +252,6 @@ export interface McpToolInfo {
 export interface McpInfo {
   endpointPath: string;
   tools: McpToolInfo[];
+  // 호출에 Bearer 토큰이 필요한지
+  isTokenRequired?: boolean;
 }

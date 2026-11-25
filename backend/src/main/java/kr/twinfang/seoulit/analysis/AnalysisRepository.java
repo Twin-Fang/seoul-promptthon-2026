@@ -1,9 +1,9 @@
 package kr.twinfang.seoulit.analysis;
 
-import kr.twinfang.seoulit.rag.RetrievalMode;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import kr.twinfang.seoulit.rag.RetrievalMode;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -42,4 +42,10 @@ public interface AnalysisRepository extends JpaRepository<Analysis, Long> {
             where analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
             """)
     Double findAverageElapsedMilliseconds();
+
+    /**
+     * 보존 기한이 지난 분석 ID (상태 무관)
+     */
+    @Query("select analysis.id from Analysis analysis where analysis.createdAt < :cutoff")
+    List<Long> findIdsCreatedBefore(@Param("cutoff") Instant cutoff);
 }

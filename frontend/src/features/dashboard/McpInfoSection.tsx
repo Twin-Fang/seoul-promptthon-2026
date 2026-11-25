@@ -6,6 +6,7 @@ import { useHasMounted } from "@/core/useHasMounted";
 import { useRemoteResource } from "@/core/useRemoteResource";
 import { Collapsible } from "@/design/components/Collapsible";
 import { CopyButton } from "@/design/components/CopyButton";
+import { InlineStatus } from "@/design/components/InlineStatus";
 import { JsonViewer } from "@/design/components/JsonViewer";
 import { DashboardSection } from "./DashboardSection";
 
@@ -19,7 +20,7 @@ function toToolCallExample(mcpInfo: McpInfo): unknown {
   };
 }
 
-/** MCP 구역: 엔드포인트 주소, 도구 목록(설명·입력 형태), 복사용 호출 예시 */
+/** MCP 구역: 엔드포인트 주소, 토큰 필요 여부, 도구 목록(설명·입력 형태), 복사용 호출 예시 */
 export function McpInfoSection() {
   const mcpInfoResource = useRemoteResource(fetchMcpInfo);
   return (
@@ -55,6 +56,12 @@ function McpInfoBody({ mcpInfo }: { mcpInfo: McpInfo }) {
           copiedLabel="복사됨"
         />
       </div>
+
+      <InlineStatus tone={mcpInfo.isTokenRequired ? "success" : "info"} isMuted>
+        {mcpInfo.isTokenRequired
+          ? "접근 토큰 필요 · 요청마다 Authorization: Bearer 헤더에 발급받은 토큰을 넣어야 합니다"
+          : "접근 토큰 없이 열려 있음 · 외부에 공개하기 전에 토큰을 설정하세요"}
+      </InlineStatus>
 
       <div>
         <p className="text-sm font-semibold text-link">

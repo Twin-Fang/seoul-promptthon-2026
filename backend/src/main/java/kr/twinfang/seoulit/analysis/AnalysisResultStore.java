@@ -41,6 +41,7 @@ public class AnalysisResultStore {
         List<PlaceOutcome> placeOutcomes = matchingOutcome.placeOutcomes();
         Video video = videoStore.saveCollectedVideo(
                 collectedVideo, analysisCommand.source(), extractionResult.contentLanguage());
+        video.recordCollectionQuery(analysisCommand.collectionQuery());
         AnalysisStatus status = placeOutcomes.isEmpty() ? AnalysisStatus.NO_PLACE : AnalysisStatus.SUCCEEDED;
         Analysis analysis = analysisRepository.save(Analysis.create(
                 video,
@@ -73,6 +74,7 @@ public class AnalysisResultStore {
             return;
         }
         Video video = videoStore.saveCollectedVideo(collectedVideo, analysisCommand.source(), null);
+        video.recordCollectionQuery(analysisCommand.collectionQuery());
         Analysis analysis = analysisRepository.save(Analysis.create(
                 video,
                 analysisCommand.uiLanguage(),

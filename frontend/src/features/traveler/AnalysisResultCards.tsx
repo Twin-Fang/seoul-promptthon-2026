@@ -9,6 +9,7 @@ import { SectionHeading } from "@/design/components/SectionHeading";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { PlaceCard } from "./PlaceCard";
 import { RouteSection } from "./RouteSection";
+import { toSuspiciousSignalText } from "./toSuspiciousSignalText";
 import { toVideoTitle, VideoHeader } from "./VideoHeader";
 
 // 코스에 필요한 최소 장소 수 (서버도 2곳 미만이면 INVALID_INPUT)
@@ -66,6 +67,10 @@ export function AnalysisResultCards({
                 {messages.suspiciousInstructionBadge}
               </Badge>
               {messages.suspiciousInstructionBody}
+              {toSuspiciousSignalText(
+                analysis.suspiciousInstructionSignals,
+                messages,
+              )}
             </p>
           )}
           {shouldShowMetadataHint && (

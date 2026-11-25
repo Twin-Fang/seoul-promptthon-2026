@@ -83,7 +83,7 @@ export function CollectionPanel({
 
       {runningSource !== null && (
         <InlineStatus tone="info">
-          {collectionNameBySource[runningSource]} 진행 중 · 1~2분 걸릴 수
+          {collectionNameBySource[runningSource]} 진행 중 · 몇 분 걸릴 수
           있으니 이 화면을 닫지 말아 주세요 · <ElapsedSecondsText />
         </InlineStatus>
       )}
@@ -100,6 +100,24 @@ export function CollectionPanel({
           {formatDuration(lastResult.result.elapsedMilliseconds)}
         </InlineStatus>
       )}
+
+      {lastResult !== null && lastResult.result.isQuotaExceeded === true && (
+        <InlineStatus tone="warning">
+          YouTube 하루 사용 한도에 닿아 검색을 중간에 멈췄습니다. 그때까지 찾은
+          영상만 처리했습니다.
+        </InlineStatus>
+      )}
+
+      {lastResult !== null &&
+        lastResult.result.foundVideoCountsByQuery !== undefined &&
+        Object.keys(lastResult.result.foundVideoCountsByQuery).length > 0 && (
+          <p className="text-sm text-text-muted">
+            검색어별 찾은 영상 ·{" "}
+            {Object.entries(lastResult.result.foundVideoCountsByQuery)
+              .map(([searchQuery, videoCount]) => `${searchQuery} ${videoCount}건`)
+              .join(" · ")}
+          </p>
+        )}
 
       {lastError !== null && (
         <InlineStatus tone="danger">

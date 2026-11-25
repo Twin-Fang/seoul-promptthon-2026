@@ -102,7 +102,8 @@ class DashboardExpansionTest {
                 List.of(createTopPlace(1, "감꽃당", 27.4), createTopPlace(2, "경복궁", 20.1)),
                 List.of(new MissingPlace("name:seongsu", "성수 카페거리", 11.2, 1)),
                 List.of(new LanguageGap("official:031927", "감꽃당", 27.4, List.of("ms"))),
-                List.of(), List.of(), List.of(), processingSummaryCalculator.calculate(14, 100_000, 50_000, 7_000));
+                List.of(), List.of(), List.of(), processingSummaryCalculator.calculate(14, 100_000, 50_000, 7_000),
+                new WeeklyReportResponse.CollectionFunnel(0, 0, 0, 0));
     }
 
     private TopPlace createTopPlace(int rank, String displayName, double interestScore) {

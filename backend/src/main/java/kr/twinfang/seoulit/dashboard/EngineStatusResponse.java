@@ -18,7 +18,22 @@ public record EngineStatusResponse(
         List<TargetCallSummary> callsByTarget,
         List<RecentCall> recentCalls,
         RetrievalStatistics retrieval,
-        FallbackCounts fallbackCounts) {
+        FallbackCounts fallbackCounts,
+        List<LlmFailureGroup> llmFailureBreakdown) {
+
+    /**
+     * 실패한 LLM 호출 묶음 1행 (호출 기록 그대로 집계, 지우거나 고치지 않음)
+     * model: 2차 모델 호출이면 그 모델명, 1차 모델 호출이면 null (1차 모델명은 호출 기록에 없음)
+     * errorKind: 호출 기록의 실패 사유 (예: request rejected 404 = 없는 모델명·잘못된 요청)
+     */
+    public record LlmFailureGroup(
+            String operation,
+            String model,
+            String errorKind,
+            long failureCount,
+            OffsetDateTime firstOccurredAt,
+            OffsetDateTime lastOccurredAt) {
+    }
 
     /**
      * 키·연동 설정 여부 (isVectorDatabaseConfigured: PostgreSQL 벡터 테이블까지 준비됨)

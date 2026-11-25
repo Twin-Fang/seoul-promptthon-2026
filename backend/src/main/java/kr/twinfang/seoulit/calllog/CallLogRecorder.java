@@ -58,10 +58,25 @@ public class CallLogRecorder {
         return new TokenUsage(toLong(tokenSums[0]), toLong(tokenSums[1]));
     }
 
+    /**
+     * 실패한 LLM 호출을 작업·사유별로 묶은 통계 (건수 많은 순)
+     */
+    @Transactional(readOnly = true)
+    public List<LlmFailureStatistics> summarizeLlmFailures() {
+        return callLogRepository.summarizeLlmFailures().stream()
+                .map(row -> new LlmFailureStatistics(
+                        (String) row[0], (String) row[1], (Long) row[2], (Instant) row[3], (Instant) row[4]))
+                .toList();
+    }
+
     private long toLong(Object numberValue) {
         return numberValue == null ? 0 : ((Number) numberValue).longValue();
     }
 
     public record TokenUsage(long inputTokens, long outputTokens) {
+    }
+
+    public record LlmFailureStatistics(
+            String operation, String errorMessage, long failureCount, Instant firstOccurredAt, Instant lastOccurredAt) {
     }
 }

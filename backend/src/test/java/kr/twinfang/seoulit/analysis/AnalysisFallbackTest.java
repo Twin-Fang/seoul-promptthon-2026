@@ -145,6 +145,6 @@ class AnalysisFallbackTest {
                         null)),
                 List.of(new PipelineStepSummary("S1", "Collect video text", 1, 0, 1, null, null, true, "detail")),
                 VideoInsight.createEmpty(), "HYBRID", new RawModelOutputs(null, null), "abcDEF123456_-xy",
-                OffsetDateTime.parse("2026-11-25T17:00:00+09:00"), false);
+                OffsetDateTime.parse("2026-11-25T17:00:00+09:00"), false, List.of("MODEL"));
     }
 }

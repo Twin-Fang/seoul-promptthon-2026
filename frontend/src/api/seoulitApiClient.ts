@@ -15,6 +15,9 @@ import type {
   DashboardAuthStatus,
   DashboardLoginResponse,
   EngineStatus,
+  EvaluationKind,
+  EvaluationStartResponse,
+  EvaluationStatus,
   McpInfo,
   PlaceIndexRebuildResponse,
   PlaceIndexStatus,
@@ -260,4 +263,20 @@ export function rebuildPlaceIndex(): Promise<PlaceIndexRebuildResponse> {
 
 export function fetchMcpInfo(): Promise<McpInfo> {
   return requestJson({ method: "GET", path: "/api/dashboard/mcp-info" });
+}
+
+// ───── 평가 ─────
+
+export function fetchEvaluationStatus(): Promise<EvaluationStatus> {
+  return requestJson({ method: "GET", path: "/api/dashboard/evaluation" });
+}
+
+/** 평가 시작 (kind: ACCURACY 정확도, INJECTION 인젝션 회귀), 결과는 조회로 확인 */
+export function startEvaluation(
+  kind: EvaluationKind,
+): Promise<EvaluationStartResponse> {
+  return requestJson({
+    method: "POST",
+    path: `/api/dashboard/evaluation/${kind === "ACCURACY" ? "accuracy" : "injection"}/run`,
+  });
 }

@@ -16,6 +16,7 @@ import kr.twinfang.seoulit.common.Stopwatch;
 import kr.twinfang.seoulit.config.RestClientFactory;
 import kr.twinfang.seoulit.config.SeoulitProperties;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -36,8 +37,11 @@ public class YouTubeClient {
     private static final String OPERATION_VIDEOS_LIST = "videos.list";
     private static final String OPERATION_SEARCH_LIST = "search.list";
     private static final String OPERATION_OEMBED = "oembed";
-    // 수집 검색어 (DEV-SPEC 6.3)
-    private static final String COLLECTION_SEARCH_KEYWORD = "Seoul #shorts";
+    // 검색어 뒤에 붙여 쇼츠 위주로 받기 (검색어 자체는 설정: seoulit.collection.youtube.queries-by-language)
+    private static final String SHORTS_KEYWORD_SUFFIX = " #shorts";
+    // 일일 할당량 소진 응답(403)의 reason 값
+    private static final String QUOTA_EXCEEDED_REASON = "quotaExceeded";
+    private static final String FAILURE_QUOTA_EXCEEDED = "http 403 quotaExceeded";
     // videoDuration=short: 4분 미만 영상
     private static final String SHORT_VIDEO_DURATION = "short";
     private static final int LANGUAGE_CODE_LENGTH = 2;
@@ -92,10 +96,11 @@ public class YouTubeClient {
     }
 
     /**
-     * 언어별 최근 서울 쇼츠 검색 > 영상 ID 목록 (조회수 순)
+     * 검색어 1개로 최근 쇼츠 검색 > 영상 ID 목록 (조회수 순). 할당량 100 단위 사용
      */
-    public List<String> searchRecentShortVideoIds(
-            String relevanceLanguage, Instant publishedAfter, int maximumResultCount, CallTrace callTrace) {
+    public YouTubeSearchResult searchRecentShortVideoIds(
+            String searchQuery, String relevanceLanguage, Instant publishedAfter, int maximumResultCount,
+            CallTrace callTrace) {
         String requestUrl = UriComponentsBuilder.fromUriString(SEARCH_ENDPOINT)
                 .queryParam("part", "id")
                 .queryParam("type", "video")
@@ -107,8 +112,9 @@ public class YouTubeClient {
                 .queryParam("maxResults", maximumResultCount)
                 .queryParam("key", seoulitProperties.youtube().apiKey())
                 .encode()
-                .buildAndExpand(COLLECTION_SEARCH_KEYWORD)
+                .buildAndExpand(searchQuery + SHORTS_KEYWORD_SUFFIX)
                 .toUriString();
+        int callCountBefore = callTrace.findAll().size();
         JsonNode responseBody = executeGet(OPERATION_SEARCH_LIST, requestUrl, callTrace);
         List<String> videoIds = new ArrayList<>();
         if (responseBody != null) {
@@ -119,7 +125,10 @@ public class YouTubeClient {
                 }
             });
         }
-        return videoIds;
+        boolean isQuotaExceeded = callTrace.findAll().stream()
+                .skip(callCountBefore)
+                .anyMatch(callRecord -> FAILURE_QUOTA_EXCEEDED.equals(callRecord.errorMessage()));
+        return new YouTubeSearchResult(videoIds, isQuotaExceeded);
     }
 
     // GET 1회: 성공·실패 모두 호출 기록 (주소에 키가 있어 예외 문구는 로그에 넣지 않음)
@@ -133,7 +142,10 @@ public class YouTubeClient {
             log.info("[youtube] succeeded : {} {}ms results={}", operation, stopwatch.measureElapsedMilliseconds(), resultCount);
             return responseBody;
         } catch (RestClientResponseException exception) {
-            return recordFailure(operation, callTrace, stopwatch, "http " + exception.getStatusCode().value());
+            boolean isQuotaExceeded = exception.getStatusCode().value() == HttpStatus.FORBIDDEN.value()
+                    && exception.getResponseBodyAsString().contains(QUOTA_EXCEEDED_REASON);
+            return recordFailure(operation, callTrace, stopwatch,
+                    isQuotaExceeded ? FAILURE_QUOTA_EXCEEDED : "http " + exception.getStatusCode().value());
         } catch (RestClientException exception) {
             return recordFailure(operation, callTrace, stopwatch, exception.getClass().getSimpleName());
         }

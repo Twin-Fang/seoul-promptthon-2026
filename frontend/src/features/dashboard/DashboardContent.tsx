@@ -17,6 +17,7 @@ import {
 } from "./dashboardNavigation";
 import { DashboardSection } from "./DashboardSection";
 import { EngineStatusBody } from "./EngineStatusBody";
+import { EvaluationSection } from "./EvaluationSection";
 import {
   EvidenceVideosDrawer,
   type EvidencePlace,
@@ -257,6 +258,10 @@ export function DashboardContent() {
             />
           )}
         </DashboardSection>
+
+        <EvaluationSection
+          isLlmConfigured={integrationKeys?.isLlmConfigured ?? null}
+        />
 
         <PlaceIndexSection retrieval={engineStatusResource.data?.retrieval} />
 

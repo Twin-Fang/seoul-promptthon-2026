@@ -24,6 +24,7 @@ import lombok.NoArgsConstructor;
 public class Video {
 
     private static final int TEXT_COLUMN_MAX_LENGTH = 500;
+    private static final int COLLECTION_QUERY_MAX_LENGTH = 120;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -68,6 +69,10 @@ public class Video {
     @Column(nullable = false)
     private Instant createdAt;
 
+    // 이 영상을 찾은 YouTube 수집 검색어 (수집 영상만, 여행자 화면에는 내보내지 않음)
+    @Column(length = COLLECTION_QUERY_MAX_LENGTH)
+    private String collectionQuery;
+
     public static Video create(CollectedVideo collectedVideo, VideoSource source) {
         Video video = new Video();
         video.platform = collectedVideo.platform();
@@ -99,6 +104,17 @@ public class Video {
     public void fillContentLanguageIfMissing(String detectedLanguage) {
         if (contentLanguage == null && detectedLanguage != null && !detectedLanguage.isBlank()) {
             contentLanguage = detectedLanguage;
+        }
+    }
+
+    /**
+     * 수집 검색어 기록 (처음 찾은 검색어 유지, 값이 없으면 그대로)
+     */
+    public void recordCollectionQuery(String foundByQuery) {
+        if (collectionQuery == null && foundByQuery != null && !foundByQuery.isBlank()) {
+            collectionQuery = foundByQuery.length() > COLLECTION_QUERY_MAX_LENGTH
+                    ? foundByQuery.substring(0, COLLECTION_QUERY_MAX_LENGTH)
+                    : foundByQuery;
         }
     }
 

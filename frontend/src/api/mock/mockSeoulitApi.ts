@@ -94,6 +94,20 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
       ],
     };
   }
+  if (pathWithoutQuery === "/api/dashboard/evaluation") {
+    return {
+      isRunning: false,
+      runningKind: null,
+      completedCaseCount: 0,
+      totalCaseCount: 0,
+      lastErrorMessage: null,
+      accuracy: null,
+      injection: null,
+    };
+  }
+  if (pathWithoutQuery.startsWith("/api/dashboard/evaluation/")) {
+    return { isStarted: false };
+  }
   if (pathWithoutQuery.endsWith("/mismatch")) {
     return {};
   }

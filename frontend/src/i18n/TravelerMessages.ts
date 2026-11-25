@@ -72,6 +72,10 @@ export interface TravelerMessages {
   // 인젝션 경고
   suspiciousInstructionBadge: string;
   suspiciousInstructionBody: string;
+  // 어느 쪽이 알아챘는지 (AI 판단, 문형 검사, 둘 다)
+  suspiciousInstructionSignalModel: string;
+  suspiciousInstructionSignalPattern: string;
+  suspiciousInstructionSignalBoth: string;
 
   // 영상 요약
   insightThemesLabel: string;

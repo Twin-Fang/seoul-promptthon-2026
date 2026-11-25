@@ -73,6 +73,10 @@ export const travelerMessagesEnglish: TravelerMessages = {
   suspiciousInstructionBody:
     "Instruction-like text was found in this video's text and ignored. The model that reads video text has no tool access.",
 
+  suspiciousInstructionSignalModel: "(noticed by the AI reader)",
+  suspiciousInstructionSignalPattern: "(caught by the keyword check)",
+  suspiciousInstructionSignalBoth: "(noticed by both the AI reader and the keyword check)",
+
   insightThemesLabel: "Themes",
   insightHashtagsLabel: "Hashtags",
   insightFoodsLabel: "Food mentioned",

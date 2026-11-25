@@ -7,6 +7,7 @@ import {
 import { Badge } from "@/design/components/Badge";
 import { MetricCard } from "@/design/components/MetricCard";
 import { EngineCallTables } from "./EngineCallTables";
+import { LlmFailureBreakdown } from "./LlmFailureBreakdown";
 
 interface EngineStatusBodyProps {
   engineStatus: EngineStatus;
@@ -81,6 +82,9 @@ export function EngineStatusBody({ engineStatus }: EngineStatusBodyProps) {
       <EngineCallTables
         callsByTarget={engineStatus.callsByTarget}
         recentCalls={engineStatus.recentCalls}
+      />
+      <LlmFailureBreakdown
+        llmFailureBreakdown={engineStatus.llmFailureBreakdown ?? []}
       />
     </div>
   );

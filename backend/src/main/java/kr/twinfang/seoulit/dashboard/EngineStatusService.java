@@ -1,25 +1,27 @@
 package kr.twinfang.seoulit.dashboard;
 
-import java.util.Map;
-import kr.twinfang.seoulit.calllog.FallbackKind;
-import kr.twinfang.seoulit.dashboard.EngineStatusResponse.FallbackCounts;
-import kr.twinfang.seoulit.dashboard.EngineStatusResponse.RetrievalStatistics;
-import kr.twinfang.seoulit.rag.EmbeddingClient;
-import kr.twinfang.seoulit.rag.RetrievalMode;
-import kr.twinfang.seoulit.rag.VectorDatabaseInitializer;
 import java.util.List;
+import java.util.Map;
 import kr.twinfang.seoulit.analysis.AnalysisRepository;
 import kr.twinfang.seoulit.analysis.AnalysisStatus;
 import kr.twinfang.seoulit.analysis.MatchStatus;
 import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
 import kr.twinfang.seoulit.calllog.CallLog;
+import kr.twinfang.seoulit.calllog.CallLogRecorder.LlmFailureStatistics;
 import kr.twinfang.seoulit.calllog.CallLogRecorder;
 import kr.twinfang.seoulit.calllog.CallTargetStatistics;
+import kr.twinfang.seoulit.calllog.FallbackKind;
 import kr.twinfang.seoulit.common.SeoulTime;
 import kr.twinfang.seoulit.config.SeoulitProperties;
+import kr.twinfang.seoulit.dashboard.EngineStatusResponse.FallbackCounts;
 import kr.twinfang.seoulit.dashboard.EngineStatusResponse.KeyStatus;
+import kr.twinfang.seoulit.dashboard.EngineStatusResponse.LlmFailureGroup;
 import kr.twinfang.seoulit.dashboard.EngineStatusResponse.RecentCall;
+import kr.twinfang.seoulit.dashboard.EngineStatusResponse.RetrievalStatistics;
 import kr.twinfang.seoulit.dashboard.EngineStatusResponse.TargetCallSummary;
+import kr.twinfang.seoulit.rag.EmbeddingClient;
+import kr.twinfang.seoulit.rag.RetrievalMode;
+import kr.twinfang.seoulit.rag.VectorDatabaseInitializer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,7 +64,22 @@ public class EngineStatusService {
                 callLogRecorder.summarizeByTarget().stream().map(this::toTargetCallSummary).toList(),
                 toRecentCalls(callLogRecorder.findRecentCalls()),
                 findRetrievalStatistics(),
-                findFallbackCounts());
+                findFallbackCounts(),
+                callLogRecorder.summarizeLlmFailures().stream().map(this::toLlmFailureGroup).toList());
+    }
+
+    // operation "extract_places (모델명)" > 작업 이름과 모델명 분리 (괄호가 없으면 1차 모델 호출)
+    private LlmFailureGroup toLlmFailureGroup(LlmFailureStatistics statistics) {
+        String operation = statistics.operation();
+        int modelStartIndex = operation.indexOf(" (");
+        boolean hasModelName = modelStartIndex > 0 && operation.endsWith(")");
+        return new LlmFailureGroup(
+                hasModelName ? operation.substring(0, modelStartIndex) : operation,
+                hasModelName ? operation.substring(modelStartIndex + 2, operation.length() - 1) : null,
+                statistics.errorMessage() == null ? "unknown" : statistics.errorMessage(),
+                statistics.failureCount(),
+                SeoulTime.toOffsetDateTime(statistics.firstOccurredAt()),
+                SeoulTime.toOffsetDateTime(statistics.lastOccurredAt()));
     }
 
     // 검색 방식 기록이 없는 예전 분석은 키워드 검색으로 계산

@@ -12,6 +12,7 @@ import kr.twinfang.seoulit.visitseoul.OfficialPlaceView;
 /**
  * 영상 분석 응답 (DEV-SPEC 6.1 + 11.3·11.9·11.10)
  * isCachedResult: 저장해 둔 결과를 돌려준 것이면 true, shareId: 공유 주소용 ID
+ * suspiciousInstructionSignals: 인젝션 의심을 낸 신호 (MODEL, PATTERN / 예전 저장 결과는 빈 목록)
  */
 public record AnalysisResponse(
         Long analysisId,
@@ -26,7 +27,13 @@ public record AnalysisResponse(
         RawModelOutputs rawModelOutputs,
         String shareId,
         OffsetDateTime createdAt,
-        boolean isCachedResult) {
+        boolean isCachedResult,
+        List<String> suspiciousInstructionSignals) {
+
+    public AnalysisResponse {
+        suspiciousInstructionSignals =
+                suspiciousInstructionSignals == null ? List.of() : List.copyOf(suspiciousInstructionSignals);
+    }
 
     /**
      * 같은 내용에 저장 결과 표시만 켠 응답
@@ -34,7 +41,8 @@ public record AnalysisResponse(
     public AnalysisResponse toCachedResult() {
         return new AnalysisResponse(
                 analysisId, status, video, hasSuspiciousInstruction, elapsedMilliseconds, places, pipelineSteps,
-                insight, retrievalMode, rawModelOutputs, shareId, createdAt, true);
+                insight, retrievalMode, rawModelOutputs, shareId, createdAt, true,
+                suspiciousInstructionSignals);
     }
 
     /**
