@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- 서울릿 앱 아이콘 원본: 잉크 바탕, 라벤더 위치 핀, 핀 안의 재생 삼각형 (쇼츠 > 장소) -->
-  <rect width="512" height="512" fill="#181e15"/>
-  <path d="M256 96c-75 0-136 59-136 132 0 96 136 188 136 188s136-92 136-188c0-73-61-132-136-132z" fill="#c190ff"/>
-  <path d="M226 172v112l92-56z" fill="#181e15"/>
+  <!-- 서울릿 앱 아이콘 원본: 종이 바탕, 주홍 장소 도장(이중 원) 안의 S, 살짝 기울임 -->
+  <!-- 색: src/design/tokens.css 의 canvas, accent 라이트 값과 같음 (도장은 마스크 안전 영역 안) -->
+  <rect width="512" height="512" fill="#fbf6ec"/>
+  <g transform="rotate(-10 256 256)" fill="none" stroke="#d23b2e" stroke-linecap="round">
+    <circle cx="256" cy="256" r="186" stroke-width="18"/>
+    <circle cx="256" cy="256" r="158" stroke-width="5"/>
+    <path d="M310 206c-9-32-40-50-72-47-34 4-57 27-53 56 9 61 131 35 137 99 3 35-27 59-67 59-37 0-67-18-77-50" stroke-width="34"/>
+  </g>
 </svg>

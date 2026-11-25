@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { joinClassNames } from "../joinClassNames";
 
-// title 28 (카드 안), heading 40 (왼쪽 정렬 구역), display 46 (대문자, 가운데)
+// title 28 (카드 안), heading 40 (왼쪽 정렬 구역), display 46 (가운데)
 type SectionHeadingSize = "title" | "heading" | "display";
 
 interface SectionHeadingProps {
-  // 라벤더로 강조할 이름 (장소·영상·주간 등), 없으면 전체 잉크
+  // 제목 위 작은 대문자 줄 (주간·구역 분류 등)
+  eyebrow?: string;
+  // 주홍으로 강조할 이름 (장소·영상 등), 없으면 전체 잉크
   subject?: string;
   title: string;
   description?: ReactNode;
@@ -17,12 +19,12 @@ interface SectionHeadingProps {
 const classNameBySize: Record<SectionHeadingSize, string> = {
   title: "text-title",
   heading: "text-title sm:text-heading tracking-tight",
-  display:
-    "text-title sm:text-display tracking-tight uppercase text-center text-balance",
+  display: "text-title sm:text-display tracking-tight text-center text-balance",
 };
 
-/** 구역 제목: 이름만 라벤더 + 나머지 잉크, 설명, 오른쪽 행동 */
+/** 구역 제목(명조): 작은 대문자 줄, 이름만 주홍 + 나머지 잉크, 설명, 오른쪽 행동 */
 export function SectionHeading({
+  eyebrow,
   subject,
   title,
   description,
@@ -37,7 +39,13 @@ export function SectionHeading({
       )}
     >
       <div className="min-w-0">
-        <h2 className={joinClassNames("break-words text-text", classNameBySize[size])}>
+        {eyebrow && <p className="label-caps mb-1.5 font-mono">{eyebrow}</p>}
+        <h2
+          className={joinClassNames(
+            "font-display break-words text-text",
+            classNameBySize[size],
+          )}
+        >
           {subject && <span className="text-accent-text">{subject} </span>}
           {title}
         </h2>

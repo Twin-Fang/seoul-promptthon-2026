@@ -122,6 +122,34 @@
   }
 }
 
+/* 도장 누름: 살짝 크고 더 기운 상태에서 자리잡기 (기울기는 도장마다 다름) */
+@keyframes seoulit-stamp-press {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--seoulit-stamp-rotation, -6deg) - 5deg))
+      scale(1.15);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--seoulit-stamp-rotation, -6deg)) scale(1);
+  }
+}
+
+/* 인주 번짐: 누른 직후 테두리가 한 번 옅게 퍼짐 */
+@keyframes seoulit-ink-spread {
+  from {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.07);
+  }
+}
+
 /* 차례로 나타나기: --seoulit-stagger-order(0부터) x 간격 */
 .seoulit-stagger {
   animation-delay: calc(

@@ -11,15 +11,15 @@ interface JsonViewerProps {
 
 type JsonTokenKind = "key" | "string" | "number" | "literal" | "plain";
 
-// JSON 글자 조각 4종: 키("..":), 문자열, 숫자, true·false·null
+// JSON 글자 조각 4종: 키("..":) 잉크, 문자열 초록, 숫자 주홍, true·false·null 주홍 기울임
 const JSON_TOKEN_PATTERN =
   /("(?:\\.|[^"\\])*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b/g;
 
 const classNameByTokenKind: Record<JsonTokenKind, string> = {
-  key: "text-json-key",
-  string: "text-json-string",
-  number: "text-json-number",
-  literal: "text-json-literal",
+  key: "text-text font-semibold",
+  string: "text-verified",
+  number: "text-accent-text",
+  literal: "text-accent-text italic",
   plain: "text-text-muted",
 };
 
@@ -63,7 +63,7 @@ export function JsonViewer({
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="flex items-center justify-between gap-3">
-        <span className="text-sm font-semibold text-text">{viewerLabel}</span>
+        <span className="label-caps">{viewerLabel}</span>
         <CopyButton
           getTextToCopy={() => jsonText}
           label={copyLabel}
@@ -72,7 +72,7 @@ export function JsonViewer({
       </figcaption>
       <pre
         tabIndex={0}
-        className="max-h-96 overflow-auto rounded-sm bg-surface-muted p-4 font-mono text-xs leading-relaxed tracking-normal"
+        className="max-h-96 overflow-auto rounded-sm border border-border bg-surface-muted p-4 font-mono text-xs leading-relaxed tracking-normal"
       >
         <code>
           {toJsonTokens(jsonText).map((token, tokenIndex) => (

@@ -119,7 +119,7 @@ export function NumberedRouteMap({
   }, [points]);
 
   return (
-    <div className="seoulit-route-map isolate overflow-hidden rounded-sm">
+    <div className="seoulit-route-map isolate overflow-hidden rounded-sm border border-text">
       <div
         ref={mapContainerRef}
         role="application"

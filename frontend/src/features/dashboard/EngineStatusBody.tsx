@@ -44,11 +44,11 @@ export function EngineStatusBody({ engineStatus }: EngineStatusBodyProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap gap-2">
-        <Badge tone="lavender">모델 · {engineStatus.model}</Badge>
+        <Badge tone="ink">모델 · {engineStatus.model}</Badge>
         {integrationFlags.map((integrationFlag) => (
           <Badge
             key={integrationFlag.name}
-            tone={integrationFlag.isConfigured ? "green" : "outline"}
+            tone={integrationFlag.isConfigured ? "verified" : "outline"}
           >
             {integrationFlag.name} ·{" "}
             {integrationFlag.isConfigured

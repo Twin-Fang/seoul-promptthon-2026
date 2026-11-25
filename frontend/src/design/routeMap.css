@@ -8,17 +8,35 @@
   box-sizing: border-box;
   line-height: 1;
   border-radius: var(--radius-full);
-  border: 2px solid var(--seoulit-surface);
-  background: var(--seoulit-inverse);
-  color: var(--seoulit-on-inverse);
-  font-family: var(--font-sans);
+  border: 2px solid var(--seoulit-on-accent);
+  background: var(--seoulit-accent);
+  color: var(--seoulit-on-accent);
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .seoulit-route-map .leaflet-container {
   background: var(--color-surface-muted);
   font-family: var(--font-sans);
+}
+
+/* 지도 타일을 종이 색에 맞춰 살짝 바랜 톤으로 */
+.seoulit-route-map .leaflet-tile-pane {
+  filter: sepia(0.28) saturate(0.78);
+}
+
+.seoulit-route-map .leaflet-bar a {
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.seoulit-route-map .leaflet-bar {
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
 }
 
 .seoulit-route-map .leaflet-control-attribution {
@@ -28,12 +46,13 @@
 }
 
 .seoulit-route-map .leaflet-control-attribution a {
-  color: var(--color-link);
+  color: var(--color-text);
+  text-decoration: underline;
 }
 
 /* pathLength=1 로 맞춘 선을 처음부터 끝까지 그림 */
 .seoulit-route-line {
-  stroke: var(--seoulit-accent-hover);
+  stroke: var(--seoulit-accent);
   fill: none;
   stroke-dasharray: 1;
   animation: seoulit-draw-line 1.1s var(--seoulit-ease-spring) both;

@@ -25,7 +25,7 @@ export interface VideoSearchFormValues {
 
 interface VideoSearchFormProps {
   messages: TravelerMessages;
-  // hero 첫 화면(56 알약 + 예시 칩), compact 결과 화면(44 알약, 캡션은 접힘)
+  // hero 첫 화면(56 입력 + 예시 칩), compact 결과 화면(44 입력, 캡션은 접힘)
   appearance: "hero" | "compact";
   formValues: VideoSearchFormValues;
   onFormValuesChanged: (formValues: VideoSearchFormValues) => void;
@@ -37,7 +37,7 @@ interface VideoSearchFormProps {
   ) => void;
 }
 
-/** 입력 폼: 링크 알약 + 찾기 버튼 + 캡션 칸 + 예시 칩 (검증은 앱에서, 입력을 고치면 오류 해제) */
+/** 입력 폼: 링크 입력 + 찾기 버튼 + 캡션 칸 + 예시 칩 (검증은 앱에서, 입력을 고치면 오류 해제) */
 export function VideoSearchForm({
   messages,
   appearance,
@@ -100,7 +100,7 @@ export function VideoSearchForm({
 
   return (
     <form noValidate onSubmit={onFormSubmitted} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="flex-1">
           <TextInput
             id={`video-url-${appearance}`}
@@ -141,7 +141,7 @@ export function VideoSearchForm({
 
       {isHero && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="text-base text-text">{messages.examplesLabel}</span>
+          <span className="label-caps">{messages.examplesLabel}</span>
           <Chip
             disabled={isSubmitting}
             onClick={() =>

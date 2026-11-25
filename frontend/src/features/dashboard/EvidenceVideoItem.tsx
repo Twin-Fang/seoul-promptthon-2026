@@ -30,7 +30,7 @@ export function EvidenceVideoItem({
     <li className="border-b border-border py-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={sourceBadge.tone}>{sourceBadge.label}</Badge>
-        {isMarkedMismatch && <Badge tone="red">오매칭 표시됨</Badge>}
+        {isMarkedMismatch && <Badge tone="alert">오매칭 표시됨</Badge>}
         {evidenceVideo.viewCount !== null && (
           <span className="text-xs text-text-muted tabular-nums">
             조회 {formatCount(evidenceVideo.viewCount)}

@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { joinClassNames } from "../joinClassNames";
 
-// plain 흰 면, bordered 실선(촘촘한 데이터), mint·lavender·muted 색 면 구획
-export type CardTone = "plain" | "bordered" | "mint" | "lavender" | "muted";
+// plain 흰 종이 + 1px 선, inverse 뒤집은 잉크 블록
+export type CardTone = "plain" | "inverse";
 
 interface CardProps {
   children: ReactNode;
@@ -15,14 +15,11 @@ interface CardProps {
 }
 
 const classNameByTone: Record<CardTone, string> = {
-  plain: "bg-surface",
-  bordered: "bg-surface border border-border",
-  mint: "bg-mint",
-  lavender: "bg-lavender-soft",
-  muted: "bg-surface-muted",
+  plain: "bg-surface border border-border",
+  inverse: "bg-inverse text-on-inverse border border-inverse",
 };
 
-/** 카드: 담는 면 (반경 6, 그림자 없음, 면 색으로 구획) */
+/** 카드: 담는 면 (반경 2, 그림자 없음, 1px 선으로 구획) */
 export function Card({
   children,
   tone = "plain",

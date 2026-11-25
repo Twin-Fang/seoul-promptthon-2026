@@ -42,7 +42,7 @@ export function DashboardPasswordGate({
       <Card>
         <form onSubmit={onFormSubmitted} className="flex flex-col gap-4">
           <div>
-            <h1 className="text-title text-text">재단 대시보드</h1>
+            <h1 className="font-display text-title text-text">재단 대시보드</h1>
             <p className="mt-1 text-sm text-text-muted">
               관리자 비밀번호를 입력해 주세요. 로그인 상태는 이 탭을 닫으면
               사라집니다.

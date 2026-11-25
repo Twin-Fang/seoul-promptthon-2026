@@ -34,9 +34,10 @@ npm test         # 화면 코드 규칙 검사 + 시연 대비 로직(스트림 
 | 경로 | 내용 |
 |---|---|
 | `app/` | 라우트 3개, 공통 틀, 웹 앱 매니페스트(`manifest.ts`), 아이콘 |
-| `design/tokens.css` | 색·글자 크기·간격·반경·그림자·움직임 토큰 (라이트·다크) |
+| `design/tokens.css` | 색·글꼴·글자 크기·간격·반경·움직임 토큰 (서울 스탬프 테마, 라이트·다크) |
+| `design/stamp.css` | 장소 도장 모양 (이중 원, 기울기, 인주 얼룩, 누름 움직임) |
 | `design/motion.css` | 키프레임, 모달·시트 움직임, 움직임 줄이기 |
-| `design/components/` | 알약 버튼, 카드, 배지, 표, 모달·확인 대화상자, 접이식, 단계 표시, 지표 카드, 막대, JSON 보기, QR, 지도 |
+| `design/components/` | 장소 도장(`PlaceStamp`), 상태 인장(`StatusSeal`), 각진 버튼, 카드, 배지, 표, 모달·확인 대화상자, 접이식, 단계 표시, 지표 카드, 막대, JSON 보기, QR, 지도 |
 | `features/traveler/` | 첫 화면, 입력 폼, 실시간 단계, 장소 카드, 코스, 공유, 공유 결과 화면 |
 | `features/dashboard/` | 구역 카드(구역마다 따로 불러옴), 순위표, 근거 영상 패널, 할 일, 주제, 비용, 검색 색인, 엔진 상태, MCP |
 | `api/` | Spring 호출(`seoulitApiClient.ts`), 스트림 읽기, 응답 타입, 오류 변환, 모의 응답 |
@@ -46,7 +47,7 @@ npm test         # 화면 코드 규칙 검사 + 시연 대비 로직(스트림 
 ## 자산
 
 - 앱 아이콘 원본은 `brand/seoulit-app-icon.svg` 하나다. PNG 사본은 `node scripts/generateAppIcons.mjs` 로 만든다(손으로 고치지 않음).
-- 글꼴은 npm 자체 호스팅이다: Inter(`@fontsource-variable/inter`), Pretendard(`pretendard`), 둘 다 OFL.
+- 글꼴은 npm 자체 호스팅이다(모두 OFL): 본문 Inter(`@fontsource-variable/inter`) + Pretendard(`pretendard`), 제목 Fraunces(`@fontsource-variable/fraunces`) + 고운바탕(`@fontsource/gowun-batang`), 숫자 JetBrains Mono(`@fontsource-variable/jetbrains-mono`).
 
 ## 개발용 확인
 

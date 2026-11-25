@@ -21,7 +21,7 @@ import { toTravelerErrorText } from "./toTravelerErrorText";
 
 interface RouteSectionProps {
   analysisId: number;
-  // 제목에서 라벤더로 강조할 영상 이름
+  // 제목에서 주홍으로 강조할 영상 이름
   videoTitle: string;
   // 좌표가 있는 공식 확인 장소 2곳 이상일 때만 true
   canMakeRoute: boolean;
@@ -119,12 +119,12 @@ export function RouteSection({
         {route !== null && (
           <div className="grid animate-rise grid-cols-1 gap-6 lg:grid-cols-[20rem_1fr]">
             <div className="flex flex-col gap-4">
-              <p className="text-sm font-semibold text-link">
+              <p className="label-caps font-mono">
                 {messages.formatRouteTotalDistance(
                   formatDistance(route.totalDistanceMeters),
                 )}
               </p>
-              <ol className="flex flex-col">
+              <ol className="flex flex-col border-t border-text">
                 {route.stops.map((stop) => (
                   <li
                     key={stop.placeMentionId}
@@ -132,7 +132,7 @@ export function RouteSection({
                   >
                     <span
                       aria-hidden
-                      className="flex size-7 shrink-0 items-center justify-center rounded-full bg-inverse text-sm font-semibold text-on-inverse"
+                      className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-sm font-bold text-on-accent"
                     >
                       {stop.order}
                     </span>

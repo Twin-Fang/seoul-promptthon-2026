@@ -10,7 +10,7 @@ import { toDashboardErrorText } from "./dashboardLabels";
 import { DashboardPasswordGate } from "./DashboardPasswordGate";
 import { useDashboardSession } from "./useDashboardSession";
 
-/** 재단 대시보드 화면(연회색 바탕): 접근 확인 > (필요하면 비밀번호) > 본문 */
+/** 재단 대시보드 화면(종이 바탕): 접근 확인 > (필요하면 비밀번호) > 본문 */
 export function DashboardPage() {
   const { sessionState, login, retryAuthCheck } = useDashboardSession();
   useDocumentLanguage("ko");
@@ -24,7 +24,7 @@ export function DashboardPage() {
         dashboardScreenLinkLabel="재단 대시보드"
         dashboardScreenShortLabel="대시보드"
       />
-      <main className="flex-1 bg-canvas-muted">
+      <main className="flex-1 bg-canvas">
         {sessionState.phase === "unlocked" ? (
           <DashboardContent />
         ) : (

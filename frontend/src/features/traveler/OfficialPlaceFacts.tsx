@@ -31,7 +31,7 @@ export function OfficialPlaceFacts({
       <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
         {factRows.map((factRow) => (
           <div key={factRow.label} className="contents">
-            <dt className="font-semibold text-link">{factRow.label}</dt>
+            <dt className="label-caps pt-0.5">{factRow.label}</dt>
             <dd
               className={
                 factRow.factText
@@ -44,14 +44,14 @@ export function OfficialPlaceFacts({
           </div>
         ))}
         <div className="contents">
-          <dt className="font-semibold text-link">
+          <dt className="label-caps pt-0.5">
             {messages.availableLanguagesLabel}
           </dt>
           <dd className="flex flex-wrap gap-1.5">
             {official.availableLanguages.map((languageCode) => (
               <Badge
                 key={languageCode}
-                tone="green"
+                tone="verified"
                 title={messages.toLanguageName(languageCode)}
               >
                 {languageCode}
@@ -61,7 +61,7 @@ export function OfficialPlaceFacts({
         </div>
         {official.missingLanguages.length > 0 && (
           <div className="contents">
-            <dt className="font-semibold text-link">
+            <dt className="label-caps pt-0.5">
               {messages.missingLanguagesLabel}
             </dt>
             <dd className="flex flex-wrap gap-1.5">

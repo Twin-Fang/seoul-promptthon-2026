@@ -18,7 +18,7 @@ interface LevelBarsProps {
   chartLabel: string;
 }
 
-/** 단계 막대 차트: 시간대별 단계(1~N)를 세로 막대로, 아래에서 자람 */
+/** 단계 막대 차트: 시간대별 단계(1~N)를 각진 세로 막대로, 아래에서 자람 (바닥 잉크 선) */
 export function LevelBars({ items, maximumLevel, chartLabel }: LevelBarsProps) {
   return (
     <ol aria-label={chartLabel} className="flex items-end gap-1">
@@ -28,7 +28,7 @@ export function LevelBars({ items, maximumLevel, chartLabel }: LevelBarsProps) {
           title={item.description}
           className="flex min-w-0 flex-1 flex-col items-center gap-1"
         >
-          <span className="flex h-12 w-full items-end">
+          <span className="flex h-12 w-full items-end border-b border-text">
             <span
               style={
                 {
@@ -37,12 +37,12 @@ export function LevelBars({ items, maximumLevel, chartLabel }: LevelBarsProps) {
                 } as CSSProperties
               }
               className={joinClassNames(
-                "seoulit-stagger w-full origin-bottom animate-grow-y rounded-t-xs",
+                "seoulit-stagger w-full origin-bottom animate-grow-y",
                 item.isHighlighted ? "bg-accent-hover" : "bg-accent",
               )}
             />
           </span>
-          <span className="text-xs text-text-muted tabular-nums">
+          <span className="font-mono text-xs text-text-muted tabular-nums">
             {item.tickLabel}
           </span>
           <span className="sr-only">{item.description}</span>

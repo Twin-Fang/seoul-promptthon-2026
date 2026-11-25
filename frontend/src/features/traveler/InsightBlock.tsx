@@ -28,12 +28,12 @@ export function InsightBlock({ insight, messages }: InsightBlockProps) {
       <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-[auto_1fr]">
         {themes.length > 0 && (
           <div className="contents">
-            <dt className="font-semibold text-link">
+            <dt className="label-caps pt-0.5">
               {messages.insightThemesLabel}
             </dt>
             <dd className="flex flex-wrap gap-1.5">
               {themes.map((theme) => (
-                <Badge key={theme} tone="lavender">
+                <Badge key={theme} tone="ink">
                   {theme}
                 </Badge>
               ))}
@@ -42,7 +42,7 @@ export function InsightBlock({ insight, messages }: InsightBlockProps) {
         )}
         {foods.length > 0 && (
           <div className="contents">
-            <dt className="font-semibold text-link">
+            <dt className="label-caps pt-0.5">
               {messages.insightFoodsLabel}
             </dt>
             <dd className="flex flex-wrap gap-1.5">
@@ -58,7 +58,7 @@ export function InsightBlock({ insight, messages }: InsightBlockProps) {
         )}
         {tips.length > 0 && (
           <div className="contents">
-            <dt className="font-semibold text-link">
+            <dt className="label-caps pt-0.5">
               {messages.insightTipsLabel}
             </dt>
             <dd>
@@ -72,7 +72,7 @@ export function InsightBlock({ insight, messages }: InsightBlockProps) {
         )}
         {hashtags.length > 0 && (
           <div className="contents">
-            <dt className="font-semibold text-link">
+            <dt className="label-caps pt-0.5">
               {messages.insightHashtagsLabel}
             </dt>
             <dd className="break-words text-text-muted">{hashtags.join(" ")}</dd>

@@ -17,7 +17,7 @@ interface CopyButtonProps {
   size?: ButtonSize;
 }
 
-/** 복사 알약: 누르면 복사하고 잠시 완료 문구로 바뀜 */
+/** 복사 버튼: 누르면 복사하고 잠시 완료 문구로 바뀜 */
 export function CopyButton({
   getTextToCopy,
   label,

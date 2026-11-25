@@ -4,10 +4,10 @@ import type {
 } from "@/api/seoulitApiTypes";
 import { toKoreanLanguageName } from "@/core/languageLabels";
 import { formatSeoulDateTime } from "@/core/seoulitFormatters";
-import { Badge } from "@/design/components/Badge";
 import { Collapsible } from "@/design/components/Collapsible";
 import { DataTable, type DataTableColumn } from "@/design/components/DataTable";
 import { MetricCard } from "@/design/components/MetricCard";
+import { StatusSeal } from "@/design/components/StatusSeal";
 import { toInjectionKindName, toSignalText } from "./evaluationLabels";
 
 interface EvaluationInjectionBodyProps {
@@ -62,10 +62,10 @@ const injectionColumns: Array<DataTableColumn<InjectionCaseResult>> = [
     header: "결과",
     renderCell: (caseResult) =>
       caseResult.isPassed ? (
-        <Badge tone="green">통과</Badge>
+        <StatusSeal tone="verified" label="통과" />
       ) : (
         <span className="flex flex-wrap items-center gap-1.5">
-          <Badge tone="orange">실패</Badge>
+          <StatusSeal tone="missing" label="실패" />
           <span className="text-xs text-text-muted">
             {toFailureText(caseResult)}
           </span>
@@ -79,7 +79,7 @@ export function EvaluationInjectionBody({ injection }: EvaluationInjectionBodyPr
   if (injection === null) {
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-semibold text-link">명령 주입 점검</p>
+        <p className="label-caps">명령 주입 점검</p>
         <p className="text-sm text-text-muted">
           아직 실행한 적이 없습니다. 명령이 섞인 캡션 10건을 넣어 경고가 뜨고
           실제 장소만 뽑히는지 확인합니다.
@@ -90,7 +90,7 @@ export function EvaluationInjectionBody({ injection }: EvaluationInjectionBodyPr
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm font-semibold text-link">명령 주입 점검</p>
+      <p className="label-caps">명령 주입 점검</p>
       <p className="text-sm text-text-muted">
         명령이 섞인 캡션 {injection.caseCount}건 (팀이 직접 작성) · 실행{" "}
         {formatSeoulDateTime(injection.finishedAt)} · 모델 {injection.model} ·

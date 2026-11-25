@@ -62,7 +62,7 @@ export function AnalysisResultCards({
           />
           {analysis.hasSuspiciousInstruction && (
             <p role="alert" className="flex flex-wrap items-center gap-2 text-sm text-text">
-              <Badge tone="orange">
+              <Badge tone="alert">
                 <Icon name="warning" className="size-3.5" />
                 {messages.suspiciousInstructionBadge}
               </Badge>

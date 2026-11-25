@@ -2,12 +2,20 @@ import type { LandingMessages } from "./LandingMessages";
 
 /** 여행자 첫 화면 구역 문구: 영어 (기본) */
 export const landingMessagesEnglish: LandingMessages = {
-  heroTitle: "Seoul Shorts Place Finder",
-  heroPoweredBy: "Matched against Seoul Tourism Organization official data",
-  heroLeadStrong: "Find every Seoul place in a short video.",
-  heroLeadRest:
-    "Paste a YouTube Shorts link or an Instagram caption and get the official address, hours, subway exit and how crowded it is right now.",
-  youWillSeeTitle: "You will see:",
+  heroEyebrow: "Seoul Shorts Place Finder",
+  heroTitleFirstLine: "Paste a link.",
+  heroTitleSecondLine: { before: "Get the ", accent: "Seoul", after: " in it." },
+  heroLead:
+    "Every place in the reel, stamped with its official address, hours and subway exit from Visit Seoul data.",
+  heroFactLabels: {
+    languageEditions: "official language editions checked",
+    pipelineSteps: "steps, each one timed live",
+    inventedAddresses: "invented addresses",
+  },
+  heroStampsLabel: "Example place stamps",
+  heroBandSentence:
+    "Nothing is invented. A place that is not in Visit Seoul data gets a “not in data” stamp and no address.",
+  youWillSeeTitle: "What every result shows",
   youWillSeeItems: [
     "Every place named in the video, with the exact phrase it came from",
     "Official address, opening hours and nearest subway exit",
