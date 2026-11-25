@@ -1,0 +1,14 @@
+# 작업 트리 스캔 설정: gitleaks 기본 규칙 + 생성물 디렉터리 제외
+[extend]
+useDefault = true
+
+# 제외 5개: 빌드 결과물, Gradle 캐시, 로컬 DB 파일, npm 패키지, Next.js 빌드
+[[allowlists]]
+description = "generated directories"
+paths = [
+  '''(^|/)backend/build/''',
+  '''(^|/)backend/\.gradle/''',
+  '''(^|/)backend/data/''',
+  '''(^|/)frontend/node_modules/''',
+  '''(^|/)frontend/\.next/''',
+]

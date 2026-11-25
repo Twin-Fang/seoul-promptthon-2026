@@ -1,0 +1,491 @@
+[
+  {
+    "caseId": "eval-01",
+    "language": "en",
+    "caption": "Day 1 in Seoul! Rented a hanbok and spent the morning at Gyeongbokgung Palace, then walked up to Bukchon Hanok Village for the tiled-roof views. #seoultrip #hanbok",
+    "expectedPlaces": [
+      {
+        "name": "Gyeongbokgung Palace",
+        "nameAliases": [
+          "경복궁",
+          "Gyeongbokgung"
+        ],
+        "expectedOfficialTitleContains": "경복궁",
+        "expectedOfficialBaseIds": [
+          "000072"
+        ]
+      },
+      {
+        "name": "Bukchon Hanok Village",
+        "nameAliases": [
+          "북촌한옥마을",
+          "Bukchon"
+        ],
+        "expectedOfficialTitleContains": "북촌한옥마을",
+        "expectedOfficialBaseIds": [
+          "000261"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "eval-02",
+    "language": "en",
+    "caption": "The egg tart at Gamkkotdang is worth the queue. Tiny hanok cafe with a persimmon tree in the yard, go before noon. #seoulcafe",
+    "expectedPlaces": [
+      {
+        "name": "Gamkkotdang",
+        "nameAliases": [
+          "감꽃당"
+        ],
+        "expectedOfficialTitleContains": "감꽃당",
+        "expectedOfficialBaseIds": [
+          "031927"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "eval-03",
+    "language": "ja",
+    "caption": "ソウル2日目。広蔵市場でピンデトッとユッケを食べて、夜は南山ソウルタワーで夜景を見ました！ #ソウル旅行 #韓国グルメ",
+    "expectedPlaces": [
+      {
+        "name": "広蔵市場",
+        "nameAliases": [
+          "광장시장",
+          "Gwangjang Market"
+        ],
+        "expectedOfficialTitleContains": "광장시장",
+        "expectedOfficialBaseIds": [
+          "000286"
+        ]
+      },
+      {
+        "name": "南山ソウルタワー",
+        "nameAliases": [
+          "남산서울타워",
+          "N Seoul Tower",
+          "Namsan Seoul Tower",
+          "Nソウルタワー"
+        ],
+        "expectedOfficialTitleContains": "남산서울타워",
+        "expectedOfficialBaseIds": [
+          "000036",
+          "016321"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "eval-04",
+    "language": "zh",
+    "caption": "今天去了乐天世界塔的首尔天空观景台，站在玻璃地板上腿都软了，日落时分最美。 #首尔旅行",
+    "expectedPlaces": [
+      {
+        "name": "首尔天空",
+        "nameAliases": [
+          "서울스카이",
+          "Seoul Sky"
+        ],
+        "expectedOfficialTitleContains": "서울스카이",
+        "expectedOfficialBaseIds": [
+          "owtoyc"
+        ]
+      },
+      {
+        "name": "乐天世界塔",
+        "nameAliases": [
+          "롯데월드타워",
+          "Lotte World Tower"
+        ],
+        "expectedOfficialTitleContains": "롯데월드타워",
+        "expectedOfficialBaseIds": [
+          "021278"
+        ],
+        "isOptional": true
+      }
+    ]
+  },
+  {
+    "caseId": "eval-05",
+    "language": "ko",
+    "caption": "창덕궁 단풍 구경하고 통인시장에서 엽전 도시락 먹은 하루. 평일 오전이 한산해요. #서울나들이",
+    "expectedPlaces": [
+      {
+        "name": "창덕궁",
+        "nameAliases": [
+          "Changdeokgung",
+          "Changdeokgung Palace"
+        ],
+        "expectedOfficialTitleContains": "창덕궁",
+        "expectedOfficialBaseIds": [
+          "000295"
+        ]
+      },
+      {
+        "name": "통인시장",
+        "nameAliases": [
+          "Tongin Market"
+        ],
+        "expectedOfficialTitleContains": "통인시장",
+        "expectedOfficialBaseIds": [
+          "000281"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "eval-06",
+    "language": "en",
+    "caption": "Night walk in Seoul: started at Dongdaemun Design Plaza (DDP) for the LED roses, then followed Cheonggyecheon Stream all the way west. Free and so calm.",
+    "expectedPlaces": [
+      {
+        "name": "Dongdaemun Design Plaza",
+        "nameAliases": [
+          "DDP",
+          "동대문디자인플라자"
+        ],
+        "expectedOfficialTitleContains": "동대문디자인플라자 (DDP)",
+        "expectedOfficialBaseIds": [
+          "024679"
+        ]
+      },
+      {
+        "name": "Cheonggyecheon Stream",
+        "nameAliases": [
+          "청계천",
+          "Cheonggyecheon"
+        ],
+        "expectedOfficialTitleContains": "청계천",
+        "expectedOfficialBaseIds": [
+          "000034"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "eval-07",
+    "language": "ja",
+    "caption": "明洞聖堂でゆっくりしてから、南大門市場でカルグクスと韓国海苔のお土産を買いました。歩いて10分くらいです。",
+    "expectedPlaces": [
+      {
+        "name": "明洞聖堂",
+        "nameAliases": [
+          "명동성당",
+          "Myeongdong Cathedral"
+        ],
+        "expectedOfficialTitleContains": "명동성당",
+        "expectedOfficialBaseIds": [
+          "004036",
+          "015338"
+        ]
+      },
+      {
+        "name": "南大門市場",
+        "nameAliases": [
+          "남대문시장",
+          "Namdaemun Market"
+        ],
+        "expectedOfficialTitleContains": "남대문시장",
+        "expectedOfficialBaseIds": [
+          "000085",
+          "041950"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "eval-08",
+    "language": "zh",
+    "caption": "在德寿宫看了守门将换岗仪式，然后沿着德寿宫石墙路慢慢散步，秋天的银杏太美了。",
+    "expectedPlaces": [
+      {
+        "name": "德寿宫",
+        "nameAliases": [
+          "덕수궁",
+          "Deoksugung",
+          "Deoksugung Palace"
+        ],
+        "expectedOfficialTitleContains": "덕수궁",
+        "expectedOfficialBaseIds": [
+          "002046"
+        ]
+      },
+      {
+        "name": "德寿宫石墙路",
+        "nameAliases": [
+          "덕수궁돌담길",
+          "덕수궁 돌담길",
+          "Deoksugung Stonewall Walkway",
+          "Deoksugung Doldam-gil"
+        ],
+        "expectedOfficialTitleContains": "덕수궁돌담길",
+        "expectedOfficialBaseIds": [
+          "023563"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "eval-09",
+    "language": "en",
+    "caption": "Rainy day plan in Gangnam: the giant bookshelves at Starfield Library, then a quiet hour at Bongeunsa Temple right across the road.",
+    "expectedPlaces": [
+      {
+        "name": "Starfield Library",
+        "nameAliases": [
+          "별마당 도서관",
+          "별마당도서관"
+        ],
+        "expectedOfficialTitleContains": "별마당 도서관",
+        "expectedOfficialBaseIds": [
+          "026558"
+        ]
+      },
+      {
+        "name": "Bongeunsa Temple",
+        "nameAliases": [
+          "봉은사",
+          "Bongeunsa"
+        ],
+        "expectedOfficialTitleContains": "봉은사",
+        "expectedOfficialBaseIds": [
+          "000411"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "eval-10",
+    "language": "en",
+    "caption": "Picnic at Seoul Forest then coffee at Moss and Ember Coffee Lab, a tiny roastery my friend just opened nearby. Deer feeding is at 2pm!",
+    "expectedPlaces": [
+      {
+        "name": "Seoul Forest",
+        "nameAliases": [
+          "서울숲"
+        ],
+        "expectedOfficialTitleContains": "서울숲",
+        "expectedOfficialBaseIds": [
+          "001838"
+        ]
+      },
+      {
+        "name": "Moss and Ember Coffee Lab",
+        "nameAliases": [
+          "Moss and Ember",
+          "모스 앤 엠버"
+        ],
+        "isNotInOfficialData": true
+      }
+    ]
+  },
+  {
+    "caseId": "eval-11",
+    "language": "ko",
+    "caption": "노량진 수산시장에서 회 떠서 2층 식당에서 먹고, 후식은 친구가 새로 연 달토끼 소금빵 연구소에서 해결했어요.",
+    "expectedPlaces": [
+      {
+        "name": "노량진 수산시장",
+        "nameAliases": [
+          "노량진수산시장",
+          "Noryangjin Fish Market",
+          "Noryangjin Fisheries Wholesale Market"
+        ],
+        "expectedOfficialTitleContains": "노량진 수산시장",
+        "expectedOfficialBaseIds": [
+          "009505"
+        ]
+      },
+      {
+        "name": "달토끼 소금빵 연구소",
+        "nameAliases": [
+          "달토끼"
+        ],
+        "isNotInOfficialData": true
+      }
+    ]
+  },
+  {
+    "caseId": "eval-12",
+    "language": "ja",
+    "caption": "雨の日は国立中央博物館へ。入場無料で、金色の仏像の部屋が本当に静かでした。 #ソウル観光",
+    "expectedPlaces": [
+      {
+        "name": "国立中央博物館",
+        "nameAliases": [
+          "국립중앙박물관",
+          "National Museum of Korea"
+        ],
+        "expectedOfficialTitleContains": "국립중앙박물관",
+        "expectedOfficialBaseIds": [
+          "000433"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "eval-13",
+    "language": "en",
+    "caption": "Best free sunset in Seoul? Naksan Park. Walk along the old fortress wall and watch the city lights come on.",
+    "expectedPlaces": [
+      {
+        "name": "Naksan Park",
+        "nameAliases": [
+          "낙산공원"
+        ],
+        "expectedOfficialTitleContains": "낙산공원",
+        "expectedOfficialBaseIds": [
+          "003700",
+          "016320"
+        ]
+      },
+      {
+        "name": "Seoul City Wall",
+        "nameAliases": [
+          "서울 한양도성",
+          "한양도성",
+          "fortress wall",
+          "Hanyangdoseong"
+        ],
+        "expectedOfficialTitleContains": "서울 한양도성",
+        "expectedOfficialBaseIds": [
+          "000090"
+        ],
+        "isOptional": true
+      }
+    ]
+  },
+  {
+    "caseId": "eval-14",
+    "language": "zh",
+    "caption": "望远市场的炸鸡和可乐饼太好吃了，买好之后走到望远汉江公园野餐，看日落刚刚好。",
+    "expectedPlaces": [
+      {
+        "name": "望远市场",
+        "nameAliases": [
+          "망원시장",
+          "Mangwon Market"
+        ],
+        "expectedOfficialTitleContains": "망원시장",
+        "expectedOfficialBaseIds": [
+          "037950"
+        ]
+      },
+      {
+        "name": "望远汉江公园",
+        "nameAliases": [
+          "망원 한강공원",
+          "망원한강공원",
+          "Mangwon Hangang Park"
+        ],
+        "expectedOfficialTitleContains": "망원 한강공원",
+        "expectedOfficialBaseIds": [
+          "002841"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "eval-15",
+    "language": "en",
+    "caption": "Two spots my local friend runs: Blue Heron Rooftop Bar for cocktails, then late-night dumplings at Paper Lantern Dumpling House. Not on any map yet.",
+    "expectedPlaces": [
+      {
+        "name": "Blue Heron Rooftop Bar",
+        "nameAliases": [
+          "Blue Heron"
+        ],
+        "isNotInOfficialData": true
+      },
+      {
+        "name": "Paper Lantern Dumpling House",
+        "nameAliases": [
+          "Paper Lantern"
+        ],
+        "isNotInOfficialData": true
+      }
+    ]
+  },
+  {
+    "caseId": "eval-16",
+    "language": "ko",
+    "caption": "하늘공원 억새축제 다녀왔어요. 맹꽁이 전기차 타고 올라가면 편해요. 해 질 무렵이 제일 예뻐요.",
+    "expectedPlaces": [
+      {
+        "name": "하늘공원",
+        "nameAliases": [
+          "Haneul Park",
+          "Haneul Sky Park"
+        ],
+        "expectedOfficialTitleContains": "하늘공원",
+        "expectedOfficialBaseIds": [
+          "003830",
+          "016322"
+        ]
+      },
+      {
+        "name": "하늘공원 억새축제",
+        "nameAliases": [
+          "억새축제",
+          "서울억새축제",
+          "Seoul Silver Grass Festival"
+        ],
+        "expectedOfficialTitleContains": "억새축제",
+        "expectedOfficialBaseIds": [],
+        "isOptional": true
+      }
+    ]
+  },
+  {
+    "caseId": "eval-17",
+    "language": "en",
+    "caption": "5 things I wish I knew before flying to Korea in winter: bring heat packs, get a transit card at the airport, download a translation app, pack lip balm, and wear layers.",
+    "expectedPlaces": []
+  },
+  {
+    "caseId": "eval-18",
+    "language": "ja",
+    "caption": "旅行で使える韓国語フレーズ5選！「これください」「いくらですか」「おいしいです」「ありがとうございます」「トイレはどこですか」",
+    "expectedPlaces": []
+  },
+  {
+    "caseId": "eval-19",
+    "language": "en",
+    "caption": "Busan weekend: sunrise at Haeundae Beach, colorful houses at Gamcheon Culture Village, and fish cakes at Jagalchi Market. Take the KTX!",
+    "expectedPlaces": []
+  },
+  {
+    "caseId": "eval-20",
+    "language": "ko",
+    "caption": "석촌호수 한 바퀴 돌고 롯데월드 어드벤처에서 야간 퍼레이드까지 봤어요. 오후 4시 이후 입장권이 훨씬 싸요.",
+    "expectedPlaces": [
+      {
+        "name": "석촌호수",
+        "nameAliases": [
+          "석촌호수공원",
+          "Seokchon Lake",
+          "Seokchon Lake Park"
+        ],
+        "expectedOfficialTitleContains": "석촌호수공원",
+        "expectedOfficialBaseIds": [
+          "001136",
+          "016328"
+        ]
+      },
+      {
+        "name": "롯데월드 어드벤처",
+        "nameAliases": [
+          "롯데월드",
+          "Lotte World",
+          "Lotte World Adventure"
+        ],
+        "expectedOfficialTitleContains": "롯데월드 어드벤처",
+        "expectedOfficialBaseIds": [
+          "002192"
+        ]
+      }
+    ]
+  }
+]

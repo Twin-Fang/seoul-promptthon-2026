@@ -1,0 +1,158 @@
+import type { ReactNode } from "react";
+import type { UiLanguage } from "@/api/seoulitApiTypes";
+import { formatDuration } from "@/core/seoulitFormatters";
+import { Button } from "@/design/components/Button";
+import { Card } from "@/design/components/Card";
+import { InlineStatus } from "@/design/components/InlineStatus";
+import { SectionHeading } from "@/design/components/SectionHeading";
+import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import { AnalysisResultCards } from "./AnalysisResultCards";
+import { ModelOutputModal } from "./ModelOutputModal";
+import { PipelineStepper } from "./PipelineStepper";
+import { ResultSkeleton } from "./ResultSkeleton";
+import { ShareActions } from "./ShareActions";
+import { toTravelerErrorText } from "./toTravelerErrorText";
+import type {
+  AnalysisRunnerState,
+  ProgressMode,
+  SubmittedInput,
+} from "./useAnalysisRunner";
+
+interface AnalysisResultViewProps {
+  runnerState: AnalysisRunnerState;
+  uiLanguage: UiLanguage;
+  messages: TravelerMessages;
+  // 결과 화면 위쪽의 입력 폼
+  searchForm: ReactNode;
+  onAnalysisRequested: (submittedInput: SubmittedInput) => void;
+}
+
+/** 결과 화면(연회색 바탕): 입력 줄 > 한 줄 상태 > 실시간 단계 > 결과 카드 (실패해도 이전 결과 유지) */
+export function AnalysisResultView({
+  runnerState,
+  uiLanguage,
+  messages,
+  searchForm,
+  onAnalysisRequested,
+}: AnalysisResultViewProps) {
+  const { completed, isRunning, lastError, failedInput } = runnerState;
+  const hintByProgressMode: Record<ProgressMode, string> = {
+    live: messages.liveProgressHint,
+    estimated: messages.estimatedProgressHint,
+    finishing: messages.finishingProgressHint,
+  };
+  // 결과가 다른 언어로 만들어졌으면 다시 찾기 안내 (비용 때문에 자동 재실행 안 함)
+  const hasResultInOtherLanguage =
+    !isRunning &&
+    completed !== null &&
+    completed.submittedInput.uiLanguage !== uiLanguage;
+  const stepViews = isRunning
+    ? runnerState.runningStepViews
+    : (completed?.stepViews ?? []);
+
+  return (
+    <div className="flex-1 bg-canvas-muted">
+      <div className="mx-auto flex w-full max-w-landing flex-col gap-7 px-4 py-7 sm:px-6">
+        <Card>{searchForm}</Card>
+
+        {lastError !== null && (
+          <InlineStatus
+            tone="danger"
+            action={
+              failedInput !== null && (
+                <Button
+                  variant="outline"
+                  size="small"
+                  onClick={() => onAnalysisRequested(failedInput)}
+                >
+                  {messages.retryLabel}
+                </Button>
+              )
+            }
+          >
+            {messages.errorTitle} ·{" "}
+            <span className="text-text-muted">
+              {toTravelerErrorText(lastError, messages)}
+            </span>
+          </InlineStatus>
+        )}
+        {!isRunning && completed !== null && runnerState.isRestoredFromSession && (
+          <InlineStatus tone="info" isMuted>
+            {messages.restoredFromSessionNotice}
+          </InlineStatus>
+        )}
+        {hasResultInOtherLanguage && completed !== null && (
+          <InlineStatus
+            tone="info"
+            isMuted
+            action={
+              <Button
+                variant="outline"
+                size="small"
+                onClick={() =>
+                  onAnalysisRequested({ ...completed.submittedInput, uiLanguage })
+                }
+              >
+                {messages.searchAgainInThisLanguageButton}
+              </Button>
+            }
+          >
+            {messages.resultLanguageNotice}
+          </InlineStatus>
+        )}
+
+        {stepViews.length > 0 && (
+          <Card>
+            <div className="flex flex-col gap-6">
+              <SectionHeading
+                title={isRunning ? messages.progressTitle : messages.pipelineTitle}
+                description={
+                  isRunning
+                    ? hintByProgressMode[runnerState.progressMode]
+                    : messages.pipelineDescription
+                }
+                action={
+                  !isRunning &&
+                  completed !== null && (
+                    <p className="text-title font-semibold text-text tabular-nums">
+                      {formatDuration(completed.analysis.elapsedMilliseconds)}
+                    </p>
+                  )
+                }
+              />
+              <PipelineStepper stepViews={stepViews} messages={messages} />
+            </div>
+          </Card>
+        )}
+
+        {isRunning && <ResultSkeleton label={messages.progressTitle} />}
+        {!isRunning && completed !== null && (
+          <AnalysisResultCards
+            analysis={completed.analysis}
+            hasSubmittedCaption={completed.submittedInput.captionText !== null}
+            messages={messages}
+            headerActions={
+              <>
+                {completed.analysis.shareId && (
+                  <ShareActions
+                    shareId={completed.analysis.shareId}
+                    placeNames={completed.analysis.places.map(
+                      (place) => place.displayName,
+                    )}
+                    messages={messages}
+                  />
+                )}
+                {completed.analysis.rawModelOutputs && (
+                  <ModelOutputModal
+                    rawModelOutputs={completed.analysis.rawModelOutputs}
+                    messages={messages}
+                  />
+                )}
+              </>
+            }
+          />
+        )}
+      </div>
+    </div>
+  );
+}

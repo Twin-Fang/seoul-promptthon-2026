@@ -1,0 +1,51 @@
+package kr.twinfang.seoulit.analysis;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import kr.twinfang.seoulit.rag.RetrievalMode;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+/**
+ * analysis 접근: 주간 범위 조회, 엔진 상태 통계
+ */
+public interface AnalysisRepository extends JpaRepository<Analysis, Long> {
+
+    /**
+     * 기간 안의 완료된 분석 (영상 함께 조회, FAILED 제외)
+     */
+    @Query("""
+            select analysis from Analysis analysis
+            join fetch analysis.video
+            where analysis.createdAt >= :rangeStart and analysis.createdAt < :rangeEnd
+              and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
+            """)
+    List<Analysis> findCompletedInRange(@Param("rangeStart") Instant rangeStart, @Param("rangeEnd") Instant rangeEnd);
+
+    long countByStatusNot(AnalysisStatus status);
+
+    long countByStatusNotAndRetrievalMode(AnalysisStatus status, RetrievalMode retrievalMode);
+
+    /**
+     * 같은 입력의 가장 최근 저장 결과 (응답 JSON이 있는 것만)
+     */
+    Optional<Analysis> findFirstByInputKeyAndResponseJsonIsNotNullOrderByIdDesc(String inputKey);
+
+    Optional<Analysis> findByShareId(String shareId);
+
+    long countByHasSuspiciousInstructionTrue();
+
+    @Query("""
+            select avg(analysis.elapsedMilliseconds) from Analysis analysis
+            where analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
+            """)
+    Double findAverageElapsedMilliseconds();
+
+    /**
+     * 보존 기한이 지난 분석 ID (상태 무관)
+     */
+    @Query("select analysis.id from Analysis analysis where analysis.createdAt < :cutoff")
+    List<Long> findIdsCreatedBefore(@Param("cutoff") Instant cutoff);
+}

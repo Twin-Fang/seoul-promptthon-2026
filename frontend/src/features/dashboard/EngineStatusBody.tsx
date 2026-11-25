@@ -1,0 +1,91 @@
+import type { EngineStatus } from "@/api/seoulitApiTypes";
+import {
+  formatCount,
+  formatDuration,
+  formatPercent,
+} from "@/core/seoulitFormatters";
+import { Badge } from "@/design/components/Badge";
+import { MetricCard } from "@/design/components/MetricCard";
+import { EngineCallTables } from "./EngineCallTables";
+import { LlmFailureBreakdown } from "./LlmFailureBreakdown";
+
+interface EngineStatusBodyProps {
+  engineStatus: EngineStatus;
+}
+
+/** 엔진 상태 본문: 모델·연동 배지(5개) > 지표 > 호출 표 */
+export function EngineStatusBody({ engineStatus }: EngineStatusBodyProps) {
+  const { keys } = engineStatus;
+  // 연동 5개: 연결돼 있으면 실제 연결, 아니면 대체 동작 (서버가 아직 안 주는 값은 생략)
+  const integrationFlags = [
+    { name: "Claude API", isConfigured: keys.isLlmConfigured, fallbackText: "분석 불가" },
+    {
+      name: "YouTube Data API",
+      isConfigured: keys.isYoutubeConfigured,
+      fallbackText: "제목·채널명만 수집",
+    },
+    {
+      name: "서울 실시간 도시데이터",
+      isConfigured: keys.isSeoulOpenApiConfigured,
+      fallbackText: "일부 지역은 예시 값",
+    },
+    {
+      name: "임베딩 서버",
+      isConfigured: keys.isEmbeddingConfigured,
+      fallbackText: "키워드 검색만",
+    },
+    {
+      name: "벡터 DB",
+      isConfigured: keys.isVectorDatabaseConfigured,
+      fallbackText: "키워드 검색만",
+    },
+  ].filter((integrationFlag) => integrationFlag.isConfigured !== undefined);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap gap-2">
+        <Badge tone="lavender">모델 · {engineStatus.model}</Badge>
+        {integrationFlags.map((integrationFlag) => (
+          <Badge
+            key={integrationFlag.name}
+            tone={integrationFlag.isConfigured ? "green" : "outline"}
+          >
+            {integrationFlag.name} ·{" "}
+            {integrationFlag.isConfigured
+              ? "실제 연결"
+              : `연동 전 (${integrationFlag.fallbackText})`}
+          </Badge>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <MetricCard
+          label="매칭률"
+          value={engineStatus.matchRate}
+          formatValue={formatPercent}
+          hint={`추출 ${formatCount(engineStatus.extractedPlaceCount)}곳 중 ${formatCount(engineStatus.matchedPlaceCount)}곳 대조`}
+        />
+        <MetricCard
+          label="평균 처리 시간"
+          value={engineStatus.averageElapsedMilliseconds}
+          formatValue={formatDuration}
+          hint="영상 1건당"
+        />
+        <MetricCard label="분석한 영상" value={engineStatus.analysisCount} />
+        <MetricCard
+          label="의심 명령 감지"
+          value={engineStatus.suspiciousInstructionCount}
+          hint="무시하고 장소만 추출"
+        />
+      </div>
+
+      <EngineCallTables
+        callsByTarget={engineStatus.callsByTarget}
+        recentCalls={engineStatus.recentCalls}
+      />
+      <LlmFailureBreakdown
+        llmFailureBreakdown={engineStatus.llmFailureBreakdown ?? []}
+      />
+    </div>
+  );
+}

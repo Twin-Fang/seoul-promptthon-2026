@@ -1,0 +1,15 @@
+{
+  "model": "claude-sonnet-5-5",
+  "gate_score": 8,
+  "items": {
+    "topic-understanding": {"score": 5, "quotes": [], "cap_applied": null, "unlock_hint": null},
+    "implementation-feasibility": {"score": 6, "quotes": [], "cap_applied": null, "unlock_hint": null},
+    "creativity": {"score": 5, "quotes": [], "cap_applied": null, "unlock_hint": null},
+    "acquisition-value": {"score": 5, "quotes": [], "cap_applied": "no-specifics", "unlock_hint": "붙일 재단 사업·채널 이름과 줄어드는 업무량을 실측 숫자로(가정값 3분 말고) 적어야 넘는다"},
+    "working-completeness": {"score": 0, "quotes": [], "cap_applied": "prebuilt-code", "unlock_hint": "핵심 기능 코드가 행사 기간(12/11 16:00~12/12 16:00) 안에 작성됐다는 커밋 이력이 있어야 한다. 확인 기록에 '이 코드는 행사 전 프로토타입'이라고 적혀 있다"},
+    "acquisition-fit": {"score": 5, "quotes": [], "cap_applied": null, "unlock_hint": "LICENSE 파일, SBOM(CycloneDX 등), 라이선스 자동 검사 실행 기록이 있어야 넘는다"},
+    "tech-utilization": {"score": 6, "quotes": [], "cap_applied": null, "unlock_hint": null},
+    "security-stability": {"score": 7, "quotes": ["hasSuspiciousInstruction true, N Seoul Tower 1곳만 추출", "저장소에는 `.env.example`만", "시연 범위에서는 보관 기간 삭제 작업을 만들지 않는다."], "cap_applied": null, "unlock_hint": "gitleaks 등 비밀값 검사 실행 기록, 인젝션 테스트 10건 자동 실행 결과, 90일/12개월 삭제 작업 구현이 있으면 8 이상"}
+  },
+  "summary": "보안 점검표 기준으로 인젝션 캡션 실측 차단, 키 환경변수 분리, 개인정보 최소 수집은 확인되어 보안 항목은 7점이다. 가장 큰 구멍은 라이선스·SBOM으로, 'SBOM, 라이선스 자동 검사, gitleaks 실행 기록 없음.'이고 LICENSE 파일도 없어 GPL 계열이 없다는 주장은 확인 안 됨이라 인수 적합성은 5점이다. 또 확인 기록에 '이 코드는 행사 전 프로토타입.'이라고 적혀 있어 사전 제작물 규정(prebuilt-code)으로 실제 구동 항목은 0점 처리했고, 보관 기간 삭제 작업은 미구현이다."
+}
