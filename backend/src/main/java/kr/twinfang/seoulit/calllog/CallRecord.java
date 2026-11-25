@@ -37,6 +37,19 @@ public record CallRecord(
                 (int) inputTokens, (int) outputTokens, true, null, Instant.now());
     }
 
+    /**
+     * 대체 동작 1건 기록 (operation: FallbackKind 값, errorMessage 칸에 사유)
+     */
+    public static CallRecord createFallback(PipelineStep pipelineStep, FallbackKind fallbackKind, String reason) {
+        return new CallRecord(
+                pipelineStep, CallTarget.FALLBACK, fallbackKind.getOperationName(), 0, 0, null, null, true, reason,
+                Instant.now());
+    }
+
+    public boolean isFallback() {
+        return target == CallTarget.FALLBACK;
+    }
+
     public static CallRecord createFailed(
             PipelineStep pipelineStep, CallTarget target, String operation, long durationMilliseconds,
             String errorMessage) {

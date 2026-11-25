@@ -33,6 +33,8 @@ public class CityDataClient {
 
     private static final String ENDPOINT_TEMPLATE = "http://openapi.seoul.go.kr:8088/{key}/json/citydata/1/5/{areaName}";
     private static final String OPERATION_NAME = "citydata";
+    // 열린데이터광장 공개 샘플 키
+    private static final String PUBLIC_SAMPLE_KEY = "sample";
     // 응답 시각 형식: 2026-11-25 15:10 (서울 시간)
     private static final DateTimeFormatter RESPONSE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private static final int SNAPSHOT_RESULT_COUNT = 1;
@@ -53,9 +55,20 @@ public class CityDataClient {
      * 지역 1곳 실시간 값 (실패하거나 응답에 지역이 없으면 빈 값)
      */
     public Optional<RealtimeAreaSnapshot> fetchAreaSnapshot(String areaName, CallTrace callTrace) {
+        return fetchAreaSnapshot(seoulitProperties.seoulOpenApi().key(), areaName, callTrace);
+    }
+
+    /**
+     * 공개 샘플 키로 조회 (어느 지역을 물어도 "광화문·덕수궁"만 돌려주므로 그 지역에만 사용)
+     */
+    public Optional<RealtimeAreaSnapshot> fetchAreaSnapshotWithSampleKey(String areaName, CallTrace callTrace) {
+        return fetchAreaSnapshot(PUBLIC_SAMPLE_KEY, areaName, callTrace);
+    }
+
+    private Optional<RealtimeAreaSnapshot> fetchAreaSnapshot(String apiKey, String areaName, CallTrace callTrace) {
         URI requestUri = UriComponentsBuilder.fromUriString(ENDPOINT_TEMPLATE)
                 .encode()
-                .buildAndExpand(seoulitProperties.seoulOpenApi().key(), areaName)
+                .buildAndExpand(apiKey, areaName)
                 .toUri();
         Stopwatch stopwatch = Stopwatch.start();
         try {

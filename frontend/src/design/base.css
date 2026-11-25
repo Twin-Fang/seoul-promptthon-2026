@@ -1,21 +1,42 @@
-/* 바탕 스타일: 본문 색·글꼴, 키보드 초점, 움직임 줄이기 (토큰만 사용) */
+/* 바탕 스타일: 본문 색·글꼴·자간, 키보드 초점, 앵커 이동 (토큰만 사용) */
+
+html {
+  scroll-behavior: smooth;
+  /* 고정 상단 바(84) + 보조 내비(56) 아래로 앵커 위치 보정 */
+  scroll-padding-top: 9.5rem;
+}
 
 body {
   background: var(--color-canvas);
   color: var(--color-text);
   font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+  font-feature-settings: "ss01", "cv11";
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-link);
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
+/* 알약 입력은 안쪽 input 대신 바깥 알약에 초점 표시 */
+.seoulit-field:focus-within {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+.seoulit-field :focus-visible {
+  outline: none;
+}
+
+.seoulit-hero-gradient {
+  background: var(--seoulit-hero-gradient);
 }

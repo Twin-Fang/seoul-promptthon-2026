@@ -1,32 +1,31 @@
 package kr.twinfang.seoulit.analysis;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.time.Instant;
+import java.util.Optional;
 import java.util.Set;
+import kr.twinfang.seoulit.analysis.SavedAnalysisResultService.SavedResult;
+import kr.twinfang.seoulit.calllog.CallRecord;
 import kr.twinfang.seoulit.calllog.CallTrace;
+import kr.twinfang.seoulit.calllog.FallbackKind;
 import kr.twinfang.seoulit.calllog.PipelineStep;
-import kr.twinfang.seoulit.citydata.RealtimeAreaResult;
 import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.LogTextSanitizer;
 import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.common.Stopwatch;
+import kr.twinfang.seoulit.common.TimeBudget;
+import kr.twinfang.seoulit.config.SeoulitExpansionProperties;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
 import kr.twinfang.seoulit.extraction.PlaceExtractionResult;
 import kr.twinfang.seoulit.extraction.PlaceExtractionService;
-import kr.twinfang.seoulit.matching.PlaceMatchJudgeService;
-import kr.twinfang.seoulit.matching.PlaceSearchService;
 import kr.twinfang.seoulit.video.CollectedVideo;
 import kr.twinfang.seoulit.video.VideoTextCollector;
-import kr.twinfang.seoulit.visitseoul.OfficialCandidate;
-import kr.twinfang.seoulit.visitseoul.ResolvedOfficialPlace;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * 엔진 파이프라인 조립: S1 수집 > S2 추출 > S3 검색 > S4 판정 > S5 상세 > S6 실시간 > 저장 > 응답
- * LLM(S2·S4)은 읽고 분류만, 외부 도구 호출은 코드만 수행
+ * 엔진 파이프라인 조립: S1 수집 > 저장 결과 확인 > S2 추출 > S3~S6(PlaceMatchingPipeline) > 저장 > 응답
+ * LLM(S2·S4)은 읽고 분류만, 외부 도구 호출은 코드만 수행. S2가 끝내 실패하면 같은 입력의 저장 결과로 대체
  */
 @Slf4j
 @Service
@@ -40,63 +39,131 @@ public class AnalysisService {
     private static final int MAXIMUM_CAPTION_LENGTH = 20_000;
     private static final String MESSAGE_UNSUPPORTED_UI_LANGUAGE = "uiLanguage must be en or ko.";
     private static final String MESSAGE_INPUT_TOO_LONG = "The link or caption is too long.";
+    // S2 요약에 넣는 장소 이름 개수
+    private static final int MAXIMUM_DETAIL_NAME_COUNT = 5;
 
     private final VideoTextCollector videoTextCollector;
     private final PlaceExtractionService placeExtractionService;
-    private final PlaceSearchService placeSearchService;
-    private final PlaceMatchJudgeService placeMatchJudgeService;
-    private final PlaceDetailEnricher placeDetailEnricher;
+    private final PlaceMatchingPipeline placeMatchingPipeline;
     private final AnalysisResultStore analysisResultStore;
     private final AnalysisResponseAssembler analysisResponseAssembler;
+    private final SavedAnalysisResultService savedAnalysisResultService;
+    private final SeoulitExpansionProperties expansionProperties;
 
     /**
      * 여행자 제출 1건 분석: 요청 검증 > 엔진 실행
      */
     public AnalysisResponse analyzeTravelerSubmission(AnalysisRequest analysisRequest) {
+        return analyzeTravelerSubmission(analysisRequest, PipelineStepListener.NO_OPERATION);
+    }
+
+    public AnalysisResponse analyzeTravelerSubmission(AnalysisRequest analysisRequest, PipelineStepListener stepListener) {
         String uiLanguage = resolveUiLanguage(analysisRequest.uiLanguage());
         validateInputLength(analysisRequest);
-        return analyze(AnalysisCommand.createForTravelerSubmission(
-                analysisRequest.url(), analysisRequest.captionText(), uiLanguage));
+        return analyze(
+                AnalysisCommand.createForTravelerSubmission(
+                        analysisRequest.url(), analysisRequest.captionText(), uiLanguage),
+                stepListener);
+    }
+
+    public AnalysisResponse analyze(AnalysisCommand analysisCommand) {
+        return analyze(analysisCommand, PipelineStepListener.NO_OPERATION);
     }
 
     /**
-     * 엔진 실행 1회 (실패 시에도 호출 기록 저장)
+     * 엔진 실행 1회 (단계 시작·끝을 stepListener에 알림, 실패 시에도 호출 기록 저장)
      */
-    public AnalysisResponse analyze(AnalysisCommand analysisCommand) {
+    public AnalysisResponse analyze(AnalysisCommand analysisCommand, PipelineStepListener stepListener) {
         Stopwatch stopwatch = Stopwatch.start();
+        TimeBudget timeBudget = TimeBudget.startWithSeconds(expansionProperties.fallback().analysisDeadlineSeconds());
         CallTrace callTrace = new CallTrace();
-        PipelineStepRecorder stepRecorder = new PipelineStepRecorder(callTrace);
+        PipelineStepRecorder stepRecorder = new PipelineStepRecorder(callTrace, stepListener);
         CollectedVideo collectedVideo = null;
+        PlaceExtractionResult extractionResult = null;
         try {
             collectedVideo = collectVideoText(analysisCommand, stepRecorder, callTrace);
-            PlaceExtractionResult extractionResult = extractPlaces(collectedVideo, stepRecorder, callTrace);
-            List<PlaceOutcome> placeOutcomes =
-                    matchAndEnrichPlaces(extractionResult.places(), analysisCommand.uiLanguage(), stepRecorder,
-                            callTrace);
+            Optional<AnalysisResponse> reusableResult = findReusableResult(analysisCommand, collectedVideo, callTrace);
+            if (reusableResult.isPresent()) {
+                analysisResultStore.saveCallsWithoutAnalysis(callTrace);
+                return reusableResult.get();
+            }
+            extractionResult = extractPlaces(collectedVideo, stepRecorder, callTrace);
+            PlaceMatchingOutcome matchingOutcome = placeMatchingPipeline.matchAndEnrichPlaces(
+                    extractionResult.places(), analysisCommand.uiLanguage(), stepRecorder, callTrace, timeBudget);
             long elapsedMilliseconds = stopwatch.measureElapsedMilliseconds();
             StoredAnalysis storedAnalysis = analysisResultStore.saveCompletedAnalysis(
-                    analysisCommand, collectedVideo, extractionResult, placeOutcomes, elapsedMilliseconds, callTrace);
-            log.info("[analysis] succeeded : id={} status={} places={} matched={} {}ms",
+                    analysisCommand, collectedVideo, extractionResult, matchingOutcome, elapsedMilliseconds, callTrace);
+            log.info("[analysis] succeeded : id={} status={} places={} matched={} mode={} {}ms",
                     storedAnalysis.analysis().getId(),
                     storedAnalysis.analysis().getStatus(),
-                    placeOutcomes.size(),
-                    placeOutcomes.stream().filter(PlaceOutcome::isMatched).count(),
+                    matchingOutcome.placeOutcomes().size(),
+                    matchingOutcome.placeOutcomes().stream().filter(PlaceOutcome::isMatched).count(),
+                    matchingOutcome.retrievalMode(),
                     elapsedMilliseconds);
-            return analysisResponseAssembler.assemble(
-                    storedAnalysis, collectedVideo, placeOutcomes, stepRecorder.buildSummaries());
+            AnalysisResponse analysisResponse = analysisResponseAssembler.assemble(
+                    storedAnalysis, collectedVideo, extractionResult, matchingOutcome, stepRecorder.buildSummaries());
+            savedAnalysisResultService.saveResponseSnapshot(analysisResponse);
+            return analysisResponse;
         } catch (RuntimeException exception) {
-            // 실패 기록 (업무 오류·예상 밖 오류 공통)
-            ErrorCode errorCode = exception instanceof SeoulitException seoulitException
-                    ? seoulitException.getErrorCode()
-                    : ErrorCode.INTERNAL_ERROR;
-            log.warn("[analysis] failed {} : {} ({})",
-                    errorCode.getHttpStatus().value(),
-                    errorCode,
-                    LogTextSanitizer.sanitize(exception.getMessage()));
-            analysisResultStore.saveFailedAnalysis(
-                    analysisCommand, collectedVideo, stopwatch.measureElapsedMilliseconds(), callTrace);
-            throw exception;
+            return recoverOrRethrow(
+                    exception, analysisCommand, collectedVideo, extractionResult != null, stopwatch, callTrace);
         }
+    }
+
+    // 실패 처리: 저장 결과 대체 조건이면 저장 결과, 아니면 실패 기록 후 다시 던짐 (호출 기록은 항상 저장)
+    private AnalysisResponse recoverOrRethrow(
+            RuntimeException exception, AnalysisCommand analysisCommand, CollectedVideo collectedVideo,
+            boolean hasExtractionResult, Stopwatch stopwatch, CallTrace callTrace) {
+        ErrorCode errorCode = exception instanceof SeoulitException seoulitException
+                ? seoulitException.getErrorCode()
+                : ErrorCode.INTERNAL_ERROR;
+        log.warn("[analysis] failed {} : {} ({})",
+                errorCode.getHttpStatus().value(), errorCode, LogTextSanitizer.sanitize(exception.getMessage()));
+        Optional<SavedResult> savedResult =
+                SavedResultPolicy.shouldUseSavedResultAfterFailure(exception, collectedVideo != null, hasExtractionResult)
+                        ? savedAnalysisResultService.findLatestByInputKey(AnalysisInputKey.build(
+                                collectedVideo.externalVideoId(), analysisCommand.uiLanguage()))
+                        : Optional.empty();
+        savedResult.ifPresent(result -> recordSavedResultFallback(result, callTrace, "llm failed at S2"));
+        analysisResultStore.saveFailedAnalysis(
+                analysisCommand, collectedVideo, stopwatch.measureElapsedMilliseconds(), callTrace);
+        return savedResult.map(SavedResult::cachedResponse).orElseThrow(() -> exception);
+    }
+
+    // 실호출 전에 저장 결과를 돌려주는 경우 2개: 시연 입력 우선 설정, 방금 끝난 같은 입력의 재요청
+    private Optional<AnalysisResponse> findReusableResult(
+            AnalysisCommand analysisCommand, CollectedVideo collectedVideo, CallTrace callTrace) {
+        SeoulitExpansionProperties.Fallback fallbackProperties = expansionProperties.fallback();
+        boolean isDemoInputPreferred = SavedResultPolicy.shouldPreferSavedResult(
+                fallbackProperties.isSavedResultPreferredForDemoInputs(),
+                fallbackProperties.demoInputVideoIds(),
+                collectedVideo.externalVideoId());
+        boolean canReuseRecentResult =
+                analysisCommand.isSubmittedByTraveler() && fallbackProperties.recentResultReuseSeconds() > 0;
+        if (!isDemoInputPreferred && !canReuseRecentResult) {
+            return Optional.empty();
+        }
+        Optional<SavedResult> savedResult = savedAnalysisResultService.findLatestByInputKey(
+                AnalysisInputKey.build(collectedVideo.externalVideoId(), analysisCommand.uiLanguage()));
+        if (savedResult.isEmpty()) {
+            return Optional.empty();
+        }
+        if (isDemoInputPreferred) {
+            recordSavedResultFallback(savedResult.get(), callTrace, "demo input preferred");
+            return savedResult.map(SavedResult::cachedResponse);
+        }
+        boolean isRecentResult = SavedResultPolicy.isRecentEnoughToReuse(
+                analysisCommand.isSubmittedByTraveler(), savedResult.get().analysis().getCreatedAt(), Instant.now(),
+                fallbackProperties.recentResultReuseSeconds());
+        if (isRecentResult) {
+            log.info("[analysis] reused : recent result id={}", savedResult.get().analysis().getId());
+        }
+        return isRecentResult ? savedResult.map(SavedResult::cachedResponse) : Optional.empty();
+    }
+
+    private void recordSavedResultFallback(SavedResult savedResult, CallTrace callTrace, String reason) {
+        callTrace.add(CallRecord.createFallback(PipelineStep.S2, FallbackKind.SAVED_RESULT, reason));
+        log.warn("[fallback] saved result used : {} saved_id={}", reason, savedResult.analysis().getId());
     }
 
     // S1
@@ -105,51 +172,24 @@ public class AnalysisService {
         return stepRecorder.runStep(
                 PipelineStep.S1,
                 () -> videoTextCollector.collect(analysisCommand.collectRequest(), callTrace),
-                collectedVideo -> 1);
+                collectedVideo -> 1,
+                collectedVideo -> collectedVideo.videoText().length() + " characters of video text"
+                        + (collectedVideo.thumbnailUrl() == null ? "" : ", thumbnail"));
     }
 
-    // S2
+    // S2 (썸네일이 있으면 이미지도 함께 전달)
     private PlaceExtractionResult extractPlaces(
             CollectedVideo collectedVideo, PipelineStepRecorder stepRecorder, CallTrace callTrace) {
         return stepRecorder.runStep(
                 PipelineStep.S2,
-                () -> placeExtractionService.extractPlaces(collectedVideo.videoText(), callTrace),
-                extractionResult -> extractionResult.places().size());
-    }
-
-    // S3 > S4 > S5 > S6 (장소가 없으면 건너뜀)
-    private List<PlaceOutcome> matchAndEnrichPlaces(
-            List<ExtractedPlace> extractedPlaces, String uiLanguage, PipelineStepRecorder stepRecorder,
-            CallTrace callTrace) {
-        if (extractedPlaces.isEmpty()) {
-            return List.of();
-        }
-        List<List<OfficialCandidate>> candidatesByPlaceIndex = stepRecorder.runStep(
-                PipelineStep.S3,
-                () -> placeSearchService.searchCandidates(extractedPlaces, callTrace),
-                candidateLists -> candidateLists.stream().mapToInt(List::size).sum());
-        Map<Integer, OfficialCandidate> matchedCandidateByPlaceIndex = stepRecorder.runStep(
-                PipelineStep.S4,
-                () -> placeMatchJudgeService.judgeMatches(extractedPlaces, candidatesByPlaceIndex, callTrace),
-                Map::size);
-        Map<Integer, ResolvedOfficialPlace> officialPlaceByPlaceIndex = stepRecorder.runStep(
-                PipelineStep.S5,
-                () -> placeDetailEnricher.resolveOfficialPlaces(matchedCandidateByPlaceIndex, uiLanguage, callTrace),
-                Map::size);
-        Map<Integer, RealtimeAreaResult> realtimeResultByPlaceIndex = stepRecorder.runStep(
-                PipelineStep.S6,
-                () -> placeDetailEnricher.findRealtimeAreas(officialPlaceByPlaceIndex, callTrace),
-                realtimeResults -> (int) realtimeResults.values().stream()
-                        .filter(realtimeResult -> realtimeResult.realtime() != null)
-                        .count());
-        List<PlaceOutcome> placeOutcomes = new ArrayList<>();
-        for (int placeIndex = 0; placeIndex < extractedPlaces.size(); placeIndex++) {
-            placeOutcomes.add(new PlaceOutcome(
-                    extractedPlaces.get(placeIndex),
-                    officialPlaceByPlaceIndex.get(placeIndex),
-                    realtimeResultByPlaceIndex.get(placeIndex)));
-        }
-        return placeOutcomes;
+                () -> placeExtractionService.extractPlaces(
+                        collectedVideo.videoText(), collectedVideo.thumbnailUrl(), callTrace),
+                extractionResult -> extractionResult.places().size(),
+                extractionResult -> extractionResult.places().stream()
+                        .limit(MAXIMUM_DETAIL_NAME_COUNT)
+                        .map(ExtractedPlace::nameOriginal)
+                        .reduce((leftName, rightName) -> leftName + ", " + rightName)
+                        .orElse("no place found"));
     }
 
     private String resolveUiLanguage(String requestedUiLanguage) {

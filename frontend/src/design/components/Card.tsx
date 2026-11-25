@@ -1,22 +1,47 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { joinClassNames } from "../joinClassNames";
+
+// plain 흰 면, bordered 실선(촘촘한 데이터), mint·lavender·muted 색 면 구획
+export type CardTone = "plain" | "bordered" | "mint" | "lavender" | "muted";
 
 interface CardProps {
   children: ReactNode;
-  // muted: 덜 강조된 면 (미확인 카드 등)
-  isMuted?: boolean;
+  tone?: CardTone;
+  // 앵커 이동용 id
+  id?: string;
+  // 나타나는 순서 (0부터, 목록 카드가 차례로 등장), 없으면 등장 효과 없음
+  entranceOrder?: number;
   className?: string;
 }
 
-/** 카드: 내용 묶음의 기본 면 */
-export function Card({ children, isMuted = false, className }: CardProps) {
+const classNameByTone: Record<CardTone, string> = {
+  plain: "bg-surface",
+  bordered: "bg-surface border border-border",
+  mint: "bg-mint",
+  lavender: "bg-lavender-soft",
+  muted: "bg-surface-muted",
+};
+
+/** 카드: 담는 면 (반경 6, 그림자 없음, 면 색으로 구획) */
+export function Card({
+  children,
+  tone = "plain",
+  id,
+  entranceOrder,
+  className,
+}: CardProps) {
   return (
     <div
+      id={id}
+      style={
+        entranceOrder === undefined
+          ? undefined
+          : ({ "--seoulit-stagger-order": entranceOrder } as CSSProperties)
+      }
       className={joinClassNames(
-        "rounded-lg border p-5 sm:p-6",
-        isMuted
-          ? "border-dashed border-border-strong bg-surface-muted"
-          : "border-border bg-surface shadow-card",
+        "rounded-sm p-5 sm:p-8",
+        classNameByTone[tone],
+        entranceOrder !== undefined && "seoulit-stagger animate-rise",
         className,
       )}
     >

@@ -1,5 +1,7 @@
 package kr.twinfang.seoulit.analysis;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import kr.twinfang.seoulit.calllog.CallLogRecorder;
 import kr.twinfang.seoulit.calllog.CallTrace;
@@ -12,7 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 분석 결과 저장: 영상 > 분석 > 장소 언급 > 호출 기록 (한 트랜잭션)
+ * 분석 결과 저장: 영상 > 분석(요약 정보·검색 방식 포함) > 장소 언급 > 호출 기록 (한 트랜잭션)
  * 캡션 원문은 저장하지 않음
  */
 @Service
@@ -23,6 +25,7 @@ public class AnalysisResultStore {
     private final AnalysisRepository analysisRepository;
     private final PlaceMentionRepository placeMentionRepository;
     private final CallLogRecorder callLogRecorder;
+    private final ObjectMapper objectMapper;
 
     /**
      * 완료된 분석 저장 (장소 0곳이면 NO_PLACE)
@@ -32,9 +35,10 @@ public class AnalysisResultStore {
             AnalysisCommand analysisCommand,
             CollectedVideo collectedVideo,
             PlaceExtractionResult extractionResult,
-            List<PlaceOutcome> placeOutcomes,
+            PlaceMatchingOutcome matchingOutcome,
             long elapsedMilliseconds,
             CallTrace callTrace) {
+        List<PlaceOutcome> placeOutcomes = matchingOutcome.placeOutcomes();
         Video video = videoStore.saveCollectedVideo(
                 collectedVideo, analysisCommand.source(), extractionResult.contentLanguage());
         AnalysisStatus status = placeOutcomes.isEmpty() ? AnalysisStatus.NO_PLACE : AnalysisStatus.SUCCEEDED;
@@ -44,7 +48,9 @@ public class AnalysisResultStore {
                 status,
                 extractionResult.hasSuspiciousInstruction(),
                 analysisCommand.isSubmittedByTraveler(),
-                elapsedMilliseconds));
+                elapsedMilliseconds,
+                matchingOutcome.retrievalMode(),
+                writeJson(extractionResult.insight())));
         List<PlaceMention> placeMentions = placeMentionRepository.saveAll(placeOutcomes.stream()
                 .map(placeOutcome -> PlaceMention.create(
                         analysis,
@@ -73,7 +79,25 @@ public class AnalysisResultStore {
                 AnalysisStatus.FAILED,
                 false,
                 analysisCommand.isSubmittedByTraveler(),
-                elapsedMilliseconds));
+                elapsedMilliseconds,
+                null,
+                null));
         callLogRecorder.saveTrace(callTrace, analysis.getId());
+    }
+
+    /**
+     * 분석 행 없이 호출 기록만 저장 (저장 결과를 돌려주고 끝난 요청)
+     */
+    @Transactional
+    public void saveCallsWithoutAnalysis(CallTrace callTrace) {
+        callLogRecorder.saveTrace(callTrace, null);
+    }
+
+    private String writeJson(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (JsonProcessingException exception) {
+            throw new IllegalStateException("Failed to serialize analysis insight", exception);
+        }
     }
 }

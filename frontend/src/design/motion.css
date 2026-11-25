@@ -1,0 +1,202 @@
+/* 움직임 정의: 키프레임, 모달·시트, 화면 전환 (시간·가속은 tokens.css 변수만 사용) */
+
+@keyframes seoulit-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.625rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes seoulit-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes seoulit-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes seoulit-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes seoulit-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes seoulit-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes seoulit-pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes seoulit-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes seoulit-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes seoulit-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes seoulit-sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes seoulit-side-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes seoulit-side-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes seoulit-draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 차례로 나타나기: --seoulit-stagger-order(0부터) x 간격 */
+.seoulit-stagger {
+  animation-delay: calc(
+    var(--seoulit-stagger-order, 0) * var(--seoulit-stagger-step)
+  );
+}
+
+/* 로딩 뼈대: 흐르는 빛 */
+.seoulit-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--seoulit-surface-muted) 25%,
+    var(--seoulit-border) 50%,
+    var(--seoulit-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* ───── 모달 (가운데 대화상자, 옆 패널) : 좁은 화면에서는 둘 다 아래 시트 ───── */
+
+.seoulit-modal-backdrop {
+  animation: seoulit-fade var(--seoulit-duration-base) ease-out both;
+}
+
+.seoulit-modal[data-state="closing"] .seoulit-modal-backdrop {
+  animation: seoulit-fade-out var(--seoulit-duration-fast) ease-in both;
+}
+
+.seoulit-modal-panel {
+  animation: seoulit-sheet-up var(--seoulit-duration-slow)
+    var(--seoulit-ease-spring) both;
+}
+
+.seoulit-modal[data-state="closing"] .seoulit-modal-panel {
+  animation: seoulit-sheet-down var(--seoulit-duration-base) ease-in both;
+}
+
+@media (min-width: 40rem) {
+  .seoulit-modal-panel[data-placement="center"] {
+    animation-name: seoulit-pop-in;
+  }
+
+  .seoulit-modal[data-state="closing"]
+    .seoulit-modal-panel[data-placement="center"] {
+    animation-name: seoulit-pop-out;
+    animation-duration: var(--seoulit-duration-fast);
+  }
+
+  .seoulit-modal-panel[data-placement="side"] {
+    animation-name: seoulit-side-in;
+  }
+
+  .seoulit-modal[data-state="closing"]
+    .seoulit-modal-panel[data-placement="side"] {
+    animation-name: seoulit-side-out;
+  }
+}
+
+/* 라이트·다크, 언어 전환 시 화면 교차 페이드 (View Transitions) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--seoulit-duration-base);
+  animation-timing-function: ease-out;
+}
+
+/* 움직임 줄이기: 전환·반복 모두 사실상 끔 (animationend 는 그대로 발생) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

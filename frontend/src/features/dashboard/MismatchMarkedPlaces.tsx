@@ -17,27 +17,27 @@ export function MismatchMarkedPlaces({
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-bold text-text">
+      <h3 className="text-base font-semibold text-text">
         오매칭으로 제외한 곳 {mismatchMarkedPlaces.length}곳
       </h3>
       <p className="text-xs text-text-muted">
         근거 영상이 모두 오매칭으로 표시되어 순위에서 빠졌습니다. 잘못
         표시했다면 근거를 열어 해제할 수 있습니다.
       </p>
-      <ul className="flex flex-col divide-y divide-border">
+      <ul className="flex flex-col ">
         {mismatchMarkedPlaces.map((place) => (
           <li
             key={place.placeKey}
-            className="flex flex-wrap items-center justify-between gap-3 py-2.5"
+            className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-2.5"
           >
             <span className="min-w-0 text-sm font-semibold break-words text-text">
               {place.displayName}
-              <span className="ml-2 text-xs font-normal text-text-muted tabular-nums">
+              <span className="ml-2 text-xs font-medium text-text-muted tabular-nums">
                 제외한 영상 {place.evidenceVideos.length}건
               </span>
             </span>
             <Button
-              variant="secondary"
+              variant="outline"
               size="small"
               onClick={() => onPlaceSelected(place)}
             >

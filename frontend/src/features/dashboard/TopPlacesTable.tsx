@@ -29,7 +29,7 @@ export function TopPlacesTable({
       columnKey: "rank",
       header: "순위",
       renderCell: (place) => (
-        <span className="font-bold tabular-nums">{place.rank}</span>
+        <span className="font-semibold tabular-nums">{place.rank}</span>
       ),
     },
     {
@@ -37,7 +37,7 @@ export function TopPlacesTable({
       header: "장소",
       renderCell: (place) => (
         <div className="min-w-40">
-          <p className="font-semibold break-words text-text">
+          <p className="font-semibold break-words text-link">
             {place.displayName}
           </p>
           <p className="text-xs text-text-muted">
@@ -101,10 +101,10 @@ export function TopPlacesTable({
       header: "비짓서울",
       renderCell: (place) =>
         place.isInVisitSeoul ? (
-          <Badge tone="success">✔ 있음</Badge>
+          <Badge tone="green">있음</Badge>
         ) : (
           <Badge
-            tone="warning"
+            tone="orange"
             title="없음이 아니라 자동 대조 실패일 수 있습니다"
           >
             자동 대조에서 찾지 못함
@@ -117,7 +117,7 @@ export function TopPlacesTable({
       isHiddenOnSmallScreen: true,
       renderCell: (place) =>
         place.missingLanguages.length === 0 ? (
-          <span className="text-text-subtle">-</span>
+          <span className="text-text-muted">-</span>
         ) : (
           <div className="flex flex-wrap gap-1">
             {place.missingLanguages.map((languageCode) => (
@@ -140,9 +140,9 @@ export function TopPlacesTable({
           (evidenceVideo) => evidenceVideo.isMarkedMismatch,
         ).length;
         return (
-          <span className="text-xs font-semibold whitespace-nowrap text-accent">
+          <span className="text-xs font-semibold whitespace-nowrap text-link">
             영상 {place.videoCount}건
-            {markedVideoCount > 0 && ` · 제외 ${markedVideoCount}건`} ›
+            {markedVideoCount > 0 && ` · 제외 ${markedVideoCount}건`}
           </span>
         );
       },

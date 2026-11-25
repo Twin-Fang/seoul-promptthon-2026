@@ -14,6 +14,17 @@ public record ExtractedPlace(
                         "Seoul neighborhood in romanized English without suffix, e.g. Ikseon, Seongsu, Myeongdong;"
                                 + " empty string if unknown")
                 String areaHint,
-        @JsonPropertyDescription("Phrase copied verbatim from the video text, 80 characters or fewer") String evidence,
-        ExtractionConfidence confidence) {
+        @JsonPropertyDescription(
+                        "Phrase copied verbatim from the video text or from text visible in the thumbnail image,"
+                                + " 80 characters or fewer")
+                String evidence,
+        ExtractionConfidence confidence,
+        @JsonPropertyDescription("TEXT if the evidence is in the video text, THUMBNAIL if it is only in the image")
+                EvidenceSource evidenceSource) {
+
+    public ExtractedPlace(
+            String nameOriginal, String nameKo, String nameEn, PlaceCategory category, String areaHint,
+            String evidence, ExtractionConfidence confidence) {
+        this(nameOriginal, nameKo, nameEn, category, areaHint, evidence, confidence, EvidenceSource.TEXT);
+    }
 }

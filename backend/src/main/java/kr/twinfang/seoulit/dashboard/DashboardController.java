@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.dashboard;
 
+import kr.twinfang.seoulit.dashboard.ReportSummaryService.WeeklySummary;
 import java.time.LocalDate;
 import java.util.List;
 import kr.twinfang.seoulit.dashboard.PlaceMentionReviewService.MismatchRequest;
@@ -59,7 +60,8 @@ public class DashboardController {
     @PostMapping("/weekly-report/summary")
     public SummaryResponse summarizeWeeklyReport(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart) {
-        return new SummaryResponse(reportSummaryService.summarizeWeeklyReport(weekStart));
+        WeeklySummary weeklySummary = reportSummaryService.summarizeWeeklyReport(weekStart);
+        return new SummaryResponse(weeklySummary.summaryLines(), weeklySummary.isTemplateSummary());
     }
 
     @GetMapping("/weekly-report.csv")
@@ -111,7 +113,10 @@ public class DashboardController {
     public record LoginResponse(String token) {
     }
 
-    public record SummaryResponse(List<String> summaryLines) {
+    /**
+     * 요약 응답 (isTemplateSummary: Claude 실패로 고정 문형 요약을 돌려줬으면 true)
+     */
+    public record SummaryResponse(List<String> summaryLines, boolean isTemplateSummary) {
     }
 
     /**

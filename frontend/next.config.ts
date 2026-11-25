@@ -8,6 +8,10 @@ const BACKEND_PROXY_TIMEOUT_MILLISECONDS = 300_000;
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // 응답 압축 끔: 켜 두면 프록시가 실시간 단계 스트림(SSE)을 모아서 한꺼번에 보냄 (#4)
+  compress: false,
+  // 개발 서버의 화면 구석 표시 끔 (시연 화면에 겹침)
+  devIndicators: false,
   partialPrefetching: true,
   experimental: {
     proxyTimeout: BACKEND_PROXY_TIMEOUT_MILLISECONDS,
@@ -26,6 +30,11 @@ const nextConfig: NextConfig = {
       {
         source: "/api/:path*",
         destination: `${backendOrigin}/api/:path*`,
+      },
+      // 엔진 MCP 서버 (대시보드가 안내하는 주소가 이 출처에서도 동작하도록)
+      {
+        source: "/mcp",
+        destination: `${backendOrigin}/mcp`,
       },
     ];
   },

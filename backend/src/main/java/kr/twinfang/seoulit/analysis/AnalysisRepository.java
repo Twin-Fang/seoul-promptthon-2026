@@ -1,7 +1,9 @@
 package kr.twinfang.seoulit.analysis;
 
+import kr.twinfang.seoulit.rag.RetrievalMode;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,6 +25,15 @@ public interface AnalysisRepository extends JpaRepository<Analysis, Long> {
     List<Analysis> findCompletedInRange(@Param("rangeStart") Instant rangeStart, @Param("rangeEnd") Instant rangeEnd);
 
     long countByStatusNot(AnalysisStatus status);
+
+    long countByStatusNotAndRetrievalMode(AnalysisStatus status, RetrievalMode retrievalMode);
+
+    /**
+     * 같은 입력의 가장 최근 저장 결과 (응답 JSON이 있는 것만)
+     */
+    Optional<Analysis> findFirstByInputKeyAndResponseJsonIsNotNullOrderByIdDesc(String inputKey);
+
+    Optional<Analysis> findByShareId(String shareId);
 
     long countByHasSuspiciousInstructionTrue();
 

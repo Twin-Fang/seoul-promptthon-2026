@@ -9,7 +9,6 @@ import {
 import { toSeoulitApiError } from "@/api/SeoulitApiError";
 import { saveBlobAsFile } from "@/core/saveBlobAsFile";
 import { Button } from "@/design/components/Button";
-import { Card } from "@/design/components/Card";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { toDashboardErrorText } from "./dashboardLabels";
 
@@ -76,7 +75,7 @@ export function ReportTools({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <Button
-          variant="secondary"
+          variant="outline"
           isLoading={runningTool === "summary"}
           disabled={isRunning || !isSummaryAvailable}
           onClick={onSummaryRequested}
@@ -84,7 +83,7 @@ export function ReportTools({
           AI 요약 만들기
         </Button>
         <Button
-          variant="secondary"
+          variant="outline"
           isLoading={runningTool === "csv"}
           disabled={isRunning}
           onClick={onCsvDownloadRequested}
@@ -92,7 +91,7 @@ export function ReportTools({
           CSV 내려받기
         </Button>
         <Button
-          variant="secondary"
+          variant="outline"
           isLoading={runningTool === "markdown"}
           disabled={isRunning}
           onClick={onMarkdownDownloadRequested}
@@ -100,7 +99,7 @@ export function ReportTools({
           보고서 초안(.md) 내려받기
         </Button>
         {!isSummaryAvailable && (
-          <span className="text-xs text-text-muted">
+          <span className="text-sm text-text-muted">
             Claude 연동 전 (AI 요약 사용 불가)
           </span>
         )}
@@ -111,20 +110,18 @@ export function ReportTools({
       )}
 
       {summaryLines !== null && (
-        <Card className="animate-fade-in">
-          <p className="text-xs font-bold tracking-widest text-accent">
-            AI 요약
-          </p>
-          <p className="mt-1 text-xs text-text-muted">
-            Claude가 집계 숫자와 장소 이름만 받아 쓴 문장입니다. 영상 원문은
-            전달하지 않습니다.
-          </p>
-          <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm text-text">
+        <div className="animate-rise pt-2">
+          <p className="text-sm font-semibold text-link">AI 요약</p>
+          <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-base text-text">
             {summaryLines.map((summaryLine) => (
               <li key={summaryLine}>{summaryLine}</li>
             ))}
           </ul>
-        </Card>
+          <p className="mt-2 text-xs text-text-muted">
+            Claude가 집계 숫자와 장소 이름만 받아 쓴 문장입니다. 영상 원문은
+            전달하지 않습니다.
+          </p>
+        </div>
       )}
     </div>
   );

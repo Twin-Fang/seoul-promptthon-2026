@@ -7,39 +7,45 @@ interface InlineStatusProps {
   tone: InlineStatusTone;
   // 보조 안내면 흐린 글자색
   isMuted?: boolean;
+  // 오른쪽 행동 (다시 시도 알약 등)
+  action?: ReactNode;
   children: ReactNode;
 }
 
 // 상태 점 색 (글자는 본문색 유지)
 const dotClassNameByTone: Record<InlineStatusTone, string> = {
-  info: "bg-accent",
-  success: "bg-success",
+  info: "bg-link",
+  success: "bg-increase",
   warning: "bg-warning",
-  danger: "bg-danger",
+  danger: "bg-decrease",
 };
 
-/** 한 줄 상태 안내: 상태 점 + 본문색 글자 (배경·테두리 없음) */
+/** 한 줄 상태 안내: 상태 점 + 본문색 글자 + 선택 행동 (배경·테두리 없음) */
 export function InlineStatus({
   tone,
   isMuted = false,
+  action,
   children,
 }: InlineStatusProps) {
   return (
-    <p
-      role={tone === "danger" || tone === "warning" ? "alert" : "status"}
-      className={joinClassNames(
-        "flex items-start gap-2 text-sm",
-        isMuted ? "text-text-muted" : "text-text",
-      )}
-    >
-      <span
-        aria-hidden
+    <div className="flex animate-fade flex-wrap items-center gap-x-3 gap-y-2">
+      <p
+        role={tone === "danger" || tone === "warning" ? "alert" : "status"}
         className={joinClassNames(
-          "mt-1.5 size-2 shrink-0 rounded-full",
-          dotClassNameByTone[tone],
+          "flex min-w-0 items-start gap-2 text-sm",
+          isMuted ? "text-text-muted" : "text-text",
         )}
-      />
-      <span className="min-w-0">{children}</span>
-    </p>
+      >
+        <span
+          aria-hidden
+          className={joinClassNames(
+            "mt-1.5 size-2 shrink-0 rounded-full",
+            dotClassNameByTone[tone],
+          )}
+        />
+        <span className="min-w-0">{children}</span>
+      </p>
+      {action}
+    </div>
   );
 }

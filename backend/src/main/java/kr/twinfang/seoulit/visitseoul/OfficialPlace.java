@@ -5,7 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.Arrays;
@@ -58,8 +57,8 @@ public class OfficialPlace {
     private String missingLanguages;
 
     // 언어별 상세 원문: {"en": {...}, "ko": {...}}
-    @Lob
-    @Column(columnDefinition = "CLOB")
+    // text: H2·PostgreSQL 공통 긴 문자열 타입
+    @Column(columnDefinition = "text")
     private String detailJsonByLanguage;
 
     // 재단 동기화 시각

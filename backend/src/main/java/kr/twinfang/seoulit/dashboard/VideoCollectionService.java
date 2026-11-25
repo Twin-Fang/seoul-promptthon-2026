@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.dashboard;
 
+import kr.twinfang.seoulit.config.SeoulitExpansionProperties;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashSet;
@@ -33,9 +34,8 @@ public class VideoCollectionService {
 
     // 수집 영상의 카드 언어 (대시보드 집계에는 영향 없음)
     private static final String COLLECTION_UI_LANGUAGE = "en";
-    // YouTube 수집 언어 3개와 언어별 건수
+    // YouTube 수집 언어 3개 (언어별 건수 한도는 설정값: seoulit.collection.youtube-video-count-per-language)
     private static final List<String> YOUTUBE_COLLECTION_LANGUAGES = List.of("en", "ja", "zh");
-    private static final int YOUTUBE_VIDEO_COUNT_PER_LANGUAGE = 5;
     private static final Duration YOUTUBE_COLLECTION_PERIOD = Duration.ofDays(7);
     private static final String YOUTUBE_SHORTS_URL_PREFIX = "https://www.youtube.com/shorts/";
     private static final String MESSAGE_SOURCE_REQUIRED = "source must be SAMPLE or YOUTUBE.";
@@ -48,6 +48,7 @@ public class VideoCollectionService {
     private final VideoStore videoStore;
     private final YouTubeClient youTubeClient;
     private final CallLogRecorder callLogRecorder;
+    private final int youtubeVideoCountPerLanguage;
     private final ExecutorService videoCollectionExecutor;
     private final AtomicBoolean isCollectionRunning = new AtomicBoolean(false);
 
@@ -57,12 +58,14 @@ public class VideoCollectionService {
             VideoStore videoStore,
             YouTubeClient youTubeClient,
             CallLogRecorder callLogRecorder,
+            SeoulitExpansionProperties expansionProperties,
             @Qualifier(ExecutorConfig.VIDEO_COLLECTION_EXECUTOR) ExecutorService videoCollectionExecutor) {
         this.analysisService = analysisService;
         this.sampleVideoCatalog = sampleVideoCatalog;
         this.videoStore = videoStore;
         this.youTubeClient = youTubeClient;
         this.callLogRecorder = callLogRecorder;
+        this.youtubeVideoCountPerLanguage = expansionProperties.collection().youtubeVideoCountPerLanguage();
         this.videoCollectionExecutor = videoCollectionExecutor;
     }
 
@@ -121,8 +124,11 @@ public class VideoCollectionService {
         CallTrace callTrace = new CallTrace();
         Instant publishedAfter = Instant.now().minus(YOUTUBE_COLLECTION_PERIOD);
         Set<String> videoIds = new LinkedHashSet<>();
-        YOUTUBE_COLLECTION_LANGUAGES.forEach(language -> videoIds.addAll(youTubeClient.searchRecentShortVideoIds(
-                language, publishedAfter, YOUTUBE_VIDEO_COUNT_PER_LANGUAGE, callTrace)));
+        // 검색 결과가 한도보다 많이 와도 언어별 한도까지만 사용
+        YOUTUBE_COLLECTION_LANGUAGES.forEach(language -> youTubeClient
+                .searchRecentShortVideoIds(language, publishedAfter, youtubeVideoCountPerLanguage, callTrace).stream()
+                .limit(youtubeVideoCountPerLanguage)
+                .forEach(videoIds::add));
         callLogRecorder.saveTrace(callTrace, null);
         List<AnalysisCommand> analysisCommands = videoIds.stream()
                 .filter(videoId -> !videoStore.hasAnalyzedVideo(videoId))

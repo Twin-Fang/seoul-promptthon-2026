@@ -1,5 +1,9 @@
 package kr.twinfang.seoulit.dashboard;
 
+import lombok.extern.slf4j.Slf4j;
+import kr.twinfang.seoulit.calllog.CallRecord;
+import kr.twinfang.seoulit.calllog.FallbackKind;
+import kr.twinfang.seoulit.common.SeoulitException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
@@ -23,6 +27,7 @@ import org.springframework.stereotype.Service;
  * S7 리포트 요약: 집계표(숫자와 장소명)만 Claude(도구 없음)에 보내 한국어 3~5줄을 받음
  * 언어·분류는 한국어 이름으로 바꿔 전달 (요약문에 ms 같은 코드가 나오지 않게)
  */
+@Slf4j
 @Service
 public class ReportSummaryService {
 
@@ -41,6 +46,7 @@ public class ReportSummaryService {
     private final ClaudeClient claudeClient;
     private final CallLogRecorder callLogRecorder;
     private final ObjectMapper objectMapper;
+    private final TemplateSummaryBuilder templateSummaryBuilder;
     private final String systemPrompt;
 
     public ReportSummaryService(
@@ -48,7 +54,9 @@ public class ReportSummaryService {
             ClaudeClient claudeClient,
             CallLogRecorder callLogRecorder,
             ObjectMapper objectMapper,
+            TemplateSummaryBuilder templateSummaryBuilder,
             PromptTemplateLoader promptTemplateLoader) {
+        this.templateSummaryBuilder = templateSummaryBuilder;
         this.weeklyReportService = weeklyReportService;
         this.claudeClient = claudeClient;
         this.callLogRecorder = callLogRecorder;
@@ -57,12 +65,12 @@ public class ReportSummaryService {
     }
 
     /**
-     * 주간 요약 문장: 리포트 집계 > Claude 호출 > 문장 정리 (영상이 없으면 호출 없이 고정 문구)
+     * 주간 요약 문장: 리포트 집계 > Claude 호출 > 문장 정리 (영상이 없으면 호출 없이 고정 문구, Claude 실패 시 고정 문형 요약)
      */
-    public List<String> summarizeWeeklyReport(LocalDate weekStart) {
+    public WeeklySummary summarizeWeeklyReport(LocalDate weekStart) {
         WeeklyReportResponse weeklyReport = weeklyReportService.buildWeeklyReport(weekStart);
         if (weeklyReport.videoCounts().total() == 0) {
-            return List.of(EMPTY_WEEK_SUMMARY_LINE);
+            return new WeeklySummary(List.of(EMPTY_WEEK_SUMMARY_LINE), false);
         }
         CallTrace callTrace = new CallTrace();
         try {
@@ -71,11 +79,29 @@ public class ReportSummaryService {
                             PipelineStep.S7, OPERATION_NAME, systemPrompt, buildUserMessage(weeklyReport),
                             ReportSummary.class, MAXIMUM_OUTPUT_TOKENS),
                     callTrace);
-            return cleanSummaryLines(reportSummary);
+            List<String> summaryLines = cleanSummaryLines(reportSummary);
+            return summaryLines.isEmpty()
+                    ? buildTemplateSummary(weeklyReport, callTrace, "llm returned no summary line")
+                    : new WeeklySummary(summaryLines, false);
+        } catch (SeoulitException llmFailure) {
+            return buildTemplateSummary(weeklyReport, callTrace, "llm summary failed");
         } finally {
             // 호출 기록 저장 (성공·실패 공통)
             callLogRecorder.saveTrace(callTrace, null);
         }
+    }
+
+    // 대체 요약: 집계 숫자로 만든 고정 문형 (대체 동작 기록 포함)
+    private WeeklySummary buildTemplateSummary(WeeklyReportResponse weeklyReport, CallTrace callTrace, String reason) {
+        callTrace.add(CallRecord.createFallback(PipelineStep.S7, FallbackKind.TEMPLATE_SUMMARY, reason));
+        log.warn("[fallback] template summary used : {}", reason);
+        return new WeeklySummary(templateSummaryBuilder.buildSummaryLines(weeklyReport), true);
+    }
+
+    /**
+     * 요약 결과 (isTemplateSummary: Claude 대신 고정 문형으로 만든 요약이면 true)
+     */
+    public record WeeklySummary(List<String> summaryLines, boolean isTemplateSummary) {
     }
 
     private List<String> cleanSummaryLines(ReportSummary reportSummary) {

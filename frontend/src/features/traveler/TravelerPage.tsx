@@ -1,76 +1,126 @@
 "use client";
 
-import { useState } from "react";
-import { createAnalysis } from "@/api/seoulitApiClient";
-import { toSeoulitApiError, type SeoulitApiError } from "@/api/SeoulitApiError";
-import type { AnalysisResponse, UiLanguage } from "@/api/seoulitApiTypes";
+import { useEffect, useRef, useState } from "react";
+import type { UiLanguage } from "@/api/seoulitApiTypes";
+import { runWithCrossFade } from "@/core/runWithCrossFade";
 import { useDocumentLanguage } from "@/core/useDocumentLanguage";
+import { useHasMounted } from "@/core/useHasMounted";
 import { Button } from "@/design/components/Button";
-import { InlineStatus } from "@/design/components/InlineStatus";
-import { ErrorState } from "@/design/components/ErrorState";
 import { AppTopBar } from "@/features/shared/AppTopBar";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
-import { AnalysisResult } from "./AnalysisResult";
-import { PipelineProgress } from "./PipelineProgress";
-import { toTravelerErrorText } from "./toTravelerErrorText";
-import { VideoSearchForm } from "./VideoSearchForm";
+import { AnalysisResultView } from "./AnalysisResultView";
+import { isYouTubeLink } from "./isYouTubeLink";
+import { toSharedInput, type SharedInput } from "./toSharedInput";
+import { TravelerFooter } from "./TravelerFooter";
+import { TravelerLanding } from "./TravelerLanding";
+import { useAnalysisRunner, type SubmittedInput } from "./useAnalysisRunner";
+import {
+  VideoSearchForm,
+  type VideoSearchFormValues,
+} from "./VideoSearchForm";
 
-// 분석 화면 상태 4개: 대기, 진행, 성공, 실패
-type AnalysisViewState =
-  | { phase: "idle" }
-  | { phase: "loading" }
-  | {
-      phase: "succeeded";
-      analysis: AnalysisResponse;
-      // 이 결과를 만든 입력과 언어 (다른 언어로 다시 찾기용)
-      submittedInput: SubmittedInput;
-    }
-  | { phase: "failed"; apiError: SeoulitApiError };
-
-interface SubmittedInput {
-  videoUrl: string | null;
-  captionText: string | null;
-  uiLanguage: UiLanguage;
+/** 공유 시트·딥링크로 들어온 입력 (?url=, ?text=, ?title=), 없으면 null */
+function readSharedInputFromLocation(): SharedInput | null {
+  const query = new URLSearchParams(window.location.search);
+  return toSharedInput(
+    {
+      url: query.get("url"),
+      text: query.get("text"),
+      title: query.get("title"),
+    },
+    isYouTubeLink,
+  );
 }
 
-/** 여행자 화면: 소개 > 입력 폼 > 진행 표시 > 결과 (영어 기본, 한국어 전환) */
-export function TravelerPage() {
-  const [uiLanguage, setUiLanguage] = useState<UiLanguage>("en");
-  const [viewState, setViewState] = useState<AnalysisViewState>({
-    phase: "idle",
-  });
+/** 여행자 화면 본문 (브라우저에서만 그림: 저장된 결과·주소 쿼리를 바로 읽음) */
+function TravelerScreen({
+  uiLanguage,
+}: {
+  uiLanguage: UiLanguage;
+}) {
   const messages = getTravelerMessages(uiLanguage);
-  useDocumentLanguage(uiLanguage);
+  const { state: runnerState, startAnalysis } = useAnalysisRunner();
+  const [sharedInput] = useState(readSharedInputFromLocation);
+  const [formValues, setFormValues] = useState<VideoSearchFormValues>(() => ({
+    videoUrl:
+      sharedInput?.videoUrl ??
+      runnerState.completed?.submittedInput.videoUrl ??
+      "",
+    captionText:
+      sharedInput?.captionText ??
+      runnerState.completed?.submittedInput.captionText ??
+      "",
+  }));
 
-  const runAnalysis = async (submittedInput: SubmittedInput) => {
-    setViewState({ phase: "loading" });
-    try {
-      const analysis = await createAnalysis({
-        url: submittedInput.videoUrl,
-        captionText: submittedInput.captionText,
-        uiLanguage: submittedInput.uiLanguage,
-      });
-      setViewState({ phase: "succeeded", analysis, submittedInput });
-    } catch (caughtError) {
-      setViewState({
-        phase: "failed",
-        apiError: toSeoulitApiError(caughtError),
-      });
+  // 공유·딥링크 입력이 있으면 들어오자마자 1회 시작 (주소의 쿼리는 지워 새로고침 재실행 방지)
+  const hasAutoStartedRef = useRef(false);
+  useEffect(() => {
+    if (sharedInput === null || hasAutoStartedRef.current) {
+      return;
     }
+    hasAutoStartedRef.current = true;
+    const remainingQuery = new URLSearchParams(window.location.search);
+    for (const sharedQueryName of ["url", "text", "title"]) {
+      remainingQuery.delete(sharedQueryName);
+    }
+    const remainingQueryText = remainingQuery.toString();
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${remainingQueryText === "" ? "" : `?${remainingQueryText}`}`,
+    );
+    void startAnalysis({ ...sharedInput, uiLanguage });
+  }, [sharedInput, startAnalysis, uiLanguage]);
+
+  const onAnalysisRequested = (submittedInput: SubmittedInput) => {
+    window.scrollTo({ top: 0 });
+    void startAnalysis(submittedInput);
   };
 
-  const onAnalysisRequested = (
-    videoUrl: string | null,
-    captionText: string | null,
-  ) => runAnalysis({ videoUrl, captionText, uiLanguage });
+  const hasResultView =
+    runnerState.isRunning ||
+    runnerState.completed !== null ||
+    runnerState.lastError !== null;
+  const searchForm = (
+    <VideoSearchForm
+      messages={messages}
+      appearance={hasResultView ? "compact" : "hero"}
+      formValues={formValues}
+      onFormValuesChanged={setFormValues}
+      isSubmitting={runnerState.isRunning}
+      onAnalysisRequested={(videoUrl, captionText) =>
+        onAnalysisRequested({ videoUrl, captionText, uiLanguage })
+      }
+    />
+  );
 
-  const onLanguageTogglePressed = () =>
-    setUiLanguage(uiLanguage === "en" ? "ko" : "en");
+  return hasResultView ? (
+    <>
+      <AnalysisResultView
+        runnerState={runnerState}
+        uiLanguage={uiLanguage}
+        messages={messages}
+        searchForm={searchForm}
+        onAnalysisRequested={onAnalysisRequested}
+      />
+      <div className="bg-canvas-muted">
+        <TravelerFooter messages={messages} />
+      </div>
+    </>
+  ) : (
+    <>
+      <TravelerLanding messages={messages} searchForm={searchForm} />
+      <TravelerFooter messages={messages} hasSiteQrCode />
+    </>
+  );
+}
 
-  // 결과가 다른 언어로 만들어졌으면 다시 찾기 안내 (LLM 비용 때문에 자동 재실행 안 함)
-  const hasResultInOtherLanguage =
-    viewState.phase === "succeeded" &&
-    viewState.submittedInput.uiLanguage !== uiLanguage;
+/** 여행자 화면: 상단 바 + (첫 화면 | 결과 화면), 영어 기본·한국어 전환 */
+export function TravelerPage() {
+  const [uiLanguage, setUiLanguage] = useState<UiLanguage>("en");
+  const messages = getTravelerMessages(uiLanguage);
+  const hasMounted = useHasMounted();
+  useDocumentLanguage(uiLanguage);
 
   return (
     <div lang={uiLanguage} className="flex min-h-full flex-1 flex-col">
@@ -78,73 +128,31 @@ export function TravelerPage() {
         currentScreen="traveler"
         themeToggleLabel={messages.themeToggleLabel}
         travelerScreenLinkLabel={messages.travelerScreenLinkLabel}
+        dashboardScreenLinkLabel={messages.dashboardScreenLinkLabel}
+        dashboardScreenShortLabel={messages.dashboardScreenShortLabel}
         trailingContent={
           <Button
-            variant="ghost"
+            variant="outline"
             size="small"
-            onClick={onLanguageTogglePressed}
+            className="sm:h-11 sm:px-6 sm:text-base"
+            onClick={() =>
+              runWithCrossFade(() =>
+                setUiLanguage(uiLanguage === "en" ? "ko" : "en"),
+              )
+            }
           >
             {messages.languageToggleLabel}
           </Button>
         }
       />
-
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-4 py-10 sm:px-6 sm:py-16">
-        <section className="flex flex-col gap-4">
-          <p className="text-xs font-bold tracking-widest text-accent uppercase">
-            {messages.heroEyebrow}
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight text-balance text-text sm:text-4xl">
-            {messages.heroTitle}
-          </h1>
-          <p className="max-w-2xl text-base text-text-muted">
-            {messages.heroDescription}
-          </p>
-        </section>
-
-        <VideoSearchForm
-          messages={messages}
-          isSubmitting={viewState.phase === "loading"}
-          onAnalysisRequested={onAnalysisRequested}
-        />
-
-        {viewState.phase === "loading" && (
-          <PipelineProgress messages={messages} />
-        )}
-        {viewState.phase === "failed" && (
-          <ErrorState
-            title={messages.errorTitle}
-            message={toTravelerErrorText(viewState.apiError, messages)}
-          />
-        )}
-        {viewState.phase === "succeeded" && hasResultInOtherLanguage && (
-          <div className="flex flex-wrap items-center gap-3">
-            <InlineStatus tone="info" isMuted>
-              {messages.resultLanguageNotice}
-            </InlineStatus>
-            <Button
-              variant="secondary"
-              size="small"
-              onClick={() =>
-                runAnalysis({ ...viewState.submittedInput, uiLanguage })
-              }
-            >
-              {messages.searchAgainInThisLanguageButton}
-            </Button>
-          </div>
-        )}
-        {viewState.phase === "succeeded" && (
-          <AnalysisResult
-            analysis={viewState.analysis}
-            hasSubmittedCaption={viewState.submittedInput.captionText !== null}
-            messages={messages}
-          />
+      <main className="flex flex-1 flex-col">
+        {hasMounted ? (
+          <TravelerScreen uiLanguage={uiLanguage} />
+        ) : (
+          // 서버 렌더·첫 수화: 입력 없는 첫 화면 틀 (검색 엔진·느린 기기용)
+          <TravelerLanding messages={messages} searchForm={null} />
         )}
       </main>
-
-      <footer className="border-t border-border px-4 py-6 text-center text-xs text-text-subtle sm:px-6">
-        {messages.footerText}
-      </footer>
     </div>
   );
 }

@@ -9,29 +9,33 @@ import { Badge } from "@/design/components/Badge";
 import { Button } from "@/design/components/Button";
 import { Card } from "@/design/components/Card";
 import { InlineStatus } from "@/design/components/InlineStatus";
+import { LinkButton } from "@/design/components/LinkButton";
 import {
   NumberedRouteMap,
   type NumberedRoutePoint,
 } from "@/design/components/NumberedRouteMap";
-import { SectionHeader } from "@/design/components/SectionHeader";
+import { SectionHeading } from "@/design/components/SectionHeading";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
-import { toCongestionBadgeTone } from "./toCongestionBadgeTone";
+import { toCongestionBadgeTone } from "./congestionLevels";
 import { toTravelerErrorText } from "./toTravelerErrorText";
 
 interface RouteSectionProps {
   analysisId: number;
+  // 제목에서 라벤더로 강조할 영상 이름
+  videoTitle: string;
   // 좌표가 있는 공식 확인 장소 2곳 이상일 때만 true
   canMakeRoute: boolean;
   // 장소 중 혼잡 예측이 하나라도 있으면 true
   hasCrowdForecast: boolean;
-  // 서버에 실시간 혼잡 정보가 연동돼 있으면 true
+  // 실시간 혼잡 정보가 연동돼 있으면 true
   isLiveCrowdDataConnected: boolean;
   messages: TravelerMessages;
 }
 
-/** 코스 구역: 코스로 묶기 버튼, 순서 목록(거리·추천 시각), 번호 지도 */
+/** 코스 구역: 코스로 묶기 버튼, 순서 목록(거리·추천 시각), 번호 지도 (지도가 안 떠도 목록은 유지) */
 export function RouteSection({
   analysisId,
+  videoTitle,
   canMakeRoute,
   hasCrowdForecast,
   isLiveCrowdDataConnected,
@@ -40,12 +44,14 @@ export function RouteSection({
   const [route, setRoute] = useState<RouteResponse | null>(null);
   const [isLoadingRoute, setIsLoadingRoute] = useState(false);
   const [routeError, setRouteError] = useState<SeoulitApiError | null>(null);
+  const [isMapUnavailable, setIsMapUnavailable] = useState(false);
 
   const onMakeRoutePressed = async () => {
     setIsLoadingRoute(true);
     setRouteError(null);
     try {
       setRoute(await createRoute(analysisId));
+      setIsMapUnavailable(false);
     } catch (caughtError) {
       setRouteError(toSeoulitApiError(caughtError));
     } finally {
@@ -77,91 +83,125 @@ export function RouteSection({
       : messages.routeDescriptionWithoutLiveData;
 
   return (
-    <section className="flex flex-col gap-4">
-      <SectionHeader
-        title={messages.routeTitle}
-        description={
-          canMakeRoute ? routeDescription : messages.routeNeedsTwoPlaces
-        }
-        action={
-          <Button
-            disabled={!canMakeRoute}
-            isLoading={isLoadingRoute}
-            onClick={onMakeRoutePressed}
+    <Card>
+      <div className="flex flex-col gap-6">
+        <SectionHeading
+          subject={videoTitle}
+          title={messages.routeHeadingRest}
+          description={
+            canMakeRoute ? routeDescription : messages.routeNeedsTwoPlaces
+          }
+          action={
+            <Button
+              variant="dark"
+              disabled={!canMakeRoute}
+              isLoading={isLoadingRoute}
+              onClick={onMakeRoutePressed}
+            >
+              {messages.makeRouteButton}
+            </Button>
+          }
+        />
+
+        {routeError !== null && (
+          <InlineStatus
+            tone="danger"
+            action={
+              <Button variant="outline" size="small" onClick={onMakeRoutePressed}>
+                {messages.retryLabel}
+              </Button>
+            }
           >
-            {messages.makeRouteButton}
-          </Button>
-        }
-      />
+            {toTravelerErrorText(routeError, messages)}
+          </InlineStatus>
+        )}
 
-      {routeError !== null && (
-        <InlineStatus tone="danger">
-          {toTravelerErrorText(routeError, messages)}
-        </InlineStatus>
-      )}
-
-      {route !== null && (
-        <Card className="animate-fade-in">
-          <div className="flex flex-col gap-5">
-            <div>
-              <Badge tone="accent">
+        {route !== null && (
+          <div className="grid animate-rise grid-cols-1 gap-6 lg:grid-cols-[20rem_1fr]">
+            <div className="flex flex-col gap-4">
+              <p className="text-sm font-semibold text-link">
                 {messages.formatRouteTotalDistance(
                   formatDistance(route.totalDistanceMeters),
                 )}
-              </Badge>
-            </div>
-            <ol className="flex flex-col gap-4">
-              {route.stops.map((stop) => (
-                <li key={stop.placeMentionId} className="flex gap-3">
-                  <span
-                    aria-hidden
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-on-accent"
+              </p>
+              <ol className="flex flex-col">
+                {route.stops.map((stop) => (
+                  <li
+                    key={stop.placeMentionId}
+                    className="flex gap-3 border-b border-border py-3"
                   >
-                    {stop.order}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-semibold break-words text-text">
-                      {stop.displayName}
-                    </p>
-                    <p className="text-sm text-text-muted">
-                      {stop.distanceFromPreviousMeters > 0
-                        ? messages.formatDistanceFromPrevious(
-                            formatDistance(stop.distanceFromPreviousMeters),
-                          )
-                        : messages.routeStartLabel}
-                    </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-                      {stop.suggestedVisitTime !== null ? (
-                        <span className="font-semibold text-text">
-                          {messages.formatSuggestedVisitTime(
-                            formatSeoulClockTime(stop.suggestedVisitTime),
-                          )}
-                        </span>
-                      ) : (
-                        <span className="text-text-subtle">
-                          {messages.noForecastText}
-                        </span>
-                      )}
-                      {stop.suggestedCongestionLevel !== null && (
-                        <Badge
-                          tone={toCongestionBadgeTone(
-                            stop.suggestedCongestionLevel,
-                          )}
-                        >
-                          {messages.congestionLevelText[
-                            stop.suggestedCongestionLevel
-                          ] ?? stop.suggestedCongestionLevel}
-                        </Badge>
-                      )}
+                    <span
+                      aria-hidden
+                      className="flex size-7 shrink-0 items-center justify-center rounded-full bg-inverse text-sm font-semibold text-on-inverse"
+                    >
+                      {stop.order}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-semibold break-words text-text">
+                        {stop.displayName}
+                      </p>
+                      <p className="text-sm text-text-muted">
+                        {stop.distanceFromPreviousMeters > 0
+                          ? messages.formatDistanceFromPrevious(
+                              formatDistance(stop.distanceFromPreviousMeters),
+                            )
+                          : messages.routeStartLabel}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+                        {stop.suggestedVisitTime !== null ? (
+                          <span className="font-semibold text-text">
+                            {messages.formatSuggestedVisitTime(
+                              formatSeoulClockTime(stop.suggestedVisitTime),
+                            )}
+                          </span>
+                        ) : (
+                          <span className="text-text-muted">
+                            {messages.noForecastText}
+                          </span>
+                        )}
+                        {stop.suggestedCongestionLevel !== null && (
+                          <Badge
+                            tone={toCongestionBadgeTone(
+                              stop.suggestedCongestionLevel,
+                            )}
+                          >
+                            {messages.congestionLevelText[
+                              stop.suggestedCongestionLevel
+                            ] ?? stop.suggestedCongestionLevel}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <NumberedRouteMap points={routePoints} mapLabel={messages.mapLabel} />
+                  </li>
+                ))}
+              </ol>
+              {route.googleMapsDirectionsUrl && (
+                <div>
+                  <LinkButton
+                    href={route.googleMapsDirectionsUrl}
+                    isExternal
+                    variant="outline"
+                    size="small"
+                  >
+                    {messages.openRouteInGoogleMapsLabel}
+                  </LinkButton>
+                </div>
+              )}
+            </div>
+            {isMapUnavailable ? (
+              <InlineStatus tone="info" isMuted>
+                {messages.mapUnavailableText}
+              </InlineStatus>
+            ) : (
+              <NumberedRouteMap
+                points={routePoints}
+                mapLabel={messages.mapLabel}
+                onMapUnavailable={() => setIsMapUnavailable(true)}
+              />
+            )}
           </div>
-        </Card>
-      )}
-    </section>
+        )}
+      </div>
+    </Card>
   );
 }

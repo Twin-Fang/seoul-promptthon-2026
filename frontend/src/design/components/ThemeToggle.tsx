@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "./Button";
+import { runWithCrossFade } from "@/core/runWithCrossFade";
+import { Icon } from "./Icon";
 
 // localStorage: 사용자가 고른 화면 모드 (light, dark)
 const THEME_STORAGE_KEY = "seoulit.theme";
@@ -22,7 +23,7 @@ interface ThemeToggleProps {
   label: string;
 }
 
-/** 화면 모드 전환: 라이트 <-> 다크 (고르지 않으면 시스템 설정) */
+/** 화면 모드 전환: 라이트 <-> 다크, 교차 페이드 (고르지 않으면 시스템 설정) */
 export function ThemeToggle({ label }: ThemeToggleProps) {
   // 저장된 선택 복원
   useEffect(() => {
@@ -35,19 +36,21 @@ export function ThemeToggle({ label }: ThemeToggleProps) {
   const onThemeTogglePressed = () => {
     const nextTheme: ThemeName =
       readEffectiveTheme() === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = nextTheme;
+    runWithCrossFade(() => {
+      document.documentElement.dataset.theme = nextTheme;
+    });
     window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
   };
 
   return (
-    <Button
-      variant="ghost"
-      size="small"
+    <button
+      type="button"
       aria-label={label}
       title={label}
       onClick={onThemeTogglePressed}
+      className="flex size-11 shrink-0 items-center justify-center rounded-full text-text transition-[background-color,transform] duration-(--seoulit-duration-fast) ease-spring hover:bg-surface-muted active:scale-[0.98]"
     >
-      <span aria-hidden>◐</span>
-    </Button>
+      <Icon name="theme" className="size-5" />
+    </button>
   );
 }

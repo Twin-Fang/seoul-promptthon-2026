@@ -4,8 +4,13 @@ import type {
 } from "@/api/seoulitApiTypes";
 import { formatDistance, formatSeoulClockTime } from "@/core/seoulitFormatters";
 import { Badge } from "@/design/components/Badge";
+import { LevelBars } from "@/design/components/LevelBars";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
-import { toCongestionBadgeTone } from "./toCongestionBadgeTone";
+import {
+  MAXIMUM_CONGESTION_BAR_LEVEL,
+  toCongestionBadgeTone,
+  toCongestionBarLevel,
+} from "./congestionLevels";
 
 interface RealtimeStatusProps {
   realtime: RealtimeArea | null;
@@ -13,7 +18,7 @@ interface RealtimeStatusProps {
   messages: TravelerMessages;
 }
 
-/** 실시간 칸: 지금 혼잡·예측·기온, 없으면 이유 한 줄 */
+/** 실시간 칸: 지금 혼잡·기온, 시간대별 예측 막대, 예시 값이면 배지, 없으면 이유 한 줄 */
 export function RealtimeStatus({
   realtime,
   unavailableReason,
@@ -21,7 +26,7 @@ export function RealtimeStatus({
 }: RealtimeStatusProps) {
   if (realtime === null) {
     return (
-      <p className="text-xs text-text-subtle">
+      <p className="text-sm text-text-muted">
         <span className="font-semibold">{messages.noLiveDataTitle}</span>
         {unavailableReason !== null &&
           ` · ${messages.realtimeUnavailableReasonText[unavailableReason] ?? unavailableReason}`}
@@ -33,9 +38,9 @@ export function RealtimeStatus({
     messages.congestionLevelText[congestionLevel] ?? congestionLevel;
 
   return (
-    <div className="rounded-md bg-surface-muted p-4">
+    <div className="flex flex-col gap-3 rounded-sm bg-surface-muted p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold text-text-muted">
+        <span className="text-sm font-semibold text-link">
           {messages.realtimeNowLabel}
         </span>
         {realtime.congestionLevel !== null && (
@@ -49,42 +54,45 @@ export function RealtimeStatus({
           </span>
         )}
         {realtime.measuredAt !== null && (
-          <span className="text-xs text-text-subtle">
+          <span className="text-xs text-text-muted">
             {messages.formatMeasuredAt(
               formatSeoulClockTime(realtime.measuredAt),
             )}
           </span>
         )}
+        {realtime.dataSource === "DEMO" && (
+          <Badge tone="orange">{messages.sampleDataBadge}</Badge>
+        )}
       </div>
 
       {realtime.forecasts.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-text-muted">
+        <div>
+          <p className="mb-2 text-xs font-semibold text-text-muted">
             {messages.forecastLabel}
-          </span>
-          {realtime.forecasts.map((forecast) => (
-            <Badge
-              key={forecast.time}
-              tone={toCongestionBadgeTone(forecast.congestionLevel)}
-            >
-              {formatSeoulClockTime(forecast.time)}{" "}
-              {toCongestionText(forecast.congestionLevel)}
-            </Badge>
-          ))}
+          </p>
+          <LevelBars
+            chartLabel={messages.forecastLabel}
+            maximumLevel={MAXIMUM_CONGESTION_BAR_LEVEL}
+            items={realtime.forecasts.map((forecast) => ({
+              itemKey: forecast.time,
+              tickLabel: formatSeoulClockTime(forecast.time).slice(0, 2),
+              level: toCongestionBarLevel(forecast.congestionLevel),
+              description: `${formatSeoulClockTime(forecast.time)} ${toCongestionText(forecast.congestionLevel)}`,
+            }))}
+          />
         </div>
       )}
 
-      {realtime.congestionMessage && (
-        <p className="mt-3 text-xs text-text-muted">
-          {realtime.congestionMessage}
-        </p>
+      {/* 예시 값의 안내 문장은 배지로 대신함 */}
+      {realtime.congestionMessage && realtime.dataSource !== "DEMO" && (
+        <p className="text-xs text-text-muted">{realtime.congestionMessage}</p>
       )}
       {realtime.precipitationMessage && (
-        <p className="mt-1 text-xs text-text-muted">
+        <p className="text-xs text-text-muted">
           {realtime.precipitationMessage}
         </p>
       )}
-      <p className="mt-2 text-xs text-text-subtle">
+      <p className="text-xs text-text-muted">
         {messages.formatNearArea(
           realtime.areaName,
           formatDistance(realtime.distanceMeters),

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
+import kr.twinfang.seoulit.visitseoul.ContentIdParser;
 import kr.twinfang.seoulit.visitseoul.OfficialCandidate;
 import org.springframework.stereotype.Component;
 
@@ -28,15 +29,14 @@ public class CandidateRanker {
     private static final double TOKEN_OVERLAP_MAXIMUM_SCORE = 40.0;
     private static final int MINIMUM_TOKEN_LENGTH = 3;
     private static final int MINIMUM_CONTAINMENT_LENGTH = 2;
-    // 언어판 접두사 길이: ENP031927 > 031927
-    private static final int CONTENT_ID_LANGUAGE_PREFIX_LENGTH = 3;
 
     /**
      * 후보 정렬 (같은 장소의 언어판 중복 제거 > 점수순 > 상위 5건)
      */
     public List<OfficialCandidate> rankCandidates(ExtractedPlace extractedPlace, List<OfficialCandidate> candidates) {
         Map<String, OfficialCandidate> candidateByBaseId = new LinkedHashMap<>();
-        candidates.forEach(candidate -> candidateByBaseId.putIfAbsent(toBaseId(candidate.contentId()), candidate));
+        candidates.forEach(candidate -> candidateByBaseId.putIfAbsent(
+                ContentIdParser.toBaseId(candidate.contentId()), candidate));
         return candidateByBaseId.values().stream()
                 .sorted(Comparator.comparingDouble(
                                 (OfficialCandidate candidate) -> calculateSimilarityScore(extractedPlace, candidate))
@@ -97,11 +97,5 @@ public class CandidateRanker {
     // 소문자로 바꾸고 글자·숫자만 남김
     private String normalize(String text) {
         return text == null ? "" : text.toLowerCase().replaceAll("[^\\p{L}\\p{N}]", "");
-    }
-
-    private String toBaseId(String contentId) {
-        return contentId.length() > CONTENT_ID_LANGUAGE_PREFIX_LENGTH
-                ? contentId.substring(CONTENT_ID_LANGUAGE_PREFIX_LENGTH)
-                : contentId;
     }
 }

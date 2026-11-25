@@ -36,7 +36,7 @@ function ElapsedSecondsText() {
   return <span className="tabular-nums">{elapsedSeconds}초 경과</span>;
 }
 
-/** 수집 실행 구역: 샘플·YouTube 수집 버튼(연동 전이면 미리 막음), 진행·결과·오류 한 줄 안내 */
+/** 수집 실행: 샘플·YouTube 수집 알약(연동 전이면 미리 막고 짧은 이유), 진행·결과·오류 한 줄 */
 export function CollectionPanel({
   collectionState,
   integrationKeys,
@@ -60,7 +60,7 @@ export function CollectionPanel({
           샘플 수집 실행
         </Button>
         <Button
-          variant="secondary"
+          variant="dark"
           isLoading={runningSource === "YOUTUBE"}
           disabled={isRunning || !canRunYoutubeCollection}
           onClick={() => onCollectionRequested("YOUTUBE")}
@@ -68,14 +68,14 @@ export function CollectionPanel({
           YouTube 수집 실행
         </Button>
         {integrationKeys !== null && !integrationKeys.isLlmConfigured && (
-          <span className="text-xs text-text-muted">
+          <span className="text-sm text-text-muted">
             Claude 연동 전 (수집 사용 불가)
           </span>
         )}
         {integrationKeys !== null &&
           integrationKeys.isLlmConfigured &&
           !integrationKeys.isYoutubeConfigured && (
-            <span className="text-xs text-text-muted">
+            <span className="text-sm text-text-muted">
               YouTube 연동 전 (샘플 수집 사용 가능)
             </span>
           )}

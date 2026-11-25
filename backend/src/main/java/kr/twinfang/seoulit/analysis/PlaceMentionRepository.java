@@ -45,4 +45,15 @@ public interface PlaceMentionRepository extends JpaRepository<PlaceMention, Long
     List<PlaceMention> findByPlaceKeyAndVideoId(@Param("placeKey") String placeKey, @Param("videoId") Long videoId);
 
     long countByMatchStatus(MatchStatus matchStatus);
+
+    /**
+     * 검색 방식·대조 상태별 언급 수: [retrievalMode(null 가능), matchStatus, 건수] (실패 분석 제외)
+     */
+    @Query("""
+            select analysis.retrievalMode, placeMention.matchStatus, count(placeMention)
+            from PlaceMention placeMention join placeMention.analysis analysis
+            where analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
+            group by analysis.retrievalMode, placeMention.matchStatus
+            """)
+    List<Object[]> countByRetrievalModeAndMatchStatus();
 }

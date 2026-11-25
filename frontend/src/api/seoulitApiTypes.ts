@@ -1,6 +1,9 @@
 /**
- * Spring API 요청·응답 형태 (DEV-SPEC 6절과 필드 이름 동일)
+ * Spring API 요청·응답 형태: 여행자 쪽 (DEV-SPEC 6.1, 6.2, 11.3, 11.4 와 필드 이름 동일)
+ * 2차 확장 필드는 서버가 아직 안 줄 수 있어 모두 선택(?)
+ * 대시보드 쪽은 seoulitDashboardApiTypes.ts (여기서 다시 내보냄)
  */
+export * from "./seoulitDashboardApiTypes";
 
 // 오류 코드 8개 (DEV-SPEC 6절 표)
 export type ApiErrorCode =
@@ -75,6 +78,33 @@ export interface RealtimeArea {
   temperatureCelsius: number | null;
   precipitationMessage: string | null;
   forecasts: CongestionForecast[];
+  // LIVE 실제 도시데이터, DEMO 예시 값 (11.5)
+  dataSource?: RealtimeDataSource;
+}
+
+export type RealtimeDataSource = "LIVE" | "DEMO";
+
+// 근거를 찾은 곳: TEXT 영상 글, THUMBNAIL 썸네일 이미지 속 글자
+export type EvidenceSource = "TEXT" | "THUMBNAIL";
+
+// 후보를 찾은 방법: VECTOR 의미 검색, KEYWORD 키워드 검색, BOTH 둘 다
+export type MatchCandidateSource = "VECTOR" | "KEYWORD" | "BOTH";
+
+export interface MatchCandidate {
+  contentId: string;
+  title: string;
+  address: string | null;
+  source: MatchCandidateSource;
+  // 0~1, 키워드만이면 null
+  similarity: number | null;
+  isChosen: boolean;
+}
+
+// 지도 앱 3곳으로 여는 주소 (없는 앱은 생략 또는 null)
+export interface PlaceMapLinks {
+  googleMaps?: string | null;
+  naverMap?: string | null;
+  kakaoMap?: string | null;
 }
 
 // null 이면 실시간 정보 있음
@@ -95,6 +125,10 @@ export interface AnalyzedPlace {
   official: OfficialPlace | null;
   realtime: RealtimeArea | null;
   realtimeUnavailableReason: RealtimeUnavailableReason | null;
+  evidenceSource?: EvidenceSource;
+  // S4 에 넘긴 후보 (최대 5)
+  matchCandidates?: MatchCandidate[];
+  mapLinks?: PlaceMapLinks | null;
 }
 
 export interface PipelineStep {
@@ -107,6 +141,46 @@ export interface PipelineStep {
   inputTokens: number | null;
   outputTokens: number | null;
   isSuccess: boolean;
+  // 단계가 낸 짧은 요약 (영어)
+  detail?: string | null;
+}
+
+export interface InsightFood {
+  name: string;
+  placeName: string | null;
+}
+
+// 영상 글에 적힌 것만 (11.3)
+export interface AnalysisInsight {
+  summary: string | null;
+  themes: string[];
+  hashtags: string[];
+  foods: InsightFood[];
+  tips: string[];
+}
+
+export type RetrievalMode = "HYBRID" | "KEYWORD_ONLY";
+
+// 검증을 통과한 S2·S4 구조화 출력 원문
+export interface RawModelOutputs {
+  extraction?: unknown;
+  matchJudgement?: unknown;
+}
+
+// ───── 11.4 실시간 단계 이벤트 ─────
+
+export type PipelineStepEventStatus = "STARTED" | "COMPLETED" | "FAILED";
+
+export interface PipelineStepEvent {
+  step: string;
+  status: PipelineStepEventStatus;
+  label?: string;
+  durationMilliseconds?: number | null;
+  resultCount?: number | null;
+  // 사람이 읽는 짧은 요약 (영어)
+  detail?: string | null;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
 }
 
 export interface AnalysisResponse {
@@ -117,6 +191,15 @@ export interface AnalysisResponse {
   elapsedMilliseconds: number;
   places: AnalyzedPlace[];
   pipelineSteps: PipelineStep[];
+  insight?: AnalysisInsight | null;
+  retrievalMode?: RetrievalMode;
+  rawModelOutputs?: RawModelOutputs | null;
+  // 실시간 호출이 실패해 같은 입력의 저장된 결과를 돌려준 경우 true
+  isCachedResult?: boolean;
+  // 공유 주소 /r/{shareId} 용
+  shareId?: string | null;
+  // 결과를 만든(저장한) 시각 (ISO)
+  createdAt?: string | null;
 }
 
 // ───── 6.2 코스로 묶기 ─────
@@ -139,161 +222,5 @@ export interface RouteStop {
 export interface RouteResponse {
   stops: RouteStop[];
   totalDistanceMeters: number;
-}
-
-// ───── 6.3 대시보드 ─────
-
-export interface DashboardAuthStatus {
-  isPasswordRequired: boolean;
-}
-
-export interface DashboardLoginRequest {
-  password: string;
-}
-
-export interface DashboardLoginResponse {
-  token: string;
-}
-
-export interface VideoCounts {
-  total: number;
-  collected: number;
-  sample: number;
-  submitted: number;
-  byLanguage: Record<string, number>;
-}
-
-export interface FoundationDataStatus {
-  lastSyncedAt: string | null;
-  lastRunStatus: string | null;
-  totalFetchedCount: number | null;
-  pendingFailureCount: number | null;
-}
-
-// SUBMITTED 여행자 제출, COLLECTED 수집, SAMPLE 샘플
-export type VideoSource = "SUBMITTED" | "COLLECTED" | "SAMPLE";
-
-export interface EvidenceVideo {
-  placeMentionId: number;
-  videoTitle: string | null;
-  videoUrl: string | null;
-  channelTitle: string | null;
-  evidence: string | null;
-  source: VideoSource;
-  viewCount: number | null;
-  // 오매칭 표시된 건 (점수·영상 수에서 제외, 목록에는 남음)
-  isMarkedMismatch: boolean;
-  // 이 근거를 만든 분석 시각 (ISO)
-  analyzedAt: string | null;
-}
-
-export interface TopPlace {
-  rank: number;
-  placeKey: string;
-  displayName: string;
-  category: string | null;
-  interestScore: number;
-  videoCount: number;
-  submittedCount: number;
-  languageShare: Record<string, number>;
-  isInVisitSeoul: boolean;
-  missingLanguages: string[];
-  evidenceVideos: EvidenceVideo[];
-}
-
-export interface MissingFromVisitSeoulPlace {
-  placeKey: string;
-  displayName: string;
-  interestScore: number;
-  videoCount: number;
-}
-
-export interface LanguageGapPlace {
-  placeKey: string;
-  displayName: string;
-  interestScore: number;
-  missingLanguages: string[];
-}
-
-// 근거 영상이 모두 오매칭 표시되어 순위에서 빠진 곳
-export interface MismatchMarkedPlace {
-  placeKey: string;
-  displayName: string;
-  evidenceVideos: EvidenceVideo[];
-}
-
-export interface WeeklyReport {
-  // yyyy-MM-dd (월요일)
-  weekStart: string;
-  weekEnd: string;
-  videoCounts: VideoCounts;
-  // get_sync_status 실패 시 null
-  foundationDataStatus: FoundationDataStatus | null;
-  interestScoreFormula: string;
-  topPlaces: TopPlace[];
-  missingFromVisitSeoul: MissingFromVisitSeoulPlace[];
-  languageGaps: LanguageGapPlace[];
-  mismatchMarkedPlaces: MismatchMarkedPlace[];
-}
-
-export interface WeeklyReportSummary {
-  summaryLines: string[];
-}
-
-export type CollectionSource = "SAMPLE" | "YOUTUBE";
-
-export interface CollectionRequest {
-  source: CollectionSource;
-}
-
-export interface CollectionResult {
-  requestedVideoCount: number;
-  analyzedVideoCount: number;
-  // 이미 처리해 건너뛴 영상 수
-  skippedVideoCount: number;
-  failedVideoCount: number;
-  elapsedMilliseconds: number;
-}
-
-export interface MismatchRequest {
-  isMismatch: boolean;
-}
-
-export interface EngineKeys {
-  isLlmConfigured: boolean;
-  isYoutubeConfigured: boolean;
-  isSeoulOpenApiConfigured: boolean;
-}
-
-export interface CallsByTarget {
-  target: string;
-  callCount: number;
-  averageDurationMilliseconds: number;
-  failureCount: number;
-  // 토큰 기록이 없는 대상(LLM 외)은 null
-  inputTokens: number | null;
-  outputTokens: number | null;
-}
-
-export interface RecentCall {
-  createdAt: string;
-  pipelineStep: string | null;
-  target: string;
-  operation: string | null;
-  durationMilliseconds: number;
-  resultCount: number | null;
-  isSuccess: boolean;
-}
-
-export interface EngineStatus {
-  keys: EngineKeys;
-  model: string;
-  analysisCount: number;
-  matchedPlaceCount: number;
-  extractedPlaceCount: number;
-  matchRate: number;
-  averageElapsedMilliseconds: number;
-  suspiciousInstructionCount: number;
-  callsByTarget: CallsByTarget[];
-  recentCalls: RecentCall[];
+  googleMapsDirectionsUrl?: string | null;
 }

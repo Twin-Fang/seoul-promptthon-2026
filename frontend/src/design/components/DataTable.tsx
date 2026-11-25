@@ -20,7 +20,7 @@ interface DataTableProps<Row> {
   onRowSelected?: (row: Row) => void;
 }
 
-/** 표: 열 정의로 그리는 공통 표, 행 선택 지원 */
+/** 표: 줄무늬·외곽선 없음, 머리 아래 진한 1px 선, 행(49) 아래 옅은 1px 선, 행 선택 지원 */
 export function DataTable<Row>({
   caption,
   columns,
@@ -29,17 +29,17 @@ export function DataTable<Row>({
   onRowSelected,
 }: DataTableProps<Row>) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-card">
+    <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-border bg-surface-muted">
+          <tr className="border-b border-border-strong">
             {columns.map((column) => (
               <th
                 key={column.columnKey}
                 scope="col"
                 className={joinClassNames(
-                  "px-4 py-3 text-xs font-semibold whitespace-nowrap text-text-muted",
+                  "h-11 px-3 text-sm font-semibold whitespace-nowrap text-text first:pl-0 last:pr-0",
                   column.isNumeric && "text-right",
                   column.isHiddenOnSmallScreen && "hidden md:table-cell",
                 )}
@@ -65,7 +65,7 @@ export function DataTable<Row>({
                   : undefined
               }
               className={joinClassNames(
-                "border-b border-border last:border-b-0",
+                "h-12 border-b border-border transition-colors duration-(--seoulit-duration-fast)",
                 onRowSelected && "cursor-pointer hover:bg-surface-muted",
               )}
             >
@@ -73,7 +73,7 @@ export function DataTable<Row>({
                 <td
                   key={column.columnKey}
                   className={joinClassNames(
-                    "px-4 py-3 align-middle text-text",
+                    "px-3 py-2.5 align-middle text-text first:pl-0 last:pr-0",
                     column.isNumeric && "text-right whitespace-nowrap tabular-nums",
                     column.isHiddenOnSmallScreen && "hidden md:table-cell",
                   )}

@@ -70,6 +70,27 @@ public class VisitSeoulMcpClient {
     }
 
     /**
+     * 색인용 목록 1쪽 (키워드 없음, 쪽당 20건): 끝을 넘으면 빈 목록, 2회 모두 실패하면 빈 값
+     */
+    public Optional<List<OfficialCandidate>> fetchContentPage(
+            String categoryGroup, String language, int pageNumber, CallTrace callTrace) {
+        Map<String, Object> toolArguments = new LinkedHashMap<>();
+        toolArguments.put("category_group", categoryGroup);
+        toolArguments.put("language", language);
+        toolArguments.put("page", pageNumber);
+        try {
+            JsonNode results = callToolOrThrow(PipelineStep.S3, TOOL_SEARCH_CONTENTS, toolArguments, callTrace);
+            List<OfficialCandidate> officialCandidates = new ArrayList<>();
+            if (results != null && results.isArray()) {
+                results.forEach(resultItem -> officialCandidates.add(toOfficialCandidate(resultItem)));
+            }
+            return Optional.of(officialCandidates);
+        } catch (McpResponseException exception) {
+            return Optional.empty();
+        }
+    }
+
+    /**
      * 콘텐츠 상세 1건 (없거나 실패하면 빈 값)
      */
     public Optional<JsonNode> fetchContentDetail(String contentId, String language, CallTrace callTrace) {
@@ -88,8 +109,18 @@ public class VisitSeoulMcpClient {
         return results != null && results.isObject() ? Optional.of(results) : Optional.empty();
     }
 
-    // 도구 호출 (시도마다 호출 기록, 2회 모두 실패하면 null)
+    // 도구 호출 (2회 모두 실패하면 null)
     private JsonNode callTool(
+            PipelineStep pipelineStep, String toolName, Map<String, Object> toolArguments, CallTrace callTrace) {
+        try {
+            return callToolOrThrow(pipelineStep, toolName, toolArguments, callTrace);
+        } catch (McpResponseException exception) {
+            return null;
+        }
+    }
+
+    // 도구 호출 (시도마다 호출 기록, 0건이면 null, 2회 모두 실패하면 예외)
+    private JsonNode callToolOrThrow(
             PipelineStep pipelineStep, String toolName, Map<String, Object> toolArguments, CallTrace callTrace) {
         for (int attemptNumber = 1; attemptNumber <= MAXIMUM_ATTEMPT_COUNT; attemptNumber++) {
             Stopwatch stopwatch = Stopwatch.start();
@@ -111,7 +142,7 @@ public class VisitSeoulMcpClient {
                         toolName, attemptNumber, stopwatch.measureElapsedMilliseconds(), reason);
             }
         }
-        return null;
+        throw new McpResponseException("tool call failed after " + MAXIMUM_ATTEMPT_COUNT + " attempts");
     }
 
     private String postToolCall(String toolName, Map<String, Object> toolArguments) {

@@ -7,9 +7,12 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import kr.twinfang.seoulit.calllog.CallRecord;
 import kr.twinfang.seoulit.calllog.CallTrace;
+import kr.twinfang.seoulit.calllog.FallbackKind;
 import kr.twinfang.seoulit.calllog.PipelineStep;
 import kr.twinfang.seoulit.common.LogTextSanitizer;
+import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
 import kr.twinfang.seoulit.llm.ClaudeClient;
 import kr.twinfang.seoulit.llm.LlmRequest;
@@ -20,7 +23,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * S4 대조 판정: 모든 장소와 후보를 한 번에 Claude(도구 없음)에 보내 후보 ID 또는 NOT_FOUND를 받음
- * 받은 ID가 그 장소의 후보 목록에 없으면 버림 (코드 재확인)
+ * 받은 ID가 그 장소의 후보 목록에 없으면 버림 (코드 재확인), Claude 실패 시 규칙 기반 대체 판정
  */
 @Slf4j
 @Service
@@ -37,34 +40,82 @@ public class PlaceMatchJudgeService {
 
     private final ClaudeClient claudeClient;
     private final ObjectMapper objectMapper;
+    private final RuleBasedMatchJudge ruleBasedMatchJudge;
     private final String systemPrompt;
 
     public PlaceMatchJudgeService(
-            ClaudeClient claudeClient, ObjectMapper objectMapper, PromptTemplateLoader promptTemplateLoader) {
+            ClaudeClient claudeClient,
+            ObjectMapper objectMapper,
+            PromptTemplateLoader promptTemplateLoader,
+            RuleBasedMatchJudge ruleBasedMatchJudge) {
         this.claudeClient = claudeClient;
         this.objectMapper = objectMapper;
+        this.ruleBasedMatchJudge = ruleBasedMatchJudge;
         this.systemPrompt = promptTemplateLoader.loadPrompt(SYSTEM_PROMPT_FILE_NAME);
     }
 
     /**
-     * 판정 1회: 요청 조립 > Claude 호출 > 후보 목록 안의 ID만 채택
-     * 반환: 장소 번호 > 고른 후보 (대조 실패한 장소는 없음)
+     * 판정 1회: 요청 조립 > Claude 호출 > 후보 목록 안의 ID만 채택 (Claude 실패 시 규칙 기반 대체 판정)
      */
-    public Map<Integer, OfficialCandidate> judgeMatches(
+    public MatchJudgementResult judgeMatches(
             List<ExtractedPlace> extractedPlaces,
             List<List<OfficialCandidate>> candidatesByPlaceIndex,
             CallTrace callTrace) {
         boolean hasNoCandidate = candidatesByPlaceIndex.stream().allMatch(List::isEmpty);
         if (hasNoCandidate) {
-            return Map.of();
+            return MatchJudgementResult.createEmpty();
         }
-        String userMessage = buildUserMessage(extractedPlaces, candidatesByPlaceIndex);
-        PlaceMatchJudgementList judgementList = claudeClient.requestStructuredOutput(
-                new LlmRequest<>(
-                        PipelineStep.S4, OPERATION_NAME, systemPrompt, userMessage, PlaceMatchJudgementList.class,
-                        MAXIMUM_OUTPUT_TOKENS),
-                callTrace);
-        return selectValidMatches(judgementList, candidatesByPlaceIndex);
+        try {
+            String userMessage = buildUserMessage(extractedPlaces, candidatesByPlaceIndex);
+            PlaceMatchJudgementList judgementList = claudeClient.requestStructuredOutput(
+                    new LlmRequest<>(
+                            PipelineStep.S4, OPERATION_NAME, systemPrompt, userMessage, PlaceMatchJudgementList.class,
+                            MAXIMUM_OUTPUT_TOKENS),
+                    callTrace);
+            Map<Integer, OfficialCandidate> matchedCandidateByPlaceIndex =
+                    selectValidMatches(judgementList, candidatesByPlaceIndex);
+            return new MatchJudgementResult(
+                    matchedCandidateByPlaceIndex,
+                    toJudgementList(matchedCandidateByPlaceIndex, candidatesByPlaceIndex),
+                    false);
+        } catch (SeoulitException llmFailure) {
+            return judgeByRules(extractedPlaces, candidatesByPlaceIndex, callTrace, "llm judge failed");
+        }
+    }
+
+    /**
+     * 규칙 기반 대체 판정: 이름이 거의 같은 첫 후보만 채택 (대체 동작 기록 포함)
+     */
+    public MatchJudgementResult judgeByRules(
+            List<ExtractedPlace> extractedPlaces,
+            List<List<OfficialCandidate>> candidatesByPlaceIndex,
+            CallTrace callTrace,
+            String reason) {
+        Map<Integer, OfficialCandidate> matchedCandidateByPlaceIndex =
+                ruleBasedMatchJudge.judgeMatches(extractedPlaces, candidatesByPlaceIndex);
+        callTrace.add(CallRecord.createFallback(PipelineStep.S4, FallbackKind.RULE_BASED_JUDGE, reason));
+        log.warn("[fallback] rule-based judge used : {} matched={}",
+                LogTextSanitizer.sanitize(reason), matchedCandidateByPlaceIndex.size());
+        return new MatchJudgementResult(
+                matchedCandidateByPlaceIndex,
+                toJudgementList(matchedCandidateByPlaceIndex, candidatesByPlaceIndex),
+                true);
+    }
+
+    // 검증을 통과한 판정만 다시 적음 (후보가 있던 장소마다 1건, 채택 없으면 NOT_FOUND)
+    private PlaceMatchJudgementList toJudgementList(
+            Map<Integer, OfficialCandidate> matchedCandidateByPlaceIndex,
+            List<List<OfficialCandidate>> candidatesByPlaceIndex) {
+        List<PlaceMatchJudgement> judgements = new ArrayList<>();
+        for (int placeIndex = 0; placeIndex < candidatesByPlaceIndex.size(); placeIndex++) {
+            if (candidatesByPlaceIndex.get(placeIndex).isEmpty()) {
+                continue;
+            }
+            OfficialCandidate matchedCandidate = matchedCandidateByPlaceIndex.get(placeIndex);
+            judgements.add(new PlaceMatchJudgement(
+                    placeIndex, matchedCandidate == null ? NOT_FOUND_CANDIDATE_ID : matchedCandidate.contentId()));
+        }
+        return new PlaceMatchJudgementList(judgements);
     }
 
     /**

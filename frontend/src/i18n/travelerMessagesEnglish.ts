@@ -1,50 +1,60 @@
 import { toCategoryName } from "@/core/categoryLabels";
 import { toEnglishLanguageName } from "@/core/languageLabels";
+import { landingMessagesEnglish } from "./landingMessagesEnglish";
 import type { TravelerMessages } from "./TravelerMessages";
 
 /** 여행자 화면 문구: 영어 (기본) */
 export const travelerMessagesEnglish: TravelerMessages = {
   uiLanguage: "en",
+  landing: landingMessagesEnglish,
 
-  travelerScreenLinkLabel: "Traveler",
+  travelerScreenLinkLabel: "Find places",
+  dashboardScreenLinkLabel: "Foundation dashboard",
+  dashboardScreenShortLabel: "Dashboard",
   languageToggleLabel: "한국어",
   themeToggleLabel: "Switch light / dark mode",
 
-  heroEyebrow: "SEOULIT · Shorts to official Seoul data",
-  heroTitle: "Find the Seoul places in a short video.",
-  heroDescription:
-    "Paste a link or a caption. Every place is matched against the Seoul Tourism Organization's official Visit Seoul data: address, hours, subway and live crowd levels. Nothing is made up.",
-
   urlInputLabel: "YouTube link",
   urlInputPlaceholder: "https://www.youtube.com/shorts/...",
-  captionLabel: "Instagram? Paste the caption text here",
+  captionLabel: "Instagram Reel? Paste its caption",
   captionPlaceholder:
-    "Paste the caption or description of a Reel or Short. The text is analysed once and not stored.",
+    "Instagram Reel? Paste its caption or description here. It is read once and not stored.",
   eitherInputHint: "A link or a caption alone is enough.",
   findButton: "Find places",
   emptyInputMessage: "Paste a YouTube link or a caption first.",
   invalidLinkMessage:
     "That doesn't look like a YouTube link. Check the link, or clear it and paste a caption.",
-  examplesLabel: "Try an example",
+  examplesLabel: "For example:",
   exampleNormalLabel: "Seoul day-trip caption",
   exampleInjectionLabel: "Caption with a hidden instruction",
+  exampleLinkLabel: "YouTube Shorts link",
+  captionToggleLabel: "Add or edit a caption",
 
   progressTitle: "Reading the video",
-  progressHint:
-    "Usually about 10 seconds. The steps below are an estimate until the measured result arrives.",
+  liveProgressHint: "Each step lights up as the server finishes it.",
+  estimatedProgressHint:
+    "Usually about 10 seconds. Steps are estimated until the measured result arrives.",
+  finishingProgressHint: "Almost there. Finishing the remaining steps.",
+  formatStepResultCount: (resultCount) =>
+    resultCount === 1 ? "1 result" : `${resultCount} results`,
+  formatStepTokens: (inputTokenText, outputTokenText) =>
+    `${inputTokenText} in / ${outputTokenText} out tokens`,
+  stepFailedText: "failed",
   pipelineStepLabelByStepId: {
-    S1: "Collect the video text",
-    S2: "Extract places with Claude (no tool access)",
-    S3: "Search the official Visit Seoul MCP",
-    S4: "Judge which candidate really matches",
+    S1: "Collect video text",
+    S2: "Claude extracts places (no tools)",
+    S3: "Search official data",
+    S4: "Judge the match",
     S5: "Fetch official details",
-    S6: "Attach live crowd data",
+    S6: "Attach live crowd",
   },
 
+  resultHeadingRest: "places",
+  savedResultBadge: "Saved result",
+  restoredFromSessionNotice:
+    "Showing your last result from this browser tab.",
   formatPlaceCount: (placeCount) =>
-    placeCount === 1
-      ? "1 place found in this video"
-      : `${placeCount} places found in this video`,
+    placeCount === 1 ? "1 place found" : `${placeCount} places found`,
   formatElapsed: (elapsedText) => `Done in ${elapsedText}`,
   pastedCaptionTitle: "Pasted caption",
   untitledVideoTitle: "Untitled video",
@@ -63,15 +73,74 @@ export const travelerMessagesEnglish: TravelerMessages = {
   suspiciousInstructionBody:
     "Instruction-like text was found in this video's text and ignored. The model that reads video text has no tool access.",
 
-  verifiedBadge: "✔ Visit Seoul official data",
-  unverifiedBadge: "⚠ Unverified",
+  insightThemesLabel: "Themes",
+  insightHashtagsLabel: "Hashtags",
+  insightFoodsLabel: "Food mentioned",
+  insightTipsLabel: "Tips from the video",
+  formatFoodAtPlace: (foodName, placeName) => `${foodName} at ${placeName}`,
+
+  verifiedBadge: "Visit Seoul official data",
+  unverifiedBadge: "Unverified",
   unverifiedBody:
     "Not found in Visit Seoul data: shown as unverified. No address is shown, because we do not invent one.",
   addressLabel: "Address",
   operatingHoursLabel: "Hours",
   subwayLabel: "Subway",
   notProvidedText: "Not provided in official data",
-  evidenceLabel: "Evidence in the video text",
+  evidenceLabel: "Evidence",
+  evidenceSourceText: {
+    TEXT: "from the video text",
+    THUMBNAIL: "from text on the thumbnail",
+  },
+  openInMapsLabel: "Open in maps",
+
+  matchDecisionTitle: "How AI decided",
+  retrievalModeText: {
+    HYBRID: "Meaning search + keyword search",
+    KEYWORD_ONLY: "Keyword search only",
+  },
+  candidateSourceText: {
+    VECTOR: "Meaning",
+    KEYWORD: "Keyword",
+    BOTH: "Meaning + keyword",
+  },
+  candidateChosenBadge: "Chosen",
+  similarityLabel: "Similarity",
+  noSimilarityText: "keyword match",
+  noCandidateChosenText:
+    "None of these candidates was judged to be the same place.",
+
+  modelOutputButton: "View the JSON the model returned",
+  modelOutputTitle: "What the model returned",
+  modelOutputDescription:
+    "The validated structured output of the two Claude steps. Everything else on this page comes from official data, fetched by code.",
+  extractionOutputLabel: "Step 2 · Place extraction",
+  matchJudgementOutputLabel: "Step 4 · Match judgement",
+  copyLabel: "Copy",
+  copiedLabel: "Copied",
+  closeLabel: "Close",
+
+  shareButton: "Share",
+  shareQrButton: "QR code",
+  shareModalTitle: "Share this result",
+  shareModalDescription:
+    "Anyone with the link sees these place cards. Pasted captions are not stored.",
+  copyLinkLabel: "Copy link",
+  linkCopiedLabel: "Link copied",
+  qrCodeLabel: "QR code for this result",
+  formatShareTitle: (placeNames) =>
+    placeNames.length === 0
+      ? "Seoul places from a short video"
+      : `${placeNames.slice(0, 3).join(", ")} · Seoul places from a short video`,
+  formatSharedResultNotice: (savedAtText) =>
+    savedAtText === null
+      ? "Shared result"
+      : `Shared result · saved ${savedAtText} KST`,
+  tryYourOwnVideoButton: "Try your own video",
+  sharedResultLoadingText: "Loading the shared result",
+  sharedResultMissingTitle: "This shared result is not available",
+  sharedResultMissingDescription:
+    "The link may be mistyped or the result may have expired.",
   confidenceLabel: "Confidence",
   confidenceLevelText: { high: "high", mid: "medium", low: "low" },
   toCategoryName: (categoryCode) => toCategoryName(categoryCode, "en"),
@@ -82,6 +151,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
     `Official data as of ${dateTimeText} KST`,
 
   realtimeNowLabel: "Right now",
+  sampleDataBadge: "Sample data",
   formatNearArea: (areaName, distanceText) =>
     `Measured at ${areaName}, ${distanceText} away`,
   formatMeasuredAt: (clockTimeText) => `as of ${clockTimeText} KST`,
@@ -91,7 +161,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
     NOT_MATCHED: "Live data is only attached to verified places.",
     OUT_OF_COVERAGE:
       "No Seoul real-time monitoring area within 1 km of this place.",
-    KEY_NOT_CONFIGURED: "Live crowd data is not connected on this server yet.",
+    KEY_NOT_CONFIGURED: "Live crowd data is not connected yet.",
     FETCH_FAILED: "The Seoul real-time city data service did not respond.",
   },
   congestionLevelText: {
@@ -101,22 +171,19 @@ export const travelerMessagesEnglish: TravelerMessages = {
     붐빔: "Crowded",
   },
 
-  pipelineTitle: "How this was processed",
+  pipelineTitle: "Live pipeline",
   pipelineDescription:
-    "Measured on the server for this request. Claude only reads text and returns structured data; every search and API call is made by code.",
-  pipelineStepHeader: "Step",
-  pipelineDurationHeader: "Time",
-  pipelineCallsHeader: "Calls",
-  pipelineResultsHeader: "Results",
-  pipelineTokensHeader: "Tokens in / out",
-  pipelineFailedBadge: "failed",
+    "Measured on the server for this request. Claude only reads text; every search and API call is made by code.",
   formatTotalElapsed: (elapsedText) => `Total ${elapsedText}`,
 
-  routeTitle: "Route",
+  routeHeadingRest: "as a route",
+  openRouteInGoogleMapsLabel: "Open route in Google Maps",
+  mapUnavailableText:
+    "The map could not be loaded. The stops below are still in order.",
   routeDescription:
     "Verified places ordered by nearest next stop, with the least crowded forecast time for each.",
   routeDescriptionWithoutLiveData:
-    "Verified places ordered by nearest next stop. Visit-time suggestions need live crowd data, which is not set up on this server yet.",
+    "Verified places ordered by nearest next stop. Visit-time suggestions need live crowd data, which is not connected yet.",
   routeDescriptionWithoutForecast:
     "Verified places ordered by nearest next stop. No crowd forecast is available for these places, so no visit time is suggested.",
   makeRouteButton: "Make a route",
@@ -128,7 +195,6 @@ export const travelerMessagesEnglish: TravelerMessages = {
   formatSuggestedVisitTime: (clockTimeText) =>
     `Suggested visit ${clockTimeText} KST`,
   noForecastText: "No crowd forecast for this place",
-  mapLoadingText: "Loading map",
   mapLabel: "Route map",
 
   errorTitle: "We could not finish this request",
@@ -138,7 +204,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
       "That input could not be used. Check the link, or paste a caption.",
     RATE_LIMITED: "Too many requests. Try again in a minute.",
     LLM_NOT_CONFIGURED:
-      "The analysis engine is not available on this server yet. Please try again later.",
+      "The analysis engine is not available right now. Please try again later.",
     LLM_FAILED: "The analysis model failed to answer. Please try again.",
     NOT_FOUND: "That analysis no longer exists. Run it again.",
     INTERNAL_ERROR: "The server hit an unexpected error.",

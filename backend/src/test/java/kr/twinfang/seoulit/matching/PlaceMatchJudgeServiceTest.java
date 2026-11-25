@@ -18,7 +18,8 @@ class PlaceMatchJudgeServiceTest {
 
     // Claude 호출 없이 검증 로직만 확인 (클라이언트는 쓰지 않음)
     private final PlaceMatchJudgeService placeMatchJudgeService =
-            new PlaceMatchJudgeService(null, new ObjectMapper(), new PromptTemplateLoader());
+            new PlaceMatchJudgeService(
+                    null, new ObjectMapper(), new PromptTemplateLoader(), new RuleBasedMatchJudge(new CandidateRanker()));
 
     @Test
     void acceptsOnlyCandidateIdsFromThatPlacesCandidateList() {

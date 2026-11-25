@@ -71,6 +71,7 @@ public class ExtractedPlaceValidator {
                 extractedPlace.category(),
                 OutputTextCleaner.clean(extractedPlace.areaHint(), MAXIMUM_NAME_LENGTH),
                 evidence,
-                confidence);
+                confidence,
+                extractedPlace.evidenceSource());
     }
 }

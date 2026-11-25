@@ -1,6 +1,9 @@
 package kr.twinfang.seoulit.calllog;
 
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,5 +36,32 @@ public class CallLogRecorder {
     @Transactional(readOnly = true)
     public List<CallTargetStatistics> summarizeByTarget() {
         return callLogRepository.summarizeByTarget();
+    }
+
+    /**
+     * 대체 동작 종류(operation 값) > 실행 횟수
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Long> countFallbacksByOperation() {
+        Map<String, Long> countByOperation = new HashMap<>();
+        callLogRepository.countFallbacksByOperation()
+                .forEach(row -> countByOperation.put((String) row[0], (Long) row[1]));
+        return countByOperation;
+    }
+
+    /**
+     * 기간 안 완료된 분석의 LLM 토큰 합 (기록이 없으면 0)
+     */
+    @Transactional(readOnly = true)
+    public TokenUsage sumTokensOfCompletedAnalyses(Instant rangeStart, Instant rangeEnd) {
+        Object[] tokenSums = callLogRepository.sumTokensOfCompletedAnalyses(rangeStart, rangeEnd).get(0);
+        return new TokenUsage(toLong(tokenSums[0]), toLong(tokenSums[1]));
+    }
+
+    private long toLong(Object numberValue) {
+        return numberValue == null ? 0 : ((Number) numberValue).longValue();
+    }
+
+    public record TokenUsage(long inputTokens, long outputTokens) {
     }
 }

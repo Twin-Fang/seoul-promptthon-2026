@@ -1,5 +1,12 @@
 package kr.twinfang.seoulit.dashboard;
 
+import java.util.Map;
+import kr.twinfang.seoulit.calllog.FallbackKind;
+import kr.twinfang.seoulit.dashboard.EngineStatusResponse.FallbackCounts;
+import kr.twinfang.seoulit.dashboard.EngineStatusResponse.RetrievalStatistics;
+import kr.twinfang.seoulit.rag.EmbeddingClient;
+import kr.twinfang.seoulit.rag.RetrievalMode;
+import kr.twinfang.seoulit.rag.VectorDatabaseInitializer;
 import java.util.List;
 import kr.twinfang.seoulit.analysis.AnalysisRepository;
 import kr.twinfang.seoulit.analysis.AnalysisStatus;
@@ -30,6 +37,8 @@ public class EngineStatusService {
     private final AnalysisRepository analysisRepository;
     private final PlaceMentionRepository placeMentionRepository;
     private final CallLogRecorder callLogRecorder;
+    private final EmbeddingClient embeddingClient;
+    private final VectorDatabaseInitializer vectorDatabaseInitializer;
 
     @Transactional(readOnly = true)
     public EngineStatusResponse findEngineStatus() {
@@ -40,7 +49,9 @@ public class EngineStatusService {
                 new KeyStatus(
                         seoulitProperties.llm().isConfigured(),
                         seoulitProperties.youtube().isConfigured(),
-                        seoulitProperties.seoulOpenApi().isConfigured()),
+                        seoulitProperties.seoulOpenApi().isConfigured(),
+                        embeddingClient.isConfigured(),
+                        vectorDatabaseInitializer.isVectorDatabaseReady()),
                 seoulitProperties.llm().model(),
                 analysisRepository.countByStatusNot(AnalysisStatus.FAILED),
                 matchedPlaceCount,
@@ -49,7 +60,51 @@ public class EngineStatusService {
                 averageElapsedMilliseconds == null ? 0 : Math.round(averageElapsedMilliseconds),
                 analysisRepository.countByHasSuspiciousInstructionTrue(),
                 callLogRecorder.summarizeByTarget().stream().map(this::toTargetCallSummary).toList(),
-                toRecentCalls(callLogRecorder.findRecentCalls()));
+                toRecentCalls(callLogRecorder.findRecentCalls()),
+                findRetrievalStatistics(),
+                findFallbackCounts());
+    }
+
+    // 검색 방식 기록이 없는 예전 분석은 키워드 검색으로 계산
+    private RetrievalStatistics findRetrievalStatistics() {
+        long hybridMentionCount = 0;
+        long hybridMatchedCount = 0;
+        long keywordOnlyMentionCount = 0;
+        long keywordOnlyMatchedCount = 0;
+        for (Object[] row : placeMentionRepository.countByRetrievalModeAndMatchStatus()) {
+            boolean isHybrid = row[0] == RetrievalMode.HYBRID;
+            boolean isMatched = row[1] == MatchStatus.MATCHED;
+            long mentionCount = (Long) row[2];
+            if (isHybrid) {
+                hybridMentionCount += mentionCount;
+                hybridMatchedCount += isMatched ? mentionCount : 0;
+            } else {
+                keywordOnlyMentionCount += mentionCount;
+                keywordOnlyMatchedCount += isMatched ? mentionCount : 0;
+            }
+        }
+        long hybridAnalysisCount = analysisRepository.countByStatusNotAndRetrievalMode(
+                AnalysisStatus.FAILED, RetrievalMode.HYBRID);
+        return new RetrievalStatistics(
+                hybridAnalysisCount,
+                analysisRepository.countByStatusNot(AnalysisStatus.FAILED) - hybridAnalysisCount,
+                calculateMatchRate(hybridMatchedCount, hybridMentionCount),
+                calculateMatchRate(keywordOnlyMatchedCount, keywordOnlyMentionCount));
+    }
+
+    private FallbackCounts findFallbackCounts() {
+        Map<String, Long> countByOperation = callLogRecorder.countFallbacksByOperation();
+        return new FallbackCounts(
+                countFallbacks(countByOperation, FallbackKind.SAVED_RESULT),
+                countFallbacks(countByOperation, FallbackKind.SECONDARY_MODEL),
+                countFallbacks(countByOperation, FallbackKind.RULE_BASED_JUDGE),
+                countFallbacks(countByOperation, FallbackKind.KEYWORD_ONLY_RETRIEVAL),
+                countFallbacks(countByOperation, FallbackKind.DEMO_CROWD),
+                countFallbacks(countByOperation, FallbackKind.TEMPLATE_SUMMARY));
+    }
+
+    private long countFallbacks(Map<String, Long> countByOperation, FallbackKind fallbackKind) {
+        return countByOperation.getOrDefault(fallbackKind.getOperationName(), 0L);
     }
 
     // 추출 장소 중 대조된 비율 (소수 둘째 자리, 추출 0곳이면 0)

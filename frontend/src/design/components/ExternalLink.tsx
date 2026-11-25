@@ -17,7 +17,7 @@ export function ExternalLink({ externalUrl, children }: ExternalLinkProps) {
       href={safeUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-accent underline-offset-4 hover:underline"
+      className="text-link underline-offset-4 hover:underline"
     >
       {children}
     </a>

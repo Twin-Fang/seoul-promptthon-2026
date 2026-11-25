@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.dashboard;
 
+import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.ProcessingSummary;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
@@ -46,6 +47,8 @@ public class ReportExportService {
         appendRankingTable(markdown, weeklyReport);
         appendMissingPlaces(markdown, weeklyReport);
         appendLanguageGaps(markdown, weeklyReport);
+        appendThemesAndFoods(markdown, weeklyReport);
+        appendProcessingSummary(markdown, weeklyReport.processingSummary());
         return markdown.toString().getBytes(StandardCharsets.UTF_8);
     }
 
@@ -137,6 +140,36 @@ public class ReportExportService {
                 .append("- ").append(escapeMarkdownCell(languageGap.displayName()))
                 .append(": ").append(formatLanguages(languageGap.missingLanguages()))
                 .append(" (관심점수 ").append(languageGap.interestScore()).append(")\n"));
+    }
+
+    private void appendThemesAndFoods(StringBuilder markdown, WeeklyReportResponse weeklyReport) {
+        markdown.append("\n## 영상에 많이 나온 테마\n\n");
+        if (weeklyReport.topThemes().isEmpty()) {
+            markdown.append("없습니다.\n");
+        }
+        weeklyReport.topThemes().forEach(topTheme -> markdown
+                .append("- ").append(escapeMarkdownCell(topTheme.theme()))
+                .append(" (영상 ").append(topTheme.videoCount()).append("개)\n"));
+        markdown.append("\n## 영상에 많이 나온 음식\n\n");
+        if (weeklyReport.topFoods().isEmpty()) {
+            markdown.append("없습니다.\n");
+        }
+        weeklyReport.topFoods().forEach(topFood -> markdown
+                .append("- ").append(escapeMarkdownCell(topFood.name()))
+                .append(" (영상 ").append(topFood.videoCount()).append("개)\n"));
+    }
+
+    private void appendProcessingSummary(StringBuilder markdown, ProcessingSummary processingSummary) {
+        markdown.append("\n## 처리 요약\n\n");
+        markdown.append("- 분석 ").append(processingSummary.analyzedVideoCount()).append("건, 건당 평균 ")
+                .append(processingSummary.averageSecondsPerVideo()).append("초\n");
+        markdown.append("- 토큰: 입력 ").append(processingSummary.inputTokens()).append(", 출력 ")
+                .append(processingSummary.outputTokens()).append("\n");
+        markdown.append("- 추정 비용(토큰 수 × 설정 단가): $").append(processingSummary.estimatedCostUsd())
+                .append(" (건당 $").append(processingSummary.estimatedCostUsdPerVideo()).append(")\n");
+        markdown.append("- 수작업 절감 추정: ").append(processingSummary.estimatedManualMinutesSaved())
+                .append("분 (가정: 영상 1개를 사람이 보고 옮겨 적는 데 ")
+                .append(processingSummary.manualMinutesPerVideoAssumption()).append("분, 측정값 아님)\n");
     }
 
     private String formatCountByLanguage(Map<String, Integer> countByLanguage) {

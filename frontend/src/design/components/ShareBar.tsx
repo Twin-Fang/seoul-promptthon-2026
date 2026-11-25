@@ -2,7 +2,7 @@ export interface ShareBarSegment {
   segmentKey: string;
   // 0~1 비율
   ratio: number;
-  // 토큰 배경 클래스 (bg-chart-1 등)
+  // 토큰 배경 클래스
   colorClassName: string;
   label: string;
 }
@@ -17,7 +17,7 @@ export function ShareBar({ segments }: ShareBarProps) {
     <div
       role="img"
       aria-label={segments.map((segment) => segment.label).join(", ")}
-      className="flex h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
+      className="flex h-1.5 w-full origin-left animate-grow-x overflow-hidden rounded-full bg-surface-muted"
     >
       {segments.map((segment) => (
         <div

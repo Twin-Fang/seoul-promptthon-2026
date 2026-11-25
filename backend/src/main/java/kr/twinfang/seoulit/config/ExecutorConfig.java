@@ -9,14 +9,16 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 병렬 실행기 2개: 장소별 외부 호출(S3·S5·S6), 수집 영상 동시 처리
- * 두 풀을 분리 > 수집 작업이 장소별 작업을 기다려도 교착 없음
+ * 병렬 실행기 4개: 장소별 외부 호출(S3·S5·S6), 수집 영상 동시 처리, 단계 시간 한도 감시, SSE 분석
+ * 풀을 분리 > 한 작업이 다른 풀의 작업을 기다려도 교착 없음
  */
 @Configuration
 public class ExecutorConfig {
 
     public static final String PLACE_CALL_EXECUTOR = "placeCallExecutor";
     public static final String VIDEO_COLLECTION_EXECUTOR = "videoCollectionExecutor";
+    public static final String STEP_DEADLINE_EXECUTOR = "stepDeadlineExecutor";
+    public static final String ANALYSIS_STREAM_EXECUTOR = "analysisStreamExecutor";
 
     // 장소별 외부 호출 동시 실행 수
     private static final int PLACE_CALL_THREAD_COUNT = 12;
@@ -37,6 +39,17 @@ public class ExecutorConfig {
                 new ThreadPoolExecutor.CallerRunsPolicy());
         executor.allowCoreThreadTimeOut(true);
         return executor;
+    }
+
+    // 단계 시간 한도 감시용·SSE 분석용 (요청 수만큼 늘고 쉬면 줄어듦)
+    @Bean(name = STEP_DEADLINE_EXECUTOR, destroyMethod = "shutdown")
+    public ExecutorService stepDeadlineExecutor() {
+        return Executors.newCachedThreadPool();
+    }
+
+    @Bean(name = ANALYSIS_STREAM_EXECUTOR, destroyMethod = "shutdown")
+    public ExecutorService analysisStreamExecutor() {
+        return Executors.newCachedThreadPool();
     }
 
     @Bean(name = VIDEO_COLLECTION_EXECUTOR, destroyMethod = "shutdown")

@@ -28,6 +28,10 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class RouteService {
 
+    // 방문 시각 제안 범위 (시, Asia/Seoul): 밤·새벽 시각 제안 방지
+    private static final int VISITING_START_HOUR = 9;
+    private static final int VISITING_END_HOUR = 20;
+
     private static final int MINIMUM_STOP_COUNT = 2;
     private static final String KOREAN_UI_LANGUAGE = "ko";
     private static final String MESSAGE_ANALYSIS_ID_REQUIRED = "analysisId is required.";
@@ -58,7 +62,12 @@ public class RouteService {
         callLogRecorder.saveTrace(callTrace, analysis.getId());
         int totalDistanceMeters =
                 routeStops.stream().mapToInt(RouteStop::distanceFromPreviousMeters).sum();
-        return new RouteResponse(routeStops, totalDistanceMeters);
+        return new RouteResponse(
+                routeStops,
+                totalDistanceMeters,
+                MapLinkBuilder.buildDirectionsUrl(routeStops.stream()
+                        .map(routeStop -> new MapLinkBuilder.Coordinate(routeStop.latitude(), routeStop.longitude()))
+                        .toList()));
     }
 
     private Analysis findAnalysis(RouteRequest routeRequest) {
@@ -118,12 +127,22 @@ public class RouteService {
     }
 
     /**
-     * 예측 목록 > 혼잡 단계가 가장 낮은 것 중 가장 이른 시각
+     * 예측 목록 > 방문 시간대(09~20시) 안에서 혼잡 단계가 가장 낮은 것 중 가장 이른 시각
+     * 방문 시간대 예측이 없으면 전체 예측에서 고름
      */
     Optional<CongestionForecast> findQuietestForecast(List<CongestionForecast> forecasts) {
-        return forecasts.stream()
+        List<CongestionForecast> visitingHourForecasts = forecasts.stream()
+                .filter(RouteService::isWithinVisitingHours)
+                .toList();
+        List<CongestionForecast> candidateForecasts = visitingHourForecasts.isEmpty() ? forecasts : visitingHourForecasts;
+        return candidateForecasts.stream()
                 .min(Comparator.comparingInt(
                                 (CongestionForecast forecast) -> CongestionLevel.toRank(forecast.congestionLevel()))
                         .thenComparing(CongestionForecast::time));
+    }
+
+    private static boolean isWithinVisitingHours(CongestionForecast forecast) {
+        int hourOfDay = forecast.time().getHour();
+        return hourOfDay >= VISITING_START_HOUR && hourOfDay <= VISITING_END_HOUR;
     }
 }

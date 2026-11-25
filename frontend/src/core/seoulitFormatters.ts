@@ -61,3 +61,21 @@ export function formatSeoulDateTime(isoDateTime: string): string {
   }).format(parsedDate);
   return `${dateText} ${formatSeoulClockTime(isoDateTime)}`;
 }
+
+/** 달러 금액 > "$0.43" (1달러 미만은 소수 3자리까지) */
+export function formatUsd(amountUsd: number): string {
+  const fractionDigits = Math.abs(amountUsd) < 1 ? 3 : 2;
+  return `$${amountUsd.toFixed(fractionDigits)}`;
+}
+
+/** 분 > "54분" 또는 "1시간 30분" (한국어, 대시보드용) */
+export function formatKoreanMinutes(totalMinutes: number): string {
+  const roundedMinutes = Math.round(totalMinutes);
+  const MINUTES_PER_HOUR = 60;
+  if (roundedMinutes < MINUTES_PER_HOUR) {
+    return `${roundedMinutes}분`;
+  }
+  const hours = Math.floor(roundedMinutes / MINUTES_PER_HOUR);
+  const minutes = roundedMinutes % MINUTES_PER_HOUR;
+  return minutes === 0 ? `${hours}시간` : `${hours}시간 ${minutes}분`;
+}

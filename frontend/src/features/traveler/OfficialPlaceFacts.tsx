@@ -23,63 +23,64 @@ export function OfficialPlaceFacts({
   return (
     <div className="flex flex-col gap-4">
       {official.summary && (
-        <p className="line-clamp-3 text-sm text-text-muted">
+        <p className="line-clamp-3 text-base text-text-muted">
           {official.summary}
         </p>
       )}
 
-      <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
         {factRows.map((factRow) => (
           <div key={factRow.label} className="contents">
-            <dt className="font-semibold text-text-muted">{factRow.label}</dt>
+            <dt className="font-semibold text-link">{factRow.label}</dt>
             <dd
               className={
                 factRow.factText
                   ? "whitespace-pre-line text-text"
-                  : "text-text-subtle italic"
+                  : "text-text-muted"
               }
             >
               {factRow.factText || messages.notProvidedText}
             </dd>
           </div>
         ))}
-      </dl>
-
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-semibold text-text-muted">
+        <div className="contents">
+          <dt className="font-semibold text-link">
             {messages.availableLanguagesLabel}
-          </span>
-          {official.availableLanguages.map((languageCode) => (
-            <Badge
-              key={languageCode}
-              tone="success"
-              title={messages.toLanguageName(languageCode)}
-            >
-              {languageCode}
-            </Badge>
-          ))}
-        </div>
-        {official.missingLanguages.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-semibold text-text-muted">
-              {messages.missingLanguagesLabel}
-            </span>
-            {official.missingLanguages.map((languageCode) => (
+          </dt>
+          <dd className="flex flex-wrap gap-1.5">
+            {official.availableLanguages.map((languageCode) => (
               <Badge
                 key={languageCode}
-                tone="outline"
+                tone="green"
                 title={messages.toLanguageName(languageCode)}
               >
                 {languageCode}
               </Badge>
             ))}
+          </dd>
+        </div>
+        {official.missingLanguages.length > 0 && (
+          <div className="contents">
+            <dt className="font-semibold text-link">
+              {messages.missingLanguagesLabel}
+            </dt>
+            <dd className="flex flex-wrap gap-1.5">
+              {official.missingLanguages.map((languageCode) => (
+                <Badge
+                  key={languageCode}
+                  tone="outline"
+                  title={messages.toLanguageName(languageCode)}
+                >
+                  {languageCode}
+                </Badge>
+              ))}
+            </dd>
           </div>
         )}
-      </div>
+      </dl>
 
       {official.sourceFetchedAt && (
-        <p className="text-xs text-text-subtle">
+        <p className="text-xs text-text-muted">
           {messages.formatSourceFetchedAt(
             formatSeoulDateTime(official.sourceFetchedAt),
           )}

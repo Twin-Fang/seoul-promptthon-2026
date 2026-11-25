@@ -114,7 +114,7 @@ class WeeklyPlaceAggregatorTest {
 
     private PlaceMention createMention(
             Video video, String placeName, boolean isMarkedMismatch, boolean isSubmittedByTraveler) {
-        Analysis analysis = Analysis.create(video, "en", AnalysisStatus.SUCCEEDED, false, isSubmittedByTraveler, 0);
+        Analysis analysis = Analysis.create(video, "en", AnalysisStatus.SUCCEEDED, false, isSubmittedByTraveler, 0, null, null);
         PlaceMention placeMention = PlaceMention.create(
                 analysis,
                 new ExtractedPlace(

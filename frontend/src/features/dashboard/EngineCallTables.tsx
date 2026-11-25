@@ -95,9 +95,9 @@ const recentCallColumns: Array<DataTableColumn<RecentCall>> = [
     header: "성공",
     renderCell: (recentCall) =>
       recentCall.isSuccess ? (
-        <Badge tone="success">성공</Badge>
+        <Badge tone="green">성공</Badge>
       ) : (
-        <Badge tone="danger">실패</Badge>
+        <Badge tone="red">실패</Badge>
       ),
   },
 ];
@@ -108,11 +108,11 @@ export function EngineCallTables({
   recentCalls,
 }: EngineCallTablesProps) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-bold text-text">대상별 외부 호출</h3>
+        <h3 className="text-lg font-semibold text-text">대상별 외부 호출</h3>
         {callsByTarget.length === 0 ? (
-          <p className="text-sm text-text-subtle">아직 호출 기록이 없습니다</p>
+          <p className="text-sm text-text-muted">아직 호출 기록이 없습니다</p>
         ) : (
           <DataTable
             caption="대상별 외부 호출"
@@ -123,7 +123,7 @@ export function EngineCallTables({
         )}
       </div>
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-bold text-text">
+        <h3 className="text-lg font-semibold text-text">
           최근 호출 {recentCalls.length}건
         </h3>
         {recentCalls.length > 0 && (

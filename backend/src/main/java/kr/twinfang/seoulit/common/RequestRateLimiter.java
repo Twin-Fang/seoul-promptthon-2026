@@ -10,12 +10,14 @@ import java.util.Deque;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 /**
  * 요청 속도 제한: IP 해시(SHA-256)당 분당 5회, 기록은 메모리에 10분
  * IP 원문은 저장하지 않음 (해시만 보관)
  */
+@Primary
 @Component
 public class RequestRateLimiter {
 
@@ -30,13 +32,19 @@ public class RequestRateLimiter {
 
     private final Map<String, Deque<Long>> requestTimesByAddressHash = new ConcurrentHashMap<>();
     private final Clock clock;
+    private final int maximumRequestCountPerWindow;
 
     public RequestRateLimiter() {
         this(Clock.systemUTC());
     }
 
     RequestRateLimiter(Clock clock) {
+        this(clock, MAXIMUM_REQUEST_COUNT_PER_WINDOW);
+    }
+
+    protected RequestRateLimiter(Clock clock, int maximumRequestCountPerWindow) {
         this.clock = clock;
+        this.maximumRequestCountPerWindow = maximumRequestCountPerWindow;
     }
 
     /**
@@ -60,7 +68,7 @@ public class RequestRateLimiter {
             long recentRequestCount = requestTimes.stream()
                     .filter(requestTime -> nowMilliseconds - requestTime < WINDOW_MILLISECONDS)
                     .count();
-            if (recentRequestCount >= MAXIMUM_REQUEST_COUNT_PER_WINDOW) {
+            if (recentRequestCount >= maximumRequestCountPerWindow) {
                 return false;
             }
             requestTimes.addLast(nowMilliseconds);

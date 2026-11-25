@@ -1,26 +1,36 @@
+import type { ReactNode } from "react";
 import type { AnalysisResponse } from "@/api/seoulitApiTypes";
 import { formatDuration } from "@/core/seoulitFormatters";
 import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
 import { Badge } from "@/design/components/Badge";
 import { ExternalLink } from "@/design/components/ExternalLink";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import { InsightBlock } from "./InsightBlock";
 
 interface VideoHeaderProps {
   analysis: AnalysisResponse;
   messages: TravelerMessages;
+  // 공유·JSON 보기 등 행동 자리
+  actions?: ReactNode;
 }
 
-/** 결과 머리: 영상 썸네일·제목·채널, 찾은 장소 수, 걸린 시간 */
-export function VideoHeader({ analysis, messages }: VideoHeaderProps) {
-  const { video } = analysis;
-  const isCaptionOnly = video.platform === "INSTAGRAM_CAPTION";
-  const thumbnailUrl = toSafeExternalUrl(video.thumbnailUrl);
-  const videoTitle = isCaptionOnly
+/** 영상 제목: 캡션만 넣었으면 "붙여 넣은 캡션" */
+export function toVideoTitle(
+  analysis: AnalysisResponse,
+  messages: TravelerMessages,
+): string {
+  return analysis.video.platform === "INSTAGRAM_CAPTION"
     ? messages.pastedCaptionTitle
-    : (video.title ?? messages.untitledVideoTitle);
+    : (analysis.video.title ?? messages.untitledVideoTitle);
+}
+
+/** 결과 머리: 썸네일·제목·채널, 찾은 장소 수·걸린 시간, 영상 요약, 행동 */
+export function VideoHeader({ analysis, messages, actions }: VideoHeaderProps) {
+  const { video } = analysis;
+  const thumbnailUrl = toSafeExternalUrl(video.thumbnailUrl);
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-6 md:flex-row md:items-start">
       {thumbnailUrl !== null && (
         // 외부 썸네일 호스트가 정해져 있지 않아 next/image 대신 img 사용
         // eslint-disable-next-line @next/next/no-img-element
@@ -28,29 +38,36 @@ export function VideoHeader({ analysis, messages }: VideoHeaderProps) {
           src={thumbnailUrl}
           alt=""
           referrerPolicy="no-referrer"
-          className="aspect-video w-full rounded-md border border-border object-cover sm:w-44"
+          className="aspect-video w-full rounded-sm object-cover md:w-64"
         />
       )}
-      <div className="min-w-0 flex-1">
-        <p className="text-2xl font-bold tracking-tight text-text">
-          {messages.formatPlaceCount(analysis.places.length)}
-        </p>
-        <p className="mt-1 truncate text-sm text-text-muted">
-          {videoTitle}
-          {video.channelTitle && ` · ${video.channelTitle}`}
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <Badge tone="neutral">
-            {messages.formatElapsed(
-              formatDuration(analysis.elapsedMilliseconds),
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <div>
+          <h1 className="text-title break-words text-text">
+            {toVideoTitle(analysis, messages)}
+          </h1>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
+            {video.channelTitle && <span>{video.channelTitle}</span>}
+            <span>{messages.formatPlaceCount(analysis.places.length)}</span>
+            <span>
+              {messages.formatElapsed(
+                formatDuration(analysis.elapsedMilliseconds),
+              )}
+            </span>
+            {analysis.isCachedResult === true && (
+              <Badge tone="neutral">{messages.savedResultBadge}</Badge>
             )}
-          </Badge>
-          {video.url && (
-            <ExternalLink externalUrl={video.url}>
-              {messages.openVideoLabel} ↗
-            </ExternalLink>
-          )}
+            {video.url && (
+              <ExternalLink externalUrl={video.url}>
+                {messages.openVideoLabel}
+              </ExternalLink>
+            )}
+          </p>
         </div>
+        {analysis.insight && (
+          <InsightBlock insight={analysis.insight} messages={messages} />
+        )}
+        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
     </div>
   );

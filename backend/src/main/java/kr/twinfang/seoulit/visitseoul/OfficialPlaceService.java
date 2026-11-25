@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,8 +25,6 @@ import org.springframework.stereotype.Service;
 public class OfficialPlaceService {
 
     private static final Duration CACHE_DURATION = Duration.ofHours(24);
-    // 콘텐츠 ID 앞 3자는 언어판 접두사: ENP031927 > 031927
-    private static final int CONTENT_ID_LANGUAGE_PREFIX_LENGTH = 3;
 
     private final VisitSeoulMcpClient visitSeoulMcpClient;
     private final OfficialPlaceRepository officialPlaceRepository;
@@ -38,14 +37,33 @@ public class OfficialPlaceService {
      */
     public Optional<ResolvedOfficialPlace> resolveOfficialPlace(
             String contentId, String language, CallTrace callTrace) {
-        String estimatedBaseId = estimateBaseId(contentId);
+        String estimatedBaseId = ContentIdParser.toBaseId(contentId);
         synchronized (lockByBaseId.computeIfAbsent(estimatedBaseId, key -> new Object())) {
             Optional<ResolvedOfficialPlace> cachedPlace = findFreshCache(estimatedBaseId, language);
             if (cachedPlace.isPresent()) {
                 return cachedPlace;
             }
-            return fetchAndStore(contentId, language, callTrace);
+            Optional<ResolvedOfficialPlace> fetchedPlace = fetchAndStore(contentId, language, callTrace);
+            return fetchedPlace.isPresent() ? fetchedPlace : findStaleCache(estimatedBaseId, language);
         }
+    }
+
+    // 상세 조회 실패 시 대체: 기한 지난 캐시라도 사용 (요청 언어판 > 한국어판 > 영어판)
+    private Optional<ResolvedOfficialPlace> findStaleCache(String baseId, String language) {
+        Optional<OfficialPlace> cachedPlace = officialPlaceRepository.findByBaseId(baseId);
+        if (cachedPlace.isEmpty()) {
+            return Optional.empty();
+        }
+        ObjectNode detailByLanguage = readDetailByLanguage(cachedPlace.get());
+        for (String candidateLanguage : List.of(language, VisitSeoulLanguages.KOREAN, VisitSeoulLanguages.ENGLISH)) {
+            JsonNode cachedDetail = detailByLanguage.path(candidateLanguage);
+            if (cachedDetail.isObject()) {
+                log.warn("[fallback] cached official detail used : base_id={} language={}", baseId, candidateLanguage);
+                return Optional.of(
+                        new ResolvedOfficialPlace(cachedPlace.get(), OfficialPlaceView.fromDetail(cachedDetail)));
+            }
+        }
+        return Optional.empty();
     }
 
     private Optional<ResolvedOfficialPlace> findFreshCache(String baseId, String language) {
@@ -105,12 +123,6 @@ public class OfficialPlaceService {
     private boolean isCacheFresh(OfficialPlace officialPlace) {
         return officialPlace.getCachedAt() != null
                 && officialPlace.getCachedAt().plus(CACHE_DURATION).isAfter(Instant.now());
-    }
-
-    private String estimateBaseId(String contentId) {
-        return contentId.length() > CONTENT_ID_LANGUAGE_PREFIX_LENGTH
-                ? contentId.substring(CONTENT_ID_LANGUAGE_PREFIX_LENGTH)
-                : contentId;
     }
 
     private ObjectNode readDetailByLanguage(OfficialPlace officialPlace) {

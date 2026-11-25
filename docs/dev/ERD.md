@@ -1,6 +1,6 @@
 # 서울릿 (SEOULIT) ERD
 
-작성일 2026-11-25 · 저장소: H2 파일 DB(`backend/data/seoulit`) · 접근: Spring Data JPA
+작성일 2026-11-25 · 저장소: PostgreSQL 14 + pgvector 0.8 (전용 DB `seoulit`). `DATABASE_URL`이 없으면 H2 파일 DB로 뜨고 벡터 색인은 꺼짐 · 접근: Spring Data JPA
 
 주간 집계는 테이블로 두지 않고 조회할 때 계산한다. 도시데이터 지역 목록은 DB가 아니라 `backend/src/main/resources/citydata/city-areas.json`에 둔다.
 
@@ -38,7 +38,26 @@ erDiagram
         boolean has_suspicious_instruction
         boolean is_submitted_by_traveler
         int elapsed_milliseconds
+        varchar share_id UK "공유 주소용 임의 문자열"
+        varchar input_key "같은 입력 판별용 해시"
+        varchar retrieval_mode "HYBRID, KEYWORD_ONLY"
+        text insight_json "영상 요약·주제·음식·팁"
+        text response_json "저장 결과(대체 경로·공유용)"
         timestamp created_at
+    }
+
+    OFFICIAL_PLACE_INDEX {
+        varchar content_id PK "재단 콘텐츠 ID(언어판별)"
+        varchar base_id
+        varchar language "ko, en"
+        varchar category_group
+        varchar title
+        text summary
+        varchar address
+        double latitude
+        double longitude
+        vector embedding "768차원, 코사인 HNSW"
+        timestamp indexed_at
     }
 
     PLACE_MENTION {
@@ -77,7 +96,7 @@ erDiagram
         bigint id PK
         bigint analysis_id FK "수집·리포트 호출은 null"
         varchar pipeline_step "S1 ~ S7"
-        varchar target "YOUTUBE, LLM, VISIT_SEOUL_MCP, CITYDATA"
+        varchar target "YOUTUBE, LLM, VISIT_SEOUL_MCP, CITYDATA, EMBEDDING, FALLBACK"
         varchar operation "videos.list, search_contents 등"
         int duration_milliseconds
         int result_count
@@ -97,6 +116,7 @@ erDiagram
 | `analysis` | 엔진 실행 1회 | 여행자가 직접 넣은 건은 `is_submitted_by_traveler = true` (방문 의도 신호) |
 | `place_mention` | 한 번의 분석에서 뽑힌 장소 1건 | 주소 같은 사실 정보는 두지 않는다. 사실은 `official_place`에만 있다 |
 | `official_place` | 재단 MCP 상세 결과 캐시 | `missing_languages`가 언어 공백 목록의 원천이다 |
+| `official_place_index` | 재단 공식 장소 벡터 색인 (8,162건: ko·en) | 관계 없는 독립 테이블. 재단 MCP에서 내려받아 임베딩 서버로 벡터화. JPA가 아니라 SQL로 만든다 |
 | `call_log` | 외부 호출 1건 | "실제 호출"의 근거. 엔진 상태 화면과 비용 계산에 쓴다 |
 
 ## 집계 규칙
@@ -119,7 +139,7 @@ erDiagram
 |---|---|
 | 제출 기록(`analysis`) | 90일 |
 | 영상 메타데이터(`video`) | 12개월 |
-| 붙여 넣은 캡션 원문 | 저장하지 않음 |
+| 붙여 넣은 캡션 원문 | 저장하지 않음 (결과 JSON만 `analysis.response_json`에 보관) |
 | IP | 저장하지 않음 (속도 제한용 해시를 메모리에 10분) |
 
 시연 범위에서는 보관 기간 삭제 작업을 만들지 않는다.

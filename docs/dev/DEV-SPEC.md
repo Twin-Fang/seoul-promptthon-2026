@@ -388,6 +388,7 @@ cd frontend && npm install && npm run dev   # http://localhost:3000
 | `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | PostgreSQL(+pgvector) 접속. 없으면 H2 파일로 뜨고 RAG 색인은 꺼진다 |
 | `EMBEDDING_BASE_URL`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL` | 임베딩 서버(Ollama 호환 `POST {base}/api/embed`, 헤더 `X-API-Key`, 본문 `{"model","input":[...]}` → `{"embeddings":[[...]]}`), 기본 모델 `embeddinggemma:latest` (768차원) |
 | `LLM_INPUT_USD_PER_MTOK`, `LLM_OUTPUT_USD_PER_MTOK` | 비용 계산 단가. 기본 4.0 / 20.0 |
+| `LLM_FALLBACK_MODEL` | 1차 모델이 재시도 후에도 실패하면 1회 시도하는 2차 모델. 기본 `claude-sonnet-5-5` (11.9) |
 
 ### 11.2 RAG 대조 (S3 교체)
 
@@ -513,3 +514,66 @@ data: {"code":"LLM_FAILED","message":"..."}
 - 표: 줄무늬·외곽선 없이 행 아래 1px 선.
 - 색 배경과 왼쪽 색 띠를 가진 알림 박스는 쓰지 않는다. 안내는 한 줄(`InlineStatus`).
 - 제품 화면에 환경변수 이름·파일 경로 같은 개발자용 문구를 넣지 않는다.
+
+### 11.9 대체 동작 (Fallbacks)
+
+외부 의존성이 하나 실패해도 시연이 멈추지 않게 한다. 대체 동작이 실행되면 ① 로그에 `[fallback] ...` 한 줄, ② `call_log`에 `target = FALLBACK`, `operation = 아래 표의 값`, `error_message = 사유`로 1행, ③ 응답의 `pipelineSteps[].detail`(SSE는 `detail`)에 `fallback: <표기> (<사유>)`를 남긴다.
+
+| 실패한 것 | 대체 동작 | `call_log.operation` | 응답에 드러나는 곳 |
+|---|---|---|---|
+| S2에서 LLM이 끝내 실패(1차 모델 재시도 + 2차 모델까지 실패) | 같은 입력(영상 ID 또는 캡션 해시 + `uiLanguage`)의 저장 결과를 돌려준다. 저장 결과가 없으면 `LLM_FAILED` | `saved_result` | `isCachedResult: true` |
+| 1차 모델 실패(재시도 1회 후) | `LLM_FALLBACK_MODEL`로 같은 요청을 1회 시도 | `secondary_model` | `pipelineSteps[].detail`에 `secondary model (answered by <모델>)`, 그 호출의 `call_log.operation`은 `extract_places (<모델>)` 형태 |
+| S4 판정 실패(또는 시간 한도 초과) | 규칙 기반 판정: 첫 후보의 이름이 거의 같을 때(정규화한 이름이 같거나 포함 관계이고 길이 90% 이상)만 채택, 아니면 `UNVERIFIED` | `rule_based_judge` | `detail`에 `rule-based fallback` |
+| 임베딩 서버·pgvector 실패 | 키워드 검색만으로 진행 | `keyword_only_retrieval` | `retrievalMode: "KEYWORD_ONLY"` |
+| 재단 MCP 검색 실패(8초 + 재시도 1회) | 그 장소는 후보 없음 → `UNVERIFIED` | (기록 없음, MCP 실패 행만) | `matchStatus` |
+| 재단 MCP 상세 실패 | 기한(24시간)이 지난 캐시라도 있으면 사용(요청 언어판 > 한국어판 > 영어판), 없으면 `UNVERIFIED` | (로그만) | `matchStatus` |
+| `get_sync_status` 실패 | `foundationDataStatus: null` | (기록 없음) | 주간 리포트 |
+| YouTube `videos.list` 오류·할당량 초과 | oEmbed(제목·채널명) → 그것도 실패하면 붙여 넣은 캡션만으로 진행 → 글이 하나도 없으면 `INVALID_INPUT` | (기록 없음, YouTube 실패 행만) | `video.hasFullMetadata: false` |
+| 도시데이터 실제 호출 실패, 또는 키 없는 지역 | 예시 값 채움(`seoulit.citydata.is-demo-fill-enabled`가 켜져 있을 때). 꺼져 있으면 `FETCH_FAILED` / `KEY_NOT_CONFIGURED` | `demo_crowd` | `realtime.dataSource: "DEMO"` |
+| S7 요약 실패 | 집계 숫자로 만든 한국어 고정 문형 요약 | `template_summary` | 요약 응답 `isTemplateSummary: true` |
+| SSE 클라이언트 끊김 | 파이프라인은 끝까지 실행·저장. 같은 입력을 다시 넣으면 방금 끝난 결과를 바로 돌려준다 | (기록 없음) | `isCachedResult: true` |
+| 분석 시간 한도 초과 | 그 단계만 축소: S3 후보 없음, S4 규칙 기반 판정, S5 미확인, S6 생략(`realtimeUnavailableReason: "TIME_BUDGET_EXCEEDED"`). 요청은 실패시키지 않는다 | (S4만 `rule_based_judge`) | 그 단계 `isSuccess: false`(SSE `status: "FAILED"`), `detail`에 `degraded: time budget exceeded` |
+
+새 필드:
+
+- 분석 응답 `isCachedResult`(boolean): 저장해 둔 결과를 돌려준 것이면 true, 그 외 false. 실호출이 성공하면 저장 결과를 쓰지 않는다.
+- 요약 응답(`POST /api/dashboard/weekly-report/summary`) `isTemplateSummary`(boolean).
+- `pipelineSteps[].detail`(string, null 가능): 단계 결과 요약(영어) + 축소·대체 표기.
+- 엔진 상태 응답 `fallbackCounts`: `{ "savedResult": 0, "secondaryModel": 0, "ruleBasedJudge": 0, "keywordOnlyRetrieval": 0, "demoCrowd": 0, "templateSummary": 0 }` (누적 횟수).
+- `callsByTarget[].target`에 `EMBEDDING`(질의 임베딩·벡터 검색)이 추가된다. `FALLBACK` 행은 `callsByTarget`에서 빼고 `recentCalls`에는 남긴다.
+
+저장 결과를 쓰는 경우는 3가지뿐이다: ① 위 표의 S2 실패, ② 방금 끝난 같은 입력의 재요청(여행자 제출만, `seoulit.fallback.recent-result-reuse-seconds` 기본 120초, 0이면 끔), ③ 시연 입력 우선 설정(`seoulit.fallback.is-saved-result-preferred-for-demo-inputs` 기본 false, 대상은 `seoulit.fallback.demo-input-video-ids`). 붙여 넣은 캡션 원문은 저장하지 않는다(응답 JSON만 `analysis.response_json`에 보관).
+
+설정(`application.yml` `seoulit.fallback.*`): `llm-model`, `analysis-deadline-seconds`(기본 25), `recent-result-reuse-seconds`, `is-saved-result-preferred-for-demo-inputs`, `demo-input-video-ids`. 시간 한도를 넘겨도 필수 단계(S3~S5)에는 단계마다 최소 8초를 준다. S2는 줄일 수 없어 한도와 무관하게 끝까지 기다린다.
+
+### 11.10 공유와 지도 링크
+
+| 메서드·경로 | 하는 일 |
+|---|---|
+| `GET /api/analyses/shared/{shareId}` | 저장된 분석 응답 전체(6.1 + 11.3과 같은 모양, `isCachedResult: true`). 인증 없음, 읽기 전용, IP 해시당 분당 60회. 없거나 형식이 틀리면 `NOT_FOUND` |
+
+- `shareId`: 추측할 수 없는 URL 안전 문자열 16자(난수 12바이트의 base64url). 모든 분석 응답과 MCP 도구 `extract_places_from_video` 출력에 들어간다. 순번 ID(`analysisId`)로 조회하는 경로는 두지 않는다.
+- 분석 응답에 `createdAt`(ISO-8601, +09:00)이 추가된다.
+- 대조된 장소 카드의 `mapLinks`(미확인이거나 좌표가 없으면 null). 공식 좌표·제목으로만 한 곳(`MapLinkBuilder`)에서 만든다:
+
+```json
+"mapLinks": {
+  "googleMaps": "https://www.google.com/maps/search/?api=1&query=37.5737976,126.9900835",
+  "naverMap": "https://map.naver.com/p/search/%EA%B0%90%EA%BD%83%EB%8B%B9",
+  "kakaoMap": "https://map.kakao.com/link/map/Gamkkotdang,37.5737976,126.9900835"
+}
+```
+
+  - `naverMap`은 한국어 공식 제목 우선(없으면 화면 언어 제목). `kakaoMap`의 이름은 화면 언어 제목이며 이름 안의 쉼표는 공백으로 바꾼다. 제목은 URL 인코딩(공백 `%20`).
+- `POST /api/routes` 응답에 `googleMapsDirectionsUrl` 추가: `https://www.google.com/maps/dir/?api=1&origin=<첫 곳>&destination=<마지막 곳>&waypoints=<중간 곳들, %7C 구분>&travelmode=transit` (좌표는 `위도%2C경도`, 방문 순서 그대로).
+
+### 11.11 구현 메모 (명세와 다른 점)
+
+- `POST /api/dashboard/place-index/rebuild`는 기본이 이어 하기(색인된 `content_id` 건너뜀)다. `?isFullRebuild=true`를 주면 비우고 다시 만든다. RAG가 꺼졌거나 이미 도는 중이면 `{ "isStarted": false }`.
+- 색인 상태 응답에 `indexedCountsByLanguage`(언어 > 분류 > 건수)가 추가로 들어간다. `expectedCount`는 이번 실행에서 재단 MCP로 내려받은 건수이며, 실행 전에는 `indexedCount`와 같다.
+- `processingSummary.analyzedVideoCount`는 그 주의 완료된 분석 실행 수다(같은 영상을 두 번 분석하면 2). 비용·시간이 실행 단위라서다.
+- `retrievalMode`: 장소를 하나도 찾지 못해 S3을 건너뛴 분석은 RAG 사용 가능 여부로 채운다.
+- `rawModelOutputs`는 코드 검증을 통과한 값이다(S2: 정리된 장소·요약 정보, S4: 후보가 있던 장소마다 채택한 ID 또는 `NOT_FOUND`). 저장 결과(`responseJson`)에는 함께 보관된다.
+- `POST /mcp`의 `tools/call`은 분석 API와 같은 분당 5회 제한을 받는다. `notifications/*`는 `202`(본문 없음).
+- 도시데이터: 좌표 없음·1km 밖 판정이 키 확인보다 먼저다(예전에는 키가 없으면 항상 `KEY_NOT_CONFIGURED`).
+

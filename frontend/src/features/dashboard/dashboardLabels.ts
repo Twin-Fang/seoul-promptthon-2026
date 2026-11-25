@@ -11,8 +11,7 @@ const errorTextByCode: Record<string, string> = {
   UNAUTHORIZED: "인증이 필요합니다. 비밀번호를 다시 입력해 주세요.",
   NOT_FOUND: "대상을 찾지 못했습니다.",
   RATE_LIMITED: "요청이 너무 많습니다. 1분 뒤에 다시 시도해 주세요.",
-  LLM_NOT_CONFIGURED:
-    "Claude 연동 전이라 엔진을 실행할 수 없습니다. 관리자에게 연동을 요청해 주세요.",
+  LLM_NOT_CONFIGURED: "Claude 연동 전이라 엔진을 실행할 수 없습니다.",
   LLM_FAILED: "Claude 호출이 실패했습니다. 잠시 뒤 다시 시도해 주세요.",
   EXTERNAL_KEY_REQUIRED:
     "YouTube 연동 전이라 수집할 수 없습니다. 샘플 수집은 사용할 수 있습니다.",
@@ -32,9 +31,9 @@ const videoSourceBadgeBySource: Record<
   VideoSource,
   { label: string; tone: BadgeTone }
 > = {
-  SUBMITTED: { label: "여행자 제출", tone: "accent" },
+  SUBMITTED: { label: "여행자 제출", tone: "lavender" },
   COLLECTED: { label: "수집", tone: "neutral" },
-  SAMPLE: { label: "샘플", tone: "warning" },
+  SAMPLE: { label: "샘플", tone: "orange" },
 };
 
 /** 영상 출처 > 배지, 모르는 값은 원문 그대로 */
@@ -50,48 +49,31 @@ export function toVideoSourceBadge(source: string): {
   );
 }
 
-// 언어 코드 > 차트 색 토큰 번호 (그 밖의 언어는 5)
-const chartColorNumberByLanguage: Record<string, number> = {
-  en: 1,
-  ja: 2,
-  zh: 3,
-  ko: 4,
+// 언어 코드 > 분포 막대 배경 클래스 (Tailwind 가 읽도록 전체 이름, 그 밖의 언어는 회색)
+const languageBackgroundClassNameByCode: Record<string, string> = {
+  en: "bg-accent",
+  ja: "bg-link",
+  zh: "bg-increase",
+  ko: "bg-inverse",
 };
-const OTHER_LANGUAGE_CHART_COLOR_NUMBER = 5;
-
-// 차트 색 번호 > 배경 클래스 (Tailwind 가 읽도록 전체 이름으로 둠)
-const chartBackgroundClassNameByNumber: Record<number, string> = {
-  1: "bg-chart-1",
-  2: "bg-chart-2",
-  3: "bg-chart-3",
-  4: "bg-chart-4",
-  5: "bg-chart-5",
-};
-
-function toChartColorNumber(languageCode: string): number {
-  return (
-    chartColorNumberByLanguage[languageCode] ??
-    OTHER_LANGUAGE_CHART_COLOR_NUMBER
-  );
-}
+const OTHER_LANGUAGE_BACKGROUND_CLASS_NAME = "bg-border-strong";
 
 /** 언어 코드 > 분포 막대 배경 클래스 */
 export function toLanguageBackgroundClassName(languageCode: string): string {
-  return chartBackgroundClassNameByNumber[toChartColorNumber(languageCode)];
+  return (
+    languageBackgroundClassNameByCode[languageCode] ??
+    OTHER_LANGUAGE_BACKGROUND_CLASS_NAME
+  );
 }
 
-/** 언어 코드 > 차트 색 CSS 변수 */
-export function toLanguageColorVariable(languageCode: string): string {
-  // tokens.css 의 원본 변수 (JS 문자열로만 쓰는 색은 Tailwind 가 내보내지 않음)
-  return `var(--seoulit-chart-${toChartColorNumber(languageCode)})`;
-}
-
-// 외부 호출 대상 4종 > 표시 이름 (그 밖은 원문)
+// 외부 호출 대상 6종 > 표시 이름 (그 밖은 원문)
 const callTargetNameByTarget: Record<string, string> = {
   LLM: "Claude API",
   VISIT_SEOUL_MCP: "재단 공식 MCP",
   YOUTUBE: "YouTube Data API",
   CITYDATA: "서울 실시간 도시데이터",
+  EMBEDDING: "임베딩 서버",
+  FALLBACK: "예시 혼잡 값 (연동 전 대체)",
 };
 
 /** 호출 대상 코드 > 표시 이름 */
@@ -126,3 +108,11 @@ export const pipelineStepLegendItems: Array<{
   { stepId: "S6", meaning: "실시간 혼잡" },
   { stepId: "S7", meaning: "주간 리포트(요약·재단 동기화 확인)" },
 ];
+
+// 아직 제공되지 않는 기능의 응답 코드 (서버 준비 전: 조용히 "준비 중")
+const NOT_READY_ERROR_CODES = new Set(["NOT_FOUND", "UNEXPECTED_RESPONSE"]);
+
+/** 기능 자체가 아직 없는 응답인지 (오류 대신 "준비 중" 표시용) */
+export function isFeatureNotReady(apiError: SeoulitApiError): boolean {
+  return NOT_READY_ERROR_CODES.has(apiError.code);
+}

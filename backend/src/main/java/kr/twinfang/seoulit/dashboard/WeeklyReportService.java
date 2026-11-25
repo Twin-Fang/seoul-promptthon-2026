@@ -1,5 +1,9 @@
 package kr.twinfang.seoulit.dashboard;
 
+import java.util.Comparator;
+import kr.twinfang.seoulit.calllog.CallLogRecorder;
+import kr.twinfang.seoulit.calllog.CallLogRecorder.TokenUsage;
+import kr.twinfang.seoulit.dashboard.WeeklyInsightAggregator.WeeklyInsightSummary;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -37,6 +41,9 @@ public class WeeklyReportService {
     private final WeeklyPlaceAggregator weeklyPlaceAggregator;
     private final InterestScoreCalculator interestScoreCalculator;
     private final FoundationDataStatusService foundationDataStatusService;
+    private final WeeklyInsightAggregator weeklyInsightAggregator;
+    private final ProcessingSummaryCalculator processingSummaryCalculator;
+    private final CallLogRecorder callLogRecorder;
 
     /**
      * 주간 리포트 1건 (weekStart가 null이면 이번 주, 주중 날짜를 주면 그 주 월요일로 맞춤)
@@ -48,16 +55,38 @@ public class WeeklyReportService {
         WeeklyPlaceAggregation placeAggregation = weeklyPlaceAggregator.aggregatePlaces(
                 placeMentionRepository.findCompletedMentionsInRange(rangeStart, rangeEnd));
         List<TopPlace> rankedPlaces = placeAggregation.rankedPlaces();
+        List<Analysis> completedAnalyses = analysisRepository.findCompletedInRange(rangeStart, rangeEnd);
+        WeeklyInsightSummary insightSummary =
+                weeklyInsightAggregator.aggregateInsights(findLatestInsightJsonByVideoId(completedAnalyses));
+        TokenUsage tokenUsage = callLogRecorder.sumTokensOfCompletedAnalyses(rangeStart, rangeEnd);
         return new WeeklyReportResponse(
                 weekStart,
                 weekStart.plusDays(DAYS_PER_WEEK - 1),
-                countVideos(analysisRepository.findCompletedInRange(rangeStart, rangeEnd)),
+                countVideos(completedAnalyses),
                 foundationDataStatusService.findCurrentStatus(),
                 interestScoreCalculator.describeFormula(),
                 rankedPlaces.stream().limit(MAXIMUM_TOP_PLACE_COUNT).toList(),
                 findMissingPlaces(rankedPlaces),
                 findLanguageGaps(rankedPlaces),
-                placeAggregation.mismatchMarkedPlaces());
+                placeAggregation.mismatchMarkedPlaces(),
+                insightSummary.topThemes(),
+                insightSummary.topFoods(),
+                processingSummaryCalculator.calculate(
+                        completedAnalyses.size(),
+                        completedAnalyses.stream().mapToLong(Analysis::getElapsedMilliseconds).sum(),
+                        tokenUsage.inputTokens(),
+                        tokenUsage.outputTokens()));
+    }
+
+    // 영상별 가장 최근 분석의 요약 정보 (분석 ID 오름차순으로 넣어 뒤의 값이 남게 함)
+    private Map<Long, String> findLatestInsightJsonByVideoId(List<Analysis> completedAnalyses) {
+        Map<Long, String> latestInsightJsonByVideoId = new LinkedHashMap<>();
+        completedAnalyses.stream()
+                .sorted(Comparator.comparing(Analysis::getId))
+                .filter(analysis -> analysis.getInsightJson() != null)
+                .forEach(analysis ->
+                        latestInsightJsonByVideoId.put(analysis.getVideo().getId(), analysis.getInsightJson()));
+        return latestInsightJsonByVideoId;
     }
 
     /**

@@ -67,6 +67,33 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
   if (pathWithoutQuery === "/api/dashboard/engine-status") {
     return mockEngineStatus;
   }
+  if (pathWithoutQuery === "/api/dashboard/place-index/status") {
+    return {
+      isEnabled: true,
+      isRunning: false,
+      indexedCount: 7800,
+      expectedCount: 7800,
+      lastIndexedAt: "2026-11-25T10:00:00+09:00",
+      embeddingModel: "embeddinggemma:latest",
+      vectorDimensions: 768,
+      lastErrorMessage: null,
+    };
+  }
+  if (pathWithoutQuery === "/api/dashboard/place-index/rebuild") {
+    return { isStarted: true };
+  }
+  if (pathWithoutQuery === "/api/dashboard/mcp-info") {
+    return {
+      endpointPath: "/mcp",
+      tools: [
+        {
+          name: "extract_places_from_video",
+          description: "Extract Seoul places from a video link or caption.",
+          inputSchema: { type: "object", properties: { url: { type: "string" } } },
+        },
+      ],
+    };
+  }
   if (pathWithoutQuery.endsWith("/mismatch")) {
     return {};
   }

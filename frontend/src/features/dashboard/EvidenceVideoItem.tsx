@@ -2,19 +2,20 @@ import type { EvidenceVideo } from "@/api/seoulitApiTypes";
 import { formatCount, formatSeoulDateTime } from "@/core/seoulitFormatters";
 import { Badge } from "@/design/components/Badge";
 import { Button } from "@/design/components/Button";
+import { CopyButton } from "@/design/components/CopyButton";
 import { ExternalLink } from "@/design/components/ExternalLink";
 import { toVideoSourceBadge } from "./dashboardLabels";
 
 interface EvidenceVideoItemProps {
   evidenceVideo: EvidenceVideo;
-  // 현재 오매칭 표시 여부 (서버 값 + 이 서랍에서 바꾼 값)
+  // 현재 오매칭 표시 여부 (서버 값 + 이 패널에서 바꾼 값)
   isMarkedMismatch: boolean;
   isPending: boolean;
   isDisabled: boolean;
   onMismatchToggleRequested: (isMismatch: boolean) => void;
 }
 
-/** 근거 영상 1건: 출처·오매칭 배지, 제목·채널, 분석 시각, 근거 구절, 오매칭 표시·해제 버튼 */
+/** 근거 영상 1건: 출처·오매칭 배지, 제목·채널, 분석 시각, 근거 구절, 링크 복사, 오매칭 표시·해제 */
 export function EvidenceVideoItem({
   evidenceVideo,
   isMarkedMismatch,
@@ -23,20 +24,21 @@ export function EvidenceVideoItem({
   onMismatchToggleRequested,
 }: EvidenceVideoItemProps) {
   const sourceBadge = toVideoSourceBadge(evidenceVideo.source);
+  const videoUrl = evidenceVideo.videoUrl;
 
   return (
-    <li className="rounded-lg border border-border p-4">
+    <li className="border-b border-border py-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={sourceBadge.tone}>{sourceBadge.label}</Badge>
-        {isMarkedMismatch && <Badge tone="danger">오매칭 표시됨</Badge>}
+        {isMarkedMismatch && <Badge tone="red">오매칭 표시됨</Badge>}
         {evidenceVideo.viewCount !== null && (
-          <span className="text-xs text-text-subtle tabular-nums">
+          <span className="text-xs text-text-muted tabular-nums">
             조회 {formatCount(evidenceVideo.viewCount)}
           </span>
         )}
       </div>
       <p className="mt-2 font-semibold break-words text-text">
-        <ExternalLink externalUrl={evidenceVideo.videoUrl}>
+        <ExternalLink externalUrl={videoUrl}>
           {evidenceVideo.videoTitle ?? "제목 없음 (붙여 넣은 캡션)"}
         </ExternalLink>
       </p>
@@ -49,13 +51,20 @@ export function EvidenceVideoItem({
         )}
       </p>
       {evidenceVideo.evidence && (
-        <blockquote className="mt-3 border-l-2 border-border-strong pl-3 text-sm break-words text-text">
+        <blockquote className="mt-3 text-base break-words text-text">
           “{evidenceVideo.evidence}”
         </blockquote>
       )}
-      <div className="mt-3 flex justify-end">
+      <div className="mt-3 flex flex-wrap justify-end gap-2">
+        {videoUrl !== null && (
+          <CopyButton
+            getTextToCopy={() => videoUrl}
+            label="링크 복사"
+            copiedLabel="복사됨"
+          />
+        )}
         <Button
-          variant="secondary"
+          variant="outline"
           size="small"
           aria-pressed={isMarkedMismatch}
           isLoading={isPending}

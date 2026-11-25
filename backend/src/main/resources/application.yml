@@ -3,10 +3,6 @@ spring:
     name: seoulit-backend
   config:
     import: optional:file:.env[.properties]
-  datasource:
-    url: jdbc:h2:file:./data/seoulit;AUTO_SERVER=TRUE
-    username: sa
-    password:
   jpa:
     hibernate:
       ddl-auto: update
@@ -41,6 +37,36 @@ seoulit:
     traveler-submitted-bonus: 3.0
   web:
     allowed-origin: http://localhost:3000
+  # 2차 확장 (DEV-SPEC 11절)
+  database:
+    # 비우면 H2 파일로 뜨고 RAG 색인은 꺼짐
+    url: ${DATABASE_URL:}
+    username: ${DATABASE_USERNAME:}
+    password: ${DATABASE_PASSWORD:}
+  embedding:
+    base-url: ${EMBEDDING_BASE_URL:}
+    api-key: ${EMBEDDING_API_KEY:}
+    model: ${EMBEDDING_MODEL:}
+    timeout-seconds: 60
+    # 가정용 GPU 1대 기준: 묶음 64건, 동시 2건
+    batch-size: 64
+    concurrent-request-count: 2
+  pricing:
+    llm-input-usd-per-million-tokens: ${LLM_INPUT_USD_PER_MTOK:4.0}
+    llm-output-usd-per-million-tokens: ${LLM_OUTPUT_USD_PER_MTOK:20.0}
+    # 영상 1개를 사람이 보고 옮겨 적는 시간 (가정값)
+    manual-minutes-per-video-assumption: 3
+  citydata:
+    is-demo-fill-enabled: true
+  collection:
+    youtube-video-count-per-language: 5
+  fallback:
+    llm-model: ${LLM_FALLBACK_MODEL:}
+    analysis-deadline-seconds: 25
+    # 같은 입력을 이 시간 안에 다시 넣으면 방금 끝난 결과를 돌려줌 (0이면 끔)
+    recent-result-reuse-seconds: 120
+    is-saved-result-preferred-for-demo-inputs: false
+    demo-input-video-ids: []
 
 logging:
   level:

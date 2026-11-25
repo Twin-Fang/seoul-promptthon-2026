@@ -7,7 +7,7 @@ import java.util.Map;
 import kr.twinfang.seoulit.visitseoul.FoundationDataStatus;
 
 /**
- * 주간 리포트 응답 (DEV-SPEC 6.3)
+ * 주간 리포트 응답 (DEV-SPEC 6.3 + 11.6)
  */
 public record WeeklyReportResponse(
         LocalDate weekStart,
@@ -18,7 +18,37 @@ public record WeeklyReportResponse(
         List<TopPlace> topPlaces,
         List<MissingPlace> missingFromVisitSeoul,
         List<LanguageGap> languageGaps,
-        List<MismatchMarkedPlace> mismatchMarkedPlaces) {
+        List<MismatchMarkedPlace> mismatchMarkedPlaces,
+        List<TopTheme> topThemes,
+        List<TopFood> topFoods,
+        ProcessingSummary processingSummary) {
+
+    /**
+     * 테마 1행: 그 테마가 나온 영상 수
+     */
+    public record TopTheme(String theme, int videoCount) {
+    }
+
+    /**
+     * 음식 1행: 그 음식이 나온 영상 수
+     */
+    public record TopFood(String name, int videoCount) {
+    }
+
+    /**
+     * 처리 요약: 분석 수, 평균 소요 시간, 토큰 합, 추정 비용(토큰 × 설정 단가), 수작업 절감 추정
+     * manualMinutesPerVideoAssumption: 영상 1개를 사람이 보고 옮겨 적는 시간 가정값(분), 측정값 아님
+     */
+    public record ProcessingSummary(
+            int analyzedVideoCount,
+            double averageSecondsPerVideo,
+            long inputTokens,
+            long outputTokens,
+            double estimatedCostUsd,
+            double estimatedCostUsdPerVideo,
+            int manualMinutesPerVideoAssumption,
+            long estimatedManualMinutesSaved) {
+    }
 
     /**
      * 주간 영상 수: 전체, 유입 경로별(수집·샘플·여행자 제출), 언어별
