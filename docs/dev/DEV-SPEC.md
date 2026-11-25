@@ -374,3 +374,142 @@ cd frontend && npm install && npm run dev   # http://localhost:3000
 - 서울 도시데이터 키가 없으면 혼잡 정보가 나오지 않는다.
 - 지역 중심 좌표는 수기 근사값이다.
 - 재단 MCP 검색 품질 때문에 "찾지 못함"은 "없음"이 아니라 "자동 대조 실패"일 수 있다. 화면 문구도 그렇게 쓴다.
+
+---
+
+## 11. 2차 확장 (RAG 대조, 실시간 단계 표시, 풍부한 추출, MCP 서버)
+
+1차 계약(1~10절)의 필드는 그대로 두고 아래를 **추가**한다.
+
+### 11.1 환경변수 추가
+
+| 이름 | 뜻 |
+|---|---|
+| `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | PostgreSQL(+pgvector) 접속. 없으면 H2 파일로 뜨고 RAG 색인은 꺼진다 |
+| `EMBEDDING_BASE_URL`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL` | 임베딩 서버(Ollama 호환 `POST {base}/api/embed`, 헤더 `X-API-Key`, 본문 `{"model","input":[...]}` → `{"embeddings":[[...]]}`), 기본 모델 `embeddinggemma:latest` (768차원) |
+| `LLM_INPUT_USD_PER_MTOK`, `LLM_OUTPUT_USD_PER_MTOK` | 비용 계산 단가. 기본 4.0 / 20.0 |
+
+### 11.2 RAG 대조 (S3 교체)
+
+- 테이블 `official_place_index`: `content_id`(PK), `base_id`, `language`(ko, en), `category_group`, `title`, `summary`, `address`, `latitude`, `longitude`, `embedding vector(768)`, `indexed_at`. 코사인 HNSW 인덱스.
+- 색인 문장: `{title} | {category_group} | {summary} | {address}`.
+- 색인 만들기: 재단 MCP `search_contents`를 키워드 없이 카테고리 5개 × 언어(ko, en) 전 페이지로 내려받아 임베딩 서버에 묶음으로 보낸다. 백그라운드 작업.
+- S3 검색: 질의 문장 `{name_ko} {name_en} {area_hint} {category} {evidence}`를 임베딩해 상위 8건(벡터) + 기존 MCP 키워드 검색 결과를 합치고, `벡터 유사도`와 `이름 유사도`를 합친 점수로 다시 정렬해 상위 5건을 S4에 넘긴다(하이브리드).
+- 색인이 비었거나 임베딩 서버가 실패하면 키워드 검색만으로 진행한다(기능 축소, 오류 아님).
+
+API:
+
+| 메서드·경로 | 하는 일 |
+|---|---|
+| `POST /api/dashboard/place-index/rebuild` | 색인 재생성 시작(백그라운드) → `{ "isStarted": true }` |
+| `GET /api/dashboard/place-index/status` | `{ "isEnabled": true, "isRunning": false, "indexedCount": 7800, "expectedCount": 7800, "lastIndexedAt": "...", "embeddingModel": "embeddinggemma:latest", "vectorDimensions": 768, "lastErrorMessage": null }` |
+
+### 11.3 분석 응답 추가 필드 (`POST /api/analyses`)
+
+```json
+{
+  "insight": {
+    "summary": "Hanok cafe hopping in Ikseon-dong, then a palace and a night market.",
+    "themes": ["cafe hopping", "palace", "street food"],
+    "hashtags": ["#seoultrip", "#ikseondong"],
+    "foods": [ { "name": "egg tart", "placeName": "Gamkkotdang" } ],
+    "tips": ["Go before 11am to avoid the queue"]
+  },
+  "retrievalMode": "HYBRID",
+  "rawModelOutputs": { "extraction": { }, "matchJudgement": { } },
+  "places": [
+    {
+      "evidenceSource": "TEXT",
+      "matchCandidates": [
+        { "contentId": "ENP031927", "title": "Gamkkotdang", "address": "38, Donhwamun-ro 11da-gil", "source": "VECTOR", "similarity": 0.83, "isChosen": true }
+      ],
+      "realtime": { "dataSource": "LIVE" }
+    }
+  ]
+}
+```
+
+- `insight`: S2가 함께 뽑는다. 글에 적힌 것만. 없으면 빈 배열, `summary`는 null 가능. `summary` 120자, `themes` 5개, `hashtags` 10개, `foods` 8개, `tips` 3개 제한.
+- `retrievalMode`: `HYBRID`(벡터+키워드) 또는 `KEYWORD_ONLY`.
+- `rawModelOutputs`: 검증을 통과한 S2·S4 구조화 출력 원문(화면의 "AI가 낸 JSON 보기"용).
+- `places[].evidenceSource`: `TEXT` 또는 `THUMBNAIL`(썸네일 이미지의 글자에서 찾음).
+- `places[].matchCandidates`: S4에 넘긴 후보(최대 5). `source`는 `VECTOR`, `KEYWORD`, `BOTH`. `similarity`는 0~1, 키워드만이면 null.
+- `places[].realtime.dataSource`: `LIVE`(실제 도시데이터) 또는 `DEMO`(예시 값). 화면은 `DEMO`에 "예시 데이터" 배지를 붙인다.
+- S2는 YouTube 썸네일이 있으면 이미지를 함께 보내 보이는 글자를 근거로 쓴다.
+
+### 11.4 실시간 단계 이벤트
+
+`POST /api/analyses/stream` (요청 본문은 6.1과 같음, 응답 `text/event-stream`):
+
+```
+event: step
+data: {"step":"S2","status":"STARTED","label":"Extract places (Claude, no tools)"}
+
+event: step
+data: {"step":"S2","status":"COMPLETED","label":"Extract places (Claude, no tools)","durationMilliseconds":3200,"resultCount":3,"detail":"Gamkkotdang, Gyeongbokgung, Gwangjang Market","inputTokens":1962,"outputTokens":328}
+
+event: result
+data: { ...6.1의 분석 응답 전체... }
+
+event: error
+data: {"code":"LLM_FAILED","message":"..."}
+```
+
+- `status`: `STARTED`, `COMPLETED`, `FAILED`. `detail`은 사람이 읽는 짧은 요약(영어).
+- 마지막은 `result` 또는 `error` 하나.
+
+### 11.5 도시데이터 채움 규칙
+
+| 상황 | 동작 | `dataSource` |
+|---|---|---|
+| `SEOUL_OPENAPI_KEY` 있음 | 실제 호출 | `LIVE` |
+| 키 없음, 가장 가까운 지역이 "광화문·덕수궁" | 공개 샘플 키로 실제 호출 | `LIVE` |
+| 키 없음, 그 외 지역 | 지역·시각 기준으로 정해지는 예시 값(혼잡 단계, 12시간 예측, 기온) | `DEMO` |
+
+`seoulit.citydata.is-demo-fill-enabled`(기본 true)를 끄면 3번째 경우는 `KEY_NOT_CONFIGURED`로 돌아간다.
+
+### 11.6 대시보드 추가
+
+주간 리포트 응답에 추가:
+
+```json
+{
+  "topThemes": [ { "theme": "cafe hopping", "videoCount": 6 } ],
+  "topFoods": [ { "name": "egg tart", "videoCount": 3 } ],
+  "processingSummary": {
+    "analyzedVideoCount": 18, "averageSecondsPerVideo": 4.4,
+    "inputTokens": 63000, "outputTokens": 9000,
+    "estimatedCostUsd": 0.43, "estimatedCostUsdPerVideo": 0.024,
+    "manualMinutesPerVideoAssumption": 3, "estimatedManualMinutesSaved": 54
+  }
+}
+```
+
+- 비용 = 토큰 수 × 설정 단가. 수작업 절감은 "영상 1개를 사람이 보고 옮겨 적는 데 3분"이라는 **가정값**이며 화면에 가정임을 표시한다.
+
+엔진 상태 응답에 추가: `"keys": { "isEmbeddingConfigured": true, "isVectorDatabaseConfigured": true }`, `"retrieval": { "hybridAnalysisCount": 10, "keywordOnlyAnalysisCount": 18, "hybridMatchRate": 0.93, "keywordOnlyMatchRate": 0.85 }`.
+
+### 11.7 엔진을 MCP 서버로 내놓기
+
+`POST /mcp` (JSON-RPC 2.0, 인증 없음, 응답 `application/json`): `initialize`, `tools/list`, `tools/call`을 처리한다.
+
+| 도구 | 입력 | 출력 |
+|---|---|---|
+| `extract_places_from_video` | `{ "url"?: string, "caption_text"?: string, "language"?: "en"\|"ko" }` | 6.1 분석 응답을 줄인 JSON(영상, 장소 카드, 인젝션 여부) |
+| `weekly_trend_report` | `{ "week_start"?: "YYYY-MM-DD" }` | 주간 리포트 요약 JSON(순위, 없는 곳, 언어 공백) |
+
+- 재단 챗봇이나 다른 에이전트가 그대로 붙일 수 있는 인수 산출물이다.
+- `tools/call` 결과는 `{"content":[{"type":"text","text":"<JSON 문자열>"}],"isError":false}` 형태.
+- `GET /api/dashboard/mcp-info` → `{ "endpointPath": "/mcp", "tools": [ { "name": "...", "description": "...", "inputSchema": { } } ] }`.
+
+### 11.8 화면 디자인 방향
+
+레퍼런스: Semrush Website Traffic Checker의 구성 방식(브랜드 자산은 쓰지 않음).
+
+- 색: 잉크 `#181E15`, 포인트 라벤더 `#C190FF`(hover `#B072FF`), 면 구분용 민트 `#DCEEEB`·연라벤더 `#EDD9FF`·연회색 `#F0F1F2`, 보조 글자 `#6C6E79`, 구분선 `#D1D2D5`, 라벨·링크 파랑 `#2969FF`.
+- 눌리는 것(버튼·입력·드롭다운)은 알약(radius 100px), 담는 것(카드·패널)은 radius 6px. 그림자 거의 없음, 면 색으로 구획.
+- 첫 화면: 민트 → 라벤더 → 흰색 세로 그라데이션 위에 좌측 정렬 큰 제목(64px, 600, 자간 -4%), 리드 문단, 알약 입력 행, 예시 칩, 체크 목록.
+- 지표: 작은 색 라벨 + 큰 무채색 숫자(28px/600).
+- 표: 줄무늬·외곽선 없이 행 아래 1px 선.
+- 색 배경과 왼쪽 색 띠를 가진 알림 박스는 쓰지 않는다. 안내는 한 줄(`InlineStatus`).
+- 제품 화면에 환경변수 이름·파일 경로 같은 개발자용 문구를 넣지 않는다.
