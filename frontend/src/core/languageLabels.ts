@@ -1,0 +1,52 @@
+/**
+ * 언어 코드 표시 이름 단일 지점 (재단 언어판 7개 + 수집 언어 zh)
+ */
+import type { UiLanguage } from "@/api/seoulitApiTypes";
+
+// 언어 코드 > 한국어 이름
+const koreanLanguageNameByCode: Record<string, string> = {
+  ko: "한국어",
+  en: "영어",
+  ja: "일본어",
+  zh: "중국어",
+  "zh-CN": "중국어 간체",
+  "zh-TW": "중국어 번체",
+  ru: "러시아어",
+  ms: "말레이어",
+  other: "기타",
+  unknown: "언어 미상",
+};
+
+// 언어 코드 > 영어 이름
+const englishLanguageNameByCode: Record<string, string> = {
+  ko: "Korean",
+  en: "English",
+  ja: "Japanese",
+  zh: "Chinese",
+  "zh-CN": "Chinese (Simplified)",
+  "zh-TW": "Chinese (Traditional)",
+  ru: "Russian",
+  ms: "Malay",
+  other: "Other",
+  unknown: "Unknown",
+};
+
+/** 언어 코드 > 한국어 이름, 모르는 코드는 코드 그대로 */
+export function toKoreanLanguageName(languageCode: string): string {
+  return koreanLanguageNameByCode[languageCode] ?? languageCode;
+}
+
+/** 언어 코드 > 영어 이름, 모르는 코드는 코드 그대로 */
+export function toEnglishLanguageName(languageCode: string): string {
+  return englishLanguageNameByCode[languageCode] ?? languageCode;
+}
+
+/** 언어 코드 > 화면 언어의 이름 */
+export function toLanguageName(
+  languageCode: string,
+  uiLanguage: UiLanguage,
+): string {
+  return uiLanguage === "ko"
+    ? toKoreanLanguageName(languageCode)
+    : toEnglishLanguageName(languageCode);
+}

@@ -1,0 +1,17 @@
+# 이미지 안에서 새로 설치·빌드하므로 호스트 생성물 제외
+node_modules
+.next
+out
+coverage
+tsconfig.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+
+# 개발용 값 제외. .env 는 CI가 ENV_FILE Secret으로 만든 운영 빌드 값이라 포함
+.env.local
+.env.*.local
+
+Dockerfile
+.dockerignore
+README.md
+tests

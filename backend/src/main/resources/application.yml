@@ -1,0 +1,96 @@
+spring:
+  application:
+    name: seoulit-backend
+  config:
+    import: optional:file:.env[.properties]
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  jackson:
+    default-property-inclusion: always
+
+server:
+  port: 8080
+
+seoulit:
+  llm:
+    api-key: ${LLM_API_KEY:}
+    model: ${LLM_MODEL:claude-opus-5-5}
+    timeout-seconds: 60
+  youtube:
+    api-key: ${YOUTUBE_API_KEY:}
+    timeout-seconds: 8
+  seoul-open-api:
+    key: ${SEOUL_OPENAPI_KEY:}
+    timeout-seconds: 8
+  visit-seoul:
+    endpoint-url: https://mcp.namu.ai.kr/mcp
+    timeout-seconds: 8
+  admin:
+    password: ${ADMIN_PASSWORD:}
+    # 운영 배포용: true인데 비밀번호가 없으면 대시보드 API가 503 (열린 채 배포되는 사고 방지)
+    is-password-required: ${ADMIN_PASSWORD_REQUIRED:false}
+  mcp-server:
+    # 비우면 /mcp가 인증 없이 열림, 값이 있으면 Authorization: Bearer 필수
+    token: ${MCP_SERVER_TOKEN:}
+  # 보존 기간 정리 (매일 04:30 서울 시각)
+  retention:
+    is-enabled: ${RETENTION_ENABLED:true}
+    # 분석과 그 장소 언급·호출 기록 보존 일수
+    analysis-retention-days: ${RETENTION_ANALYSIS_DAYS:90}
+    # 분석이 남지 않은 영상 보존 개월 수
+    orphan-video-retention-months: ${RETENTION_ORPHAN_VIDEO_MONTHS:12}
+  # 관심점수 가중치 (ERD 집계 규칙)
+  interest-score:
+    view-weight: 1.0
+    like-weight: 0.5
+    comment-weight: 0.5
+    traveler-submitted-bonus: 3.0
+  web:
+    allowed-origin: http://localhost:3000
+  # 2차 확장 (DEV-SPEC 11절)
+  database:
+    # 비우면 H2 파일로 뜨고 RAG 색인은 꺼짐
+    url: ${DATABASE_URL:}
+    username: ${DATABASE_USERNAME:}
+    password: ${DATABASE_PASSWORD:}
+  embedding:
+    base-url: ${EMBEDDING_BASE_URL:}
+    api-key: ${EMBEDDING_API_KEY:}
+    model: ${EMBEDDING_MODEL:}
+    timeout-seconds: 60
+    # 가정용 GPU 1대 기준: 묶음 64건, 동시 2건
+    batch-size: 64
+    concurrent-request-count: 2
+  pricing:
+    llm-input-usd-per-million-tokens: ${LLM_INPUT_USD_PER_MTOK:4.0}
+    llm-output-usd-per-million-tokens: ${LLM_OUTPUT_USD_PER_MTOK:20.0}
+    # 영상 1개를 사람이 보고 옮겨 적는 시간 (가정값)
+    manual-minutes-per-video-assumption: 3
+  citydata:
+    is-demo-fill-enabled: true
+  collection:
+    # 언어별 영상 수 한도
+    youtube-video-count-per-language: ${YOUTUBE_VIDEO_COUNT_PER_LANGUAGE:10}
+    youtube:
+      # 수집 1회의 전체 영상 수 한도
+      total-video-count: 30
+      # 수집 1회의 search.list 호출 수 한도 (1회 = 할당량 100 단위, 일일 기본 10,000)
+      maximum-search-call-count: 9
+      # 언어별 여행 의도 검색어 (언어를 돌아가며 1개씩 호출, 한도에 닿으면 멈춤)
+      queries-by-language:
+        en: ["Seoul travel", "Seoul cafe", "Seoul food", "things to do in Seoul", "Seoul hidden gems"]
+        ja: ["ソウル 旅行", "ソウル カフェ", "ソウル グルメ"]
+        zh: ["首尔 旅行", "首尔 咖啡", "首尔 美食"]
+  fallback:
+    llm-model: ${LLM_FALLBACK_MODEL:}
+    analysis-deadline-seconds: 25
+    # 같은 입력을 이 시간 안에 다시 넣으면 방금 끝난 결과를 돌려줌 (0이면 끔)
+    recent-result-reuse-seconds: 120
+    is-saved-result-preferred-for-demo-inputs: false
+    demo-input-video-ids: []
+
+logging:
+  level:
+    kr.twinfang.seoulit: INFO

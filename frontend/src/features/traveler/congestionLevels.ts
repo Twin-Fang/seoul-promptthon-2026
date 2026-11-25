@@ -1,0 +1,24 @@
+import type { BadgeTone } from "@/design/components/Badge";
+
+// 서울 도시데이터 혼잡 단계 4개 > 배지 색, 막대 높이 단계(1~4)
+const congestionDisplayByLevel: Record<
+  string,
+  { badgeTone: BadgeTone; barLevel: number }
+> = {
+  여유: { badgeTone: "green", barLevel: 1 },
+  보통: { badgeTone: "blue", barLevel: 2 },
+  "약간 붐빔": { badgeTone: "orange", barLevel: 3 },
+  붐빔: { badgeTone: "red", barLevel: 4 },
+};
+
+export const MAXIMUM_CONGESTION_BAR_LEVEL = 4;
+
+/** 혼잡 단계 원문 > 배지 색, 모르는 값은 중립 */
+export function toCongestionBadgeTone(congestionLevel: string): BadgeTone {
+  return congestionDisplayByLevel[congestionLevel]?.badgeTone ?? "neutral";
+}
+
+/** 혼잡 단계 원문 > 막대 높이 단계(1~4), 모르는 값은 1 */
+export function toCongestionBarLevel(congestionLevel: string): number {
+  return congestionDisplayByLevel[congestionLevel]?.barLevel ?? 1;
+}

@@ -3,3 +3,20 @@
 
 # Claude AI Settings
 /.claude/settings.local.json
+
+# 환경변수 (키는 저장소에 넣지 않음)
+.env
+.env.local
+!.env.example
+
+# 백엔드 생성물
+/backend/build/
+/backend/.gradle/
+/backend/data/
+/backend/bin/
+
+# 프론트 생성물
+/frontend/node_modules/
+/frontend/.next/
+/frontend/out/
+/frontend/next-env.d.ts

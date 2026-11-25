@@ -1,0 +1,125 @@
+scope: target
+subject: "서울릿(SEOULIT) 시연용 웹 구현본과 문서 (2026-11-25, 커밋 6c709bc, 로컬 실행)"
+sources:
+  - id: s1
+    kind: file
+    ref: "docs/dev/ (PRD, FUNCTIONAL-SPEC, ARCHITECTURE, DEV-SPEC, ERD, USAGE-SCENARIOS), README.md, docs/application/개발계획서A-v2.md"
+    how: "extract_target.py (텍스트 그대로) → target/*.txt"
+    trust: self
+    status: ok
+    note: "개발계획서A-v2의 스택 표는 구현 전 구성(Next.js 한 앱)이라 실제 구현과 다름"
+  - id: s2
+    kind: repo
+    ref: "Twin-Fang/seoul-promptthon-2026 브랜치 20261125_#4"
+    how: "repo_facts.py → target/repo-facts.txt. 코드는 실행하지 않고 읽기만"
+    trust: self
+    status: ok
+    note: ""
+  - id: s3
+    kind: url
+    ref: "http://localhost:3000, http://localhost:8080 (로컬 실행)"
+    how: "실제 브라우저 자동 조작과 HTTP 호출. 읽은 값과 누른 것·된 것을 target/live-service-check.txt에 기록, 화면 캡처 10장은 target_images/"
+    trust: self
+    status: partial
+    note: "외부 배포 주소 없음. 서울 도시데이터 인증키 없음(광화문 권역만 실데이터). Android 공유 시트는 실기기 미확인"
+  - id: s4
+    kind: user
+    ref: "오케스트레이터 확인"
+    how: "작업 기록"
+    trust: user
+    status: ok
+    note: "이용자 사용성 시험·실무자 인터뷰 없음, 정답 영상 세트 없음, SBOM·라이선스 검사 실행 기록 없음"
+evidence:
+  - item: topic-understanding
+    type: proper-nouns
+    source: s1
+    text: "재단 공식 MCP(mcp.namu.ai.kr) search_contents·get_content_detail·get_sync_status, 서울 실시간 도시데이터, 비짓서울 언어판(langCids)을 문제 정의와 기능에 직접 연결"
+  - item: topic-understanding
+    type: numbers
+    source: s3
+    text: "재단 공식 장소 8,162건(ko·en) 색인, 재단 동기화 누적 22,176건·보류 실패 17건, 언어판이 빈 곳 5곳(감꽃당 ms 등)을 실행 서비스가 산출"
+  - item: topic-understanding
+    type: quote
+    source: s1
+    text: "USAGE-SCENARIOS: 여행자 진입 경로와 재단 업무 흐름을 대안별로 비교하고 채택·버림 이유 기재"
+  - item: implementation-feasibility
+    type: proper-nouns
+    source: s1
+    text: "Spring Boot 3.5, Java 21, anthropic-java, PostgreSQL 14 + pgvector 0.8, embeddinggemma 768차원, Next.js, Leaflet, YouTube Data API v3"
+  - item: implementation-feasibility
+    type: numbers
+    source: s3
+    text: "백엔드 테스트 144건 통과, 프론트 테스트 28건·빌드 통과, 실제 쇼츠 링크 분석 7.6초, 평균 처리 7.0초(분석 31건)"
+  - item: implementation-feasibility
+    type: observation
+    source: s2
+    text: "커밋 3개(97b3646, a0ac6d1, 6c709bc), backend/ frontend/ docs/ 모노레포 구성"
+  - item: creativity
+    type: proper-nouns
+    source: s1
+    text: "S1~S7 단계에서 텍스트를 읽는 모델에 도구 권한을 주지 않는 구조, 벡터+키워드 하이브리드 대조, 썸네일 글자 근거, 엔진의 MCP 서버 포장"
+  - item: creativity
+    type: observation
+    source: s3
+    text: "화면에서 후보별 출처(벡터/키워드)와 유사도, 모델이 낸 JSON 원문을 펼쳐 볼 수 있음(캡처 05, 06)"
+  - item: acquisition-value
+    type: proper-nouns
+    source: s1
+    text: "재단 SNS 모니터링 담당, 콘텐츠·다국어 담당, AI혁신팀 챗봇을 사용자로 특정하고 주간 리포트·CSV·보고서 초안·MCP 도구 2개를 산출물로 제시"
+  - item: acquisition-value
+    type: numbers
+    source: s3
+    text: "주간 영상 29건(수집 8, 샘플 12, 제출 9), 분석 1건당 추정 비용과 총 토큰(입력 177,469·출력 14,910)을 API가 산출. 수작업 절감은 가정값"
+  - item: working-completeness
+    type: demo
+    source: s3
+    text: "실제 YouTube Shorts 링크로 S1~S6 단계 이벤트가 실시간 도착하고 썸네일 글자에서 광장시장을 찾아 공식 데이터와 대조(로컬 실행)"
+  - item: working-completeness
+    type: observation
+    source: s3
+    text: "여행자 화면·공유 화면·대시보드 전 구역을 1440px·390px, 라이트·다크에서 브라우저로 확인, 콘솔 오류 0건"
+  - item: acquisition-fit
+    type: demo
+    source: s3
+    text: "MCP 서버 /mcp의 initialize·tools/list·tools/call(도구 2개)을 HTTP로 확인"
+  - item: acquisition-fit
+    type: observation
+    source: s3
+    text: "대시보드가 '자동 대조에서 찾지 못한 곳' 9곳과 '언어판이 빈 곳' 5곳을 실데이터로 산출, CSV·md 내려받기 동작"
+  - item: acquisition-fit
+    type: proper-nouns
+    source: s1
+    text: "ARCHITECTURE 8절: 서버 1대에 JAR·Node 프로세스와 PostgreSQL DB 1개, 임베딩은 Ollama 호환 주소로 교체 가능"
+  - item: tech-utilization
+    type: observation
+    source: s3
+    text: "색인 전 미확인이던 Insadong이 색인 후 ENP000080으로 대조(VECTOR, 유사도 0.597). 검색 방식별 매칭률 HYBRID 0.84, KEYWORD_ONLY 0.75"
+  - item: tech-utilization
+    type: proper-nouns
+    source: s1
+    text: "Claude 구조화 출력, effort low, 서버 측 fallbacks, 보조 모델 claude-sonnet-5-5, pgvector HNSW 코사인, SSE 단계 이벤트"
+  - item: tech-utilization
+    type: numbers
+    source: s3
+    text: "LLM 호출 67회 평균 2.7초·실패 9(강제 실패 시험 포함), 임베딩 49회 평균 0.76초, 재단 MCP 150회 평균 27ms"
+  - item: security-stability
+    type: demo
+    source: s3
+    text: "인젝션 캡션에서 hasSuspiciousInstruction true와 실제 장소 1곳만 추출, 대체 경로 5가지를 강제 실패로 확인, 분당 5회 초과 시 429"
+  - item: security-stability
+    type: observation
+    source: s1
+    text: "ARCHITECTURE 7절 위협별 방어 표, 키는 서버 환경변수만, 붙여 넣은 캡션 원문 미저장, 공유 주소는 추측하기 어려운 shareId"
+absent:
+  - item: working-completeness
+    type: demo
+    source: s4
+    text: "외부에서 접속 가능한 배포 주소 없음(로컬 실행만)"
+  - item: acquisition-fit
+    type: demo
+    source: s4
+    text: "재단 실무자·외국인 여행자 대상 사용성 시험 없음"
+  - item: security-stability
+    type: demo
+    source: s4
+    text: "SBOM·라이선스 자동 검사·gitleaks 실행 기록 없음"

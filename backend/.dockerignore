@@ -1,0 +1,5 @@
+# 이미지에는 CI가 만든 jar만 넣음 (소스, .env, H2 파일, Gradle 캐시 제외)
+*
+!build
+build/*
+!build/libs
