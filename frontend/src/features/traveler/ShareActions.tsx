@@ -2,8 +2,12 @@
 
 import { useState } from "react";
 import { copyTextToClipboard } from "@/core/copyTextToClipboard";
+import { useTransientFlag } from "@/core/useTransientFlag";
 import { Button } from "@/design/components/Button";
-import { CopyButton } from "@/design/components/CopyButton";
+import {
+  COPIED_FEEDBACK_MILLISECONDS,
+  CopyButton,
+} from "@/design/components/CopyButton";
 import { Icon } from "@/design/components/Icon";
 import { Modal } from "@/design/components/Modal";
 import { PlaceStamp } from "@/design/components/PlaceStamp";
@@ -25,7 +29,10 @@ function toShareUrl(shareId: string): string {
 /** 공유 조작: 공유 버튼(기기 공유 시트, 없으면 링크 복사) + QR 코드 모달(서비스 도장 + QR) */
 export function ShareActions({ shareId, placeNames, messages }: ShareActionsProps) {
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
-  const [isLinkCopied, setIsLinkCopied] = useState(false);
+  // 복사 완료 문구는 2초 뒤 원래 이름으로
+  const [isLinkCopied, setIsLinkCopied] = useTransientFlag(
+    COPIED_FEEDBACK_MILLISECONDS,
+  );
 
   const onSharePressed = async () => {
     const shareUrl = toShareUrl(shareId);
@@ -49,11 +56,13 @@ export function ShareActions({ shareId, placeNames, messages }: ShareActionsProp
   return (
     <>
       <Button variant="dark" size="small" onClick={onSharePressed}>
-        <Icon name="share" />
-        <span role="status">
-          {isLinkCopied ? messages.linkCopiedLabel : messages.shareButton}
-        </span>
+        <Icon name={isLinkCopied ? "check" : "share"} />
+        {isLinkCopied ? messages.linkCopiedLabel : messages.shareButton}
       </Button>
+      {/* 완료 알림은 버튼 밖 (버튼 이름은 항상 보이는 글자) */}
+      <span role="status" className="sr-only">
+        {isLinkCopied ? messages.linkCopiedLabel : ""}
+      </span>
       <Button
         variant="outline"
         size="small"

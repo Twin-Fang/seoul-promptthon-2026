@@ -122,6 +122,7 @@ export function PlaceCard({
           <MatchDecision
             matchCandidates={matchCandidates}
             retrievalMode={retrievalMode}
+            chosenOfficialTitle={isVerified ? (place.official?.title ?? null) : null}
             messages={messages}
           />
         </div>

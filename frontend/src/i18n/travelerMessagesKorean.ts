@@ -1,6 +1,7 @@
 import { toCategoryName } from "@/core/categoryLabels";
 import { toKoreanLanguageName } from "@/core/languageLabels";
 import { landingMessagesKorean } from "./landingMessagesKorean";
+import { stepDetailMessagesKorean } from "./stepDetailMessagesKorean";
 import type { TravelerMessages } from "./TravelerMessages";
 
 /** 여행자 화면 문구: 한국어 */
@@ -39,6 +40,8 @@ export const travelerMessagesKorean: TravelerMessages = {
   formatStepTokens: (inputTokenText, outputTokenText) =>
     `토큰 입력 ${inputTokenText} / 출력 ${outputTokenText}`,
   stepFailedText: "실패",
+  stepSkippedText: "건너뜀",
+  stepDetail: stepDetailMessagesKorean,
   pipelineStepLabelByStepId: {
     S1: "영상 글 수집",
     S2: "Claude 장소 추출 (도구 없음)",
@@ -48,7 +51,8 @@ export const travelerMessagesKorean: TravelerMessages = {
     S6: "실시간 혼잡 붙이기",
   },
 
-  resultHeadingRest: "속 장소",
+  newSearchButton: "새로 찾기",
+  placesSectionTitle: "이 영상 속 장소",
   savedResultBadge: "저장된 결과",
   restoredFromSessionNotice: "이 탭에서 마지막으로 찾은 결과입니다.",
   formatPlaceCount: (placeCount) => `장소 ${placeCount}곳`,
@@ -170,6 +174,8 @@ export const travelerMessagesKorean: TravelerMessages = {
   sampleDataBadge: "예시 데이터",
   formatNearArea: (areaName, distanceText) =>
     `${areaName} 측정값 (${distanceText} 거리)`,
+  formatNearestSampleArea: (areaName, distanceText) =>
+    `가까운 측정 지역: ${areaName} (${distanceText} 거리, 예시 값)`,
   formatMeasuredAt: (clockTimeText) => `${clockTimeText} 기준`,
   forecastLabel: "앞으로",
   noLiveDataTitle: "실시간 혼잡 정보 없음",
@@ -191,11 +197,11 @@ export const travelerMessagesKorean: TravelerMessages = {
     "이 요청을 서버에서 실제로 잰 값입니다. Claude는 글만 읽고, 검색과 API 호출은 모두 코드가 합니다.",
   formatTotalElapsed: (elapsedText) => `전체 ${elapsedText}`,
 
-  routeHeadingRest: "코스로 묶기",
+  routeSectionTitle: "코스",
   openRouteInGoogleMapsLabel: "Google 지도에서 경로 열기",
   mapUnavailableText: "지도를 불러오지 못했습니다. 아래 순서는 그대로 볼 수 있습니다.",
   routeDescription:
-    "공식 확인된 장소를 가까운 순서로 잇고, 장소마다 예측 혼잡이 가장 낮은 시각을 제안합니다.",
+    "공식 확인된 장소를 가까운 순서로 잇고, 순서대로 1시간 이상 간격을 두어 덜 붐비는 시각을 제안합니다.",
   routeDescriptionWithoutLiveData:
     "공식 확인된 장소를 가까운 순서로 잇습니다. 방문 시각 제안에는 실시간 혼잡 정보가 필요한데, 아직 연동되지 않았습니다.",
   routeDescriptionWithoutForecast:
@@ -206,8 +212,20 @@ export const travelerMessagesKorean: TravelerMessages = {
   routeStartLabel: "출발",
   formatDistanceFromPrevious: (distanceText) => `앞 장소에서 ${distanceText}`,
   formatSuggestedVisitTime: (clockTimeText) => `추천 방문 ${clockTimeText}`,
-  noForecastText: "이 장소는 혼잡 예측이 없습니다",
+  formatNextDaySuggestedVisitTime: (clockTimeText) =>
+    `추천 방문 다음 날 ${clockTimeText}`,
+  noVisitTimeSuggestionText: "방문 시각 제안 없음",
+  visitTimeNoteTextByCode: {
+    CROWD_FORECAST_ONLY:
+      "혼잡 예측만 반영한 시각입니다. 장소별 운영시간을 확인하세요.",
+    SAMPLE_CROWD_FORECAST_ONLY:
+      "실측이 아닌 예시 혼잡 값만 반영한 시각입니다. 장소별 운영시간을 확인하세요.",
+  },
   mapLabel: "코스 지도",
+
+  notFoundTitle: "없는 페이지입니다",
+  notFoundDescription: "주소가 잘못됐거나 페이지가 옮겨졌을 수 있습니다.",
+  notFoundHomeButton: "장소 찾기로 돌아가기",
 
   errorTitle: "요청을 끝내지 못했습니다",
   retryLabel: "다시 시도",

@@ -172,6 +172,6 @@ curl -s http://localhost:3011/api/dashboard/auth-status         # 프론트 경�
 
 - 프론트 워크플로는 러너에서 `npm run build` 를 한 번 하고 Docker 안에서 한 번 더 한다 (템플릿 단계, 결과는 같고 시간만 더 든다).
 - 실시간 단계 스트림(SSE): Next.js 는 `compress: false` 로 바로 흘려보내지만 DSM 역방향 프록시(nginx)가 모아서 보낼 수 있다. 첫 배포 뒤 공개 주소에서 단계가 하나씩 뜨는지 확인하고, 한꺼번에 뜨면 백엔드 스트림 응답에 `X-Accel-Buffering: no` 머리글을 넣는다.
-- `/mcp` 는 `MCP_SERVER_TOKEN` 이 비어 있으면 공개 주소에서 인증 없이 열린다. 막으려면 `backend.env` 에 값을 넣고 재시작한다.
+- `/mcp` 는 운영에서 토큰이 필요하다(2026-11-25 설정). 토큰 없이는 401, `Authorization: Bearer <토큰>` 으로 호출한다. 값은 서버의 `backend.env` `MCP_SERVER_TOKEN` 에 있고 사본은 자격 저장소 `seoulit-mcp-token` 에 있다. `MCP_SERVER_TOKEN` 을 비우면 인증 없이 열리므로 비우지 않는다.
 - `SEOUL_OPENAPI_KEY` 가 비어 있으면 혼잡 정보가 나오지 않는다.
 - 백엔드 힙 상한은 `backend/Dockerfile` 의 `JAVA_OPTS` (`-Xmx768m`).

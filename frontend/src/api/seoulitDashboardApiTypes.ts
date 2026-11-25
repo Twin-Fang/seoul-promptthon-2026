@@ -43,6 +43,8 @@ export interface EvidenceVideo {
   viewCount: number | null;
   // 오매칭 표시된 건 (점수·영상 수에서 제외, 목록에는 남음)
   isMarkedMismatch: boolean;
+  // 이 영상의 언급이 자동 대조됐는지 (false: 이름이 같아 이 곳으로 합쳐진 미대조 언급)
+  isMatchedInVideo?: boolean;
   // 이 근거를 만든 분석 시각 (ISO)
   analyzedAt: string | null;
 }
@@ -219,6 +221,8 @@ export interface LlmFailureGroup {
   operation: string;
   model: string | null;
   errorKind: string;
+  // 기록된 모델명이 지금 설정된 1차·2차 모델이 아님 (대체 동작 점검 때 넣은 강제 실패)
+  isDrillTrace?: boolean;
   failureCount: number;
   firstOccurredAt: string;
   lastOccurredAt: string;

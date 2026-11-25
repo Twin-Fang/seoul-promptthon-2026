@@ -40,7 +40,7 @@ function TodoList({
       <p className="mt-1 text-sm text-text-muted">{description}</p>
       {placeCount === 0 ? (
         <p className="mt-4 text-sm text-text-muted">
-          이번 주에는 해당하는 곳이 없습니다
+          이 주에는 해당하는 곳이 없습니다
         </p>
       ) : (
         <ul className="mt-3 flex flex-col border-t border-text">

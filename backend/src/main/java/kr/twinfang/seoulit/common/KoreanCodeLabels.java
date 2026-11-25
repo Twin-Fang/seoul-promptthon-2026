@@ -16,18 +16,28 @@ public final class KoreanCodeLabels {
             "festival", "축제·행사",
             "accommodation", "숙소");
 
-    // 언어 코드(재단 언어판 7개 + 수집 언어) > 한국어
-    private static final Map<String, String> LANGUAGE_NAME_BY_CODE = Map.of(
-            "ko", "한국어",
-            "en", "영어",
-            "ja", "일본어",
-            "zh", "중국어",
-            "zh-CN", "중국어 간체",
-            "zh-TW", "중국어 번체",
-            "ru", "러시아어",
-            "ms", "말레이어",
-            "other", "기타",
-            "unknown", "언어 미상");
+    // 언어 코드(재단 언어판 7개 + 수집 언어) > 한국어 (frontend core/languageLabels.ts 와 같은 목록)
+    private static final Map<String, String> LANGUAGE_NAME_BY_CODE = Map.ofEntries(
+            Map.entry("ko", "한국어"),
+            Map.entry("en", "영어"),
+            Map.entry("ja", "일본어"),
+            Map.entry("zh", "중국어"),
+            Map.entry("zh-CN", "중국어 간체"),
+            Map.entry("zh-TW", "중국어 번체"),
+            Map.entry("ru", "러시아어"),
+            Map.entry("ms", "말레이어"),
+            Map.entry("hi", "힌디어"),
+            Map.entry("id", "인도네시아어"),
+            Map.entry("th", "태국어"),
+            Map.entry("vi", "베트남어"),
+            Map.entry("es", "스페인어"),
+            Map.entry("fr", "프랑스어"),
+            Map.entry("de", "독일어"),
+            Map.entry("pt", "포르투갈어"),
+            Map.entry("ar", "아랍어"),
+            Map.entry("tl", "타갈로그어"),
+            Map.entry("other", "기타"),
+            Map.entry("unknown", "언어 미상"));
 
     private KoreanCodeLabels() {
     }
@@ -43,9 +53,17 @@ public final class KoreanCodeLabels {
     }
 
     /**
-     * 언어 코드(ms) > 한국어 이름(말레이어)
+     * 언어 코드(ms) > 한국어 이름(말레이어), 지역이 붙은 모르는 코드(en-US)는 앞부분(en)으로 다시 찾음
      */
     public static String toLanguageName(String languageCode) {
-        return LANGUAGE_NAME_BY_CODE.getOrDefault(languageCode, languageCode);
+        if (languageCode == null) {
+            return LANGUAGE_NAME_BY_CODE.get("unknown");
+        }
+        String knownName = LANGUAGE_NAME_BY_CODE.get(languageCode);
+        if (knownName != null) {
+            return knownName;
+        }
+        String baseLanguageCode = languageCode.split("[-_]")[0].toLowerCase();
+        return LANGUAGE_NAME_BY_CODE.getOrDefault(baseLanguageCode, languageCode);
     }
 }

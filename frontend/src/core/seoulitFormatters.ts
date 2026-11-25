@@ -47,19 +47,30 @@ export function formatSeoulClockTime(isoDateTime: string): string {
   }).format(parsedDate);
 }
 
+/** 날짜·ISO 시각 > "2026-11-23" (서울 시간, 읽지 못하면 빈 문자열) */
+export function formatSeoulDate(dateOrIsoDateTime: Date | string): string {
+  const parsedDate =
+    typeof dateOrIsoDateTime === "string"
+      ? new Date(dateOrIsoDateTime)
+      : dateOrIsoDateTime;
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "";
+  }
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: SEOUL_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(parsedDate);
+}
+
 /** ISO 시각 > "2026-11-23 10:02" (서울 시간) */
 export function formatSeoulDateTime(isoDateTime: string): string {
   const parsedDate = new Date(isoDateTime);
   if (Number.isNaN(parsedDate.getTime())) {
     return isoDateTime;
   }
-  const dateText = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: SEOUL_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(parsedDate);
-  return `${dateText} ${formatSeoulClockTime(isoDateTime)}`;
+  return `${formatSeoulDate(parsedDate)} ${formatSeoulClockTime(isoDateTime)}`;
 }
 
 /** 달러 금액 > "$0.43" (1달러 미만은 소수 3자리까지) */

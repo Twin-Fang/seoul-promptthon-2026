@@ -18,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 주간 장소 집계: 집계 키로 묶기 > (영상, 장소) 쌍 단위로 중복 제거 > 오매칭 쌍 제외 > 관심점수 합산 > 점수순 순위
+ * 주간 장소 집계: 집계 키로 묶기 > 같은 곳 합치기(WeeklyPlaceGroupMerger) > (영상, 장소) 쌍 단위로 중복 제거 > 오매칭 쌍 제외 > 관심점수 합산 > 점수순 순위
  * 같은 영상을 여러 번 분석해도 쌍은 1번만 계산, 그 쌍의 언급 중 하나라도 오매칭 표시면 쌍 전체 제외
  */
 @Component
@@ -36,12 +36,13 @@ public class WeeklyPlaceAggregator {
      */
     public WeeklyPlaceAggregation aggregatePlaces(List<PlaceMention> placeMentions) {
         Map<String, Map<Long, List<PlaceMention>>> mentionsByVideoIdByPlaceKey = new LinkedHashMap<>();
-        for (PlaceMention placeMention : placeMentions) {
-            mentionsByVideoIdByPlaceKey
-                    .computeIfAbsent(placeMention.getPlaceKey(), key -> new LinkedHashMap<>())
+        WeeklyPlaceGroupMerger.mergeSamePlaces(placeMentions).forEach((placeKey, groupMentions) -> {
+            Map<Long, List<PlaceMention>> mentionsByVideoId = new LinkedHashMap<>();
+            groupMentions.forEach(placeMention -> mentionsByVideoId
                     .computeIfAbsent(placeMention.getAnalysis().getVideo().getId(), key -> new ArrayList<>())
-                    .add(placeMention);
-        }
+                    .add(placeMention));
+            mentionsByVideoIdByPlaceKey.put(placeKey, mentionsByVideoId);
+        });
         List<TopPlace> unrankedPlaces = new ArrayList<>();
         List<MismatchMarkedPlace> mismatchMarkedPlaces = new ArrayList<>();
         mentionsByVideoIdByPlaceKey.forEach((placeKey, mentionsByVideoId) -> {
@@ -78,7 +79,11 @@ public class WeeklyPlaceAggregator {
         Map<String, Integer> videoCountByLanguage = new LinkedHashMap<>();
         List<EvidenceVideo> evidenceVideos = new ArrayList<>();
         for (List<PlaceMention> videoMentions : mentionsByVideoId.values()) {
-            PlaceMention representativeMention = videoMentions.get(0);
+            // 대표 언급: 이 영상에서 대조된 언급 우선 (합쳐진 미대조 언급만 있으면 그 언급)
+            PlaceMention representativeMention = videoMentions.stream()
+                    .filter(placeMention -> placeMention.getOfficialPlace() != null)
+                    .findFirst()
+                    .orElse(videoMentions.get(0));
             Video video = representativeMention.getAnalysis().getVideo();
             boolean isSubmittedByTraveler = videoMentions.stream()
                     .anyMatch(placeMention -> placeMention.getAnalysis().isSubmittedByTraveler());
@@ -93,8 +98,12 @@ public class WeeklyPlaceAggregator {
             submittedCount += isSubmittedByTraveler ? 1 : 0;
             videoCountByLanguage.merge(toLanguageKey(video.getContentLanguage()), 1, Integer::sum);
         }
-        PlaceMention firstMention = mentionsByVideoId.values().iterator().next().get(0);
-        OfficialPlace officialPlace = firstMention.getOfficialPlace();
+        List<PlaceMention> groupMentions = mentionsByVideoId.values().stream().flatMap(List::stream).toList();
+        OfficialPlace officialPlace = WeeklyPlaceGroupMerger.findOfficialPlace(groupMentions);
+        PlaceMention firstMention = groupMentions.stream()
+                .filter(placeMention -> placeMention.getOfficialPlace() != null)
+                .findFirst()
+                .orElse(groupMentions.get(0));
         return new TopPlace(
                 0,
                 placeKey,
@@ -133,6 +142,7 @@ public class WeeklyPlaceAggregator {
                 evidenceSource.name(),
                 video.getViewCount(),
                 isMarkedMismatch,
+                placeMention.getOfficialPlace() != null,
                 SeoulTime.toOffsetDateTime(placeMention.getAnalysis().getCreatedAt()));
     }
 

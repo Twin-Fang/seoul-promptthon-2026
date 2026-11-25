@@ -1,8 +1,13 @@
 import { joinClassNames } from "../joinClassNames";
 import { Icon } from "./Icon";
 
-// pending 대기, active 진행 중, done 끝남, failed 실패
-export type StepperStepStatus = "pending" | "active" | "done" | "failed";
+// pending 대기, active 진행 중, done 끝남, failed 실패, skipped 실행하지 않음
+export type StepperStepStatus =
+  | "pending"
+  | "active"
+  | "done"
+  | "failed"
+  | "skipped";
 
 export interface StepperStep {
   stepKey: string;
@@ -27,6 +32,7 @@ const fillClassNameByStatus: Record<StepperStepStatus, string> = {
   active: "scale-x-50 animate-pulse-dot",
   done: "scale-x-100",
   failed: "scale-x-0",
+  skipped: "scale-x-0",
 };
 
 /** 단계 표시(탑승권 띠): 잉크 테두리 한 장을 절취선으로 나눈 칸, 끝난 칸까지 위 띠가 주홍으로 채워짐 */
@@ -37,7 +43,7 @@ export function Stepper({ steps, stepperLabel }: StepperProps) {
       className="grid grid-cols-1 rounded-sm border border-text bg-surface lg:grid-flow-col lg:auto-cols-fr"
     >
       {steps.map((step) => {
-        const isReached = step.status !== "pending";
+        const isReached = step.status !== "pending" && step.status !== "skipped";
         return (
           <li
             key={step.stepKey}
@@ -88,7 +94,7 @@ export function Stepper({ steps, stepperLabel }: StepperProps) {
               </p>
             )}
             {step.detailText && (
-              <p className="mt-1 line-clamp-3 animate-fade text-xs break-words text-text">
+              <p className="mt-1 animate-fade text-xs break-words text-text">
                 {step.detailText}
               </p>
             )}

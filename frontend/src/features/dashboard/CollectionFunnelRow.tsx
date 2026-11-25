@@ -6,11 +6,11 @@ interface CollectionFunnelRowProps {
   collectionFunnel: CollectionFunnel;
 }
 
-/** 앞 단계 대비 비율 문구 (앞 단계가 0이면 생략) */
+/** 앞 단계 대비 비율 문구: 분모를 함께 적음 (앞 단계가 0이면 생략) */
 function toShareHint(count: number, previousCount: number, previousName: string) {
   return previousCount === 0
     ? undefined
-    : `${previousName}의 ${formatPercent(count / previousCount)}`;
+    : `${previousName} ${formatCount(previousCount)}건 중 ${formatPercent(count / previousCount)}`;
 }
 
 /** 수집 영상 깔때기 (측정값): 수집 영상 > 장소가 나온 영상 > 추출 장소 > 공식 데이터와 대조, 표본 수 표기 */
@@ -48,7 +48,11 @@ export function CollectionFunnelRow({ collectionFunnel }: CollectionFunnelRowPro
           <MetricCard
             label="공식 데이터와 대조"
             value={matchedPlaceCount}
-            hint={toShareHint(matchedPlaceCount, extractedPlaceCount, "추출 장소")}
+            hint={toShareHint(
+              matchedPlaceCount,
+              extractedPlaceCount,
+              "이 주 서로 다른 추출 장소",
+            )}
           />
         </div>
       )}

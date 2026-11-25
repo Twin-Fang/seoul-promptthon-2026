@@ -2,6 +2,7 @@ import { formatCount, formatDuration } from "@/core/seoulitFormatters";
 import { Stepper, type StepperStep } from "@/design/components/Stepper";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import type { PipelineStepView } from "./pipelineStepViews";
+import { toStepDetailText } from "./toStepDetailText";
 
 interface PipelineStepperProps {
   stepViews: PipelineStepView[];
@@ -16,6 +17,9 @@ function toStepMetaText(
   const metaParts: string[] = [];
   if (stepView.status === "failed") {
     metaParts.push(messages.stepFailedText);
+  }
+  if (stepView.status === "skipped") {
+    metaParts.push(messages.stepSkippedText);
   }
   if (stepView.durationMilliseconds !== null) {
     metaParts.push(formatDuration(stepView.durationMilliseconds));
@@ -45,7 +49,11 @@ export function PipelineStepper({ stepViews, messages }: PipelineStepperProps) {
       stepView.stepId,
     status: stepView.status,
     metaText: toStepMetaText(stepView, messages),
-    detailText: stepView.detail ?? undefined,
+    detailText: toStepDetailText(
+      stepView.detailFacts,
+      stepView.detail,
+      messages.stepDetail,
+    ),
   }));
   return <Stepper steps={steps} stepperLabel={messages.pipelineTitle} />;
 }

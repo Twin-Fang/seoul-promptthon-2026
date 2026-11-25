@@ -8,6 +8,7 @@ import "@fontsource-variable/fraunces/wght-italic.css";
 import "@fontsource/gowun-batang/400.css";
 import "@fontsource/gowun-batang/700.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
+import { prepaintScript } from "@/core/prepaintScript";
 import { readTokenColor } from "@/design/readTokenColor";
 import "./globals.css";
 
@@ -31,8 +32,12 @@ export const viewport: Viewport = {
 /** 공통 틀: 글꼴·바탕 토큰 적용 */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // data-theme 은 ThemeToggle 이 브라우저에서 붙임 > 속성 불일치 경고 끔
+    // data-theme·data-prepaint 은 head 의 스크립트가 브라우저에서 붙임 > 속성 불일치 경고 끔
     <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        {/* 첫 그리기 전: 저장된 화면 모드 적용, 여행자 화면 보류 표시 (고정 원문, 외부 값 없음) */}
+        <script>{prepaintScript}</script>
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

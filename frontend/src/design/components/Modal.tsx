@@ -14,6 +14,8 @@ interface ModalProps {
   description?: string;
   closeLabel: string;
   placement?: ModalPlacement;
+  // true: 다른 모달 위에 뜨는 층 (확인 대화상자, 가림막이 아래 모달까지 덮음)
+  isRaised?: boolean;
   onCloseRequested: () => void;
   // 아래 고정 행동 줄 (확인·취소 등)
   footer?: ReactNode;
@@ -39,6 +41,7 @@ export function Modal({
   description,
   closeLabel,
   placement = "center",
+  isRaised = false,
   onCloseRequested,
   footer,
   children,
@@ -120,7 +123,8 @@ export function Modal({
     <div
       data-state={isOpen ? "open" : "closing"}
       className={joinClassNames(
-        "seoulit-modal fixed inset-0 z-50 flex items-end justify-center",
+        "seoulit-modal fixed inset-0 flex items-end justify-center",
+        isRaised ? "z-60" : "z-50",
         placement === "center" ? "sm:items-center sm:p-6" : "sm:justify-end",
       )}
     >

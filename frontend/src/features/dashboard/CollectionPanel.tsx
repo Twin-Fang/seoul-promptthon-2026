@@ -20,6 +20,7 @@ interface CollectionPanelProps {
   collectionState: VideoCollectionState;
   // 연동 여부 (불러오는 중이면 null: 버튼을 잠시 막음)
   integrationKeys: EngineKeys | null;
+  // 실행 요청 (호출하는 쪽이 확인 대화상자를 거쳐 실행)
   onCollectionRequested: (source: CollectionSource) => void;
 }
 

@@ -6,6 +6,7 @@ import type {
   UiLanguage,
 } from "@/api/seoulitApiTypes";
 import type { LandingMessages } from "./LandingMessages";
+import type { StepDetailMessages } from "./StepDetailMessages";
 
 /**
  * 여행자 화면 문구 형태 (en, ko 가 같은 키를 채움)
@@ -49,12 +50,15 @@ export interface TravelerMessages {
   formatStepResultCount: (resultCount: number) => string;
   formatStepTokens: (inputTokenText: string, outputTokenText: string) => string;
   stepFailedText: string;
+  stepSkippedText: string;
+  // 단계 요약 문장 (별도 파일)
+  stepDetail: StepDetailMessages;
   // 단계 ID(S1~S6) > 단계 이름 (진행 표시와 처리 과정 표 공용)
   pipelineStepLabelByStepId: Record<string, string>;
 
   // 결과 머리
-  // 제목: "<영상 이름> + 이 문구" (이름만 주홍)
-  resultHeadingRest: string;
+  newSearchButton: string;
+  placesSectionTitle: string;
   savedResultBadge: string;
   restoredFromSessionNotice: string;
   formatPlaceCount: (placeCount: number) => string;
@@ -158,6 +162,8 @@ export interface TravelerMessages {
   realtimeNowLabel: string;
   sampleDataBadge: string;
   formatNearArea: (areaName: string, distanceText: string) => string;
+  // 예시 값일 때: 측정값처럼 읽히지 않게 가까운 측정 지역만 안내
+  formatNearestSampleArea: (areaName: string, distanceText: string) => string;
   formatMeasuredAt: (clockTimeText: string) => string;
   forecastLabel: string;
   noLiveDataTitle: string;
@@ -171,8 +177,7 @@ export interface TravelerMessages {
   formatTotalElapsed: (elapsedText: string) => string;
 
   // 코스
-  // 제목: "<영상 이름> + 이 문구"
-  routeHeadingRest: string;
+  routeSectionTitle: string;
   openRouteInGoogleMapsLabel: string;
   mapUnavailableText: string;
   // 코스 설명 3종: 혼잡 예측 있음, 실시간 연동 전, 예측 없음
@@ -185,8 +190,17 @@ export interface TravelerMessages {
   routeStartLabel: string;
   formatDistanceFromPrevious: (distanceText: string) => string;
   formatSuggestedVisitTime: (clockTimeText: string) => string;
-  noForecastText: string;
+  // 제안 시각이 오늘이 아닐 때 (다음 날 방문 시간대로 넘어간 경우)
+  formatNextDaySuggestedVisitTime: (clockTimeText: string) => string;
+  noVisitTimeSuggestionText: string;
+  // 제안 시각 안내 코드(visitTimeNote) > 한 줄 문구
+  visitTimeNoteTextByCode: Record<string, string>;
   mapLabel: string;
+
+  // 없는 주소
+  notFoundTitle: string;
+  notFoundDescription: string;
+  notFoundHomeButton: string;
 
   // 오류
   errorTitle: string;

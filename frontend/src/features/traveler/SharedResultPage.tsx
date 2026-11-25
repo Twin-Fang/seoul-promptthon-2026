@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { fetchSharedAnalysis } from "@/api/seoulitApiClient";
 import { toSeoulitApiError, type SeoulitApiError } from "@/api/SeoulitApiError";
-import type { AnalysisResponse, UiLanguage } from "@/api/seoulitApiTypes";
+import type { AnalysisResponse } from "@/api/seoulitApiTypes";
 import { runWithCrossFade } from "@/core/runWithCrossFade";
 import { formatSeoulDateTime } from "@/core/seoulitFormatters";
 import { useDocumentLanguage } from "@/core/useDocumentLanguage";
+import { usePrepaintRelease } from "@/core/usePrepaintRelease";
+import { useUiLanguage } from "@/core/useUiLanguage";
 import { Button } from "@/design/components/Button";
 import { Card } from "@/design/components/Card";
 import { EmptyState } from "@/design/components/EmptyState";
@@ -33,13 +35,14 @@ interface SharedResultPageProps {
 
 /** 공유 결과 화면 (/r/{shareId}): 저장된 결과를 읽기 전용으로, 내 영상으로 해 보기 버튼 */
 export function SharedResultPage({ shareId }: SharedResultPageProps) {
-  const [uiLanguage, setUiLanguage] = useState<UiLanguage>("en");
+  const [uiLanguage, setUiLanguage] = useUiLanguage();
   const [reloadCount, setReloadCount] = useState(0);
   const [viewState, setViewState] = useState<SharedResultViewState>({
     phase: "loading",
   });
   const messages = getTravelerMessages(uiLanguage);
   useDocumentLanguage(uiLanguage);
+  usePrepaintRelease();
 
   useEffect(() => {
     let isCancelled = false;
@@ -69,7 +72,11 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
   );
 
   return (
-    <div lang={uiLanguage} className="flex min-h-full flex-1 flex-col">
+    <div
+      lang={uiLanguage}
+      data-prepaint-hidden
+      className="flex min-h-full flex-1 flex-col"
+    >
       <AppTopBar
         currentScreen="traveler"
         themeToggleLabel={messages.themeToggleLabel}

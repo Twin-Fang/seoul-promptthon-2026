@@ -13,6 +13,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import kr.twinfang.seoulit.analysis.AnalysisResponse.PlaceCard;
 import kr.twinfang.seoulit.analysis.AnalysisResponse.RawModelOutputs;
@@ -143,7 +144,8 @@ class AnalysisFallbackTest {
                 List.of(new PlaceCard(31L, "Gyeongbokgung", "Gyeongbokgung", "attraction", "Gyeongbokgung", "high",
                         MatchStatus.UNVERIFIED, null, null, RealtimeUnavailableReason.NOT_MATCHED, "TEXT", List.of(),
                         null)),
-                List.of(new PipelineStepSummary("S1", "Collect video text", 1, 0, 1, null, null, true, "detail")),
+                List.of(new PipelineStepSummary("S1", "Collect video text", 1, 0, 1, null, null, true, "detail",
+                        Map.of("characterCount", 46, "hasThumbnail", false))),
                 VideoInsight.createEmpty(), "HYBRID", new RawModelOutputs(null, null), "abcDEF123456_-xy",
                 OffsetDateTime.parse("2026-11-25T17:00:00+09:00"), false, List.of("MODEL"));
     }

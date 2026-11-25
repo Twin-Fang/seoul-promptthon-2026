@@ -4,7 +4,11 @@ import { useMemo, useState } from "react";
 import { createRoute } from "@/api/seoulitApiClient";
 import { toSeoulitApiError, type SeoulitApiError } from "@/api/SeoulitApiError";
 import type { RouteResponse } from "@/api/seoulitApiTypes";
-import { formatDistance, formatSeoulClockTime } from "@/core/seoulitFormatters";
+import {
+  formatDistance,
+  formatSeoulClockTime,
+  formatSeoulDate,
+} from "@/core/seoulitFormatters";
 import { Badge } from "@/design/components/Badge";
 import { Button } from "@/design/components/Button";
 import { Card } from "@/design/components/Card";
@@ -21,8 +25,6 @@ import { toTravelerErrorText } from "./toTravelerErrorText";
 
 interface RouteSectionProps {
   analysisId: number;
-  // 제목에서 주홍으로 강조할 영상 이름
-  videoTitle: string;
   // 좌표가 있는 공식 확인 장소 2곳 이상일 때만 true
   canMakeRoute: boolean;
   // 장소 중 혼잡 예측이 하나라도 있으면 true
@@ -32,10 +34,9 @@ interface RouteSectionProps {
   messages: TravelerMessages;
 }
 
-/** 코스 구역: 코스로 묶기 버튼, 순서 목록(거리·추천 시각), 번호 지도 (지도가 안 떠도 목록은 유지) */
+/** 코스 구역: 코스로 묶기 버튼(2곳 미만이면 아래 안내), 순서 목록(거리·추천 시각·안내 한 줄), 번호 지도 (지도가 안 떠도 목록은 유지) */
 export function RouteSection({
   analysisId,
-  videoTitle,
   canMakeRoute,
   hasCrowdForecast,
   isLiveCrowdDataConnected,
@@ -76,6 +77,12 @@ export function RouteSection({
     route === null
       ? hasCrowdForecast
       : route.stops.some((stop) => stop.suggestedVisitTime !== null);
+  // 제안 시각 안내 한 줄 (서버 코드 > 화면 언어 문구, 모르는 코드는 표시 안 함)
+  const visitTimeNoteText = route?.visitTimeNote
+    ? messages.visitTimeNoteTextByCode[route.visitTimeNote]
+    : undefined;
+  // 제안 시각이 오늘이 아니면 "다음 날" 표기
+  const todaySeoulDate = formatSeoulDate(new Date());
   const routeDescription = hasVisitTimeSuggestion
     ? messages.routeDescription
     : isLiveCrowdDataConnected
@@ -86,20 +93,24 @@ export function RouteSection({
     <Card>
       <div className="flex flex-col gap-6">
         <SectionHeading
-          subject={videoTitle}
-          title={messages.routeHeadingRest}
-          description={
-            canMakeRoute ? routeDescription : messages.routeNeedsTwoPlaces
-          }
+          title={messages.routeSectionTitle}
+          description={routeDescription}
           action={
-            <Button
-              variant="dark"
-              disabled={!canMakeRoute}
-              isLoading={isLoadingRoute}
-              onClick={onMakeRoutePressed}
-            >
-              {messages.makeRouteButton}
-            </Button>
+            <div className="flex flex-col items-start gap-1.5 sm:items-end">
+              <Button
+                variant="dark"
+                disabled={!canMakeRoute}
+                isLoading={isLoadingRoute}
+                onClick={onMakeRoutePressed}
+              >
+                {messages.makeRouteButton}
+              </Button>
+              {!canMakeRoute && (
+                <p className="max-w-56 text-xs text-text-muted sm:text-right">
+                  {messages.routeNeedsTwoPlaces}
+                </p>
+              )}
+            </div>
           }
         />
 
@@ -150,13 +161,16 @@ export function RouteSection({
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
                         {stop.suggestedVisitTime !== null ? (
                           <span className="font-semibold text-text">
-                            {messages.formatSuggestedVisitTime(
+                            {(formatSeoulDate(stop.suggestedVisitTime) ===
+                            todaySeoulDate
+                              ? messages.formatSuggestedVisitTime
+                              : messages.formatNextDaySuggestedVisitTime)(
                               formatSeoulClockTime(stop.suggestedVisitTime),
                             )}
                           </span>
                         ) : (
                           <span className="text-text-muted">
-                            {messages.noForecastText}
+                            {messages.noVisitTimeSuggestionText}
                           </span>
                         )}
                         {stop.suggestedCongestionLevel !== null && (
@@ -175,6 +189,9 @@ export function RouteSection({
                   </li>
                 ))}
               </ol>
+              {visitTimeNoteText !== undefined && (
+                <p className="text-xs text-text-muted">{visitTimeNoteText}</p>
+              )}
               {route.googleMapsDirectionsUrl && (
                 <div>
                   <LinkButton

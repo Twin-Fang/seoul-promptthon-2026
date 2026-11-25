@@ -8,6 +8,7 @@ import { Button } from "@/design/components/Button";
 import { CopyButton } from "@/design/components/CopyButton";
 import { EmptyState } from "@/design/components/EmptyState";
 import { SubNavigation } from "@/design/components/SubNavigation";
+import { CollectionConfirmDialog } from "./CollectionConfirmDialog";
 import { CollectionPanel } from "./CollectionPanel";
 import {
   readWeekStartFromLocation,
@@ -66,13 +67,17 @@ export function DashboardContent() {
     reloadReport();
     reloadEngineStatus();
   }, [reloadReport, reloadEngineStatus]);
-  const { collectionState, startCollection } =
-    useVideoCollection(reloadReportAndEngine);
+  const collection = useVideoCollection(reloadReportAndEngine);
+  const { collectionState, requestCollection } = collection;
 
   const report = reportResource.data;
-  // 다른 주를 불러오는 중이면 이전 주 값이 남아 있음
+  // 다른 주를 불러오는 중이면 이전 주 값이 남아 있음 (불러오기 전: 고른 주가 없을 때만 "이번 주")
   const weekLabel =
-    report === null ? "이번 주" : `${report.weekStart} ~ ${report.weekEnd}`;
+    report !== null
+      ? `${report.weekStart} ~ ${report.weekEnd}`
+      : requestedWeekStart === null
+        ? "이번 주"
+        : `${requestedWeekStart} 주`;
   const hasNoVideo =
     report !== null &&
     report.videoCounts.total === 0 &&
@@ -156,7 +161,7 @@ export function DashboardContent() {
               <CollectionPanel
                 collectionState={collectionState}
                 integrationKeys={integrationKeys}
-                onCollectionRequested={startCollection}
+                onCollectionRequested={requestCollection}
               />
               {!hasNoVideo && (
                 <ReportTools
@@ -187,7 +192,7 @@ export function DashboardContent() {
                       collectionState.runningSource !== null ||
                       integrationKeys?.isLlmConfigured !== true
                     }
-                    onClick={() => startCollection("SAMPLE")}
+                    onClick={() => requestCollection("SAMPLE")}
                   >
                     샘플 수집 실행
                   </Button>
@@ -235,7 +240,7 @@ export function DashboardContent() {
           sectionId="themes"
           eyebrow={weekLabel}
           title="주제와 음식"
-          description="영상 글에 적힌 주제와 음식을 영상 수로 센 값입니다."
+          description="영상 글에 적힌 주제와 음식을 영상 수로 센 값입니다. 이름은 영상 글에서 뽑힌 표기 그대로이며 번역하지 않습니다."
           resource={reportResource}
         >
           {(loadedReport) => (
@@ -276,6 +281,11 @@ export function DashboardContent() {
         <McpInfoSection />
       </div>
 
+      <CollectionConfirmDialog
+        sourceToConfirm={collection.sourceToConfirm}
+        onConfirmed={collection.confirmCollection}
+        onCancelled={collection.cancelCollection}
+      />
       <EvidenceVideosDrawer
         key={drawerOpenCount}
         isOpen={isDrawerOpen}
