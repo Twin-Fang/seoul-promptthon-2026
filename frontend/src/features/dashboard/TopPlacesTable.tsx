@@ -6,6 +6,7 @@ import { Badge } from "@/design/components/Badge";
 import { DataTable, type DataTableColumn } from "@/design/components/DataTable";
 import { MeterBar } from "@/design/components/MeterBar";
 import { ShareBar } from "@/design/components/ShareBar";
+import { StatusSeal } from "@/design/components/StatusSeal";
 import { toLanguageBackgroundClassName } from "./dashboardLabels";
 
 interface TopPlacesTableProps {
@@ -13,7 +14,7 @@ interface TopPlacesTableProps {
   onPlaceSelected: (place: TopPlace) => void;
 }
 
-/** 관심 장소 순위표: 서버가 정한 순위 그대로, 행을 누르면 근거 영상 서랍 */
+/** 관심 장소 순위표: 서버가 정한 순위 그대로, 비짓서울 칸은 상태 인장(일치·찾지 못함), 행을 누르면 근거 영상 서랍 */
 export function TopPlacesTable({
   topPlaces,
   onPlaceSelected,
@@ -29,7 +30,9 @@ export function TopPlacesTable({
       columnKey: "rank",
       header: "순위",
       renderCell: (place) => (
-        <span className="font-semibold tabular-nums">{place.rank}</span>
+        <span className="font-mono text-xs font-semibold text-text-muted tabular-nums">
+          {String(place.rank).padStart(2, "0")}
+        </span>
       ),
     },
     {
@@ -37,7 +40,7 @@ export function TopPlacesTable({
       header: "장소",
       renderCell: (place) => (
         <div className="min-w-40">
-          <p className="font-semibold break-words text-link">
+          <p className="font-display text-base font-semibold break-words text-text">
             {place.displayName}
           </p>
           <p className="text-xs text-text-muted">
@@ -54,7 +57,7 @@ export function TopPlacesTable({
       header: "관심점수",
       renderCell: (place) => (
         <div className="flex min-w-28 flex-col gap-1.5">
-          <span className="font-semibold tabular-nums">
+          <span className="font-mono font-semibold tabular-nums">
             {place.interestScore.toFixed(1)}
           </span>
           <MeterBar
@@ -101,14 +104,13 @@ export function TopPlacesTable({
       header: "비짓서울",
       renderCell: (place) =>
         place.isInVisitSeoul ? (
-          <Badge tone="green">있음</Badge>
+          <StatusSeal tone="verified" label="일치" />
         ) : (
-          <Badge
-            tone="orange"
+          <StatusSeal
+            tone="missing"
+            label="찾지 못함"
             title="없음이 아니라 자동 대조 실패일 수 있습니다"
-          >
-            자동 대조에서 찾지 못함
-          </Badge>
+          />
         ),
     },
     {
@@ -140,7 +142,7 @@ export function TopPlacesTable({
           (evidenceVideo) => evidenceVideo.isMarkedMismatch,
         ).length;
         return (
-          <span className="text-xs font-semibold whitespace-nowrap text-link">
+          <span className="text-xs font-semibold whitespace-nowrap text-text underline decoration-border-strong underline-offset-4">
             영상 {place.videoCount}건
             {markedVideoCount > 0 && ` · 제외 ${markedVideoCount}건`}
           </span>

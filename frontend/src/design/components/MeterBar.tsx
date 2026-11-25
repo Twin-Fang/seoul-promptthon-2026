@@ -4,17 +4,17 @@ interface MeterBarProps {
   label: string;
 }
 
-/** 막대 한 줄: 값의 상대 크기 표시 (0에서 자람) */
+/** 막대 한 줄: 값의 상대 크기 표시 (각진 주홍 막대, 0에서 자람) */
 export function MeterBar({ fillRatio, label }: MeterBarProps) {
   const clampedPercent = Math.max(0, Math.min(1, fillRatio)) * 100;
   return (
     <div
       role="img"
       aria-label={label}
-      className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
+      className="h-1.5 w-full overflow-hidden bg-border"
     >
       <div
-        className="h-full origin-left animate-grow-x rounded-r-full bg-accent"
+        className="h-full origin-left animate-grow-x bg-accent"
         style={{ width: `${clampedPercent}%` }}
       />
     </div>

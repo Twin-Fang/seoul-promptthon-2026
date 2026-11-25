@@ -17,14 +17,14 @@ export function MismatchMarkedPlaces({
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-base font-semibold text-text">
+      <h3 className="font-display text-lg font-semibold text-text">
         오매칭으로 제외한 곳 {mismatchMarkedPlaces.length}곳
       </h3>
       <p className="text-xs text-text-muted">
         근거 영상이 모두 오매칭으로 표시되어 순위에서 빠졌습니다. 잘못
         표시했다면 근거를 열어 해제할 수 있습니다.
       </p>
-      <ul className="flex flex-col ">
+      <ul className="flex flex-col border-t border-text">
         {mismatchMarkedPlaces.map((place) => (
           <li
             key={place.placeKey}

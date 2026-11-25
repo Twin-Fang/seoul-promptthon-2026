@@ -38,12 +38,12 @@ export function VideoHeader({ analysis, messages, actions }: VideoHeaderProps) {
           src={thumbnailUrl}
           alt=""
           referrerPolicy="no-referrer"
-          className="aspect-video w-full rounded-sm object-cover md:w-64"
+          className="aspect-video w-full rounded-sm border border-border object-cover md:w-64"
         />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div>
-          <h1 className="text-title break-words text-text">
+          <h1 className="font-display text-title break-words text-text">
             {toVideoTitle(analysis, messages)}
           </h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">

@@ -10,11 +10,11 @@ interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
 }
 
 const classNameByAppearance: Record<TextAreaAppearance, string> = {
-  hero: "bg-surface shadow-hairline",
-  outlined: "bg-surface border border-text",
+  hero: "bg-surface border border-border",
+  outlined: "bg-surface border border-border",
 };
 
-/** 여러 줄 입력: 알약 입력과 같은 계열 (둥근 반경 28), 라벨 포함 */
+/** 여러 줄 입력: 한 줄 입력과 같은 계열 (각진 1px 선), 라벨 포함 */
 export function TextArea({
   label,
   isLabelHidden = false,
@@ -35,7 +35,7 @@ export function TextArea({
       </span>
       <span
         className={joinClassNames(
-          "seoulit-field block rounded-xl px-6 py-4",
+          "seoulit-field block rounded-sm px-4 py-3.5",
           classNameByAppearance[appearance],
           className,
         )}

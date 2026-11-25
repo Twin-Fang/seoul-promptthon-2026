@@ -8,7 +8,7 @@ interface ErrorStateProps {
   onRetryRequested?: () => void;
 }
 
-/** 오류 상태: 한 줄 안내(무엇이 안 됐는지 · 원인)와 다시 시도 알약 */
+/** 오류 상태: 한 줄 안내(무엇이 안 됐는지 · 원인)와 다시 시도 버튼 */
 export function ErrorState({
   title,
   message,

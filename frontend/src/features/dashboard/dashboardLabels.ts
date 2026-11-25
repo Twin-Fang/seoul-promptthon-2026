@@ -35,9 +35,9 @@ const videoSourceBadgeBySource: Record<
   VideoSource,
   { label: string; tone: BadgeTone }
 > = {
-  SUBMITTED: { label: "여행자 제출", tone: "lavender" },
+  SUBMITTED: { label: "여행자 제출", tone: "ink" },
   COLLECTED: { label: "수집", tone: "neutral" },
-  SAMPLE: { label: "샘플", tone: "orange" },
+  SAMPLE: { label: "샘플", tone: "outline" },
 };
 
 /** 영상 출처 > 배지, 모르는 값은 원문 그대로 */
@@ -53,14 +53,14 @@ export function toVideoSourceBadge(source: string): {
   );
 }
 
-// 언어 코드 > 분포 막대 배경 클래스 (Tailwind 가 읽도록 전체 이름, 그 밖의 언어는 회색)
+// 언어 코드 > 분포 막대 배경 클래스 (Tailwind 가 읽도록 전체 이름: 주홍, 초록, 잉크, 진한 선 / 그 밖의 언어는 옅은 선)
 const languageBackgroundClassNameByCode: Record<string, string> = {
   en: "bg-accent",
-  ja: "bg-link",
-  zh: "bg-increase",
-  ko: "bg-inverse",
+  ja: "bg-verified",
+  zh: "bg-inverse",
+  ko: "bg-border-strong",
 };
-const OTHER_LANGUAGE_BACKGROUND_CLASS_NAME = "bg-border-strong";
+const OTHER_LANGUAGE_BACKGROUND_CLASS_NAME = "bg-border";
 
 /** 언어 코드 > 분포 막대 배경 클래스 */
 export function toLanguageBackgroundClassName(languageCode: string): string {

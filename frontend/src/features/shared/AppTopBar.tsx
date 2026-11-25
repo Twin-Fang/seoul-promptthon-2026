@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { isMockApiEnabled } from "@/api/seoulitApiClient";
 import { Badge } from "@/design/components/Badge";
+import { BrandMark } from "@/design/components/BrandMark";
 import { LinkButton } from "@/design/components/LinkButton";
 import { ThemeToggle } from "@/design/components/ThemeToggle";
 import { joinClassNames } from "@/design/joinClassNames";
@@ -20,7 +21,7 @@ interface AppTopBarProps {
   trailingContent?: ReactNode;
 }
 
-/** 상단 바: 84 높이 흰 면(테두리·그림자 없음), 서비스 이름, 두 화면 이동, 알약 버튼 */
+/** 상단 바: 72 높이 종이 면 + 아래 가는 선, 도장 표식과 서비스 이름, 두 화면 이동, 버튼 */
 export function AppTopBar({
   currentScreen,
   themeToggleLabel,
@@ -49,19 +50,20 @@ export function AppTopBar({
       shortLabel: dashboardScreenShortLabel,
     },
   ];
-  // 오른쪽 어두운 알약: 지금 화면이 아닌 쪽으로 이동
+  // 오른쪽 잉크 버튼: 지금 화면이 아닌 쪽으로 이동
   const otherScreenLink =
     screenLinks.find((screenLink) => screenLink.screen !== currentScreen) ??
     screenLinks[0];
 
   return (
-    <header className="sticky top-0 z-40 bg-canvas">
-      <div className="mx-auto flex h-21 w-full max-w-dashboard items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex items-baseline gap-2">
-          <span className="text-lead font-semibold tracking-tight text-text">
+    <header className="sticky top-0 z-40 border-b border-border bg-canvas">
+      <div className="mx-auto flex h-18 w-full max-w-dashboard items-center justify-between gap-3 px-4 sm:px-6">
+        <Link href="/" className="flex items-center gap-2.5">
+          <BrandMark />
+          <span className="font-display text-lead font-bold tracking-tight text-text">
             SEOULIT
           </span>
-          <span className="hidden text-sm text-text-muted sm:inline">
+          <span className="hidden font-display text-sm text-text-muted sm:inline">
             서울릿
           </span>
         </Link>
@@ -74,9 +76,9 @@ export function AppTopBar({
                 screenLink.screen === currentScreen ? "page" : undefined
               }
               className={joinClassNames(
-                "text-base font-semibold whitespace-nowrap underline-offset-8 transition-colors duration-(--seoulit-duration-fast) hover:underline",
+                "text-sm font-semibold whitespace-nowrap underline-offset-8 transition-colors duration-(--seoulit-duration-fast) hover:underline",
                 screenLink.screen === currentScreen
-                  ? "text-text"
+                  ? "text-text underline decoration-accent decoration-2"
                   : "text-text-muted hover:text-text",
               )}
             >
@@ -87,17 +89,17 @@ export function AppTopBar({
         <div className="flex items-center gap-2">
           {isMockApiEnabled && (
             <span className="hidden sm:inline-flex">
-              <Badge tone="orange">MOCK DATA</Badge>
+              <Badge tone="outline">MOCK DATA</Badge>
             </span>
           )}
           <ThemeToggle label={themeToggleLabel} />
           {trailingContent}
-          {/* 좁은 화면: 작은 알약 + 짧은 이름 */}
+          {/* 좁은 화면: 작은 버튼 + 짧은 이름 */}
           <LinkButton
             href={otherScreenLink.href}
             variant="dark"
             size="small"
-            className="sm:h-11 sm:px-6 sm:text-base"
+            className="sm:h-10 sm:px-5"
           >
             <span className="sm:hidden">{otherScreenLink.shortLabel}</span>
             <span className="hidden sm:inline">{otherScreenLink.label}</span>

@@ -24,7 +24,7 @@ export function CollectionFunnelRow({ collectionFunnel }: CollectionFunnelRowPro
 
   return (
     <div>
-      <p className="mb-3 text-sm font-semibold text-link">
+      <p className="label-caps mb-3">
         YouTube 수집 영상에서 장소까지 · 측정값 (표본: 이 주 수집 영상{" "}
         {formatCount(collectedVideoCount)}건)
       </p>

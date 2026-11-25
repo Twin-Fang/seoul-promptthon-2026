@@ -128,7 +128,7 @@ export function DashboardContent() {
       <div className="mx-auto flex w-full max-w-dashboard flex-col gap-7 px-4 py-7 sm:px-6">
         <DashboardSection
           sectionId="summary"
-          subject={weekLabel}
+          eyebrow={weekLabel}
           title="외국인이 쇼츠로 보는 서울"
           resource={reportResource}
           action={
@@ -170,7 +170,7 @@ export function DashboardContent() {
 
         <DashboardSection
           sectionId="places"
-          subject={weekLabel}
+          eyebrow={weekLabel}
           title="외국인 관심 장소 TOP 20"
           description="행을 누르면 근거 영상과 근거 구절을 볼 수 있습니다."
           resource={reportResource}
@@ -218,7 +218,7 @@ export function DashboardContent() {
 
         <DashboardSection
           sectionId="todo"
-          subject={weekLabel}
+          eyebrow={weekLabel}
           title="할 일"
           description="순위에서 바로 이어지는 콘텐츠 작업 두 가지입니다."
           resource={reportResource}
@@ -233,7 +233,7 @@ export function DashboardContent() {
 
         <DashboardSection
           sectionId="themes"
-          subject={weekLabel}
+          eyebrow={weekLabel}
           title="주제와 음식"
           description="영상 글에 적힌 주제와 음식을 영상 수로 센 값입니다."
           resource={reportResource}
@@ -248,7 +248,7 @@ export function DashboardContent() {
 
         <DashboardSection
           sectionId="cost"
-          subject={weekLabel}
+          eyebrow={weekLabel}
           title="처리 비용과 절감"
           resource={reportResource}
         >

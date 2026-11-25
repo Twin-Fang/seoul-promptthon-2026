@@ -9,7 +9,7 @@ interface WeekNavigationProps {
   onWeekShiftRequested: (weekOffset: number) => void;
 }
 
-/** 주간 이동: 지난주 · 기간 · 다음 주 (알약) */
+/** 주간 이동: 지난주 · 기간 · 다음 주 (버튼) */
 export function WeekNavigation({
   weekStart,
   weekEnd,

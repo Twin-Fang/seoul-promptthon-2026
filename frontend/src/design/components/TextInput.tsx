@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { joinClassNames } from "../joinClassNames";
 
-// hero: 56 흰 알약 + 실선 그림자, outlined: 44 잉크 실선 (결과·대시보드)
+// hero: 56 (첫 화면), outlined: 44 (결과·대시보드) / 둘 다 흰 면 + 1px 선, 초점이면 잉크 선
 type TextInputAppearance = "hero" | "outlined";
 
 interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -9,16 +9,16 @@ interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
   // 라벨을 화면에서 숨김 (보조 기술에는 읽힘)
   isLabelHidden?: boolean;
   appearance?: TextInputAppearance;
-  // 알약 안 오른쪽 자리 (지우기 버튼 등)
+  // 입력 안 오른쪽 자리 (지우기 버튼 등)
   trailingContent?: ReactNode;
 }
 
 const classNameByAppearance: Record<TextInputAppearance, string> = {
-  hero: "h-14 bg-surface shadow-hairline px-6",
-  outlined: "h-11 bg-surface border border-text px-5",
+  hero: "h-14 bg-surface border border-border px-5",
+  outlined: "h-11 bg-surface border border-border px-4",
 };
 
-/** 한 줄 입력: 알약 모양, 라벨 포함 */
+/** 한 줄 입력: 각진 상자(반경 2), 라벨 포함 */
 export function TextInput({
   label,
   isLabelHidden = false,
@@ -40,7 +40,7 @@ export function TextInput({
       </span>
       <span
         className={joinClassNames(
-          "seoulit-field flex items-center gap-2 rounded-full",
+          "seoulit-field flex items-center gap-2 rounded-sm",
           classNameByAppearance[appearance],
           className,
         )}

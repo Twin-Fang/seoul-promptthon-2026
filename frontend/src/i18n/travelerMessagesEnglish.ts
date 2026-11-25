@@ -83,6 +83,25 @@ export const travelerMessagesEnglish: TravelerMessages = {
   insightTipsLabel: "Tips from the video",
   formatFoodAtPlace: (foodName, placeName) => `${foodName} at ${placeName}`,
 
+  formatResultSummary: (
+    placeCount,
+    elapsedText,
+    verifiedPlaceCount,
+    missingPlaceCount,
+  ) =>
+    [
+      `${placeCount === 1 ? "1 place" : `${placeCount} places`} found in ${elapsedText}`,
+      `${verifiedPlaceCount} verified against official data`,
+      ...(missingPlaceCount > 0
+        ? [`${missingPlaceCount} not in Visit Seoul yet`]
+        : []),
+    ].join(" · "),
+
+  stampVerifiedText: "✓ Visit Seoul",
+  stampMissingText: "not in data",
+  stampSampleText: "sample",
+  stampFallbackTopLabel: "Seoul",
+
   verifiedBadge: "Visit Seoul official data",
   unverifiedBadge: "Unverified",
   unverifiedBody:

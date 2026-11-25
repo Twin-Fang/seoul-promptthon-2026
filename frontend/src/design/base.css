@@ -1,9 +1,9 @@
-/* 바탕 스타일: 본문 색·글꼴·자간, 키보드 초점, 앵커 이동 (토큰만 사용) */
+/* 바탕 스타일: 본문 색·글꼴·자간, 제목 명조, 키보드 초점, 앵커 이동 (토큰만 사용) */
 
 html {
   scroll-behavior: smooth;
-  /* 고정 상단 바(84) + 보조 내비(56) 아래로 앵커 위치 보정 */
-  scroll-padding-top: 9.5rem;
+  /* 고정 상단 바(72) + 보조 내비(48) 아래로 앵커 위치 보정 */
+  scroll-padding-top: 8.5rem;
 }
 
 body {
@@ -20,23 +20,41 @@ h2,
 h3,
 h4 {
   font-weight: 600;
+  /* 한글 제목은 낱말 단위로 줄바꿈 */
+  word-break: keep-all;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-link);
+  outline: 2px solid var(--color-text);
   outline-offset: 2px;
 }
 
-/* 알약 입력은 안쪽 input 대신 바깥 알약에 초점 표시 */
+/* 입력은 안쪽 input 대신 바깥 테두리 상자에 초점 표시 */
 .seoulit-field:focus-within {
-  outline: 2px solid var(--color-link);
-  outline-offset: 2px;
+  border-color: var(--color-text);
+  outline: 1px solid var(--color-text);
 }
 
 .seoulit-field :focus-visible {
   outline: none;
 }
 
-.seoulit-hero-gradient {
-  background: var(--seoulit-hero-gradient);
+/* 작은 대문자 라벨: 표 머리, 지표 이름, 항목 이름 (보조 글자색, 넓은 자간) */
+@utility label-caps {
+  font-family: var(--font-sans);
+  font-size: var(--text-caps);
+  line-height: var(--text-caps--line-height);
+  font-weight: 700;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* 절취선: 구역 경계의 점선 1px (위·아래) */
+@utility perforation-top {
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+@utility perforation-bottom {
+  border-bottom: 1px dashed var(--color-border-strong);
 }

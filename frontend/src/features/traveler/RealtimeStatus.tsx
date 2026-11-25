@@ -38,9 +38,9 @@ export function RealtimeStatus({
     messages.congestionLevelText[congestionLevel] ?? congestionLevel;
 
   return (
-    <div className="flex flex-col gap-3 rounded-sm bg-surface-muted p-4">
+    <div className="perforation-top flex flex-col gap-3 pt-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold text-link">
+        <span className="label-caps">
           {messages.realtimeNowLabel}
         </span>
         {realtime.congestionLevel !== null && (
@@ -49,7 +49,7 @@ export function RealtimeStatus({
           </Badge>
         )}
         {realtime.temperatureCelsius !== null && (
-          <span className="text-sm font-semibold text-text tabular-nums">
+          <span className="font-mono text-sm font-semibold text-text tabular-nums">
             {realtime.temperatureCelsius.toFixed(1)}°C
           </span>
         )}
@@ -61,13 +61,13 @@ export function RealtimeStatus({
           </span>
         )}
         {realtime.dataSource === "DEMO" && (
-          <Badge tone="orange">{messages.sampleDataBadge}</Badge>
+          <Badge tone="outline">{messages.sampleDataBadge}</Badge>
         )}
       </div>
 
       {realtime.forecasts.length > 0 && (
         <div>
-          <p className="mb-2 text-xs font-semibold text-text-muted">
+          <p className="label-caps mb-2">
             {messages.forecastLabel}
           </p>
           <LevelBars

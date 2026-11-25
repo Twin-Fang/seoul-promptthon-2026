@@ -57,7 +57,7 @@ export function WeeklySummaryBody({ report }: WeeklySummaryBodyProps) {
           />
         </div>
         <div>
-          <p className="mb-3 text-sm font-semibold text-link">언어별 영상 수</p>
+          <p className="label-caps mb-3">언어별 영상 수</p>
           {languageBarItems.length > 0 ? (
             <BarList items={languageBarItems} chartLabel="언어별 영상 수" />
           ) : (

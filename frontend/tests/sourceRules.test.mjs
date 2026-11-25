@@ -10,8 +10,8 @@ const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const scannedDirectories = ["src/app", "src/features", "src/i18n"];
 const scannedExtensions = [".ts", ".tsx", ".css"];
 
-// 금지 규칙 8개: 색 값 직접 쓰기(hex, rgb), HTML 직접 넣기, API 우회 호출, 임의 픽셀 값,
-// 색 띠·색 바탕 안내 상자, 브라우저 기본 대화상자, 개발자용 문구
+// 금지 규칙 10개: 색 값 직접 쓰기(hex, rgb), HTML 직접 넣기, API 우회 호출, 임의 픽셀 값,
+// 색 띠·색 바탕 안내 상자, 브라우저 기본 대화상자, 개발자용 문구, 그림자·큰 반경, 예전 색 이름
 const forbiddenPatterns = [
   {
     ruleName: "raw hex colour (use tokens in src/design/tokens.css)",
@@ -48,6 +48,16 @@ const forbiddenPatterns = [
       "developer-facing copy in product UI (env var names, file paths, restart hints)",
     pattern:
       /\b(?:LLM_API_KEY|YOUTUBE_API_KEY|SEOUL_OPENAPI_KEY|ADMIN_PASSWORD|DATABASE_[A-Z]+|EMBEDDING_[A-Z_]+|BACKEND_ORIGIN|NEXT_PUBLIC_[A-Z_]+)\b|\.env\b|application\.yml|restart the server|서버를 재시작|환경변수/,
+  },
+  {
+    ruleName:
+      "drop shadow or large corner radius (square corners and 1px lines only; circles via rounded-full)",
+    pattern: /\bshadow-(?!none\b)[a-z0-9]|\brounded(?:-[trbl]{1,2})?-(?:xs|md|lg|xl|2xl|3xl)\b/,
+  },
+  {
+    ruleName:
+      "retired palette name (lavender, mint, hero gradient; use the Seoul Stamp tokens)",
+    pattern: /lavender|\bmint\b|hero-gradient/i,
   },
 ];
 
@@ -110,6 +120,25 @@ test("design components use colour tokens only", () => {
       .split("\n")
       .forEach((line, lineIndex) => {
         if (rawColourPattern.test(line)) {
+          violations.push(
+            `${relative(projectRoot, filePath)}:${lineIndex + 1}: ${line.trim()}`,
+          );
+        }
+      });
+  }
+  assert.deepEqual(violations, []);
+});
+
+// 디자인 컴포넌트·스타일도 그림자와 큰 반경 없이 (각진 모서리 + 1px 선, 원은 rounded-full)
+test("design layer has no drop shadow, large radius or retired palette name", () => {
+  const forbiddenShapePattern =
+    /\bshadow-(?!none\b)[a-z0-9]|box-shadow:(?!\s*none)|\brounded(?:-[trbl]{1,2})?-(?:xs|md|lg|xl|2xl|3xl)\b|lavender|\bmint\b|hero-gradient/i;
+  const violations = [];
+  for (const filePath of listSourceFiles(join(projectRoot, "src/design"))) {
+    readFileSync(filePath, "utf8")
+      .split("\n")
+      .forEach((line, lineIndex) => {
+        if (forbiddenShapePattern.test(line)) {
           violations.push(
             `${relative(projectRoot, filePath)}:${lineIndex + 1}: ${line.trim()}`,
           );

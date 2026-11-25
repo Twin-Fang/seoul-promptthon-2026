@@ -2,19 +2,27 @@
  * 여행자 첫 화면 구역 문구 형태 (en, ko 가 같은 키를 채움)
  */
 export interface LandingMessages {
-  // 첫 화면 머리
-  heroTitle: string;
-  heroPoweredBy: string;
-  // 리드 문단: 굵은 첫 문장 + 나머지
-  heroLeadStrong: string;
-  heroLeadRest: string;
+  // 첫 화면 머리: 작은 대문자 줄, 두 줄 제목(둘째 줄은 앞 + 주홍 낱말 + 뒤), 리드 한 문장
+  heroEyebrow: string;
+  heroTitleFirstLine: string;
+  heroTitleSecondLine: { before: string; accent: string; after: string };
+  heroLead: string;
+  // 제목 옆 사실 3개의 이름 (숫자는 코드의 상수에서)
+  heroFactLabels: {
+    languageEditions: string;
+    pipelineSteps: string;
+    inventedAddresses: string;
+  };
+  heroStampsLabel: string;
+  // 머리 아래 주홍 띠 한 문장
+  heroBandSentence: string;
   youWillSeeTitle: string;
   youWillSeeItems: string[];
 
   // 3단계
   howItWorksSteps: string[];
 
-  // 영상 글이 거치는 과정 (민트 카드)
+  // 영상 글이 거치는 과정 (3칸)
   processTitle: string;
   processDescription: string;
   processCards: Array<{ title: string; description: string }>;

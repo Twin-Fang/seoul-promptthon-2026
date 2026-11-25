@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 import { joinClassNames } from "../joinClassNames";
 
+// neutral 분류·보조, ink 강조 없는 진한 선, verified 공식 확인(초록), alert 주의(주홍 선),
+// alertSolid 가장 강한 단계(주홍 면), outline 비어 있음·예시 값(점선)
 export type BadgeTone =
   | "neutral"
-  | "blue"
-  | "orange"
-  | "green"
-  | "red"
-  | "lavender"
+  | "ink"
+  | "verified"
+  | "alert"
+  | "alertSolid"
   | "outline";
 
 interface BadgeProps {
@@ -16,24 +17,22 @@ interface BadgeProps {
   title?: string;
 }
 
-// outline: 비어 있음(없는 언어판 등) 표시용 점선
 const classNameByTone: Record<BadgeTone, string> = {
-  neutral: "bg-surface-muted text-text border-transparent",
-  blue: "bg-badge-blue text-on-badge-blue border-transparent",
-  orange: "bg-badge-orange text-on-badge-orange border-transparent",
-  green: "bg-badge-green text-on-badge-green border-transparent",
-  red: "bg-badge-red text-on-badge-red border-transparent",
-  lavender: "bg-lavender-soft text-text border-transparent",
-  outline: "bg-transparent text-text-muted border-dashed border-border-strong",
+  neutral: "border-border text-text-muted",
+  ink: "border-text text-text",
+  verified: "border-verified text-verified",
+  alert: "border-accent-text text-accent-text",
+  alertSolid: "border-accent bg-accent text-on-accent",
+  outline: "border-dashed border-border-strong text-text-muted",
 };
 
-/** 배지: 상태·분류 한 단어 (작은 사각 칩) */
+/** 배지: 상태·분류 한 단어 (1px 선 작은 칩, 색 면 없음) */
 export function Badge({ tone = "neutral", children, title }: BadgeProps) {
   return (
     <span
       title={title}
       className={joinClassNames(
-        "inline-flex items-center gap-1 rounded-xs border px-2 py-0.5 text-xs font-semibold whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-px text-xs font-semibold whitespace-nowrap",
         classNameByTone[tone],
       )}
     >

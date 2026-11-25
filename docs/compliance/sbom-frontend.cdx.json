@@ -3,9 +3,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
   "version": 1,
-  "serialNumber": "urn:uuid:9b5996e8-0a5a-4de5-aed9-9d09f732b061",
+  "serialNumber": "urn:uuid:8a3a2c26-db56-4855-8e04-bab9c2e32f68",
   "metadata": {
-    "timestamp": "2026-11-25T08:55:18.951Z",
+    "timestamp": "2026-11-25T09:47:11.975Z",
     "tools": {
       "components": [
         {
@@ -116,6 +116,58 @@
   "components": [
     {
       "type": "library",
+      "name": "fraunces",
+      "group": "@fontsource-variable",
+      "version": "5.3.0",
+      "bom-ref": "seoulit-frontend@0.1.0|@fontsource-variable/fraunces@5.3.0",
+      "author": "Google Inc.",
+      "description": "Self-host the Fraunces font in a neatly bundled NPM package.",
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40fontsource-variable/fraunces@5.3.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/fontsource/font-files.git#fonts/variable/fraunces",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://fontsource.org/fonts/fraunces",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/fontsource/font-files/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@fontsource-variable/fraunces/-/fraunces-5.3.0.tgz",
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "f41606c929f8007109760a7d676f2d4375fe95a24c10e2135e441aad95de968590643ab9a0ebd727790303c73b30621fa688086997e3ad006a99d6bc3ce38228"
+            }
+          ],
+          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource-variable/fraunces"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "inter",
       "group": "@fontsource-variable",
       "version": "5.3.0",
@@ -163,6 +215,110 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@fontsource-variable/inter"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jetbrains-mono",
+      "group": "@fontsource-variable",
+      "version": "5.3.0",
+      "bom-ref": "seoulit-frontend@0.1.0|@fontsource-variable/jetbrains-mono@5.3.0",
+      "author": "Google Inc.",
+      "description": "Self-host the JetBrains Mono font in a neatly bundled NPM package.",
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40fontsource-variable/jetbrains-mono@5.3.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/fontsource/font-files.git#fonts/variable/jetbrains-mono",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://fontsource.org/fonts/jetbrains-mono",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/fontsource/font-files/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@fontsource-variable/jetbrains-mono/-/jetbrains-mono-5.3.0.tgz",
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "177db1a52d8db06628422d800d290a4e0a498fba336a3b0680327cc284e7aa398807e7710c8a889a3978a57655104c6ef14159da7761997d7c1014bf85dcf72f"
+            }
+          ],
+          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource-variable/jetbrains-mono"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "gowun-batang",
+      "group": "@fontsource",
+      "version": "5.3.0",
+      "bom-ref": "seoulit-frontend@0.1.0|@fontsource/gowun-batang@5.3.0",
+      "author": "Google Inc.",
+      "description": "Self-host the Gowun Batang font in a neatly bundled NPM package.",
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40fontsource/gowun-batang@5.3.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/fontsource/font-files.git#fonts/google/gowun-batang",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://fontsource.org/fonts/gowun-batang",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/fontsource/font-files/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@fontsource/gowun-batang/-/gowun-batang-5.3.0.tgz",
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "c160f0cc52a129b93b97de0e1508d94c7eb1f4f8ea12b09706c5d0fa1fd2a2920ea2c3762e300de56db666e6b8ba70a63882b685cd5f23a8cdac1e0ea9887a42"
+            }
+          ],
+          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/gowun-batang"
         }
       ]
     },
@@ -3011,7 +3167,10 @@
     {
       "ref": "seoulit-frontend@0.1.0",
       "dependsOn": [
+        "seoulit-frontend@0.1.0|@fontsource-variable/fraunces@5.3.0",
         "seoulit-frontend@0.1.0|@fontsource-variable/inter@5.3.0",
+        "seoulit-frontend@0.1.0|@fontsource-variable/jetbrains-mono@5.3.0",
+        "seoulit-frontend@0.1.0|@fontsource/gowun-batang@5.3.0",
         "seoulit-frontend@0.1.0|leaflet@1.9.4",
         "seoulit-frontend@0.1.0|next@16.4.6",
         "seoulit-frontend@0.1.0|pretendard@1.3.9",
@@ -3021,7 +3180,16 @@
       ]
     },
     {
+      "ref": "seoulit-frontend@0.1.0|@fontsource-variable/fraunces@5.3.0"
+    },
+    {
       "ref": "seoulit-frontend@0.1.0|@fontsource-variable/inter@5.3.0"
+    },
+    {
+      "ref": "seoulit-frontend@0.1.0|@fontsource-variable/jetbrains-mono@5.3.0"
+    },
+    {
+      "ref": "seoulit-frontend@0.1.0|@fontsource/gowun-batang@5.3.0"
     },
     {
       "ref": "seoulit-frontend@0.1.0|leaflet@1.9.4"

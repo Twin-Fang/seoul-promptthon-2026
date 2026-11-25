@@ -3,6 +3,7 @@ import { formatPercent } from "@/core/seoulitFormatters";
 import { Badge } from "@/design/components/Badge";
 import { Collapsible } from "@/design/components/Collapsible";
 import { MeterBar } from "@/design/components/MeterBar";
+import { StatusSeal } from "@/design/components/StatusSeal";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 
 interface MatchDecisionProps {
@@ -38,13 +39,13 @@ export function MatchDecision({
         {matchCandidates.map((candidate) => (
           <li
             key={candidate.contentId}
-            className="grid grid-cols-1 items-center gap-x-4 gap-y-1 border-b border-border py-2.5 text-sm sm:grid-cols-[1fr_auto_9rem]"
+            className="grid grid-cols-1 items-center gap-x-4 gap-y-1 border-b border-border py-2.5 text-sm last:border-b-0 sm:grid-cols-[1fr_auto_9rem]"
           >
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-2 font-semibold break-words text-text">
                 {candidate.title}
                 {candidate.isChosen && (
-                  <Badge tone="green">{messages.candidateChosenBadge}</Badge>
+                  <StatusSeal tone="verified" label={messages.candidateChosenBadge} />
                 )}
               </p>
               {candidate.address && (
@@ -53,7 +54,7 @@ export function MatchDecision({
                 </p>
               )}
             </div>
-            <Badge tone={candidate.source === "KEYWORD" ? "orange" : "blue"}>
+            <Badge tone={candidate.source === "KEYWORD" ? "outline" : "ink"}>
               {messages.candidateSourceText[candidate.source] ?? candidate.source}
             </Badge>
             {candidate.similarity === null ? (
@@ -66,7 +67,7 @@ export function MatchDecision({
                   fillRatio={candidate.similarity}
                   label={`${messages.similarityLabel} ${formatPercent(candidate.similarity)}`}
                 />
-                <span className="w-9 shrink-0 text-right text-xs font-semibold text-text tabular-nums">
+                <span className="w-9 shrink-0 text-right font-mono text-xs font-semibold text-text tabular-nums">
                   {formatPercent(candidate.similarity)}
                 </span>
               </div>

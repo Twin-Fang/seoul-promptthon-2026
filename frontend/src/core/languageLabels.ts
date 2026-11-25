@@ -1,7 +1,18 @@
 /**
- * 언어 코드 표시 이름 단일 지점 (재단 언어판 7개 + 수집 언어 zh)
+ * 언어 코드 표시 이름 단일 지점 (재단 언어판 7개 + 수집 영상에서 나오는 언어)
  */
 import type { UiLanguage } from "@/api/seoulitApiTypes";
+
+// 재단 공식 페이지 언어판 7개 (비짓서울)
+export const officialLanguageEditionCodes = [
+  "ko",
+  "en",
+  "ja",
+  "zh-CN",
+  "zh-TW",
+  "ru",
+  "ms",
+];
 
 // 언어 코드 > 한국어 이름
 const koreanLanguageNameByCode: Record<string, string> = {
@@ -13,6 +24,16 @@ const koreanLanguageNameByCode: Record<string, string> = {
   "zh-TW": "중국어 번체",
   ru: "러시아어",
   ms: "말레이어",
+  hi: "힌디어",
+  id: "인도네시아어",
+  th: "태국어",
+  vi: "베트남어",
+  es: "스페인어",
+  fr: "프랑스어",
+  de: "독일어",
+  pt: "포르투갈어",
+  ar: "아랍어",
+  tl: "타갈로그어",
   other: "기타",
   unknown: "언어 미상",
 };
@@ -27,6 +48,16 @@ const englishLanguageNameByCode: Record<string, string> = {
   "zh-TW": "Chinese (Traditional)",
   ru: "Russian",
   ms: "Malay",
+  hi: "Hindi",
+  id: "Indonesian",
+  th: "Thai",
+  vi: "Vietnamese",
+  es: "Spanish",
+  fr: "French",
+  de: "German",
+  pt: "Portuguese",
+  ar: "Arabic",
+  tl: "Tagalog",
   other: "Other",
   unknown: "Unknown",
 };

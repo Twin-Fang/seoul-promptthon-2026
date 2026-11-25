@@ -31,7 +31,7 @@ export function EvaluationAccuracyBody({ accuracy }: EvaluationAccuracyBodyProps
   if (accuracy === null) {
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-semibold text-link">정확도 평가</p>
+        <p className="label-caps">정확도 평가</p>
         <p className="text-sm text-text-muted">
           아직 실행한 적이 없습니다. 정답을 적어 둔 캡션 20건으로 추출과 대조를
           채점합니다.
@@ -44,7 +44,7 @@ export function EvaluationAccuracyBody({ accuracy }: EvaluationAccuracyBodyProps
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-link">정확도 평가</p>
+        <p className="label-caps">정확도 평가</p>
         <Button variant="outline" onClick={() => setIsCaseModalOpen(true)}>
           캡션별 결과 보기
         </Button>
