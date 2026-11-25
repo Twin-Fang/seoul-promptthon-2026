@@ -1,0 +1,70 @@
+import type { EvidenceVideo } from "@/api/seoulitApiTypes";
+import { formatCount, formatSeoulDateTime } from "@/core/seoulitFormatters";
+import { Badge } from "@/design/components/Badge";
+import { Button } from "@/design/components/Button";
+import { ExternalLink } from "@/design/components/ExternalLink";
+import { toVideoSourceBadge } from "./dashboardLabels";
+
+interface EvidenceVideoItemProps {
+  evidenceVideo: EvidenceVideo;
+  // 현재 오매칭 표시 여부 (서버 값 + 이 서랍에서 바꾼 값)
+  isMarkedMismatch: boolean;
+  isPending: boolean;
+  isDisabled: boolean;
+  onMismatchToggleRequested: (isMismatch: boolean) => void;
+}
+
+/** 근거 영상 1건: 출처·오매칭 배지, 제목·채널, 분석 시각, 근거 구절, 오매칭 표시·해제 버튼 */
+export function EvidenceVideoItem({
+  evidenceVideo,
+  isMarkedMismatch,
+  isPending,
+  isDisabled,
+  onMismatchToggleRequested,
+}: EvidenceVideoItemProps) {
+  const sourceBadge = toVideoSourceBadge(evidenceVideo.source);
+
+  return (
+    <li className="rounded-lg border border-border p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone={sourceBadge.tone}>{sourceBadge.label}</Badge>
+        {isMarkedMismatch && <Badge tone="danger">오매칭 표시됨</Badge>}
+        {evidenceVideo.viewCount !== null && (
+          <span className="text-xs text-text-subtle tabular-nums">
+            조회 {formatCount(evidenceVideo.viewCount)}
+          </span>
+        )}
+      </div>
+      <p className="mt-2 font-semibold break-words text-text">
+        <ExternalLink externalUrl={evidenceVideo.videoUrl}>
+          {evidenceVideo.videoTitle ?? "제목 없음 (붙여 넣은 캡션)"}
+        </ExternalLink>
+      </p>
+      <p className="text-xs text-text-muted">
+        {evidenceVideo.channelTitle && `${evidenceVideo.channelTitle} · `}
+        {evidenceVideo.analyzedAt !== null && (
+          <span className="tabular-nums">
+            분석 {formatSeoulDateTime(evidenceVideo.analyzedAt)}
+          </span>
+        )}
+      </p>
+      {evidenceVideo.evidence && (
+        <blockquote className="mt-3 border-l-2 border-border-strong pl-3 text-sm break-words text-text">
+          “{evidenceVideo.evidence}”
+        </blockquote>
+      )}
+      <div className="mt-3 flex justify-end">
+        <Button
+          variant="secondary"
+          size="small"
+          aria-pressed={isMarkedMismatch}
+          isLoading={isPending}
+          disabled={isDisabled}
+          onClick={() => onMismatchToggleRequested(!isMarkedMismatch)}
+        >
+          {isMarkedMismatch ? "오매칭 표시 해제" : "오매칭 표시"}
+        </Button>
+      </div>
+    </li>
+  );
+}

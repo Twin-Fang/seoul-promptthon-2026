@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: seoulit-backend
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:h2:file:./data/seoulit;AUTO_SERVER=TRUE
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  jackson:
+    default-property-inclusion: always
+
+server:
+  port: 8080
+
+seoulit:
+  llm:
+    api-key: ${LLM_API_KEY:}
+    model: ${LLM_MODEL:claude-opus-5-5}
+    timeout-seconds: 60
+  youtube:
+    api-key: ${YOUTUBE_API_KEY:}
+    timeout-seconds: 8
+  seoul-open-api:
+    key: ${SEOUL_OPENAPI_KEY:}
+    timeout-seconds: 8
+  visit-seoul:
+    endpoint-url: https://mcp.namu.ai.kr/mcp
+    timeout-seconds: 8
+  admin:
+    password: ${ADMIN_PASSWORD:}
+  # 관심점수 가중치 (ERD 집계 규칙)
+  interest-score:
+    view-weight: 1.0
+    like-weight: 0.5
+    comment-weight: 0.5
+    traveler-submitted-bonus: 3.0
+  web:
+    allowed-origin: http://localhost:3000
+
+logging:
+  level:
+    kr.twinfang.seoulit: INFO

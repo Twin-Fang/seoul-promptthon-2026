@@ -1,0 +1,39 @@
+/* Leaflet 지도 위 번호 마커와 타일 영역 (토큰만 사용) */
+
+/* leaflet.css 의 .leaflet-marker-icon { display: block } 보다 우선하도록 클래스 2개로 지정 */
+.leaflet-marker-icon.seoulit-route-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  line-height: 1;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-surface);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  box-shadow: var(--shadow-raised);
+}
+
+.seoulit-route-map .leaflet-container {
+  background: var(--color-surface-muted);
+  font-family: var(--font-sans);
+}
+
+.seoulit-route-map .leaflet-control-attribution {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.seoulit-route-map .leaflet-control-attribution a {
+  color: var(--color-accent);
+}
+
+.seoulit-route-line {
+  stroke: var(--color-accent);
+  stroke-opacity: 0.85;
+  fill: none;
+}

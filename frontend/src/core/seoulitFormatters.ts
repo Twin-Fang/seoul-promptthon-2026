@@ -1,0 +1,63 @@
+/**
+ * 표시용 포맷 단일 지점: 시간, 거리, 숫자, 비율 (계산 규칙 없음, 모양만)
+ */
+
+// 모든 시각은 서울 시간대로 표시
+const SEOUL_TIME_ZONE = "Asia/Seoul";
+const MILLISECONDS_PER_SECOND = 1000;
+const METERS_PER_KILOMETER = 1000;
+
+/** 밀리초 > "310 ms" 또는 "9.1 s" */
+export function formatDuration(durationMilliseconds: number): string {
+  if (durationMilliseconds < MILLISECONDS_PER_SECOND) {
+    return `${Math.round(durationMilliseconds)} ms`;
+  }
+  return `${(durationMilliseconds / MILLISECONDS_PER_SECOND).toFixed(1)} s`;
+}
+
+/** 미터 > "420 m" 또는 "1.8 km" */
+export function formatDistance(distanceMeters: number): string {
+  if (distanceMeters < METERS_PER_KILOMETER) {
+    return `${Math.round(distanceMeters)} m`;
+  }
+  return `${(distanceMeters / METERS_PER_KILOMETER).toFixed(1)} km`;
+}
+
+/** 정수 > 천 단위 구분 ("22,168"), null 이면 "-" */
+export function formatCount(count: number | null): string {
+  return count === null ? "-" : count.toLocaleString("en-US");
+}
+
+/** 0~1 비율 > "67%" */
+export function formatPercent(ratio: number): string {
+  return `${Math.round(ratio * 100)}%`;
+}
+
+/** ISO 시각 > "15:10" (서울 시간) */
+export function formatSeoulClockTime(isoDateTime: string): string {
+  const parsedDate = new Date(isoDateTime);
+  if (Number.isNaN(parsedDate.getTime())) {
+    return isoDateTime;
+  }
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: SEOUL_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(parsedDate);
+}
+
+/** ISO 시각 > "2026-11-23 10:02" (서울 시간) */
+export function formatSeoulDateTime(isoDateTime: string): string {
+  const parsedDate = new Date(isoDateTime);
+  if (Number.isNaN(parsedDate.getTime())) {
+    return isoDateTime;
+  }
+  const dateText = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: SEOUL_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(parsedDate);
+  return `${dateText} ${formatSeoulClockTime(isoDateTime)}`;
+}

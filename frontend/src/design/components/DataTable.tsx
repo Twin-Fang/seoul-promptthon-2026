@@ -1,0 +1,90 @@
+import type { ReactNode } from "react";
+import { joinClassNames } from "../joinClassNames";
+
+export interface DataTableColumn<Row> {
+  columnKey: string;
+  header: string;
+  renderCell: (row: Row) => ReactNode;
+  // 숫자 열은 오른쪽 정렬
+  isNumeric?: boolean;
+  // 좁은 화면에서 숨길 열
+  isHiddenOnSmallScreen?: boolean;
+}
+
+interface DataTableProps<Row> {
+  caption: string;
+  columns: Array<DataTableColumn<Row>>;
+  rows: Row[];
+  getRowKey: (row: Row, rowIndex: number) => string;
+  // 있으면 행 전체가 눌림
+  onRowSelected?: (row: Row) => void;
+}
+
+/** 표: 열 정의로 그리는 공통 표, 행 선택 지원 */
+export function DataTable<Row>({
+  caption,
+  columns,
+  rows,
+  getRowKey,
+  onRowSelected,
+}: DataTableProps<Row>) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-card">
+      <table className="w-full border-collapse text-left text-sm">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="border-b border-border bg-surface-muted">
+            {columns.map((column) => (
+              <th
+                key={column.columnKey}
+                scope="col"
+                className={joinClassNames(
+                  "px-4 py-3 text-xs font-semibold whitespace-nowrap text-text-muted",
+                  column.isNumeric && "text-right",
+                  column.isHiddenOnSmallScreen && "hidden md:table-cell",
+                )}
+              >
+                {column.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rowIndex) => (
+            <tr
+              key={getRowKey(row, rowIndex)}
+              tabIndex={onRowSelected ? 0 : undefined}
+              onClick={onRowSelected ? () => onRowSelected(row) : undefined}
+              onKeyDown={
+                onRowSelected
+                  ? (keyboardEvent) => {
+                      if (keyboardEvent.key === "Enter") {
+                        onRowSelected(row);
+                      }
+                    }
+                  : undefined
+              }
+              className={joinClassNames(
+                "border-b border-border last:border-b-0",
+                onRowSelected && "cursor-pointer hover:bg-surface-muted",
+              )}
+            >
+              {columns.map((column) => (
+                <td
+                  key={column.columnKey}
+                  className={joinClassNames(
+                    "px-4 py-3 align-middle text-text",
+                    column.isNumeric && "text-right whitespace-nowrap tabular-nums",
+                    column.isHiddenOnSmallScreen && "hidden md:table-cell",
+                  )}
+                >
+                  {column.renderCell(row)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
