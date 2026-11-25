@@ -41,9 +41,6 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
   if (pathWithoutQuery === "/api/routes") {
     return mockRouteResponse;
   }
-  if (pathWithoutQuery === "/api/dashboard/auth-status") {
-    return { isPasswordRequired: false };
-  }
   if (pathWithoutQuery === "/api/dashboard/weekly-report") {
     return mockWeeklyReport;
   }

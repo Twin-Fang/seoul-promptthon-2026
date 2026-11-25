@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 재단 대시보드 API: 인증, 주간 리포트, 요약, 내려받기, 수집, 오매칭 표시, 엔진 상태
- * auth-status·login 외에는 AdminAuthInterceptor가 X-Admin-Token 검증
+ * 재단 대시보드 API: 주간 리포트, 요약, 내려받기, 수집, 오매칭 표시, 엔진 상태
+ * 인증 없이 열림 (주소를 아는 누구나 호출 가능)
  */
 @RestController
 @RequestMapping("/api/dashboard")
@@ -33,7 +33,6 @@ public class DashboardController {
     // 내려받기 파일명: seoulit-weekly-report-{주 시작일}.{csv|md}
     private static final String EXPORT_FILE_NAME_FORMAT = "seoulit-weekly-report-%s.%s";
 
-    private final AdminAuthService adminAuthService;
     private final WeeklyReportService weeklyReportService;
     private final ReportSummaryService reportSummaryService;
     private final ReportExportService reportExportService;
@@ -41,14 +40,10 @@ public class DashboardController {
     private final PlaceMentionReviewService placeMentionReviewService;
     private final EngineStatusService engineStatusService;
 
+    // 배포 워크플로 상태 확인용으로 유지 (항상 false, PROJECT-SPRING-SIMPLE-CICD.yaml 이 호출)
     @GetMapping("/auth-status")
     public AuthStatusResponse findAuthStatus() {
-        return new AuthStatusResponse(adminAuthService.isPasswordRequired());
-    }
-
-    @PostMapping("/login")
-    public LoginResponse login(@RequestBody LoginRequest loginRequest) {
-        return new LoginResponse(adminAuthService.login(loginRequest.password()));
+        return new AuthStatusResponse(false);
     }
 
     @GetMapping("/weekly-report")
@@ -105,12 +100,6 @@ public class DashboardController {
     }
 
     public record AuthStatusResponse(boolean isPasswordRequired) {
-    }
-
-    public record LoginRequest(String password) {
-    }
-
-    public record LoginResponse(String token) {
     }
 
     /**

@@ -49,7 +49,6 @@ GPL·AGPL 의존성은 쓰지 않는다.
 | `LLM_MODEL` | 선택 | 기본 `claude-opus-5-5` |
 | `YOUTUBE_API_KEY` | 선택 | 없으면 oEmbed(제목·채널명)만 |
 | `SEOUL_OPENAPI_KEY` | 선택 | 없으면 혼잡 정보 없음 |
-| `ADMIN_PASSWORD` | 선택 | 없으면 대시보드가 비밀번호 없이 열림 |
 
 Spring 설정: `spring.config.import=optional:file:.env[.properties]`.
 
@@ -67,7 +66,7 @@ Spring 설정: `spring.config.import=optional:file:.env[.properties]`.
 | `matching` | S3 검색 재시도, S4 판정 | `PlaceSearchService`, `PlaceMatchJudgeService` |
 | `citydata` | S6 실시간 혼잡 | `CityDataClient`, `CityAreaCatalog`, `RealtimeAreaService` |
 | `analysis` | 파이프라인 조립, 여행자 API | `AnalysisController`, `AnalysisService`, `Analysis`, `PlaceMention`, `RouteService` |
-| `dashboard` | 주간 집계, 리포트, 수집 | `DashboardController`, `WeeklyReportService`, `InterestScoreCalculator`, `ReportSummaryService`, `ReportExportService`, `VideoCollectionService`, `EngineStatusService`, `AdminAuthService` |
+| `dashboard` | 주간 집계, 리포트, 수집 | `DashboardController`, `WeeklyReportService`, `InterestScoreCalculator`, `ReportSummaryService`, `ReportExportService`, `VideoCollectionService`, `EngineStatusService` |
 
 계층 규칙: Controller → Service → (Repository, Client). Controller는 Client나 Repository를 직접 부르지 않는다.
 
@@ -129,7 +128,6 @@ S2 시스템 프롬프트는 C안 명세 4절의 요지를 그대로 쓴다: "`<
 | code | HTTP | 뜻 |
 |---|---|---|
 | `INVALID_INPUT` | 400 | 링크와 캡션이 모두 비었거나 형식 오류 |
-| `UNAUTHORIZED` | 401 | 대시보드 토큰 없음·틀림 |
 | `NOT_FOUND` | 404 | 대상 없음 |
 | `RATE_LIMITED` | 429 | 분당 5회 초과 |
 | `LLM_NOT_CONFIGURED` | 503 | `LLM_API_KEY` 없음 |
@@ -250,12 +248,11 @@ S2 시스템 프롬프트는 C안 명세 4절의 요지를 그대로 쓴다: "`<
 
 ### 6.3 대시보드 (`/api/dashboard/**`)
 
-`ADMIN_PASSWORD`가 설정돼 있으면 헤더 `X-Admin-Token`이 필요하다.
+인증이 없다. 주소를 아는 누구나 모든 경로를 호출할 수 있다 (`/mcp`의 401은 12.5).
 
 | 메서드·경로 | 하는 일 |
 |---|---|
-| `GET /api/dashboard/auth-status` | `{ "isPasswordRequired": true }` (인증 불필요) |
-| `POST /api/dashboard/login` | 요청 `{ "password": "..." }` → `{ "token": "..." }` (메모리 보관, 12시간) |
+| `GET /api/dashboard/auth-status` | 항상 `{ "isPasswordRequired": false }`. 배포 워크플로의 상태 확인용으로만 유지 (화면은 부르지 않음) |
 | `GET /api/dashboard/weekly-report?weekStart=2026-11-23` | 주간 리포트. `weekStart` 생략 시 이번 주 월요일 |
 | `POST /api/dashboard/weekly-report/summary?weekStart=` | Claude 요약 문장 생성 → `{ "summaryLines": ["..."] }` |
 | `GET /api/dashboard/weekly-report.csv?weekStart=` | 순위표 CSV (UTF-8 BOM). `category`는 한국어 이름, 언어는 코드 |
@@ -592,19 +589,17 @@ data: {"code":"LLM_FAILED","message":"..."}
 | 이름 | 기본값 | 뜻 |
 |---|---|---|
 | `MCP_SERVER_TOKEN` | 없음 | 있으면 `/mcp`에 `Authorization: Bearer <토큰>` 필수 |
-| `ADMIN_PASSWORD_REQUIRED` | `false` | `true`인데 `ADMIN_PASSWORD`가 없으면 대시보드 API가 503 |
 | `RETENTION_ENABLED` | `true` | 보존 기간 정리 사용 여부 |
 | `RETENTION_ANALYSIS_DAYS` | `90` | 분석과 그 장소 언급·호출 기록 보존 일수 |
 | `RETENTION_ORPHAN_VIDEO_MONTHS` | `12` | 분석이 남지 않은 영상 보존 개월 수 |
 | `YOUTUBE_VIDEO_COUNT_PER_LANGUAGE` | `10` | YouTube 수집 언어별 영상 수 한도 |
 
-`application.yml`: `seoulit.admin.is-password-required`, `seoulit.mcp-server.token`, `seoulit.retention.{is-enabled, analysis-retention-days, orphan-video-retention-months, cron}`, `seoulit.collection.youtube.{queries-by-language, total-video-count, maximum-search-call-count}`. 설정 묶음: `SeoulitOperationsProperties`(MCP 토큰, 보존), `SeoulitExpansionProperties.Collection.Youtube`(수집 검색).
+`application.yml`: `seoulit.mcp-server.token`, `seoulit.retention.{is-enabled, analysis-retention-days, orphan-video-retention-months, cron}`, `seoulit.collection.youtube.{queries-by-language, total-video-count, maximum-search-call-count}`. 설정 묶음: `SeoulitOperationsProperties`(MCP 토큰, 보존), `SeoulitExpansionProperties.Collection.Youtube`(수집 검색).
 
 오류 코드 추가:
 
 | code | HTTP | 뜻 |
 |---|---|---|
-| `ADMIN_PASSWORD_NOT_CONFIGURED` | 503 | 비밀번호 강제 스위치가 켜졌는데 비밀번호가 없음 (`login` 포함 대시보드 API 전체, `auth-status` 제외) |
 | `EXTERNAL_QUOTA_LIMIT` | 429 | YouTube 일일 할당량 소진으로 새 영상을 하나도 찾지 못함 |
 
 ### 12.2 인젝션 방어 보강
@@ -701,11 +696,10 @@ data: {"code":"LLM_FAILED","message":"..."}
 - `retrievalMode`: `HYBRID`, `KEYWORD_ONLY`, `MIXED`(캡션마다 달랐음), 검색을 한 번도 안 했으면 null.
 - 측정(1회): 추출 정밀도 1.0 · 재현율 1.0 (29/29), 대조 정밀도 1.0 (24/24) · 재현율 0.96 (24/25), 오대조 0, 지어낸 4곳 모두 미확인. 놓친 1건은 일본어 "南山ソウルタワー"(추출은 됐으나 대조 못 함). 1회 실행이라 반복 편차는 재지 않았다.
 
-### 12.5 MCP 서버 인증, 대시보드 강제 스위치, 보존 기간
+### 12.5 MCP 서버 인증, 보존 기간
 
 - `/mcp`: `MCP_SERVER_TOKEN`이 있으면 모든 요청에 `Authorization: Bearer <토큰>` 필요. 없거나 틀리면 HTTP 401 + `WWW-Authenticate: Bearer` + `{"jsonrpc":"2.0","id":<요청 id>,"error":{"code":-32001,"message":"Unauthorized. Send Authorization: Bearer <token>."}}`. 토큰이 없으면 열려 있다(11.7과 같음).
 - `GET /api/dashboard/mcp-info` 응답에 `isTokenRequired`(boolean) 추가.
-- `GET /api/dashboard/auth-status`의 `isPasswordRequired`는 "비밀번호가 있거나 강제 스위치가 켜짐"이다.
 - 보존 기간 정리(`retention/RetentionService`, 매일 04:30 서울 시각): ① 기한 지난 분석과 그 `call_log`·`place_mention` 삭제 ② 분석이 하나도 남지 않고 기한 지난 `video` 삭제. 기준 시각과 같은 행은 보존. 수동 실행 API는 없다. `official_place`·색인·`evaluation_run`·분석에 속하지 않은 `call_log`는 대상이 아니다.
 
 ### 12.6 YouTube 수집 품질

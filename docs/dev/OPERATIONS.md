@@ -4,6 +4,8 @@
 
 화면 주소: 여행자 화면 `/`, 재단 대시보드 `/dashboard`.
 
+**대시보드에는 비밀번호도 로그인도 없습니다.** 주소를 아는 누구나 열 수 있고, API 호출을 쓰는 버튼(수집 실행, AI 요약, 평가 실행, 검색 색인 다시 만들기)과 오매칭 표시도 누구나 누를 수 있습니다. 주소는 필요한 사람에게만 알리고, 엔진 상태의 호출 수와 비용이 평소와 다르면 먼저 확인합니다. `/mcp`는 따로 토큰(`MCP_SERVER_TOKEN`)이 있어야 합니다.
+
 ---
 
 ## 1. 매주 하는 일 (실무자)
@@ -102,14 +104,12 @@
 | `LLM_API_KEY` | Anthropic Console | 여행자 화면에서 캡션 1건 분석 |
 | `YOUTUBE_API_KEY` | Google Cloud Console (YouTube Data API v3) | 대시보드 수집 버튼이 눌리는지 |
 | `SEOUL_OPENAPI_KEY` | 서울 열린데이터광장 | 장소 카드 혼잡 정보에 "예시 데이터" 배지가 없는지 |
-| `ADMIN_PASSWORD` | 내부 결정 | 대시보드 다시 로그인 (발급된 토큰은 재시작 때 모두 사라짐) |
 | `MCP_SERVER_TOKEN` | 내부 발급 (긴 난수) | 토큰 없이 `/mcp` 호출 시 401, 넣으면 200 |
 | `DATABASE_PASSWORD` | DB 관리자 | 백엔드 기동 로그 |
 | `EMBEDDING_API_KEY` | 임베딩 서버 관리자 | 엔진 상태의 임베딩 호출 실패 수 |
 
 - 키가 노출됐다고 의심되면 순서를 바꿔 **옛 키부터 폐기**합니다.
 - 저장소에 비밀값이 들어가지 않았는지는 `docs/compliance/secret-scan.md`의 명령으로 다시 확인합니다.
-- 운영 배포에서는 `ADMIN_PASSWORD_REQUIRED=true`로 둡니다. 비밀번호를 빠뜨리면 대시보드가 열리는 대신 503으로 막힙니다.
 
 ## 8. 대체 동작 (하나가 실패해도 멈추지 않게)
 
@@ -155,7 +155,6 @@
 | 증상 | 원인 | 조치 |
 |---|---|---|
 | 분석이 "Claude 호출이 실패했습니다" | 키 만료, 없는 모델 이름, Anthropic 장애 | 엔진 상태의 실패 내역 확인 > 키·모델 이름 점검 |
-| 대시보드가 "비밀번호가 아직 정해지지 않아 열 수 없습니다" (503 `ADMIN_PASSWORD_NOT_CONFIGURED`) | 강제 스위치는 켰는데 비밀번호가 없음 | `ADMIN_PASSWORD` 설정 후 재시작 |
 | YouTube 수집 버튼이 막혀 있음 | YouTube 연동 전 | `YOUTUBE_API_KEY` 설정. 샘플 수집은 가능 |
 | 수집이 "하루 사용 한도를 다 써서" (429 `EXTERNAL_QUOTA_LIMIT`) | YouTube 일일 할당량 소진 | 다음 날(태평양 시간 자정 이후) 다시 실행. 기존 자료는 그대로 |
 | 수집은 됐는데 장소가 거의 없음 | 영상 글에 장소 이름이 없음 | 요약 구역의 깔때기 확인 > 검색어(`seoulit.collection.youtube.queries-by-language`) 조정 |

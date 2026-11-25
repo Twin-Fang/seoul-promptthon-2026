@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * RAG 색인 API (DEV-SPEC 11.2): 색인 만들기 시작, 상태 조회 (AdminAuthInterceptor가 X-Admin-Token 검증)
+ * RAG 색인 API (DEV-SPEC 11.2): 색인 만들기 시작, 상태 조회
  */
 @RestController
 @RequestMapping("/api/dashboard/place-index")

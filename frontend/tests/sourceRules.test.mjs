@@ -47,7 +47,7 @@ const forbiddenPatterns = [
     ruleName:
       "developer-facing copy in product UI (env var names, file paths, restart hints)",
     pattern:
-      /\b(?:LLM_API_KEY|YOUTUBE_API_KEY|SEOUL_OPENAPI_KEY|ADMIN_PASSWORD|DATABASE_[A-Z]+|EMBEDDING_[A-Z_]+|BACKEND_ORIGIN|NEXT_PUBLIC_[A-Z_]+)\b|\.env\b|application\.yml|restart the server|서버를 재시작|환경변수/,
+      /\b(?:LLM_API_KEY|YOUTUBE_API_KEY|SEOUL_OPENAPI_KEY|DATABASE_[A-Z]+|EMBEDDING_[A-Z_]+|BACKEND_ORIGIN|NEXT_PUBLIC_[A-Z_]+)\b|\.env\b|application\.yml|restart the server|서버를 재시작|환경변수/,
   },
   {
     ruleName:
