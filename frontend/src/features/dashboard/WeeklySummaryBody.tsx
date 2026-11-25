@@ -39,7 +39,11 @@ export function WeeklySummaryBody({ report }: WeeklySummaryBodyProps) {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="grid grid-cols-2 items-start gap-2.5 lg:grid-cols-4">
-          <MetricCard label="전체 영상" value={videoCounts.total} />
+          <MetricCard
+            label="전체 영상"
+            value={videoCounts.total}
+            hint="이 주에 분석한 서로 다른 영상 (다시 분석해도 1건)"
+          />
           <MetricCard
             label="수집"
             value={videoCounts.collected}

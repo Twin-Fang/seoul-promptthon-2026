@@ -38,6 +38,10 @@ export function EvidenceVideosDrawer({
   const [errorText, setErrorText] = useState<string | null>(null);
   const hasMismatchChanged =
     Object.keys(isMismatchByChangedMentionId).length > 0;
+  // 대조된 근거가 있는 장소에서만 "이 영상에서는 자동 대조 안 됨"을 구분해 표시
+  const hasMatchedEvidence = (place?.evidenceVideos ?? []).some(
+    (evidenceVideo) => evidenceVideo.isMatchedInVideo === true,
+  );
 
   const changeMismatch = async (placeMentionId: number, isMismatch: boolean) => {
     setPendingMentionId(placeMentionId);
@@ -90,6 +94,9 @@ export function EvidenceVideosDrawer({
               isMarkedMismatch={
                 isMismatchByChangedMentionId[evidenceVideo.placeMentionId] ??
                 evidenceVideo.isMarkedMismatch
+              }
+              isUnmatchedInThisVideo={
+                hasMatchedEvidence && evidenceVideo.isMatchedInVideo === false
               }
               isPending={pendingMentionId === evidenceVideo.placeMentionId}
               isDisabled={pendingMentionId !== null}

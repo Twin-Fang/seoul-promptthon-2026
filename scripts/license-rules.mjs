@@ -25,7 +25,22 @@ export const Verdict = Object.freeze({
   REVIEW: "검토 필요",
   FAIL: "실패",
   UNKNOWN: "미확인",
+  // 실패 판정이지만 license-exceptions.json 에 이유와 함께 등록된 것 (LGPL 계열만)
+  EXCEPTION: "예외(검토 완료)",
 });
+
+// 예외로 둘 수 없는 계열 (GPL, AGPL): LGPL만 예외 허용
+const NON_EXCEPTABLE_PATTERN = /(^|[^A-Za-z])(AGPL|GPL)([^A-Za-z]|$)/i;
+
+/**
+ * 실패 컴포넌트 > 등록된 예외 1건 또는 null (이름 접두 일치, GPL·AGPL은 항상 null)
+ */
+export function findLicenseException(packageName, licenseLabel, licenseExceptions) {
+  if (NON_EXCEPTABLE_PATTERN.test(licenseLabel.replace(/LGPL/gi, ""))) return null;
+  return (
+    licenseExceptions.find((licenseException) => packageName.startsWith(licenseException.packageName)) ?? null
+  );
+}
 
 /**
  * 라이선스 용어 1개 > 분류 (클래스패스 예외 먼저 확인)

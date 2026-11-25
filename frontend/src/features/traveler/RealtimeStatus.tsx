@@ -53,7 +53,8 @@ export function RealtimeStatus({
             {realtime.temperatureCelsius.toFixed(1)}°C
           </span>
         )}
-        {realtime.measuredAt !== null && (
+        {/* 예시 값은 측정 시각을 적지 않음 (측정값처럼 읽히지 않게) */}
+        {realtime.measuredAt !== null && realtime.dataSource !== "DEMO" && (
           <span className="text-xs text-text-muted">
             {messages.formatMeasuredAt(
               formatSeoulClockTime(realtime.measuredAt),
@@ -93,7 +94,9 @@ export function RealtimeStatus({
         </p>
       )}
       <p className="text-xs text-text-muted">
-        {messages.formatNearArea(
+        {(realtime.dataSource === "DEMO"
+          ? messages.formatNearestSampleArea
+          : messages.formatNearArea)(
           realtime.areaName,
           formatDistance(realtime.distanceMeters),
         )}

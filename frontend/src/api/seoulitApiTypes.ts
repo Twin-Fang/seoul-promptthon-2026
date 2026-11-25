@@ -142,8 +142,33 @@ export interface PipelineStep {
   inputTokens: number | null;
   outputTokens: number | null;
   isSuccess: boolean;
-  // 단계가 낸 짧은 요약 (영어)
+  // 단계가 낸 짧은 요약 (영어, detailFacts 가 없을 때만 표시)
   detail?: string | null;
+  detailFacts?: PipelineStepDetailFacts | null;
+}
+
+// 단계 요약의 언어 중립 값 (12.11): 해당하는 키만, 화면이 자기 언어 문장으로 만듦
+export interface PipelineStepDetailFacts {
+  // S1
+  characterCount?: number;
+  hasThumbnail?: boolean;
+  // S2 (placeCount 는 S4 에도)
+  placeNames?: string[];
+  placeCount?: number;
+  ignoredInstructionSignals?: string[];
+  // S3
+  candidateCount?: number;
+  retrievalMode?: string;
+  // S4
+  matchedCount?: number;
+  // S5
+  officialDetailCount?: number;
+  // S6
+  liveCount?: number;
+  sampleCount?: number;
+  // 공통: 실행된 대체 동작 종류, 시간 한도로 줄여 실행했는지
+  fallbacks?: string[];
+  isTimeLimited?: boolean;
 }
 
 export interface InsightFood {
@@ -180,6 +205,7 @@ export interface PipelineStepEvent {
   resultCount?: number | null;
   // 사람이 읽는 짧은 요약 (영어)
   detail?: string | null;
+  detailFacts?: PipelineStepDetailFacts | null;
   inputTokens?: number | null;
   outputTokens?: number | null;
 }
@@ -226,4 +252,6 @@ export interface RouteResponse {
   stops: RouteStop[];
   totalDistanceMeters: number;
   googleMapsDirectionsUrl?: string | null;
+  // 제안 시각 안내 코드 (CROWD_FORECAST_ONLY, SAMPLE_CROWD_FORECAST_ONLY), 제안이 없으면 null
+  visitTimeNote?: string | null;
 }

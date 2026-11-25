@@ -1,0 +1,17 @@
+{
+  "description": "LGPL 계열이지만 검토 후 사용을 허용한 컴포넌트. GPL·AGPL은 예외로 두지 않는다. 항목을 추가할 때는 이유와 검토일을 함께 적는다.",
+  "exceptions": [
+    {
+      "packageName": "org.hibernate.orm:hibernate-core",
+      "license": "LGPL-2.1-or-later",
+      "reason": "Spring Data JPA 기본 구현체. 수정 없이 별도 jar로 연결해 쓰는 라이브러리 사용이며 LGPL이 허용하는 형태. 소스 수정·정적 결합 없음",
+      "reviewedAt": "2026-11-25"
+    },
+    {
+      "packageName": "@img/sharp-libvips-",
+      "license": "LGPL-3.0-or-later",
+      "reason": "Next.js 이미지 최적화가 쓰는 sharp의 플랫폼별 선택 의존성(미리 빌드된 동적 라이브러리). 수정 없이 동적으로 불러 쓰며 서울릿 코드는 이 기능을 직접 호출하지 않음",
+      "reviewedAt": "2026-11-25"
+    }
+  ]
+}

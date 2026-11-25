@@ -5,6 +5,13 @@ import type { UiLanguage } from "@/api/seoulitApiTypes";
 import { runWithCrossFade } from "@/core/runWithCrossFade";
 import { useDocumentLanguage } from "@/core/useDocumentLanguage";
 import { useHasMounted } from "@/core/useHasMounted";
+import { usePrepaintRelease } from "@/core/usePrepaintRelease";
+import { useUiLanguage } from "@/core/useUiLanguage";
+import {
+  getBrowserSessionStorage,
+  removeSessionSnapshot,
+} from "@/core/sessionSnapshot";
+import { LAST_ANALYSIS_STORAGE_KEY } from "@/core/storageKeys";
 import { Button } from "@/design/components/Button";
 import { AppTopBar } from "@/features/shared/AppTopBar";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
@@ -35,8 +42,11 @@ function readSharedInputFromLocation(): SharedInput | null {
 /** 여행자 화면 본문 (브라우저에서만 그림: 저장된 결과·주소 쿼리를 바로 읽음) */
 function TravelerScreen({
   uiLanguage,
+  onNewSearchRequested,
 }: {
   uiLanguage: UiLanguage;
+  // 결과를 지우고 첫 화면으로
+  onNewSearchRequested: () => void;
 }) {
   const messages = getTravelerMessages(uiLanguage);
   const { state: runnerState, startAnalysis } = useAnalysisRunner();
@@ -102,6 +112,7 @@ function TravelerScreen({
         messages={messages}
         searchForm={searchForm}
         onAnalysisRequested={onAnalysisRequested}
+        onNewSearchRequested={onNewSearchRequested}
       />
       <TravelerFooter messages={messages} />
     </>
@@ -113,16 +124,32 @@ function TravelerScreen({
   );
 }
 
-/** 여행자 화면: 상단 바 + (첫 화면 | 결과 화면), 영어 기본·한국어 전환 */
+/** 여행자 화면: 상단 바 + (첫 화면 | 결과 화면), 영어 기본·한국어 전환(고른 언어는 보관) */
 export function TravelerPage() {
-  const [uiLanguage, setUiLanguage] = useState<UiLanguage>("en");
+  const [uiLanguage, setUiLanguage] = useUiLanguage();
   const messages = getTravelerMessages(uiLanguage);
   const hasMounted = useHasMounted();
+  // 첫 화면으로 되돌린 횟수: 바뀌면 본문을 새로 그려 결과·입력을 비움
+  const [landingResetCount, setLandingResetCount] = useState(0);
   useDocumentLanguage(uiLanguage);
 
+  usePrepaintRelease();
+
+  // 로고·"장소 찾기"·"새로 찾기": 보관한 결과를 지우고 첫 화면으로
+  const onLandingRequested = () => {
+    removeSessionSnapshot(getBrowserSessionStorage(), LAST_ANALYSIS_STORAGE_KEY);
+    setLandingResetCount((previousCount) => previousCount + 1);
+    window.scrollTo({ top: 0 });
+  };
+
   return (
-    <div lang={uiLanguage} className="flex min-h-full flex-1 flex-col">
+    <div
+      lang={uiLanguage}
+      data-prepaint-hidden
+      className="flex min-h-full flex-1 flex-col"
+    >
       <AppTopBar
+        onTravelerHomeRequested={onLandingRequested}
         currentScreen="traveler"
         themeToggleLabel={messages.themeToggleLabel}
         travelerScreenLinkLabel={messages.travelerScreenLinkLabel}
@@ -145,7 +172,11 @@ export function TravelerPage() {
       />
       <main className="flex flex-1 flex-col">
         {hasMounted ? (
-          <TravelerScreen uiLanguage={uiLanguage} />
+          <TravelerScreen
+            key={landingResetCount}
+            uiLanguage={uiLanguage}
+            onNewSearchRequested={onLandingRequested}
+          />
         ) : (
           // 서버 렌더·첫 수화: 입력 없는 첫 화면 틀 (검색 엔진·느린 기기용)
           <TravelerLanding messages={messages} searchForm={null} />

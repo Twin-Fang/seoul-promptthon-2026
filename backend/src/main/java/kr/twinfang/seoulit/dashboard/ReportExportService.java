@@ -3,18 +3,21 @@ package kr.twinfang.seoulit.dashboard;
 import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.ProcessingSummary;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
 import kr.twinfang.seoulit.common.KoreanCodeLabels;
+import kr.twinfang.seoulit.common.SeoulTime;
 import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.TopPlace;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
  * 주간 리포트 내려받기: 순위표 CSV(UTF-8 BOM), 보고서 초안 Markdown
- * 분류는 한국어 이름, 언어는 Markdown만 한국어 이름 (CSV는 가공용이라 코드 유지)
+ * 분류는 한국어 이름, 언어는 Markdown만 한국어 이름 (CSV는 가공용이라 코드 유지), Markdown 문구는 대시보드 화면과 같게
  */
 @Service
 @RequiredArgsConstructor
@@ -29,6 +32,9 @@ public class ReportExportService {
     // 셀 첫 글자가 이 문자면 스프레드시트가 수식으로 실행함
     private static final String CSV_FORMULA_TRIGGER_CHARACTERS = "=+-@\t\r";
     private static final String LIST_VALUE_DELIMITER = " ";
+    // Markdown 시각 표기 (서울 시간): 2026-11-25 17:26
+    private static final DateTimeFormatter MARKDOWN_TIMESTAMP_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final WeeklyReportService weeklyReportService;
 
@@ -91,7 +97,7 @@ public class ReportExportService {
         markdown.append("- 언어별: ").append(formatCountByLanguage(videoCounts.byLanguage())).append("\n");
         if (weeklyReport.foundationDataStatus() != null) {
             markdown.append("- 재단 데이터 기준 시각: ")
-                    .append(weeklyReport.foundationDataStatus().lastSyncedAt()).append("\n");
+                    .append(formatTimestamp(weeklyReport.foundationDataStatus().lastSyncedAt())).append("\n");
         }
         markdown.append("- 관심점수 계산식: `").append(weeklyReport.interestScoreFormula()).append("`\n\n");
     }
@@ -99,10 +105,10 @@ public class ReportExportService {
     private void appendRankingTable(StringBuilder markdown, WeeklyReportResponse weeklyReport) {
         markdown.append("## 관심 장소 순위\n\n");
         if (weeklyReport.topPlaces().isEmpty()) {
-            markdown.append("이번 주 집계된 장소가 없습니다.\n\n");
+            markdown.append("이 주에 집계된 장소가 없습니다.\n\n");
             return;
         }
-        markdown.append("| 순위 | 장소 | 분류 | 관심점수 | 영상 수 | 여행자 제출 | 비짓서울 | 빈 언어판 |\n");
+        markdown.append("| 순위 | 장소 | 분류 | 관심점수 | 영상 수 | 여행자 제출 | 비짓서울 | 언어 공백 |\n");
         markdown.append("|---|---|---|---|---|---|---|---|\n");
         weeklyReport.topPlaces().forEach(topPlace -> markdown
                 .append("| ").append(topPlace.rank())
@@ -111,7 +117,7 @@ public class ReportExportService {
                 .append(" | ").append(topPlace.interestScore())
                 .append(" | ").append(topPlace.videoCount())
                 .append(" | ").append(topPlace.submittedCount())
-                .append(" | ").append(topPlace.isInVisitSeoul() ? "확인" : "찾지 못함")
+                .append(" | ").append(topPlace.isInVisitSeoul() ? "일치" : "찾지 못함")
                 .append(" | ").append(formatLanguages(topPlace.missingLanguages()))
                 .append(" |\n"));
         markdown.append("\n");
@@ -143,14 +149,14 @@ public class ReportExportService {
     }
 
     private void appendThemesAndFoods(StringBuilder markdown, WeeklyReportResponse weeklyReport) {
-        markdown.append("\n## 영상에 많이 나온 테마\n\n");
+        markdown.append("\n## 많이 나온 주제\n\n");
         if (weeklyReport.topThemes().isEmpty()) {
             markdown.append("없습니다.\n");
         }
         weeklyReport.topThemes().forEach(topTheme -> markdown
                 .append("- ").append(escapeMarkdownCell(topTheme.theme()))
                 .append(" (영상 ").append(topTheme.videoCount()).append("개)\n"));
-        markdown.append("\n## 영상에 많이 나온 음식\n\n");
+        markdown.append("\n## 많이 나온 음식\n\n");
         if (weeklyReport.topFoods().isEmpty()) {
             markdown.append("없습니다.\n");
         }
@@ -170,6 +176,13 @@ public class ReportExportService {
         markdown.append("- 수작업 절감 추정: ").append(processingSummary.estimatedManualMinutesSaved())
                 .append("분 (가정: 영상 1개를 사람이 보고 옮겨 적는 데 ")
                 .append(processingSummary.manualMinutesPerVideoAssumption()).append("분, 측정값 아님)\n");
+    }
+
+    // 서울 시간 yyyy-MM-dd HH:mm (값이 없으면 "-")
+    private String formatTimestamp(OffsetDateTime timestamp) {
+        return timestamp == null
+                ? "-"
+                : timestamp.atZoneSameInstant(SeoulTime.ZONE_ID).format(MARKDOWN_TIMESTAMP_FORMATTER);
     }
 
     private String formatCountByLanguage(Map<String, Integer> countByLanguage) {

@@ -6,7 +6,38 @@ const backendOrigin = process.env.BACKEND_ORIGIN ?? "http://localhost:8080";
 // 수집 실행은 1분 이상 걸림 > 프록시 대기 한도 (5분)
 const BACKEND_PROXY_TIMEOUT_MILLISECONDS = 300_000;
 
+const isDevelopment = process.env.NODE_ENV !== "production";
+
+// 콘텐츠 보안 정책: 같은 출처만 기본 허용, 바깥은 쓰는 것만 (YouTube 썸네일, OpenStreetMap 지도 타일)
+// 'unsafe-inline': Next 가 넣는 인라인 스크립트·스타일과 첫 그리기 전 화면 모드 스크립트 (정적 생성이라 nonce 를 못 씀)
+// 개발 서버만: 'unsafe-eval'(React 개발 도구), ws:(화면 자동 갱신)
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://i.ytimg.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org",
+  "font-src 'self' data:",
+  `connect-src 'self'${isDevelopment ? " ws: wss:" : ""}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
+// 모든 응답에 붙이는 보안 헤더
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
+];
+
 const nextConfig: NextConfig = {
+  // 서버 종류를 알리는 x-powered-by 헤더 끔
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   // 배포 이미지용: 실행에 필요한 파일만 .next/standalone 으로 모음 (frontend/Dockerfile 이 사용)
   output: "standalone",
   cacheComponents: true,

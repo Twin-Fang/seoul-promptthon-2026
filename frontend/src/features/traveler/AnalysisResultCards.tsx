@@ -10,7 +10,7 @@ import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { PlaceCard } from "./PlaceCard";
 import { RouteSection } from "./RouteSection";
 import { toSuspiciousSignalText } from "./toSuspiciousSignalText";
-import { toVideoTitle, VideoHeader } from "./VideoHeader";
+import { VideoHeader } from "./VideoHeader";
 
 // 코스에 필요한 최소 장소 수 (서버도 2곳 미만이면 INVALID_INPUT)
 const MINIMUM_ROUTE_PLACE_COUNT = 2;
@@ -34,7 +34,6 @@ export function AnalysisResultCards({
   headerActions,
   isReadOnly = false,
 }: AnalysisResultCardsProps) {
-  const videoTitle = toVideoTitle(analysis, messages);
   const placesWithCoordinatesCount = analysis.places.filter(
     (place) =>
       place.matchStatus === "MATCHED" &&
@@ -91,11 +90,7 @@ export function AnalysisResultCards({
       ) : (
         <section className="flex flex-col gap-5">
           <div className="pt-6">
-            <SectionHeading
-              size="heading"
-              subject={videoTitle}
-              title={messages.resultHeadingRest}
-            />
+            <SectionHeading size="heading" title={messages.placesSectionTitle} />
           </div>
           {analysis.places.map((place, placeIndex) => (
             <PlaceCard
@@ -113,7 +108,6 @@ export function AnalysisResultCards({
         <RouteSection
           key={analysis.analysisId}
           analysisId={analysis.analysisId}
-          videoTitle={videoTitle}
           canMakeRoute={placesWithCoordinatesCount >= MINIMUM_ROUTE_PLACE_COUNT}
           hasCrowdForecast={hasCrowdForecast}
           isLiveCrowdDataConnected={isLiveCrowdDataConnected}

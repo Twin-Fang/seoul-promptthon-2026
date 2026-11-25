@@ -35,7 +35,10 @@ public final class PlaceKeyBuilder {
         return placeKey != null && placeKey.startsWith(OFFICIAL_KEY_PREFIX);
     }
 
-    private static String normalizeName(String name) {
-        return name.toLowerCase().replaceAll("[^\\p{L}\\p{N}]", "");
+    /**
+     * 이름 정리: 소문자, 글자·숫자만 (null이면 빈 문자열)
+     */
+    public static String normalizeName(String name) {
+        return name == null ? "" : name.toLowerCase().replaceAll("[^\\p{L}\\p{N}]", "");
     }
 }

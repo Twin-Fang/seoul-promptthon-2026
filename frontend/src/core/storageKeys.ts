@@ -1,0 +1,10 @@
+/**
+ * 브라우저 저장소 키 단일 지점 (첫 그리기 전 스크립트 prepaintScript.ts 도 이 값을 씀)
+ */
+
+// localStorage: 사용자가 고른 화면 모드 (light, dark)
+export const THEME_STORAGE_KEY = "seoulit.theme";
+// localStorage: 사용자가 고른 화면 언어 (en, ko)
+export const UI_LANGUAGE_STORAGE_KEY = "seoulit.uiLanguage";
+// sessionStorage: 마지막으로 성공한 분석 (새로고침 뒤 복원)
+export const LAST_ANALYSIS_STORAGE_KEY = "seoulit.lastAnalysis";

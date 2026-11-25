@@ -1,6 +1,7 @@
 import { toCategoryName } from "@/core/categoryLabels";
 import { toEnglishLanguageName } from "@/core/languageLabels";
 import { landingMessagesEnglish } from "./landingMessagesEnglish";
+import { stepDetailMessagesEnglish } from "./stepDetailMessagesEnglish";
 import type { TravelerMessages } from "./TravelerMessages";
 
 /** 여행자 화면 문구: 영어 (기본) */
@@ -40,6 +41,8 @@ export const travelerMessagesEnglish: TravelerMessages = {
   formatStepTokens: (inputTokenText, outputTokenText) =>
     `${inputTokenText} in / ${outputTokenText} out tokens`,
   stepFailedText: "failed",
+  stepSkippedText: "skipped",
+  stepDetail: stepDetailMessagesEnglish,
   pipelineStepLabelByStepId: {
     S1: "Collect video text",
     S2: "Claude extracts places (no tools)",
@@ -49,7 +52,8 @@ export const travelerMessagesEnglish: TravelerMessages = {
     S6: "Attach live crowd",
   },
 
-  resultHeadingRest: "places",
+  newSearchButton: "New search",
+  placesSectionTitle: "Places in this video",
   savedResultBadge: "Saved result",
   restoredFromSessionNotice:
     "Showing your last result from this browser tab.",
@@ -177,6 +181,8 @@ export const travelerMessagesEnglish: TravelerMessages = {
   sampleDataBadge: "Sample data",
   formatNearArea: (areaName, distanceText) =>
     `Measured at ${areaName}, ${distanceText} away`,
+  formatNearestSampleArea: (areaName, distanceText) =>
+    `Nearest monitored area: ${areaName}, ${distanceText} away (sample values)`,
   formatMeasuredAt: (clockTimeText) => `as of ${clockTimeText} KST`,
   forecastLabel: "Next hours",
   noLiveDataTitle: "No live crowd data",
@@ -199,12 +205,12 @@ export const travelerMessagesEnglish: TravelerMessages = {
     "Measured on the server for this request. Claude only reads text; every search and API call is made by code.",
   formatTotalElapsed: (elapsedText) => `Total ${elapsedText}`,
 
-  routeHeadingRest: "as a route",
+  routeSectionTitle: "Route",
   openRouteInGoogleMapsLabel: "Open route in Google Maps",
   mapUnavailableText:
     "The map could not be loaded. The stops below are still in order.",
   routeDescription:
-    "Verified places ordered by nearest next stop, with the least crowded forecast time for each.",
+    "Verified places ordered by nearest next stop, with a visit time for each stop in order, at least an hour apart, picked from the quieter upcoming hours.",
   routeDescriptionWithoutLiveData:
     "Verified places ordered by nearest next stop. Visit-time suggestions need live crowd data, which is not connected yet.",
   routeDescriptionWithoutForecast:
@@ -217,8 +223,21 @@ export const travelerMessagesEnglish: TravelerMessages = {
     `${distanceText} from the previous stop`,
   formatSuggestedVisitTime: (clockTimeText) =>
     `Suggested visit ${clockTimeText} KST`,
-  noForecastText: "No crowd forecast for this place",
+  formatNextDaySuggestedVisitTime: (clockTimeText) =>
+    `Suggested visit next day ${clockTimeText} KST`,
+  noVisitTimeSuggestionText: "No visit time suggested",
+  visitTimeNoteTextByCode: {
+    CROWD_FORECAST_ONLY:
+      "Based on crowd forecast only. Check each place's opening hours.",
+    SAMPLE_CROWD_FORECAST_ONLY:
+      "Based on sample crowd values only, not live measurements. Check each place's opening hours.",
+  },
   mapLabel: "Route map",
+
+  notFoundTitle: "This page does not exist",
+  notFoundDescription:
+    "The address may be mistyped, or the page may have moved.",
+  notFoundHomeButton: "Back to Find places",
 
   errorTitle: "We could not finish this request",
   retryLabel: "Try again",

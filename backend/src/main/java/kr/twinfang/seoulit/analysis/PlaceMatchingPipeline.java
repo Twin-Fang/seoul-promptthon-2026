@@ -86,7 +86,10 @@ public class PlaceMatchingPipeline {
                             return new PlaceSearchResult(emptyCandidateLists, RetrievalMode.KEYWORD_ONLY);
                         }),
                 PlaceSearchResult::countCandidates,
-                searchResult -> searchResult.countCandidates() + " candidates (" + searchResult.retrievalMode() + ")");
+                searchResult -> searchResult.countCandidates() + " candidates (" + searchResult.retrievalMode() + ")",
+                searchResult -> Map.of(
+                        PipelineStepFacts.CANDIDATE_COUNT, searchResult.countCandidates(),
+                        PipelineStepFacts.RETRIEVAL_MODE, searchResult.retrievalMode().name()));
     }
 
     // S4 (LLM 실패·시간 초과: 규칙 기반 판정)
@@ -105,7 +108,10 @@ public class PlaceMatchingPipeline {
                         }),
                 judgementResult -> judgementResult.matchedCandidateByPlaceIndex().size(),
                 judgementResult -> judgementResult.matchedCandidateByPlaceIndex().size() + " of "
-                        + extractedPlaces.size() + " matched");
+                        + extractedPlaces.size() + " matched",
+                judgementResult -> Map.of(
+                        PipelineStepFacts.MATCHED_COUNT, judgementResult.matchedCandidateByPlaceIndex().size(),
+                        PipelineStepFacts.PLACE_COUNT, extractedPlaces.size()));
     }
 
     // S5 (시간 초과: 모두 미확인)
@@ -123,7 +129,9 @@ public class PlaceMatchingPipeline {
                             return Map.<Integer, ResolvedOfficialPlace>of();
                         }),
                 Map::size,
-                officialPlaceByPlaceIndex -> officialPlaceByPlaceIndex.size() + " official details");
+                officialPlaceByPlaceIndex -> officialPlaceByPlaceIndex.size() + " official details",
+                officialPlaceByPlaceIndex ->
+                        Map.of(PipelineStepFacts.OFFICIAL_DETAIL_COUNT, officialPlaceByPlaceIndex.size()));
     }
 
     // S6 (한도를 이미 넘겼으면 생략, 실행 중 시간 초과도 생략 처리)
@@ -144,7 +152,17 @@ public class PlaceMatchingPipeline {
                 realtimeResults -> (int) realtimeResults.values().stream()
                         .filter(realtimeResult -> realtimeResult.realtime() != null)
                         .count(),
-                PlaceMatchingPipeline::describeRealtimeResults);
+                PlaceMatchingPipeline::describeRealtimeResults,
+                PlaceMatchingPipeline::toRealtimeFacts);
+    }
+
+    // S6 화면용 값: 실제 도시데이터 수, 예시 값 수
+    static Map<String, Object> toRealtimeFacts(Map<Integer, RealtimeAreaResult> realtimeResultByPlaceIndex) {
+        return Map.of(
+                PipelineStepFacts.LIVE_COUNT,
+                (int) countByDataSource(realtimeResultByPlaceIndex, RealtimeDataSource.LIVE),
+                PipelineStepFacts.SAMPLE_COUNT,
+                (int) countByDataSource(realtimeResultByPlaceIndex, RealtimeDataSource.DEMO));
     }
 
     private Map<Integer, RealtimeAreaResult> skipRealtimeAreas(

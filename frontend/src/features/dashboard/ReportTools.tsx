@@ -9,6 +9,7 @@ import {
 import { toSeoulitApiError } from "@/api/SeoulitApiError";
 import { saveBlobAsFile } from "@/core/saveBlobAsFile";
 import { Button } from "@/design/components/Button";
+import { ConfirmDialog } from "@/design/components/ConfirmDialog";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { toDashboardErrorText } from "./dashboardLabels";
 
@@ -22,7 +23,7 @@ interface ReportToolsProps {
   isSummaryAvailable: boolean;
 }
 
-/** 리포트 도구: AI 요약 만들기, CSV·보고서 초안(.md) 내려받기 (토큰을 실어 받음) */
+/** 리포트 도구: AI 요약 만들기(확인 후 실행), CSV·보고서 초안(.md) 내려받기 (토큰을 실어 받음) */
 export function ReportTools({
   weekStart,
   isSummaryAvailable,
@@ -30,6 +31,8 @@ export function ReportTools({
   const [runningTool, setRunningTool] = useState<ReportToolName | null>(null);
   const [summaryLines, setSummaryLines] = useState<string[] | null>(null);
   const [errorText, setErrorText] = useState<string | null>(null);
+  // AI 요약은 Claude 호출 비용이 들어 실행 전 한 번 확인
+  const [isSummaryConfirmOpen, setIsSummaryConfirmOpen] = useState(false);
 
   /** 도구 1건 실행: 진행 표시 > 작업 > 오류 문구 (성공·실패 공통으로 진행 표시 해제) */
   const runReportTool = async (
@@ -78,7 +81,7 @@ export function ReportTools({
           variant="outline"
           isLoading={runningTool === "summary"}
           disabled={isRunning || !isSummaryAvailable}
-          onClick={onSummaryRequested}
+          onClick={() => setIsSummaryConfirmOpen(true)}
         >
           AI 요약 만들기
         </Button>
@@ -108,6 +111,19 @@ export function ReportTools({
       {errorText !== null && (
         <InlineStatus tone="danger">{errorText}</InlineStatus>
       )}
+
+      <ConfirmDialog
+        isOpen={isSummaryConfirmOpen}
+        title="AI 요약을 만들까요?"
+        description="이 주의 집계 숫자와 장소 이름을 Claude에 보내 요약 문장을 받습니다. Claude 호출 비용이 듭니다."
+        confirmLabel="요약 만들기"
+        cancelLabel="취소"
+        onConfirmed={() => {
+          setIsSummaryConfirmOpen(false);
+          void onSummaryRequested();
+        }}
+        onCancelled={() => setIsSummaryConfirmOpen(false)}
+      />
 
       {summaryLines !== null && (
         <div className="animate-rise pt-2">

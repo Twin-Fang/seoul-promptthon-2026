@@ -26,6 +26,7 @@ export function ConfirmDialog({
   return (
     <Modal
       isOpen={isOpen}
+      isRaised
       title={title}
       closeLabel={cancelLabel}
       onCloseRequested={onCancelled}

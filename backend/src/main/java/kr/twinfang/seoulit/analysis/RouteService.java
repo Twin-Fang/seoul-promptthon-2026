@@ -1,19 +1,17 @@
 package kr.twinfang.seoulit.analysis;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import kr.twinfang.seoulit.analysis.RouteOrderPlanner.OrderedRoutePoint;
 import kr.twinfang.seoulit.analysis.RouteOrderPlanner.RoutePoint;
 import kr.twinfang.seoulit.analysis.RouteResponse.RouteStop;
 import kr.twinfang.seoulit.calllog.CallLogRecorder;
 import kr.twinfang.seoulit.calllog.CallTrace;
 import kr.twinfang.seoulit.citydata.CongestionForecast;
-import kr.twinfang.seoulit.citydata.CongestionLevel;
 import kr.twinfang.seoulit.citydata.RealtimeAreaInfo;
+import kr.twinfang.seoulit.citydata.RealtimeDataSource;
 import kr.twinfang.seoulit.citydata.RealtimeAreaService;
 import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.SeoulitException;
@@ -22,15 +20,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 코스로 묶기: 대조된 장소 조회 > 가까운 순 정렬 > 혼잡 예측이 가장 낮은 시각 제안
+ * 코스로 묶기: 대조된 장소 조회 > 가까운 순 정렬 > 순서대로 늦어지는 방문 시각 제안(RouteVisitTimePlanner)
  */
 @Service
 @RequiredArgsConstructor
 public class RouteService {
-
-    // 방문 시각 제안 범위 (시, Asia/Seoul): 밤·새벽 시각 제안 방지
-    private static final int VISITING_START_HOUR = 9;
-    private static final int VISITING_END_HOUR = 20;
 
     private static final int MINIMUM_STOP_COUNT = 2;
     private static final String KOREAN_UI_LANGUAGE = "ko";
@@ -55,9 +49,14 @@ public class RouteService {
         }
         List<OrderedRoutePoint> orderedRoutePoints = routeOrderPlanner.orderByNearestNeighbor(routePoints);
         CallTrace callTrace = new CallTrace();
+        List<RealtimeAreaInfo> realtimeAreaByStop = orderedRoutePoints.stream()
+                .map(orderedRoutePoint -> findRealtimeArea(orderedRoutePoint.routePoint(), callTrace))
+                .toList();
+        List<CongestionForecast> suggestedForecastByStop = planVisitTimes(realtimeAreaByStop);
         List<RouteStop> routeStops = new ArrayList<>();
         for (int stopIndex = 0; stopIndex < orderedRoutePoints.size(); stopIndex++) {
-            routeStops.add(toRouteStop(stopIndex + 1, orderedRoutePoints.get(stopIndex), callTrace));
+            routeStops.add(toRouteStop(
+                    stopIndex + 1, orderedRoutePoints.get(stopIndex), suggestedForecastByStop.get(stopIndex)));
         }
         callLogRecorder.saveTrace(callTrace, analysis.getId());
         int totalDistanceMeters =
@@ -67,7 +66,8 @@ public class RouteService {
                 totalDistanceMeters,
                 MapLinkBuilder.buildDirectionsUrl(routeStops.stream()
                         .map(routeStop -> new MapLinkBuilder.Coordinate(routeStop.latitude(), routeStop.longitude()))
-                        .toList()));
+                        .toList()),
+                chooseVisitTimeNote(realtimeAreaByStop, suggestedForecastByStop));
     }
 
     private Analysis findAnalysis(RouteRequest routeRequest) {
@@ -107,14 +107,44 @@ public class RouteService {
         return alternativeTitle != null ? alternativeTitle : placeMention.getNameOriginal();
     }
 
-    private RouteStop toRouteStop(int order, OrderedRoutePoint orderedRoutePoint, CallTrace callTrace) {
-        RoutePoint routePoint = orderedRoutePoint.routePoint();
-        RealtimeAreaInfo realtimeAreaInfo = realtimeAreaService
+    // 경유지 근처 지역의 실시간 정보 (없으면 null)
+    private RealtimeAreaInfo findRealtimeArea(RoutePoint routePoint, CallTrace callTrace) {
+        return realtimeAreaService
                 .findRealtimeArea(routePoint.latitude(), routePoint.longitude(), callTrace)
                 .realtime();
-        Optional<CongestionForecast> quietestForecast = realtimeAreaInfo == null
-                ? Optional.empty()
-                : findQuietestForecast(realtimeAreaInfo.forecasts());
+    }
+
+    // 방문 시각 계획: 경유지별 예측(코스 순서) > 순서대로 늦어지는 제안 시각 (없는 경유지는 null)
+    private List<CongestionForecast> planVisitTimes(List<RealtimeAreaInfo> realtimeAreaByStop) {
+        return RouteVisitTimePlanner.planVisitTimes(realtimeAreaByStop.stream()
+                .map(realtimeAreaInfo ->
+                        realtimeAreaInfo == null ? List.<CongestionForecast>of() : realtimeAreaInfo.forecasts())
+                .toList());
+    }
+
+    // 제안 시각 안내 코드: 제안이 없으면 null, 제안에 쓴 예측 중 예시 값이 있으면 SAMPLE_CROWD_FORECAST_ONLY
+    private String chooseVisitTimeNote(
+            List<RealtimeAreaInfo> realtimeAreaByStop, List<CongestionForecast> suggestedForecastByStop) {
+        boolean hasSuggestion = false;
+        boolean hasSampleForecast = false;
+        for (int stopIndex = 0; stopIndex < suggestedForecastByStop.size(); stopIndex++) {
+            if (suggestedForecastByStop.get(stopIndex) == null) {
+                continue;
+            }
+            hasSuggestion = true;
+            hasSampleForecast |= realtimeAreaByStop.get(stopIndex).dataSource() == RealtimeDataSource.DEMO;
+        }
+        if (!hasSuggestion) {
+            return null;
+        }
+        return hasSampleForecast
+                ? RouteResponse.VISIT_TIME_NOTE_SAMPLE_CROWD_FORECAST_ONLY
+                : RouteResponse.VISIT_TIME_NOTE_CROWD_FORECAST_ONLY;
+    }
+
+    private RouteStop toRouteStop(
+            int order, OrderedRoutePoint orderedRoutePoint, CongestionForecast suggestedForecast) {
+        RoutePoint routePoint = orderedRoutePoint.routePoint();
         return new RouteStop(
                 order,
                 routePoint.placeMentionId(),
@@ -122,27 +152,7 @@ public class RouteService {
                 routePoint.latitude(),
                 routePoint.longitude(),
                 orderedRoutePoint.distanceFromPreviousMeters(),
-                quietestForecast.map(CongestionForecast::time).orElse(null),
-                quietestForecast.map(CongestionForecast::congestionLevel).orElse(null));
-    }
-
-    /**
-     * 예측 목록 > 방문 시간대(09~20시) 안에서 혼잡 단계가 가장 낮은 것 중 가장 이른 시각
-     * 방문 시간대 예측이 없으면 전체 예측에서 고름
-     */
-    Optional<CongestionForecast> findQuietestForecast(List<CongestionForecast> forecasts) {
-        List<CongestionForecast> visitingHourForecasts = forecasts.stream()
-                .filter(RouteService::isWithinVisitingHours)
-                .toList();
-        List<CongestionForecast> candidateForecasts = visitingHourForecasts.isEmpty() ? forecasts : visitingHourForecasts;
-        return candidateForecasts.stream()
-                .min(Comparator.comparingInt(
-                                (CongestionForecast forecast) -> CongestionLevel.toRank(forecast.congestionLevel()))
-                        .thenComparing(CongestionForecast::time));
-    }
-
-    private static boolean isWithinVisitingHours(CongestionForecast forecast) {
-        int hourOfDay = forecast.time().getHour();
-        return hourOfDay >= VISITING_START_HOUR && hourOfDay <= VISITING_END_HOUR;
+                suggestedForecast == null ? null : suggestedForecast.time(),
+                suggestedForecast == null ? null : suggestedForecast.congestionLevel());
     }
 }

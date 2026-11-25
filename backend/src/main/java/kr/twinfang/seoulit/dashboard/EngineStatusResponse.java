@@ -25,11 +25,13 @@ public record EngineStatusResponse(
      * 실패한 LLM 호출 묶음 1행 (호출 기록 그대로 집계, 지우거나 고치지 않음)
      * model: 2차 모델 호출이면 그 모델명, 1차 모델 호출이면 null (1차 모델명은 호출 기록에 없음)
      * errorKind: 호출 기록의 실패 사유 (예: request rejected 404 = 없는 모델명·잘못된 요청)
+     * isDrillTrace: 기록된 모델명이 지금 설정된 1차·2차 모델이 아니면 true (대체 동작 점검 때 넣은 강제 실패)
      */
     public record LlmFailureGroup(
             String operation,
             String model,
             String errorKind,
+            boolean isDrillTrace,
             long failureCount,
             OffsetDateTime firstOccurredAt,
             OffsetDateTime lastOccurredAt) {

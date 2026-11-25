@@ -769,3 +769,43 @@ data: {"code":"LLM_FAILED","message":"..."}
 | 순수 로직 | JUnit 추가: 인젝션 문형 검사, 평가 채점·지표, 인젝션 판정, 평가 입력 파일, 보존 기한, 수집 계획(중복 제거·한도), 수집 깔때기, MCP 토큰, 대시보드 강제 스위치 |
 | 인젝션 회귀 | 대시보드 "명령 주입 점검 실행" 또는 `POST /api/dashboard/evaluation/injection/run` |
 | 정확도 | 대시보드 "정확도 평가 실행" 또는 `POST /api/dashboard/evaluation/accuracy/run` |
+
+### 12.11 운영 점검 보완 (추가 필드, 필드 이름 변경 없음)
+
+**코스 `POST /api/routes`**
+
+- `visitTimeNote` (추가, string 또는 null): 제안 시각 안내 코드. 화면이 자기 언어 문구로 바꾼다. `CROWD_FORECAST_ONLY`(혼잡 예측만 반영, 운영시간 미반영), `SAMPLE_CROWD_FORECAST_ONLY`(같고, 예측이 예시 값), 제안 시각이 하나도 없으면 null.
+- `stops[].suggestedVisitTime` 규칙 변경(`RouteVisitTimePlanner`): 코스 순서대로, 앞 경유지 시각 + 1시간 이후의 방문 시간대(09~20시) 예측 중 가장 이른 날의 앞 3개에서 혼잡이 가장 낮은 시각(같으면 이른 시각). 시각은 경유지마다 늦어진다. 오늘 남은 시각이 없으면 다음 날 방문 시간대 예측으로 이어가고, 예측이 없으면 그 경유지와 뒤 경유지는 모두 null. 운영시간 글은 해석하지 않는다.
+- 예측은 12시간 치라서 저녁 요청은 첫 경유지만 제안되고 나머지는 null일 수 있다(다음 날 09시 예측이 아직 없음).
+
+**단계 요약 `detailFacts`** (추가, `pipelineSteps[]`와 SSE `event: step` 양쪽, 해당하는 키만, 예전 저장 결과에는 없음)
+
+| 키 | 단계 | 값 |
+|---|---|---|
+| `characterCount`, `hasThumbnail` | S1 | 읽은 영상 글 글자 수, 썸네일 여부 |
+| `placeNames`, `placeCount` | S2 | 장소 이름(앞 5개), 장소 수 |
+| `ignoredInstructionSignals` | S2 | 지시문 의심 신호(`MODEL`, `PATTERN`), 있을 때만 |
+| `candidateCount`, `retrievalMode` | S3 | 공식 후보 수, `HYBRID`·`KEYWORD_ONLY` |
+| `matchedCount`, `placeCount` | S4 | 대조된 수, 추출한 수 |
+| `officialDetailCount` | S5 | 공식 상세를 받은 수 |
+| `liveCount`, `sampleCount` | S6 | 실제 도시데이터 수, 예시 값 수 |
+| `fallbacks` | 공통 | 실행된 대체 동작(`FallbackKind` 이름: `SAVED_RESULT`, `SECONDARY_MODEL`, `RULE_BASED_JUDGE`, `KEYWORD_ONLY_RETRIEVAL`, `DEMO_CROWD`, `TEMPLATE_SUMMARY`) |
+| `isTimeLimited` | 공통 | 시간 한도로 축소 실행했으면 true |
+
+`detail`(영어)은 그대로 남고, 화면은 `detailFacts`가 있으면 그것으로 문장을 만든다. 실행하지 않은 단계(호출 0, 시간 0, 요약 없음)는 화면에서 "건너뜀"으로 표시한다.
+
+**주간 리포트 `GET /api/dashboard/weekly-report`**
+
+- `evidenceVideos[].isMatchedInVideo` (추가, boolean): 그 영상의 언급이 자동 대조됐으면 true. false는 이름이 같아 그 장소로 합쳐진 미대조 언급.
+- 집계 시점 합치기(`WeeklyPlaceGroupMerger`, 저장된 `place_key`는 그대로): 미대조 묶음의 정리한 한국어·영어 이름(원문 포함)이 다른 미대조 묶음과 같으면 한 곳으로, 같은 주에 대조된 공식 장소의 한국어·영어 제목과 같으면 그 공식 장소 묶음으로 합친다. 합쳐진 언급은 그 장소의 영상 수·관심점수에 포함되고 `missingFromVisitSeoul`에는 나오지 않는다. 같은 주에 대조된 묶음이 없는 이름은 그대로 남는다.
+- 보고서 초안(.md): 언어는 한국어 이름, 기준 시각은 `yyyy-MM-dd HH:mm`(서울 시간), 문구는 화면과 같게(일치, 언어 공백, 주제).
+
+**엔진 상태 `GET /api/dashboard/engine-status`**
+
+- `llmFailureBreakdown[].isDrillTrace` (추가, boolean): 기록된 모델 이름이 지금 설정된 1차·2차 모델이 아니면 true. 화면은 "점검용 강제 실패"로 표시한다. 모델 이름이 기록되지 않은 1차 모델 호출 실패는 판별할 수 없어 false.
+
+**프론트**
+
+- 응답 헤더(`next.config.ts`): `x-powered-by` 제거, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Content-Security-Policy`(같은 출처 + YouTube 썸네일 + OpenStreetMap 타일, 인라인 스크립트·스타일 허용). `app/robots.ts`는 `/dashboard`, `/api`, `/r/`를 막는다.
+- 없는 공유 결과: `src/proxy.ts`가 `/r/{shareId}` 요청 전에 백엔드를 한 번 확인해 404 상태로 안내 화면(`/shared-result-missing`)을 돌려준다.
+- 화면 모드·언어는 localStorage(`seoulit.theme`, `seoulit.uiLanguage`)에 보관하고, 문서 head의 인라인 스크립트(`core/prepaintScript.ts`)가 첫 그리기 전에 적용한다.

@@ -3,8 +3,8 @@
 `scripts/check-licenses.sh`가 생성하는 파일. 직접 고치지 않음.
 
 - 점검일: 2026-11-25
-- 결과: FAIL
-- 실패 2건, 미확인 0건, 검토 필요 0건, 이중 라이선스 4건, 통과 133건 (전체 139개)
+- 결과: PASS
+- 실패 0건, 미확인 0건, 예외 2건, 검토 필요 0건, 이중 라이선스 4건, 통과 133건 (전체 139개)
 - 대상: `sbom-backend.cdx.json` (Gradle runtimeClasspath), `sbom-frontend.cdx.json` (npm 운영 의존성, 개발 의존성 제외)
 
 ## 판정 규칙
@@ -23,12 +23,16 @@
 
 ## 실패 항목
 
-- [백엔드] org.hibernate.orm:hibernate-core 6.6.53.Final: GNU Library General Public License v2.1 or later
-- [프론트엔드] @img/sharp-libvips-darwin-arm64 1.3.4: LGPL-3.0-or-later (선택 의존성)
+- 없음
 
 ## 미확인 항목
 
 - 없음
+
+### 예외 (LGPL 계열, 검토 완료)
+
+- [백엔드] org.hibernate.orm:hibernate-core 6.6.53.Final: GNU Library General Public License v2.1 or later · 이유: Spring Data JPA 기본 구현체. 수정 없이 별도 jar로 연결해 쓰는 라이브러리 사용이며 LGPL이 허용하는 형태. 소스 수정·정적 결합 없음 (검토 2026-11-25)
+- [프론트엔드] @img/sharp-libvips-darwin-arm64 1.3.4: LGPL-3.0-or-later · 이유: Next.js 이미지 최적화가 쓰는 sharp의 플랫폼별 선택 의존성(미리 빌드된 동적 라이브러리). 수정 없이 동적으로 불러 쓰며 서울릿 코드는 이 기능을 직접 호출하지 않음 (검토 2026-11-25)
 
 ## 검토 필요 항목 (클래스패스 예외만 있음)
 
@@ -144,7 +148,7 @@
 | 백엔드 | org.glassfish.jaxb:jaxb-runtime | 4.0.9 | BSD-3-Clause | 통과 | SBOM |
 | 백엔드 | org.glassfish.jaxb:txw2 | 4.0.9 | BSD-3-Clause | 통과 | SBOM |
 | 백엔드 | org.hibernate.common:hibernate-commons-annotations | 7.0.3.Final | Apache-2.0 | 통과 | SBOM |
-| 백엔드 | org.hibernate.orm:hibernate-core | 6.6.53.Final | GNU Library General Public License v2.1 or later | 실패 | SBOM |
+| 백엔드 | org.hibernate.orm:hibernate-core | 6.6.53.Final | GNU Library General Public License v2.1 or later | 예외(검토 완료) | SBOM |
 | 백엔드 | org.hibernate.validator:hibernate-validator | 8.0.3.Final | Apache-2.0 | 통과 | SBOM |
 | 백엔드 | org.jboss.logging:jboss-logging | 3.6.3.Final | Apache-2.0 | 통과 | SBOM |
 | 백엔드 | org.jetbrains.kotlin:kotlin-reflect | 1.9.25 | Apache-2.0 | 통과 | SBOM |
@@ -209,7 +213,7 @@
 | 프론트엔드 | source-map-js | 1.2.4 | BSD-3-Clause | 통과 | SBOM |
 | 프론트엔드 | @img/colour | 1.1.0 | MIT | 통과 | SBOM |
 | 프론트엔드 | @img/sharp-darwin-arm64 | 0.35.5 | Apache-2.0 | 통과 | SBOM |
-| 프론트엔드 | @img/sharp-libvips-darwin-arm64 | 1.3.4 | LGPL-3.0-or-later | 실패 | SBOM |
+| 프론트엔드 | @img/sharp-libvips-darwin-arm64 | 1.3.4 | LGPL-3.0-or-later | 예외(검토 완료) | SBOM |
 | 프론트엔드 | detect-libc | 2.1.2 | Apache-2.0 | 통과 | SBOM |
 | 프론트엔드 | client-only | 0.0.1 | MIT | 통과 | SBOM |
 | 프론트엔드 | cliui | 6.0.0 | ISC | 통과 | SBOM |

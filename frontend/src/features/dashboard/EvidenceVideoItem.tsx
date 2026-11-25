@@ -10,6 +10,8 @@ interface EvidenceVideoItemProps {
   evidenceVideo: EvidenceVideo;
   // 현재 오매칭 표시 여부 (서버 값 + 이 패널에서 바꾼 값)
   isMarkedMismatch: boolean;
+  // 같은 장소로 합쳐졌지만 이 영상에서는 자동 대조되지 않은 근거면 true
+  isUnmatchedInThisVideo: boolean;
   isPending: boolean;
   isDisabled: boolean;
   onMismatchToggleRequested: (isMismatch: boolean) => void;
@@ -19,6 +21,7 @@ interface EvidenceVideoItemProps {
 export function EvidenceVideoItem({
   evidenceVideo,
   isMarkedMismatch,
+  isUnmatchedInThisVideo,
   isPending,
   isDisabled,
   onMismatchToggleRequested,
@@ -31,6 +34,14 @@ export function EvidenceVideoItem({
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={sourceBadge.tone}>{sourceBadge.label}</Badge>
         {isMarkedMismatch && <Badge tone="alert">오매칭 표시됨</Badge>}
+        {isUnmatchedInThisVideo && (
+          <Badge
+            tone="outline"
+            title="이름이 같아 이 장소의 근거로 합쳤습니다. 이 영상에서는 자동 대조가 되지 않았습니다."
+          >
+            이 영상에서는 자동 대조 안 됨
+          </Badge>
+        )}
         {evidenceVideo.viewCount !== null && (
           <span className="text-xs text-text-muted tabular-nums">
             조회 {formatCount(evidenceVideo.viewCount)}

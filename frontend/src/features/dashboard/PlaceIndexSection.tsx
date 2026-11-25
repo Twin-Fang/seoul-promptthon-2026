@@ -186,7 +186,7 @@ function PlaceIndexBody({
                 : formatPercent(retrieval.hybridMatchRate)
             }
             trailingBadge={<Badge tone="ink">HYBRID</Badge>}
-            hint={`분석 ${formatCount(retrieval.hybridAnalysisCount)}건`}
+            hint={`누적 · 이 방식으로 분석한 ${formatCount(retrieval.hybridAnalysisCount)}건의 추출 장소 중 대조된 비율`}
           />
           <MetricCard
             label="키워드 검색만 매칭률"
@@ -196,7 +196,7 @@ function PlaceIndexBody({
                 : formatPercent(retrieval.keywordOnlyMatchRate)
             }
             trailingBadge={<Badge tone="outline">KEYWORD</Badge>}
-            hint={`분석 ${formatCount(retrieval.keywordOnlyAnalysisCount)}건`}
+            hint={`누적 · 이 방식으로 분석한 ${formatCount(retrieval.keywordOnlyAnalysisCount)}건의 추출 장소 중 대조된 비율`}
           />
         </div>
       )}

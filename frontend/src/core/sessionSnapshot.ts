@@ -6,6 +6,7 @@
 export interface SnapshotStorage {
   getItem: (key: string) => string | null;
   setItem: (key: string, value: string) => void;
+  removeItem?: (key: string) => void;
 }
 
 export interface SessionSnapshot<Value> {
@@ -54,6 +55,18 @@ export function writeSessionSnapshot<Value>(
     return true;
   } catch {
     return false;
+  }
+}
+
+/** 스냅샷 지우기: 접근 불가는 조용히 건너뜀 */
+export function removeSessionSnapshot(
+  storage: SnapshotStorage | null,
+  storageKey: string,
+): void {
+  try {
+    storage?.removeItem?.(storageKey);
+  } catch {
+    // 지우지 못해도 화면 동작에는 영향 없음
   }
 }
 

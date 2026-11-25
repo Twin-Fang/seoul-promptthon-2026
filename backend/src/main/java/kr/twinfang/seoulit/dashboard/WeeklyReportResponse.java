@@ -85,6 +85,7 @@ public record WeeklyReportResponse(
     /**
      * 근거 영상 1건 (source: SUBMITTED, COLLECTED, SAMPLE)
      * isMarkedMismatch: 오매칭 표시된 건이면 true (점수·영상 수에서 제외, 목록에는 남겨 해제 가능)
+     * isMatchedInVideo: 이 영상의 언급이 자동 대조됐으면 true (false: 이름이 같아 이 곳으로 합쳐진 미대조 언급)
      * analyzedAt: 이 근거를 만든 분석 시각
      */
     public record EvidenceVideo(
@@ -96,6 +97,7 @@ public record WeeklyReportResponse(
             String source,
             Long viewCount,
             boolean isMarkedMismatch,
+            boolean isMatchedInVideo,
             OffsetDateTime analyzedAt) {
     }
 
