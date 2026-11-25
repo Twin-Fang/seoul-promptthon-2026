@@ -12,6 +12,7 @@ import kr.twinfang.seoulit.calllog.CallLogRecorder;
 import kr.twinfang.seoulit.calllog.CallTargetStatistics;
 import kr.twinfang.seoulit.calllog.FallbackKind;
 import kr.twinfang.seoulit.common.SeoulTime;
+import kr.twinfang.seoulit.config.SeoulitExpansionProperties;
 import kr.twinfang.seoulit.config.SeoulitProperties;
 import kr.twinfang.seoulit.dashboard.EngineStatusResponse.FallbackCounts;
 import kr.twinfang.seoulit.dashboard.EngineStatusResponse.KeyStatus;
@@ -36,6 +37,7 @@ public class EngineStatusService {
     private static final double RATE_ROUNDING_FACTOR = 100.0;
 
     private final SeoulitProperties seoulitProperties;
+    private final SeoulitExpansionProperties expansionProperties;
     private final AnalysisRepository analysisRepository;
     private final PlaceMentionRepository placeMentionRepository;
     private final CallLogRecorder callLogRecorder;
@@ -73,13 +75,20 @@ public class EngineStatusService {
         String operation = statistics.operation();
         int modelStartIndex = operation.indexOf(" (");
         boolean hasModelName = modelStartIndex > 0 && operation.endsWith(")");
+        String modelName = hasModelName ? operation.substring(modelStartIndex + 2, operation.length() - 1) : null;
         return new LlmFailureGroup(
                 hasModelName ? operation.substring(0, modelStartIndex) : operation,
-                hasModelName ? operation.substring(modelStartIndex + 2, operation.length() - 1) : null,
+                modelName,
                 statistics.errorMessage() == null ? "unknown" : statistics.errorMessage(),
+                isDrillModel(modelName, seoulitProperties.llm().model(), expansionProperties.fallback().llmModel()),
                 statistics.failureCount(),
                 SeoulTime.toOffsetDateTime(statistics.firstOccurredAt()),
                 SeoulTime.toOffsetDateTime(statistics.lastOccurredAt()));
+    }
+
+    // 점검용 강제 실패 판별: 기록된 모델명이 있고, 지금 설정된 1차·2차 모델 어느 쪽도 아님
+    static boolean isDrillModel(String recordedModel, String primaryModel, String secondaryModel) {
+        return recordedModel != null && !recordedModel.equals(primaryModel) && !recordedModel.equals(secondaryModel);
     }
 
     // 검색 방식 기록이 없는 예전 분석은 키워드 검색으로 계산

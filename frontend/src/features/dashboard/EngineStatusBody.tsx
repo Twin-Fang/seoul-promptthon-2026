@@ -63,15 +63,19 @@ export function EngineStatusBody({ engineStatus }: EngineStatusBodyProps) {
           label="매칭률"
           value={engineStatus.matchRate}
           formatValue={formatPercent}
-          hint={`추출 ${formatCount(engineStatus.extractedPlaceCount)}곳 중 ${formatCount(engineStatus.matchedPlaceCount)}곳 대조`}
+          hint={`누적 · 영상마다 따로 센 추출 장소 ${formatCount(engineStatus.extractedPlaceCount)}건 중 ${formatCount(engineStatus.matchedPlaceCount)}건 대조`}
         />
         <MetricCard
           label="평균 처리 시간"
           value={engineStatus.averageElapsedMilliseconds}
           formatValue={formatDuration}
-          hint="영상 1건당"
+          hint="누적 · 분석 1건당"
         />
-        <MetricCard label="분석한 영상" value={engineStatus.analysisCount} />
+        <MetricCard
+          label="분석 실행 수"
+          value={engineStatus.analysisCount}
+          hint="누적 · 실패 제외, 같은 영상 재분석 포함"
+        />
         <MetricCard
           label="의심 명령 감지"
           value={engineStatus.suspiciousInstructionCount}

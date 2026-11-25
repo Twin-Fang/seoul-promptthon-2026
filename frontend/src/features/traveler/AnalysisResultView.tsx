@@ -3,6 +3,7 @@ import type { UiLanguage } from "@/api/seoulitApiTypes";
 import { formatDuration } from "@/core/seoulitFormatters";
 import { Button } from "@/design/components/Button";
 import { Card } from "@/design/components/Card";
+import { Icon } from "@/design/components/Icon";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { SectionHeading } from "@/design/components/SectionHeading";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
@@ -26,15 +27,18 @@ interface AnalysisResultViewProps {
   // 결과 화면 위쪽의 입력 폼
   searchForm: ReactNode;
   onAnalysisRequested: (submittedInput: SubmittedInput) => void;
+  // 결과를 지우고 첫 화면으로
+  onNewSearchRequested: () => void;
 }
 
-/** 결과 화면: 입력 줄 > 한 줄 상태 > 단계 띠(탑승권) > 결과 요약 띠 > 결과 카드 (실패해도 이전 결과 유지) */
+/** 결과 화면: 새로 찾기 > 입력 줄 > 한 줄 상태 > 단계 띠(탑승권) > 결과 요약 띠 > 결과 카드 (실패해도 이전 결과 유지, 장소 0곳이면 요약 띠·공유 없음) */
 export function AnalysisResultView({
   runnerState,
   uiLanguage,
   messages,
   searchForm,
   onAnalysisRequested,
+  onNewSearchRequested,
 }: AnalysisResultViewProps) {
   const { completed, isRunning, lastError, failedInput } = runnerState;
   const hintByProgressMode: Record<ProgressMode, string> = {
@@ -50,10 +54,17 @@ export function AnalysisResultView({
   const stepViews = isRunning
     ? runnerState.runningStepViews
     : (completed?.stepViews ?? []);
+  const hasFoundPlace = completed !== null && completed.analysis.places.length > 0;
 
   return (
     <div className="flex-1 bg-canvas">
       <div className="mx-auto flex w-full max-w-landing flex-col gap-7 px-4 py-7 sm:px-6">
+        <div className="flex justify-end">
+          <Button variant="outline" size="small" onClick={onNewSearchRequested}>
+            <Icon name="close" />
+            {messages.newSearchButton}
+          </Button>
+        </div>
         <Card>{searchForm}</Card>
 
         {lastError !== null && (
@@ -125,7 +136,7 @@ export function AnalysisResultView({
         )}
       </div>
 
-      {!isRunning && completed !== null && (
+      {!isRunning && completed !== null && hasFoundPlace && (
         <ResultSummaryBand analysis={completed.analysis} messages={messages} />
       )}
 
@@ -138,7 +149,7 @@ export function AnalysisResultView({
             messages={messages}
             headerActions={
               <>
-                {completed.analysis.shareId && (
+                {completed.analysis.shareId && hasFoundPlace && (
                   <ShareActions
                     shareId={completed.analysis.shareId}
                     placeNames={completed.analysis.places.map(

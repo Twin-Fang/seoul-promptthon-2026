@@ -8,6 +8,26 @@ const BACKEND_ORIGIN = process.env.BACKEND_ORIGIN ?? "http://localhost:8080";
 // 제목용 조회가 페이지를 붙잡지 않도록 두는 한도 (3초)
 const SHARED_ANALYSIS_TIMEOUT_MILLISECONDS = 3000;
 
+const HTTP_STATUS_NOT_FOUND = 404;
+
+/** 공유 결과가 없는지 확인 (서버에서): 백엔드가 404 로 답했을 때만 true (연결 실패·시간 초과는 false: 화면이 다시 시도 안내) */
+export async function isSharedAnalysisMissingOnServer(
+  shareId: string,
+): Promise<boolean> {
+  try {
+    const response = await fetch(
+      `${BACKEND_ORIGIN}/api/analyses/shared/${encodeURIComponent(shareId)}`,
+      {
+        cache: "no-store",
+        signal: AbortSignal.timeout(SHARED_ANALYSIS_TIMEOUT_MILLISECONDS),
+      },
+    );
+    return response.status === HTTP_STATUS_NOT_FOUND;
+  } catch {
+    return false;
+  }
+}
+
 /** 공유 결과 조회 (서버에서), 실패·없음이면 null */
 export async function fetchSharedAnalysisOnServer(
   shareId: string,

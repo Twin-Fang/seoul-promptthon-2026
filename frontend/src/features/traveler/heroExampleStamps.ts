@@ -1,9 +1,10 @@
+import type { UiLanguage } from "@/api/seoulitApiTypes";
 import type { PlaceStampTone } from "@/design/components/PlaceStamp";
 
 export interface HeroExampleStamp {
   placeName: string;
-  // 도장 위 줄: 자치구 (로마자 표기)
-  districtName: string;
+  // 도장 위 줄: 자치구 (화면 언어별 표기)
+  districtNameByLanguage: Record<UiLanguage, string>;
   tone: Extract<PlaceStampTone, "verified" | "missing">;
   rotationDegrees: number;
 }
@@ -12,19 +13,19 @@ export interface HeroExampleStamp {
 export const heroExampleStamps: HeroExampleStamp[] = [
   {
     placeName: "감꽃당",
-    districtName: "Jongno-gu",
+    districtNameByLanguage: { en: "Jongno-gu", ko: "종로구" },
     tone: "verified",
     rotationDegrees: -8,
   },
   {
     placeName: "경복궁",
-    districtName: "Jongno-gu",
+    districtNameByLanguage: { en: "Jongno-gu", ko: "종로구" },
     tone: "verified",
     rotationDegrees: 5,
   },
   {
     placeName: "성수동 카페거리",
-    districtName: "Seongdong-gu",
+    districtNameByLanguage: { en: "Seongdong-gu", ko: "성동구" },
     tone: "missing",
     rotationDegrees: -4,
   },

@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Verdict, extractLicenseAlternatives, judgeLicenseAlternatives } from "./license-rules.mjs";
+import { Verdict, extractLicenseAlternatives, findLicenseException, judgeLicenseAlternatives } from "./license-rules.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const complianceDirectory = join(repositoryRoot, "docs", "compliance");
@@ -134,8 +134,26 @@ function buildSummaryLines(sideName, components) {
   ];
 }
 
+// 검토 완료 예외 목록 (LGPL 계열만, 이유와 검토일 포함)
+const licenseExceptionsPath = join(dirname(fileURLToPath(import.meta.url)), "license-exceptions.json");
+const licenseExceptions = existsSync(licenseExceptionsPath)
+  ? JSON.parse(readFileSync(licenseExceptionsPath, "utf8")).exceptions
+  : [];
+
+/**
+ * 실패 판정 중 등록된 예외에 해당하는 것 > 예외 판정으로 변경 (이유 첨부)
+ */
+function applyLicenseExceptions(components) {
+  return components.map((component) => {
+    if (component.verdict !== Verdict.FAIL) return component;
+    const licenseException = findLicenseException(component.packageName, component.licenseLabel, licenseExceptions);
+    if (licenseException === null) return component;
+    return { ...component, verdict: Verdict.EXCEPTION, exceptionReason: licenseException.reason, exceptionReviewedAt: licenseException.reviewedAt };
+  });
+}
+
 // SBOM 읽기와 판정
-const componentsBySide = sbomSources.map((sbomSource) => ({ sbomSource, components: readJudgedComponents(sbomSource) }));
+const componentsBySide = sbomSources.map((sbomSource) => ({ sbomSource, components: applyLicenseExceptions(readJudgedComponents(sbomSource)) }));
 const allComponents = componentsBySide.flatMap((side) => side.components);
 const countByVerdict = (verdict) => allComponents.filter((component) => component.verdict === verdict).length;
 const failedCount = countByVerdict(Verdict.FAIL);
@@ -153,7 +171,7 @@ const reportLines = [
   "",
   `- 점검일: ${reportDate}`,
   `- 결과: ${isPassed ? "PASS" : "FAIL"}`,
-  `- 실패 ${failedCount}건, 미확인 ${unknownCount}건, 검토 필요 ${countByVerdict(Verdict.REVIEW)}건, 이중 라이선스 ${countByVerdict(Verdict.DUAL)}건, 통과 ${countByVerdict(Verdict.PASS)}건 (전체 ${allComponents.length}개)`,
+  `- 실패 ${failedCount}건, 미확인 ${unknownCount}건, 예외 ${countByVerdict(Verdict.EXCEPTION)}건, 검토 필요 ${countByVerdict(Verdict.REVIEW)}건, 이중 라이선스 ${countByVerdict(Verdict.DUAL)}건, 통과 ${countByVerdict(Verdict.PASS)}건 (전체 ${allComponents.length}개)`,
   "- 대상: `sbom-backend.cdx.json` (Gradle runtimeClasspath), `sbom-frontend.cdx.json` (npm 운영 의존성, 개발 의존성 제외)",
   "",
   "## 판정 규칙",
@@ -177,6 +195,17 @@ const reportLines = [
   "## 미확인 항목",
   "",
   ...buildVerdictListLines(allComponents, (component) => component.verdict === Verdict.UNKNOWN),
+  "",
+  "### 예외 (LGPL 계열, 검토 완료)",
+  "",
+  ...(allComponents.some((component) => component.verdict === Verdict.EXCEPTION)
+    ? allComponents
+        .filter((component) => component.verdict === Verdict.EXCEPTION)
+        .map(
+          (component) =>
+            `- [${component.sideName}] ${component.packageName} ${component.version}: ${component.licenseLabel} · 이유: ${component.exceptionReason} (검토 ${component.exceptionReviewedAt})`,
+        )
+    : ["- 없음"]),
   "",
   "## 검토 필요 항목 (클래스패스 예외만 있음)",
   "",

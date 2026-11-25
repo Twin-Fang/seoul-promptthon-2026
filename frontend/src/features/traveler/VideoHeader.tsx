@@ -6,6 +6,7 @@ import { Badge } from "@/design/components/Badge";
 import { ExternalLink } from "@/design/components/ExternalLink";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { InsightBlock } from "./InsightBlock";
+import { toCleanVideoTitle } from "./toCleanVideoTitle";
 
 interface VideoHeaderProps {
   analysis: AnalysisResponse;
@@ -14,14 +15,14 @@ interface VideoHeaderProps {
   actions?: ReactNode;
 }
 
-/** 영상 제목: 캡션만 넣었으면 "붙여 넣은 캡션" */
+/** 영상 제목: 캡션만 넣었으면 "붙여 넣은 캡션", 영상이면 해시태그를 뺀 제목 (화면에 한 번만 표시) */
 export function toVideoTitle(
   analysis: AnalysisResponse,
   messages: TravelerMessages,
 ): string {
   return analysis.video.platform === "INSTAGRAM_CAPTION"
     ? messages.pastedCaptionTitle
-    : (analysis.video.title ?? messages.untitledVideoTitle);
+    : (toCleanVideoTitle(analysis.video.title) ?? messages.untitledVideoTitle);
 }
 
 /** 결과 머리: 썸네일·제목·채널, 찾은 장소 수·걸린 시간, 영상 요약, 행동 */
@@ -43,7 +44,10 @@ export function VideoHeader({ analysis, messages, actions }: VideoHeaderProps) {
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div>
-          <h1 className="font-display text-title break-words text-text">
+          <h1
+            title={video.title ?? undefined}
+            className="font-display text-title break-words text-text"
+          >
             {toVideoTitle(analysis, messages)}
           </h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">

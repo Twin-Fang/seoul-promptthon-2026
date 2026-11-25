@@ -18,6 +18,7 @@ import kr.twinfang.seoulit.video.CollectedVideo;
 import kr.twinfang.seoulit.video.Video;
 import kr.twinfang.seoulit.video.VideoPlatform;
 import kr.twinfang.seoulit.video.VideoSource;
+import kr.twinfang.seoulit.visitseoul.OfficialPlace;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -96,6 +97,62 @@ class WeeklyPlaceAggregatorTest {
         assertThat(topPlace.submittedCount()).isEqualTo(1);
         assertThat(topPlace.interestScore())
                 .isCloseTo(Math.log1p(VIEW_COUNT) + TRAVELER_SUBMITTED_BONUS, within(0.05));
+    }
+
+    // 미대조 묶음끼리: 영어 이름이 달라도 한국어 이름이 같으면 한 곳
+    @Test
+    void mergesUnmatchedGroupsWhenKoreanNameIsEqual() {
+        PlaceMention firstMention =
+                createNamedMention(createVideo(1L), "Seongsu-dong Cafe Street", "성수동 카페거리", null);
+        PlaceMention secondMention = createNamedMention(createVideo(2L), "Seongsu Cafe Street", "성수동 카페거리", null);
+        assertThat(firstMention.getPlaceKey()).isNotEqualTo(secondMention.getPlaceKey());
+
+        WeeklyPlaceAggregation placeAggregation =
+                weeklyPlaceAggregator.aggregatePlaces(List.of(firstMention, secondMention));
+
+        assertThat(placeAggregation.rankedPlaces()).hasSize(1);
+        TopPlace mergedPlace = placeAggregation.rankedPlaces().get(0);
+        assertThat(mergedPlace.placeKey()).isEqualTo(firstMention.getPlaceKey());
+        assertThat(mergedPlace.videoCount()).isEqualTo(2);
+        assertThat(mergedPlace.isInVisitSeoul()).isFalse();
+        // 저장된 집계 키는 그대로
+        assertThat(secondMention.getPlaceKey()).isEqualTo("name:seongsucafestreet");
+    }
+
+    // 미대조 이름이 같은 주에 대조된 공식 장소 제목과 같으면 그 곳의 근거로 (찾지 못한 곳에 안 나옴)
+    @Test
+    void foldsUnmatchedMentionIntoMatchedOfficialPlaceWithSameTitle() {
+        OfficialPlace officialPlace = OfficialPlace.create("000123");
+        ReflectionTestUtils.setField(officialPlace, "titleKo", "N서울타워");
+        ReflectionTestUtils.setField(officialPlace, "titleEn", "N Seoul Tower");
+        PlaceMention matchedMention = createNamedMention(createVideo(1L), "N Seoul Tower", "N서울타워", officialPlace);
+        PlaceMention unmatchedMention = createNamedMention(createVideo(2L), "N Seoul Tower", "남산타워", null);
+        PlaceMention otherMention = createNamedMention(createVideo(3L), "Insadong", "인사동", null);
+
+        WeeklyPlaceAggregation placeAggregation =
+                weeklyPlaceAggregator.aggregatePlaces(List.of(unmatchedMention, otherMention, matchedMention));
+
+        assertThat(placeAggregation.rankedPlaces()).extracting(TopPlace::placeKey)
+                .containsExactlyInAnyOrder("official:000123", "name:insadong");
+        TopPlace officialTopPlace = placeAggregation.rankedPlaces().stream()
+                .filter(TopPlace::isInVisitSeoul)
+                .findFirst()
+                .orElseThrow();
+        assertThat(officialTopPlace.displayName()).isEqualTo("N서울타워");
+        assertThat(officialTopPlace.videoCount()).isEqualTo(2);
+        assertThat(officialTopPlace.evidenceVideos()).extracting(EvidenceVideo::isMatchedInVideo)
+                .containsExactly(true, false);
+    }
+
+    private PlaceMention createNamedMention(Video video, String nameEn, String nameKo, OfficialPlace officialPlace) {
+        Analysis analysis = Analysis.create(video, "en", AnalysisStatus.SUCCEEDED, false, false, 0, null, null);
+        PlaceMention placeMention = PlaceMention.create(
+                analysis,
+                new ExtractedPlace(nameEn, nameKo, nameEn, PlaceCategory.ATTRACTION, "", "evidence",
+                        ExtractionConfidence.HIGH),
+                officialPlace);
+        ReflectionTestUtils.setField(placeMention, "id", nextMentionId++);
+        return placeMention;
     }
 
     private Video createVideo(long videoId) {

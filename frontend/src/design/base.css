@@ -13,6 +13,22 @@ body {
   font-weight: 500;
   letter-spacing: var(--tracking-body);
   font-feature-settings: "ss01", "cv11";
+  /* 한글은 낱말 단위로 줄바꿈, 칸보다 긴 낱말(주소·링크)만 중간에서 끊음 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 첫 그리기 보류(prepaintScript.ts): 저장된 언어·결과를 읽기 전의 기본 화면이 잠깐 보이지 않게 숨김 */
+html[data-prepaint="pending"] [data-prepaint-hidden] {
+  visibility: hidden;
+  /* 스크립트가 해제하지 못해도 3초 뒤에는 보이게 */
+  animation: seoulit-prepaint-reveal 0s 3s forwards;
+}
+
+@keyframes seoulit-prepaint-reveal {
+  to {
+    visibility: visible;
+  }
 }
 
 h1,
@@ -20,8 +36,6 @@ h2,
 h3,
 h4 {
   font-weight: 600;
-  /* 한글 제목은 낱말 단위로 줄바꿈 */
-  word-break: keep-all;
 }
 
 :focus-visible {

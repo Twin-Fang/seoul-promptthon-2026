@@ -9,6 +9,8 @@ import type { TravelerMessages } from "@/i18n/TravelerMessages";
 interface MatchDecisionProps {
   matchCandidates: MatchCandidate[];
   retrievalMode: RetrievalMode | undefined;
+  // 고른 후보의 화면 언어 공식 제목 (대조된 장소만, 없으면 후보 제목 그대로)
+  chosenOfficialTitle: string | null;
   messages: TravelerMessages;
 }
 
@@ -16,8 +18,14 @@ interface MatchDecisionProps {
 export function MatchDecision({
   matchCandidates,
   retrievalMode,
+  chosenOfficialTitle,
   messages,
 }: MatchDecisionProps) {
+  // 후보 제목은 검색한 언어 그대로 옴 > 고른 후보만 화면 언어 제목을 알 수 있음
+  const toCandidateTitle = (candidate: MatchCandidate) =>
+    candidate.isChosen && chosenOfficialTitle !== null
+      ? chosenOfficialTitle
+      : candidate.title;
   const hasChosenCandidate = matchCandidates.some(
     (candidate) => candidate.isChosen,
   );
@@ -43,11 +51,16 @@ export function MatchDecision({
           >
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-2 font-semibold break-words text-text">
-                {candidate.title}
+                {toCandidateTitle(candidate)}
                 {candidate.isChosen && (
                   <StatusSeal tone="verified" label={messages.candidateChosenBadge} />
                 )}
               </p>
+              {toCandidateTitle(candidate) !== candidate.title && (
+                <p className="text-xs break-words text-text-muted">
+                  {candidate.title}
+                </p>
+              )}
               {candidate.address && (
                 <p className="text-xs break-words text-text-muted">
                   {candidate.address}

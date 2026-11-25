@@ -18,10 +18,15 @@ export interface VideoCollectionState {
 
 interface VideoCollection {
   collectionState: VideoCollectionState;
-  startCollection: (source: CollectionSource) => Promise<void>;
+  // 확인을 기다리는 수집 종류 (확인 대화상자용)
+  sourceToConfirm: CollectionSource | null;
+  // 실행 요청 > 확인 대화상자 > confirmCollection 에서 실제 실행
+  requestCollection: (source: CollectionSource) => void;
+  confirmCollection: () => void;
+  cancelCollection: () => void;
 }
 
-/** 수집 실행 관리: 실행 중 표시 > 결과 또는 오류 보관 > 끝나면 알림 */
+/** 수집 실행 관리: 실행 전 확인 > 실행 중 표시 > 결과 또는 오류 보관 > 끝나면 알림 */
 export function useVideoCollection(
   onCollectionFinished: () => void,
 ): VideoCollection {
@@ -57,5 +62,20 @@ export function useVideoCollection(
     [onCollectionFinished],
   );
 
-  return { collectionState, startCollection };
+  const [sourceToConfirm, setSourceToConfirm] =
+    useState<CollectionSource | null>(null);
+  const confirmCollection = () => {
+    if (sourceToConfirm !== null) {
+      void startCollection(sourceToConfirm);
+    }
+    setSourceToConfirm(null);
+  };
+
+  return {
+    collectionState,
+    sourceToConfirm,
+    requestCollection: setSourceToConfirm,
+    confirmCollection,
+    cancelCollection: () => setSourceToConfirm(null),
+  };
 }

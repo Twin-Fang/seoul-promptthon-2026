@@ -1,7 +1,9 @@
 package kr.twinfang.seoulit.analysis;
 
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import kr.twinfang.seoulit.analysis.SavedAnalysisResultService.SavedResult;
@@ -176,7 +178,10 @@ public class AnalysisService {
                 () -> videoTextCollector.collect(analysisCommand.collectRequest(), callTrace),
                 collectedVideo -> 1,
                 collectedVideo -> collectedVideo.videoText().length() + " characters of video text"
-                        + (collectedVideo.thumbnailUrl() == null ? "" : ", thumbnail"));
+                        + (collectedVideo.thumbnailUrl() == null ? "" : ", thumbnail"),
+                collectedVideo -> Map.of(
+                        PipelineStepFacts.CHARACTER_COUNT, collectedVideo.videoText().length(),
+                        PipelineStepFacts.HAS_THUMBNAIL, collectedVideo.thumbnailUrl() != null));
     }
 
     // S2 (썸네일이 있으면 이미지도 함께 전달)
@@ -192,7 +197,23 @@ public class AnalysisService {
                         .map(ExtractedPlace::nameOriginal)
                         .reduce((leftName, rightName) -> leftName + ", " + rightName)
                         .orElse("no place found")
-                        + describeSuspiciousInstruction(extractionResult.suspiciousInstructionSignals()));
+                        + describeSuspiciousInstruction(extractionResult.suspiciousInstructionSignals()),
+                AnalysisService::toExtractionFacts);
+    }
+
+    // S2 화면용 값: 장소 이름(앞 5개), 장소 수, 지시문 의심 신호(있을 때만)
+    static Map<String, Object> toExtractionFacts(PlaceExtractionResult extractionResult) {
+        Map<String, Object> extractionFacts = new LinkedHashMap<>();
+        extractionFacts.put(PipelineStepFacts.PLACE_NAMES, extractionResult.places().stream()
+                .limit(MAXIMUM_DETAIL_NAME_COUNT)
+                .map(ExtractedPlace::nameOriginal)
+                .toList());
+        extractionFacts.put(PipelineStepFacts.PLACE_COUNT, extractionResult.places().size());
+        if (!extractionResult.suspiciousInstructionSignals().isEmpty()) {
+            extractionFacts.put(PipelineStepFacts.IGNORED_INSTRUCTION_SIGNALS,
+                    extractionResult.suspiciousInstructionSignals().stream().map(Enum::name).toList());
+        }
+        return extractionFacts;
     }
 
     // 인젝션 의심 표기: 걸린 신호를 여행자가 읽는 말로 (없으면 빈 문자열)

@@ -42,7 +42,7 @@ export function ThemesAndFoodsBody({
             <p className="text-sm text-text-muted">준비 중</p>
           ) : barList.items.length === 0 ? (
             <p className="text-sm text-text-muted">
-              이번 주 영상에서 뽑힌 항목이 없습니다
+              이 주 영상에서 뽑힌 항목이 없습니다
             </p>
           ) : (
             <BarList items={barList.items} chartLabel={barList.title} />

@@ -15,6 +15,7 @@ import {
   readSessionSnapshot,
   writeSessionSnapshot,
 } from "@/core/sessionSnapshot";
+import { LAST_ANALYSIS_STORAGE_KEY } from "@/core/storageKeys";
 import {
   applyStepEvent,
   createInitialStepViews,
@@ -26,8 +27,6 @@ import {
 } from "./pipelineStepViews";
 import { runAnalysisWithFallback } from "./runAnalysisWithFallback";
 
-// sessionStorage: 마지막으로 성공한 분석 (새로고침 뒤 복원)
-const LAST_ANALYSIS_STORAGE_KEY = "seoulit.lastAnalysis";
 // 스트림 이벤트가 이만큼 없으면 일반 호출로 넘어감 (20초)
 const STREAM_STALL_TIMEOUT_MILLISECONDS = 20_000;
 // 예상 진행 한 단계 간격 (밀리초): 스트림이 없을 때의 추정 표시
@@ -91,6 +90,14 @@ export function useAnalysisRunner() {
   // 브라우저에서만 쓰는 훅 (호출하는 쪽이 마운트 뒤에 그림) > 저장소를 바로 읽음
   const [state, setState] = useState<AnalysisRunnerState>(readInitialState);
   const latestRunIdRef = useRef(0);
+
+  // 화면을 떠나면(첫 화면으로 되돌리기 포함) 진행 중인 요청의 결과를 버림
+  useEffect(() => {
+    const runIdRef = latestRunIdRef;
+    return () => {
+      runIdRef.current += 1;
+    };
+  }, []);
 
   // 추정 진행: 일정 간격으로 다음 단계 (마지막 단계에서 응답 대기)
   useEffect(() => {
@@ -188,12 +195,15 @@ export function useAnalysisRunner() {
           latestStepViews,
         ),
       };
-      writeSessionSnapshot(
-        getBrowserSessionStorage(),
-        LAST_ANALYSIS_STORAGE_KEY,
-        completed,
-        new Date().toISOString(),
-      );
+      // 그사이 새 요청·되돌리기가 있었으면 보관하지 않음
+      if (latestRunIdRef.current === runId) {
+        writeSessionSnapshot(
+          getBrowserSessionStorage(),
+          LAST_ANALYSIS_STORAGE_KEY,
+          completed,
+          new Date().toISOString(),
+        );
+      }
       updateState((previousState) => ({
         ...previousState,
         isRunning: false,

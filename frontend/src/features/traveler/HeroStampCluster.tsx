@@ -26,7 +26,7 @@ export function HeroStampCluster({ messages }: HeroStampClusterProps) {
             <PlaceStamp
               tone={exampleStamp.tone}
               size="medium"
-              topLabel={exampleStamp.districtName}
+              topLabel={exampleStamp.districtNameByLanguage[messages.uiLanguage]}
               name={exampleStamp.placeName}
               statusText={
                 exampleStamp.tone === "verified"
@@ -42,7 +42,7 @@ export function HeroStampCluster({ messages }: HeroStampClusterProps) {
             <PlaceStamp
               tone={exampleStamp.tone}
               size="large"
-              topLabel={exampleStamp.districtName}
+              topLabel={exampleStamp.districtNameByLanguage[messages.uiLanguage]}
               name={exampleStamp.placeName}
               statusText={
                 exampleStamp.tone === "verified"

@@ -2,6 +2,7 @@ package kr.twinfang.seoulit.analysis;
 
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -49,17 +50,26 @@ public class PipelineStepRecorder {
     public <T> T runStep(
             PipelineStep pipelineStep, Supplier<T> stepAction, ToIntFunction<T> resultCounter,
             Function<T, String> detailDescriber) {
+        return runStep(pipelineStep, stepAction, resultCounter, detailDescriber, stepResult -> Map.of());
+    }
+
+    /**
+     * 단계 1개 실행 + 화면용 값(factsDescriber: PipelineStepFacts의 키 > 값)
+     */
+    public <T> T runStep(
+            PipelineStep pipelineStep, Supplier<T> stepAction, ToIntFunction<T> resultCounter,
+            Function<T, String> detailDescriber, Function<T, Map<String, Object>> factsDescriber) {
         Stopwatch stopwatch = Stopwatch.start();
         stepListener.onStepEvent(PipelineStepEvent.createStarted(pipelineStep));
         try {
             T stepResult = stepAction.get();
             outcomeByStep.put(pipelineStep, new StepOutcome(
                     stopwatch.measureElapsedMilliseconds(), resultCounter.applyAsInt(stepResult), true,
-                    detailDescriber.apply(stepResult)));
+                    detailDescriber.apply(stepResult), factsDescriber.apply(stepResult)));
             return stepResult;
         } catch (RuntimeException exception) {
             outcomeByStep.put(pipelineStep,
-                    new StepOutcome(stopwatch.measureElapsedMilliseconds(), 0, false, DETAIL_FAILED));
+                    new StepOutcome(stopwatch.measureElapsedMilliseconds(), 0, false, DETAIL_FAILED, Map.of()));
             throw exception;
         } finally {
             // 끝 알림 (성공·실패 공통)
@@ -82,7 +92,7 @@ public class PipelineStepRecorder {
     }
 
     private PipelineStepSummary buildSummary(PipelineStep pipelineStep) {
-        StepOutcome stepOutcome = outcomeByStep.getOrDefault(pipelineStep, new StepOutcome(0, 0, true, null));
+        StepOutcome stepOutcome = outcomeByStep.getOrDefault(pipelineStep, new StepOutcome(0, 0, true, null, Map.of()));
         List<CallRecord> stepCalls = callTrace.findByStep(pipelineStep);
         boolean hasOnlyFailedCalls = !stepCalls.isEmpty() && stepCalls.stream().noneMatch(CallRecord::isSuccess);
         boolean isDegraded = degradedReasonByStep.containsKey(pipelineStep);
@@ -95,7 +105,33 @@ public class PipelineStepRecorder {
                 sumTokens(stepCalls, CallRecord::inputTokens),
                 sumTokens(stepCalls, CallRecord::outputTokens),
                 stepOutcome.isCompleted() && !hasOnlyFailedCalls && !isDegraded,
-                buildDetail(pipelineStep, stepOutcome.detail()));
+                buildDetail(pipelineStep, stepOutcome.detail()),
+                buildDetailFacts(pipelineStep, stepOutcome.detailFacts()));
+    }
+
+    // 단계가 낸 값 + 실행된 대체 동작 종류 + 시간 한도 축소 여부 (없으면 null)
+    private Map<String, Object> buildDetailFacts(PipelineStep pipelineStep, Map<String, Object> outcomeFacts) {
+        Map<String, Object> detailFacts = new LinkedHashMap<>(outcomeFacts);
+        List<String> fallbackKindNames = callTrace.findFallbacksByStep(pipelineStep).stream()
+                .map(PipelineStepRecorder::toFallbackKindName)
+                .distinct()
+                .toList();
+        if (!fallbackKindNames.isEmpty()) {
+            detailFacts.put(PipelineStepFacts.FALLBACKS, fallbackKindNames);
+        }
+        if (degradedReasonByStep.containsKey(pipelineStep)) {
+            detailFacts.put(PipelineStepFacts.IS_TIME_LIMITED, true);
+        }
+        return detailFacts.isEmpty() ? null : detailFacts;
+    }
+
+    // 대체 동작 기록 > FallbackKind 이름 (모르는 값은 operation 그대로)
+    private static String toFallbackKindName(CallRecord fallbackRecord) {
+        return Arrays.stream(FallbackKind.values())
+                .filter(fallbackKind -> fallbackKind.getOperationName().equals(fallbackRecord.operation()))
+                .map(FallbackKind::name)
+                .findFirst()
+                .orElse(fallbackRecord.operation());
     }
 
     // 결과 요약 + 축소 사유 + 대체 동작 표기 (없으면 null)
@@ -133,6 +169,8 @@ public class PipelineStepRecorder {
         return tokenCounts.isEmpty() ? null : tokenCounts.stream().mapToInt(Integer::intValue).sum();
     }
 
-    private record StepOutcome(long durationMilliseconds, int resultCount, boolean isCompleted, String detail) {
+    private record StepOutcome(
+            long durationMilliseconds, int resultCount, boolean isCompleted, String detail,
+            Map<String, Object> detailFacts) {
     }
 }

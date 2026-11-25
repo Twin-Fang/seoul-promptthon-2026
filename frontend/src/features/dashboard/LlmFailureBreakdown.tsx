@@ -1,5 +1,6 @@
 import type { LlmFailureGroup } from "@/api/seoulitApiTypes";
 import { formatCount, formatSeoulDateTime } from "@/core/seoulitFormatters";
+import { Badge } from "@/design/components/Badge";
 import { DataTable, type DataTableColumn } from "@/design/components/DataTable";
 
 interface LlmFailureBreakdownProps {
@@ -23,8 +24,19 @@ const failureColumns: Array<DataTableColumn<LlmFailureGroup>> = [
   {
     columnKey: "errorKind",
     header: "실패 사유",
-    renderCell: (failureGroup) =>
-      errorKindTextByKind[failureGroup.errorKind] ?? failureGroup.errorKind,
+    renderCell: (failureGroup) => (
+      <span className="flex flex-wrap items-center gap-2">
+        {errorKindTextByKind[failureGroup.errorKind] ?? failureGroup.errorKind}
+        {failureGroup.isDrillTrace === true && (
+          <Badge
+            tone="outline"
+            title="지금 설정된 모델이 아닌 이름으로 호출한 기록입니다. 대체 동작 점검 때 일부러 낸 실패입니다."
+          >
+            점검용 강제 실패
+          </Badge>
+        )}
+      </span>
+    ),
   },
   {
     columnKey: "operation",
@@ -51,7 +63,7 @@ const failureColumns: Array<DataTableColumn<LlmFailureGroup>> = [
   },
 ];
 
-/** Claude 호출 실패 내역: 사유·작업·모델별 횟수 (기록을 지우지 않고 그대로 집계) */
+/** Claude 호출 실패 내역: 사유·작업·모델별 횟수 (기록을 지우지 않고 그대로 집계, 점검용 강제 실패는 배지로 구분) */
 export function LlmFailureBreakdown({ llmFailureBreakdown }: LlmFailureBreakdownProps) {
   if (llmFailureBreakdown.length === 0) {
     return null;

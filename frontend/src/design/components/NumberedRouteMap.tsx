@@ -119,12 +119,13 @@ export function NumberedRouteMap({
   }, [points]);
 
   return (
-    <div className="seoulit-route-map isolate overflow-hidden rounded-sm border border-text">
+    // 옆 목록이 더 길면 테두리 상자가 늘어남 > 지도도 상자 높이를 끝까지 채움
+    <div className="seoulit-route-map isolate flex flex-col overflow-hidden rounded-sm border border-text">
       <div
         ref={mapContainerRef}
         role="application"
         aria-label={mapLabel}
-        className="h-80 w-full sm:h-96"
+        className="min-h-80 w-full flex-1 sm:min-h-96"
       />
     </div>
   );
