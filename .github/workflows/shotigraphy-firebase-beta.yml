@@ -1,0 +1,98 @@
+name: 새찬공 Android Firebase 테스트 배포
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: Android 빌드 번호
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shotigraphy-firebase-beta
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: apps/shotigraphy
+
+jobs:
+  distribute:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_APP_ID: "1:960899031987:android:9ceee99d88f149edfb61c6"
+      FIREBASE_TESTER_GROUP: ${{ vars.SHOTIGRAPHY_FIREBASE_TESTER_GROUP }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: "3.38.9"
+      - name: 배포 설정 확인
+        env:
+          SERVICE_ACCOUNT_JSON: ${{ secrets.SHOTIGRAPHY_FIREBASE_SERVICE_ACCOUNT_JSON }}
+          KEYSTORE_BASE64: ${{ secrets.SHOTIGRAPHY_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SHOTIGRAPHY_ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SHOTIGRAPHY_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SHOTIGRAPHY_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for key in SERVICE_ACCOUNT_JSON KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z ${!key} ]]; then
+              printf '::error::필수 배포 설정이 없습니다. %s\n' "$key"
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s' "$SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/shotigraphy-firebase.json"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/shotigraphy-release.jks"
+          # Java Properties가 특수문자를 원래 값으로 읽도록 UTF-16 단위를 이스케이프한다.
+          python3 - "$RUNNER_TEMP/shotigraphy-signing.properties" <<'PY'
+          from pathlib import Path
+          import os
+          import sys
+
+          values = {
+              "storeFile": "shotigraphy-release.jks",
+              "storePassword": os.environ["STORE_PASSWORD"],
+              "keyAlias": os.environ["KEY_ALIAS"],
+              "keyPassword": os.environ["KEY_PASSWORD"],
+          }
+          with Path(sys.argv[1]).open("w", encoding="ascii") as file:
+              for key, value in values.items():
+                  units = value.encode("utf-16-be")
+                  escaped = "".join(
+                      f"\\u{int.from_bytes(units[index:index + 2], 'big'):04x}"
+                      for index in range(0, len(units), 2)
+                  )
+                  file.write(f"{key}={escaped}\n")
+          PY
+          printf 'GOOGLE_APPLICATION_CREDENTIALS=%s\n' "$RUNNER_TEMP/shotigraphy-firebase.json" >> "$GITHUB_ENV"
+          printf 'SHOTIGRAPHY_SIGNING_PROPERTIES=%s\n' "$RUNNER_TEMP/shotigraphy-signing.properties" >> "$GITHUB_ENV"
+      - name: APK 빌드와 Firebase 업로드
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo '::error::빌드 번호는 양의 정수여야 합니다.'
+            exit 1
+          fi
+          flutter pub get
+          flutter build apk --release --build-number "$BUILD_NUMBER" --no-pub
+          apksigner=$(printf '%s\n' "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$apksigner" verify build/app/outputs/flutter-apk/app-release.apk
+          args=(--app "$FIREBASE_APP_ID" --release-notes "새찬공 Android 테스트 빌드 $BUILD_NUMBER")
+          if [[ -n "$FIREBASE_TESTER_GROUP" ]]; then args+=(--groups "$FIREBASE_TESTER_GROUP"); fi
+          npx --yes firebase-tools@15.37.0 appdistribution:distribute \
+            build/app/outputs/flutter-apk/app-release.apk "${args[@]}" --non-interactive \
+            | sed -E '/Download the release binary|app-binary-downloads/d'

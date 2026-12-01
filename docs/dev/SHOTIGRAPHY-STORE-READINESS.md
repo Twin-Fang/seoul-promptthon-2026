@@ -43,3 +43,15 @@ jarsigner -verify build/app/outputs/bundle/release/app-release.aab
 | 짧은 소개 | 골프 영상에 공의 궤적을 그려 보세요. | Draw your golf shot's flight path on video. |
 
 핵심 화면이 준비되면 영상 선택, 시간에 맞춰 그려지는 궤적, 스타일 선택, 저장 미리보기 순서로 스크린샷을 준비한다. 가격·구매 혜택 문구는 스토어 상품 구성과 일치하는지 확인한 뒤 사용한다.
+
+## 테스트 배포 인수인계
+
+| 채널 | 상태 |
+| --- | --- |
+| Firebase App Distribution | 전용 프로젝트 `shotigraphy-twinfang`와 Android 앱을 등록했다. 오프라인 영상 편집 미리보기 APK `1.0.0 (2)`를 업로드했다. 배정된 테스터 그룹은 아직 없다. [Firebase 릴리스](https://console.firebase.google.com/project/shotigraphy-twinfang/appdistribution/app/android:kr.twinfang.shotigraphy/releases/6ll70lqoc2ebo) |
+| Google Play 비공개 테스트 | Play Console 앱 레코드와 비공개 트랙을 확인할 인증된 세션이 필요하다. Firebase 업로드는 Play 비공개 테스트와 별개다. |
+| Apple TestFlight | `kr.twinfang.shotigraphy` Bundle ID와 기존 팀 배포 인증서를 사용한 `Shotigraphy App Store` 배포 프로필을 등록했다. Apple API에서 이 Bundle ID의 App Store Connect 앱 레코드가 아직 확인되지 않았다. |
+
+Firebase 수동 워크플로는 앱 전용 서비스 계정 Secret `SHOTIGRAPHY_FIREBASE_SERVICE_ACCOUNT_JSON`과 Android 배포용 키 Secret `SHOTIGRAPHY_ANDROID_KEYSTORE_BASE64`, `SHOTIGRAPHY_ANDROID_STORE_PASSWORD`, `SHOTIGRAPHY_ANDROID_KEY_ALIAS`, `SHOTIGRAPHY_ANDROID_KEY_PASSWORD`를 사용한다. 테스트 그룹을 만든 뒤 변수 `SHOTIGRAPHY_FIREBASE_TESTER_GROUP`에 그룹 별칭을 설정할 수 있다. 기본 브랜치에 워크플로가 들어온 뒤 수동으로 실행한다. 최초 Firebase 빌드는 로컬 디버그 서명으로 올렸으므로 배포 서명이 달라지는 첫 빌드는 기존 테스트 설치를 제거한 뒤 설치한다.
+
+App Store Connect에서 새 앱 레코드를 생성할 때 iOS, 기본 언어 한국어, Bundle ID `kr.twinfang.shotigraphy`, 내부 SKU `shotigraphy-ios`를 선택한다. 앱 레코드가 준비되면 서명한 IPA를 업로드해 처리가 끝난 뒤 TestFlight 그룹에 빌드와 요청자가 지정한 테스터를 추가한다. 외부 테스터에게 배포할 경우 첫 빌드의 베타 심사가 필요할 수 있다. [앱 레코드 생성](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/) · [TestFlight 외부 테스터](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/)
