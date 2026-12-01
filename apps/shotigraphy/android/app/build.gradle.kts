@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val signingPropertiesFile = rootProject.file(
+    providers.environmentVariable("SHOTIGRAPHY_SIGNING_PROPERTIES").orElse("key.properties").get(),
+)
+val releaseSigning = signingPropertiesFile.takeIf { it.isFile }?.let { config ->
+    Properties().apply { config.inputStream().use { load(it) } }
 }
 
 android {
@@ -20,7 +29,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "kr.twinfang.shotigraphy"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -30,12 +38,19 @@ android {
         versionName = flutter.versionName
     }
 
-    buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+    // 스토어 업로드용 서명은 개발용 디버그 서명과 분리한다.
+    releaseSigning?.let { properties ->
+        fun required(name: String): String = requireNotNull(
+            properties.getProperty(name)?.takeIf { it.isNotBlank() },
+        ) { "Android release signing property is missing: $name" }
+
+        val uploadSigning = signingConfigs.create("upload") {
+            storeFile = requireNotNull(signingPropertiesFile.parentFile).resolve(required("storeFile"))
+            storePassword = required("storePassword")
+            keyAlias = required("keyAlias")
+            keyPassword = required("keyPassword")
         }
+        buildTypes.getByName("release").signingConfig = uploadSigning
     }
 }
 

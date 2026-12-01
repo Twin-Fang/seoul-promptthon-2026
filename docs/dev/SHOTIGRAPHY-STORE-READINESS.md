@@ -22,3 +22,24 @@
 ## 현재 상태
 
 초기 앱은 개발용 빌드다. 스토어 콘솔 앱 레코드, 배포 서명, 서명된 업로드, 비공개 트랙과 초대 명단은 확인이 필요하다. 개인정보 관련 답변과 스크린샷은 구현이 끝난 기능을 기준으로 작성한다. 이 배포 준비는 서울릿 배포 워크플로와 분리한다.
+
+## Android 서명 설정
+
+`apps/shotigraphy/android/key.properties.example`을 참고해서 Git에서 제외되는 `android/key.properties`를 로컬에 만든다. 자동화에서는 `SHOTIGRAPHY_SIGNING_PROPERTIES`에 설정 파일의 절대 경로를 지정할 수 있다. 키 경로가 상대 경로이면 설정 파일이 있는 폴더를 기준으로 읽는다.
+
+```sh
+cd apps/shotigraphy
+flutter build appbundle --release
+jarsigner -verify build/app/outputs/bundle/release/app-release.aab
+```
+
+설정 파일이 없으면 릴리스 산출물은 서명되지 않는다. 업로드 전에는 서명 확인 결과와 Play Console에 등록된 업로드 인증서를 대조한다.
+
+## 스토어 메타데이터 초안
+
+| 항목 | 한국어 | 영어 |
+| --- | --- | --- |
+| 앱 이름 | 새찬공 | Shotigraphy |
+| 짧은 소개 | 골프 영상에 공의 궤적을 그려 보세요. | Draw your golf shot's flight path on video. |
+
+핵심 화면이 준비되면 영상 선택, 시간에 맞춰 그려지는 궤적, 스타일 선택, 저장 미리보기 순서로 스크린샷을 준비한다. 가격·구매 혜택 문구는 스토어 상품 구성과 일치하는지 확인한 뒤 사용한다.

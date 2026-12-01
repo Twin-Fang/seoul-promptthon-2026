@@ -1,0 +1,5 @@
+# 업로드 키 경로는 이 설정 파일을 기준으로 해석한다.
+storeFile=/absolute/path/to/upload-keystore.jks
+storePassword=
+keyAlias=
+keyPassword=
