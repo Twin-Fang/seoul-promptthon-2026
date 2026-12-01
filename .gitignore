@@ -20,3 +20,6 @@
 /frontend/.next/
 /frontend/out/
 /frontend/next-env.d.ts
+
+# 프로젝트 운영 도구가 로컬에 생성하는 문서와 검증 자료
+/docs/projectops/
