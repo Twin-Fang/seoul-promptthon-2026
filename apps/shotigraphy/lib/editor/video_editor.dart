@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import '../design/editor_theme.dart';
+import 'frame_timeline.dart';
 import 'shot_trace.dart';
 import 'trace_overlay.dart';
 
@@ -20,6 +23,11 @@ class _VideoEditorState extends State<VideoEditor> {
   final _trace = ShotTrace();
   late final VideoPlayerController _player;
   late final Future<void> _initialization;
+  late final VideoFrames _frames;
+  FrameTimeline? _timeline;
+  Uint8List? _still;
+  Duration? _selectedFrame;
+  bool _readingFrames = true;
   bool _busy = false;
   bool _seeking = false;
   Duration _position = Duration.zero;
@@ -33,11 +41,30 @@ class _VideoEditorState extends State<VideoEditor> {
     _player = VideoPlayerController.file(widget.file);
     _initialization = _player.initialize();
     _player.addListener(_updatePosition);
+    _frames = VideoFrames(widget.file.path);
+    unawaited(_loadTimeline());
   }
+
+  Future<void> _loadTimeline() async {
+    FrameTimeline? timeline;
+    try {
+      timeline = await _frames.timeline();
+    } on PlatformException {
+      // 프레임 인덱스를 읽을 수 없는 형식도 재생과 시간 탐색은 허용한다.
+    }
+    if (mounted) {
+      setState(() {
+        _timeline = timeline;
+        _readingFrames = false;
+      });
+    }
+  }
+
+  bool get _hasFrames => _timeline?.isEmpty == false;
 
   void _updatePosition() {
     if (!_busy && !_seeking && mounted) {
-      setState(() => _position = _player.value.position);
+      setState(() => _position = _selectedFrame ?? _player.value.position);
     }
   }
 
@@ -69,21 +96,69 @@ class _VideoEditorState extends State<VideoEditor> {
         setState(() {
           _busy = false;
           _seeking = false;
-          _position = _player.value.position;
+          _position = _selectedFrame ?? _player.value.position;
         });
       }
     }
   }
 
-  Future<void> _seek(Duration requested) => _action(() async {
+  Future<void> _seek(Duration requested) =>
+      _action(() => _selectPosition(requested));
+
+  Future<void> _selectPosition(Duration requested) async {
     final bounded = Duration(
       microseconds: requested.inMicroseconds.clamp(
         0,
         _player.value.duration.inMicroseconds,
       ),
     );
+    final frame = _timeline?.atOrBefore(bounded);
     await _player.pause();
-    await _player.seekTo(bounded);
+    if (!mounted) return;
+    await _player.seekTo(frame ?? bounded);
+    if (!mounted) return;
+
+    Uint8List? preview;
+    if (frame != null) {
+      try {
+        preview = await _frames.preview(frame);
+      } on PlatformException {
+        // 스틸 디코더가 실패하면 재생기의 탐색 결과를 그대로 보여 준다.
+      }
+    }
+    if (mounted) {
+      _selectedFrame = frame;
+      _still = preview;
+    }
+  }
+
+  Duration? _stepTarget({required bool forward}) {
+    if (_hasFrames) return _timeline!.adjacent(_position, forward: forward);
+    const fallback = Duration(milliseconds: 100);
+    final target = forward ? _position + fallback : _position - fallback;
+    final bounded = Duration(
+      microseconds: target.inMicroseconds.clamp(
+        0,
+        _player.value.duration.inMicroseconds,
+      ),
+    );
+    return bounded == _position ? null : bounded;
+  }
+
+  Future<void> _togglePlayback() => _action(() async {
+    if (_player.value.isPlaying) {
+      await _player.pause();
+      if (!mounted) return;
+      final time = await _player.position;
+      if (mounted && time != null) await _selectPosition(time);
+    } else {
+      _still = null;
+      _selectedFrame = null;
+      if (_position >= _player.value.duration) {
+        await _player.seekTo(Duration.zero);
+      }
+      if (mounted) await _player.play();
+    }
   });
 
   void _place(TapDownDetails tap, Size size) {
@@ -182,7 +257,10 @@ class _VideoEditorState extends State<VideoEditor> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  VideoPlayer(_player),
+                  if (_still case final image?)
+                    Image.memory(image, fit: BoxFit.fill, gaplessPlayback: true)
+                  else
+                    VideoPlayer(_player),
                   CustomPaint(
                     painter: TraceOverlay(
                       points: _trace.points,
@@ -203,30 +281,32 @@ class _VideoEditorState extends State<VideoEditor> {
   );
 
   Widget _playbackControls() {
-    const step = Duration(milliseconds: 100);
-    final duration = _player.value.duration;
-    final max = duration.inMilliseconds > 0
-        ? duration.inMilliseconds.toDouble()
-        : 1.0;
+    final previous = _stepTarget(forward: false);
+    final next = _stepTarget(forward: true);
+    final max = _player.value.duration.inMicroseconds.toDouble().clamp(
+      1.0,
+      double.infinity,
+    );
+    final canStep = !_busy && !_seeking && !_readingFrames;
     return ColoredBox(
       color: EditorTheme.surface,
       child: Column(
         children: [
           Slider(
-            value: _position.inMilliseconds.toDouble().clamp(0, max),
+            value: _position.inMicroseconds.toDouble().clamp(0, max),
             max: max,
             label: _clock(_position),
             semanticFormatterCallback: (value) =>
-                _clock(Duration(milliseconds: value.round())),
+                _clock(Duration(microseconds: value.round())),
             onChanged: _busy
                 ? null
                 : (value) => setState(() {
                     _seeking = true;
-                    _position = Duration(milliseconds: value.round());
+                    _position = Duration(microseconds: value.round());
                   }),
             onChangeEnd: _busy
                 ? null
-                : (value) => _seek(Duration(milliseconds: value.round())),
+                : (value) => _seek(Duration(microseconds: value.round())),
           ),
           Text(
             _clock(_position),
@@ -238,9 +318,13 @@ class _VideoEditorState extends State<VideoEditor> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
-                tooltip: _text('0.1초 뒤로', 'Back 0.1 seconds'),
+                tooltip: _hasFrames
+                    ? _text('이전 프레임', 'Previous frame')
+                    : _text('0.1초 뒤로', 'Back 0.1 seconds'),
                 icon: const Icon(Icons.skip_previous),
-                onPressed: _busy ? null : () => _seek(_position - step),
+                onPressed: canStep && previous != null
+                    ? () => _seek(previous)
+                    : null,
               ),
               IconButton(
                 tooltip: _player.value.isPlaying
@@ -249,23 +333,14 @@ class _VideoEditorState extends State<VideoEditor> {
                 icon: Icon(
                   _player.value.isPlaying ? Icons.pause : Icons.play_arrow,
                 ),
-                onPressed: _busy
-                    ? null
-                    : () => _action(() async {
-                        if (_player.value.isPlaying) {
-                          await _player.pause();
-                        } else {
-                          if (_position >= duration) {
-                            await _player.seekTo(Duration.zero);
-                          }
-                          await _player.play();
-                        }
-                      }),
+                onPressed: _busy || _seeking ? null : _togglePlayback,
               ),
               IconButton(
-                tooltip: _text('0.1초 앞으로', 'Forward 0.1 seconds'),
+                tooltip: _hasFrames
+                    ? _text('다음 프레임', 'Next frame')
+                    : _text('0.1초 앞으로', 'Forward 0.1 seconds'),
                 icon: const Icon(Icons.skip_next),
-                onPressed: _busy ? null : () => _seek(_position + step),
+                onPressed: canStep && next != null ? () => _seek(next) : null,
               ),
             ],
           ),
