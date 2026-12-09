@@ -1,15 +1,43 @@
 {
   "metadata": {
-    "lastUpdated": "2026-11-25T14:06:04Z",
-    "currentVersion": "0.3.0",
+    "lastUpdated": "2026-12-09T12:33:26Z",
+    "currentVersion": "0.4.0",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 6
+    "totalReleases": 7
   },
   "releases": [
+    {
+      "version": "0.4.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-09",
+      "pr_number": 37,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 쇼츠 링크를 넣으면 몇 초에 어떤 장소가 나오는지 타임라인으로 보여줘요\n  * 타임라인의 장면이나 막대를 누르면 영상이 그 시점으로 이동해요\n  * 장소마다 서로 다른 꽃 문양이 붙어요\n\n* **개선**\n  * 서울 라이트 테마 적용: 둥근 판, 알약 버튼, 한국풍 색",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "쇼츠 링크를 넣으면 몇 초에 어떤 장소가 나오는지 타임라인으로 보여줘요",
+            "타임라인의 장면이나 막대를 누르면 영상이 그 시점으로 이동해요",
+            "장소마다 서로 다른 꽃 문양이 붙어요"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "서울 라이트 테마 적용: 둥근 판, 알약 버튼, 한국풍 색"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.3.0",
       "project_type": "spring",

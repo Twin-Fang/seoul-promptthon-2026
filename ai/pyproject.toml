@@ -1,0 +1,22 @@
+[project]
+name = "seoulit-timeline-ai"
+version = "0.1.0"
+description = "YouTube Shorts > time-stamped segments (speech, scene frames)"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "yt-dlp>=2025.1.1",
+    "faster-whisper>=1.1",
+    # faster-whisper uses av.open(metadata_errors=), removed in newer PyAV
+    "av<17",
+    "pillow>=10",
+    "imagehash>=4.3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

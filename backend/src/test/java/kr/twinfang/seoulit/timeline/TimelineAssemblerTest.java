@@ -1,0 +1,74 @@
+package kr.twinfang.seoulit.timeline;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import kr.twinfang.seoulit.extraction.ExtractedPlace;
+import kr.twinfang.seoulit.extraction.ExtractionConfidence;
+import kr.twinfang.seoulit.extraction.PlaceCategory;
+import org.junit.jupiter.api.Test;
+
+class TimelineAssemblerTest {
+
+    private final TimelineAssembler timelineAssembler = new TimelineAssembler();
+
+    private static ExtractedPlace place(String nameOriginal, String nameEn) {
+        return new ExtractedPlace(
+                nameOriginal, "", nameEn, PlaceCategory.ATTRACTION, "", nameOriginal, ExtractionConfidence.HIGH);
+    }
+
+    private static AnalyzerSegment segment(double startSeconds, double endSeconds) {
+        return new AnalyzerSegment(startSeconds, endSeconds, "", "image");
+    }
+
+    private static SegmentReading reading(String seenSummary, ExtractedPlace... places) {
+        return new SegmentReading(seenSummary, List.of(), List.of(places), false);
+    }
+
+    @Test
+    void mergesTheSamePlaceSeenInSeveralSegmentsIntoOnePlaceWithAppearances() {
+        List<AnalyzerSegment> segments = List.of(segment(0, 1), segment(1, 2), segment(2, 3));
+        List<SegmentReading> readings = List.of(
+                reading("library", place("STARFIELD LIBRARY", "Starfield Library")),
+                reading("library again", place("별마당도서관", "Starfield Library")),
+                reading("street"));
+
+        MergedTimeline merged = timelineAssembler.mergeReadings(segments, readings);
+
+        assertThat(merged.places()).hasSize(1);
+        assertThat(merged.places().get(0).appearances())
+                .extracting(TimeRange::startSeconds, TimeRange::endSeconds)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(0.0, 1.0), org.assertj.core.groups.Tuple.tuple(1.0, 2.0));
+        assertThat(merged.segments().get(0).placeKeys()).containsExactly(merged.places().get(0).placeKey());
+        assertThat(merged.segments().get(2).placeKeys()).isEmpty();
+    }
+
+    @Test
+    void dropsPlacesWithoutAnyName() {
+        MergedTimeline merged = timelineAssembler.mergeReadings(
+                List.of(segment(0, 1)), List.of(reading("x", place("", "")))) ;
+
+        assertThat(merged.places()).isEmpty();
+    }
+
+    @Test
+    void keepsSegmentTextsFromTheReading() {
+        SegmentReading segmentReading = new SegmentReading("a market stall", List.of("광장시장"), List.of(), false);
+
+        MergedTimeline merged = timelineAssembler.mergeReadings(List.of(segment(4, 5)), List.of(segmentReading));
+
+        assertThat(merged.segments().get(0).seenSummary()).isEqualTo("a market stall");
+        assertThat(merged.segments().get(0).visibleTexts()).containsExactly("광장시장");
+        assertThat(merged.segments().get(0).startSeconds()).isEqualTo(4.0);
+    }
+
+    @Test
+    void aFailedReadingLeavesAnEmptySegment() {
+        MergedTimeline merged = timelineAssembler.mergeReadings(
+                List.of(segment(0, 1)), java.util.Collections.singletonList(null));
+
+        assertThat(merged.segments()).hasSize(1);
+        assertThat(merged.segments().get(0).placeKeys()).isEmpty();
+        assertThat(merged.segments().get(0).seenSummary()).isEmpty();
+    }
+}

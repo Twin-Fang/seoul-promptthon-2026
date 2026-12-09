@@ -35,7 +35,7 @@ export function TextArea({
       </span>
       <span
         className={joinClassNames(
-          "seoulit-field block rounded-sm px-4 py-3.5",
+          "seoulit-field block rounded-panel px-5 py-3.5",
           classNameByAppearance[appearance],
           className,
         )}

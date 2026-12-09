@@ -30,7 +30,7 @@ const FOCUSABLE_SELECTOR =
 
 const panelClassNameByPlacement: Record<ModalPlacement, string> = {
   center:
-    "max-h-[85dvh] w-full border-t border-text sm:max-w-dialog sm:rounded-sm sm:border",
+    "max-h-[85dvh] w-full border-t border-text sm:max-w-dialog sm:rounded-sheet sm:border",
   side: "max-h-[85dvh] w-full border-t border-text sm:h-full sm:max-h-none sm:max-w-sheet sm:border-t-0 sm:border-l",
 };
 
