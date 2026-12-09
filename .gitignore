@@ -20,3 +20,8 @@
 /frontend/.next/
 /frontend/out/
 /frontend/next-env.d.ts
+
+# 분석 서버 생성물
+/ai/.venv/
+__pycache__/
+.pytest_cache/

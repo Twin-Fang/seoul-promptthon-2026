@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { joinClassNames } from "../joinClassNames";
 
-// plain 흰 종이 + 1px 선, inverse 뒤집은 잉크 블록
+// plain 흰 종이 면, inverse 뒤집은 잉크 블록
 export type CardTone = "plain" | "inverse";
 
 interface CardProps {
@@ -15,11 +15,11 @@ interface CardProps {
 }
 
 const classNameByTone: Record<CardTone, string> = {
-  plain: "bg-surface border border-border",
+  plain: "bg-surface",
   inverse: "bg-inverse text-on-inverse border border-inverse",
 };
 
-/** 카드: 담는 면 (반경 2, 그림자 없음, 1px 선으로 구획) */
+/** 카드: 담는 면 (반경 24, 테두리·그림자 없이 밝기 차로 구획) */
 export function Card({
   children,
   tone = "plain",
@@ -36,7 +36,7 @@ export function Card({
           : ({ "--seoulit-stagger-order": entranceOrder } as CSSProperties)
       }
       className={joinClassNames(
-        "rounded-sm p-5 sm:p-8",
+        "rounded-panel p-5 sm:p-8",
         classNameByTone[tone],
         entranceOrder !== undefined && "seoulit-stagger animate-rise",
         className,

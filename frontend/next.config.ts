@@ -18,6 +18,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https://i.ytimg.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org",
   "font-src 'self' data:",
   `connect-src 'self'${isDevelopment ? " ws: wss:" : ""}`,
+  // 타임라인 화면의 YouTube 플레이어 (iframe 만 허용, 스크립트는 불러오지 않음)
+  "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

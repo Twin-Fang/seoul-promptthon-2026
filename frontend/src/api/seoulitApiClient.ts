@@ -22,6 +22,10 @@ import type {
   WeeklyReport,
   WeeklyReportSummary,
 } from "./seoulitApiTypes";
+import type {
+  TimelineRequest,
+  TimelineResponse,
+} from "./seoulitTimelineApiTypes";
 
 // 개발 도구 전용 (기본 꺼짐): 1 이면 백엔드 없이 고정 응답
 export const isMockApiEnabled = process.env.NEXT_PUBLIC_USE_MOCK_API === "1";
@@ -126,6 +130,17 @@ export function openAnalysisStream(
     requestBody: analysisRequest,
     signal,
     acceptHeader: "text/event-stream",
+  });
+}
+
+/** 쇼츠 링크 > 구간별 장면·장소 타임라인 (영상 분석이라 수십 초 걸림) */
+export function createTimeline(
+  timelineRequest: TimelineRequest,
+): Promise<TimelineResponse> {
+  return requestJson({
+    method: "POST",
+    path: "/api/timeline",
+    requestBody: timelineRequest,
   });
 }
 

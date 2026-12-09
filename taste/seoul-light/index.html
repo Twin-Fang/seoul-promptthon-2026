@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · 서울 라이트 (한국 전통 문양 + 평면 원색)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root { --canvas: #e9e2d2; --canvas-ink: #6b6258; }
+  /* 서울 라이트 값: 역할 이름 */
+  :root {
+    --taste-ground: #fbf6ec;
+    --taste-surface: #fffdf8;
+    --taste-ink: #1f1b16;
+    --taste-ink-soft: #6b6258;
+    --taste-line: #e4daca;
+    --taste-blue: #044ec1;
+    --taste-pink: #f84ba2;
+    --taste-green: #0db37c;
+    --taste-yellow: #f1d923;
+    --taste-night: #16131f;
+    --taste-radius: 24px;
+    --taste-sans: "Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    --taste-ease: cubic-bezier(.22, 1, .36, 1);
+  }
+</style>
+<script src="canvas.js"></script>
+<script>
+  /* 장소 키 > 고유 꽃 (모양 7종 x 색 8조합, 같은 키는 항상 같은 꽃) */
+  window.flowerSvg = function (key, size) {
+    var h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+    var P = [["#f84ba2","#fff","#f1d923"],["#044ec1","#8dbdcd","#f1d923"],["#0db37c","#e3ece6","#dd3345"],["#f1d923","#f84ba2","#044ec1"],
+             ["#dd3345","#f2d9b9","#462a68"],["#462a68","#b5abcc","#f1d923"],["#c66a3f","#ddbea0","#1f5346"],["#fe0a72","#a8bacd","#f1d923"]][h % 8];
+    var shape = Math.floor(h / 8) % 7, S = ' stroke="#fff" stroke-width="2.4" stroke-linejoin="round"', g = "", k, a;
+    function rot(n, fn) { var o = ""; for (var j = 0; j < n; j++) o += '<g transform="rotate(' + (360 / n * j) + ' 50 50)">' + fn(j) + '</g>'; return o; }
+    if (shape === 0) g = rot(4, function () { return '<circle cx="50" cy="26" r="17" fill="' + P[0] + '"' + S + '/><path d="M50 34 V18" stroke="' + P[1] + '" stroke-width="3" stroke-linecap="round"/>'; });
+    if (shape === 1) g = rot(8, function () { return '<path d="M50 50 L58 22 L50 6 L42 22Z" fill="' + P[0] + '"' + S + '/><path d="M50 34 V16" stroke="' + P[1] + '" stroke-width="3" stroke-linecap="round"/>'; });
+    if (shape === 2) g = rot(8, function () { return '<ellipse cx="50" cy="26" rx="11" ry="19" fill="' + P[0] + '"' + S + '/>'; }) + rot(8, function () { return '<ellipse cx="50" cy="30" rx="4" ry="11" fill="' + P[1] + '"/>'; });
+    if (shape === 3) g = rot(4, function () { return '<g transform="rotate(45 50 50)"><path d="M50 50 C30 44 30 8 50 8 C70 8 70 44 50 50Z" fill="' + P[0] + '"' + S + '/><path d="M50 40 C45 30 45 20 50 16 C55 20 55 30 50 40Z" fill="' + P[1] + '"/></g>'; });
+    if (shape === 4) g = rot(8, function () { return '<ellipse cx="50" cy="24" rx="12" ry="20" fill="' + P[1] + '"' + S + '/>'; }) + rot(8, function () { return '<g transform="rotate(22.5 50 50)"><ellipse cx="50" cy="30" rx="8" ry="14" fill="' + P[0] + '"' + S + '/></g>'; });
+    if (shape === 5) g = rot(4, function () { return '<path d="M50 50 C60 36 58 18 50 5 C42 18 40 36 50 50Z" fill="' + P[0] + '"' + S + '/>'; }) + rot(4, function () { return '<g transform="rotate(45 50 50)"><path d="M50 50 C56 42 55 32 50 24 C45 32 44 42 50 50Z" fill="' + P[1] + '"' + S + '/></g>'; });
+    if (shape === 6) { g = rot(10, function () { return '<circle cx="50" cy="20" r="13" fill="' + P[0] + '"' + S + '/>'; }) + '<circle cx="50" cy="50" r="24" fill="' + P[1] + '"' + S + '/>' + rot(12, function () { return '<path d="M50 36 V28" stroke="' + P[0] + '" stroke-width="3" stroke-linecap="round"/>'; }); }
+    return '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" aria-hidden="true">' + g +
+      '<circle cx="50" cy="50" r="' + (shape === 6 ? 8 : 9) + '" fill="' + P[2] + '"' + S + '/></svg>';
+  };
+</script>
+</head>
+<body>
+<!--
+TASTE · 서울 라이트
+Source:   레퍼런스 이미지 10장 (광화문 네온, 단청, 꽃 문양 세트, 전통색 포스터, 아치 배지, 모란 문양) · 2026-12-09
+Feels:    밝고 장난스러운 한국 전통, 평면 원색과 문양, 판은 크고 둥글고 그림자 없음
+Rules:    - Ground #fbf6ec, panels #fffdf8 with no border and no shadow; ink #1f1b16 / #6b6258
+          - Flat accents only: blue #044ec1, pink #f84ba2, green #0db37c, yellow #f1d923; at most 2 per view
+          - Radius 24 on panels, 32 on sheets, pill buttons 52 high; arch top (radius 999 on top corners) for place badges
+          - One flower per place, picked from its key out of 56 looks; the same flower wherever that place shows up
+          - Pretendard 700 at 34/42 for titles, 400 at 15/24 for body; hover brightens 6% in 180ms, press scales .97
+Swaps:    reference illustrations are redrawn as original SVG in the same palette; Pretendard replaces all source lettering
+Avoid:    gradients on text panels, drop shadows, thin 1px frames, more than 2 accent colours per view, serif titles
+-->
+
+<!-- Palette: 서울 라이트 -->
+<template id="palette" data-name="Palette · 종이 바탕과 평면 원색" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 120px; border-radius: 24px; overflow: hidden; }
+    .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 16px; margin-top: 20px; }
+    .keys i { display: block; width: 18px; height: 18px; border-radius: 999px; margin-bottom: 8px; }
+    .role { color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:46;background:#fbf6ec"></div><div style="flex:14;background:#044ec1"></div><div style="flex:12;background:#f84ba2"></div>
+      <div style="flex:10;background:#0db37c"></div><div style="flex:8;background:#f1d923"></div><div style="flex:6;background:#1f1b16"></div><div style="flex:4;background:#16131f"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#fbf6ec;outline:1px solid #e4daca"></i>#fbf6ec<div class="role">ground · 한지, 46%</div></div>
+      <div><i style="background:#044ec1"></i>#044ec1<div class="role">blue · 주요 행동, 막대</div></div>
+      <div><i style="background:#f84ba2"></i>#f84ba2<div class="role">pink · 강조, 꽃 중심</div></div>
+      <div><i style="background:#0db37c"></i>#0db37c<div class="role">green · 공식 데이터 일치</div></div>
+      <div><i style="background:#f1d923"></i>#f1d923<div class="role">yellow · 꽃술, 현재 위치</div></div>
+      <div><i style="background:#1f1b16"></i>#1f1b16<div class="role">ink · 글자</div></div>
+      <div><i style="background:#16131f"></i>#16131f<div class="role">night · 다크 바탕, 야경</div></div>
+    </div>
+  </div>
+</template>
+
+<!-- Fonts -->
+<template id="fonts" data-name="Fonts · Pretendard 한 가족" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; align-items: end; }
+    .aa { font-size: 120px; line-height: .8; letter-spacing: -0.03em; font-weight: 700; }
+    .set { font-size: 15px; line-height: 22px; color: var(--taste-ink-soft); word-break: break-all; }
+    .weights { grid-column: 1 / -1; margin-top: 22px; }
+    .weights div { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 20px; margin-bottom: 8px; border-radius: 999px; background: var(--taste-surface); font-size: 22px; }
+    .weights span { font-size: 12px; font-weight: 400; color: var(--taste-ink-soft); }
+    .name { grid-column: 1 / -1; margin-top: 10px; font-size: 13px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="card">
+    <div class="aa">가Aa</div>
+    <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ 가나다라마바사 0123456789</div>
+    <div class="weights">
+      <div style="font-weight:700">영상 속 장소 <span>700 · 제목, 장소 이름</span></div>
+      <div style="font-weight:600">공식 데이터 일치 <span>600 · 버튼, 배지</span></div>
+      <div style="font-weight:400">몇 초에 무엇이 나와요 <span>400 · 본문, 설명</span></div>
+    </div>
+    <div class="name">Pretendard Variable (OFL). 레퍼런스의 손글씨·디스플레이 서체는 쓰지 않음</div>
+  </div>
+</template>
+
+<!-- Type scale -->
+<template id="type-scale" data-name="Type scale · 제목에서 캡션까지" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); padding: 28px; }
+    .row { display: grid; grid-template-columns: 1fr 190px; align-items: baseline; gap: 16px; padding: 12px 0; }
+    .row small { font-size: 12px; color: var(--taste-ink-soft); text-align: right; }
+  </style>
+  <div class="row"><div style="font-size:34px;line-height:42px;font-weight:700;letter-spacing:-.02em">장소가 나온 순간</div><small>title · 700 · 34/42 · -0.02em</small></div>
+  <div class="row"><div style="font-size:21px;line-height:30px;font-weight:700">창덕궁</div><small>place · 700 · 21/30 · 0</small></div>
+  <div class="row"><div style="font-size:15px;line-height:24px;font-weight:400">셀카를 찍는 남자와 "서울 명소" 자막이 보여요.</div><small>body · 400 · 15/24 · 0</small></div>
+  <div class="row"><div style="font-size:13px;line-height:20px;font-weight:600">공식 데이터 일치</div><small>badge · 600 · 13/20 · 0</small></div>
+  <div class="row"><div style="font-size:12px;line-height:18px;font-weight:500;color:var(--taste-ink-soft)">서울 종로구 율곡로 99 · 0:04–0:06</div><small>caption · 500 · 12/18 · 0</small></div>
+</template>
+
+<!-- Signature: 아치 배지 + 꽃 + 오방색 띠 -->
+<template id="signature" data-name="Signature · 아치 배지와 장소 꽃" data-w="800" data-h="420">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-blue); position: relative; overflow: hidden; font-family: var(--taste-sans); }
+    .band { position: absolute; inset: 0 0 auto 0; height: 36px; display: grid; grid-template-columns: repeat(20, 1fr); }
+    .band i:nth-child(4n+1) { background: var(--taste-pink); } .band i:nth-child(4n+2) { background: var(--taste-yellow); }
+    .band i:nth-child(4n+3) { background: var(--taste-ground); } .band i:nth-child(4n) { background: var(--taste-green); }
+    .row { position: absolute; inset: 80px 40px 40px; display: flex; gap: 24px; align-items: flex-end; justify-content: center; }
+    .badge { width: 200px; background: var(--taste-ground); border-radius: 100px 100px 24px 24px; padding: 28px 20px 20px; text-align: center; transition: transform 180ms var(--taste-ease); cursor: pointer; }
+    .badge:hover { transform: translateY(-6px) rotate(-1.5deg); }
+    .badge:active { transform: scale(.97); }
+    .badge:focus-visible { outline: 3px solid var(--taste-yellow); outline-offset: 3px; }
+    .badge b { display: block; margin-top: 10px; font-size: 18px; color: var(--taste-ink); }
+    .badge small { display: block; margin-top: 4px; font-size: 12px; color: var(--taste-ink-soft); }
+    .badge:nth-child(2) { margin-bottom: 36px; }
+    @media (prefers-reduced-motion: reduce) { .badge { transition: none; } }
+  </style>
+  <div class="band" id="band"></div>
+  <div class="row">
+    <div class="badge" tabindex="0"><div class="f" data-k="창덕궁"></div><b>창덕궁</b><small>0:04 – 0:06</small></div>
+    <div class="badge" tabindex="0"><div class="f" data-k="광장시장"></div><b>광장시장</b><small>0:07 – 0:10</small></div>
+    <div class="badge" tabindex="0"><div class="f" data-k="명동"></div><b>명동</b><small>0:11 – 0:14</small></div>
+  </div>
+</template>
+<script>taste.setup('signature', function (root) {
+  root.getElementById('band').innerHTML = '<i></i>'.repeat(20);
+  root.querySelectorAll('.f').forEach(function (n) { n.innerHTML = window.flowerSvg(n.dataset.k, 96); });
+});</script>
+
+<!-- Flower set -->
+<template id="flower-set" data-name="Mark · 장소 꽃 56종 (모양 7 x 색 8)" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-night); padding: 28px; }
+    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px; justify-items: center; }
+  </style>
+  <div class="grid" id="g"></div>
+</template>
+<script>taste.setup('flower-set', function (root) {
+  var out = ''; for (var i = 0; i < 56; i++) out += '<div>' + window.flowerSvg('seed-' + (i * 7 + 3), 64) + '</div>';
+  root.getElementById('g').innerHTML = out;
+});</script>
+
+<!-- Badge states -->
+<template id="badge-states" data-name="Mark · 공식 일치와 미확인 아치" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 28px; font-family: var(--taste-sans); }
+    .pair { display: flex; gap: 20px; }
+    .a { flex: 1; border-radius: 100px 100px 24px 24px; padding: 28px 16px 18px; text-align: center; background: var(--taste-surface); }
+    .a.none { background: transparent; border: 2px dashed var(--taste-ink-soft); }
+    .a b { display: block; margin-top: 8px; font-size: 17px; }
+    .tag { display: inline-block; margin-top: 8px; padding: 4px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .ok { background: var(--taste-green); color: #fff; } .no { background: var(--taste-line); color: var(--taste-ink-soft); }
+    .empty { width: 96px; height: 96px; margin: 0 auto; border-radius: 999px; border: 2px dashed var(--taste-ink-soft); display: grid; place-items: center; color: var(--taste-ink-soft); font-size: 28px; }
+  </style>
+  <div class="pair">
+    <div class="a"><div id="f"></div><b>창덕궁</b><span class="tag ok">✓ 공식 데이터 일치</span></div>
+    <div class="a none"><div class="empty">?</div><b>노보텔</b><span class="tag no">공식 데이터 없음</span></div>
+  </div>
+</template>
+<script>taste.setup('badge-states', function (root) { root.getElementById('f').innerHTML = window.flowerSvg('창덕궁', 96); });</script>
+
+<!-- Pill buttons -->
+<template id="buttons" data-name="Button · 알약 주 버튼, 호버와 눌림" data-w="520" data-h="200">
+  <style>
+    :host { display: grid; place-items: center; height: 100%; background: var(--taste-ground); font-family: var(--taste-sans); }
+    .row { display: flex; gap: 12px; }
+    button { height: 52px; padding: 0 32px; border: 0; border-radius: 999px; font: 600 15px var(--taste-sans); cursor: pointer; transition: transform 180ms var(--taste-ease), filter 180ms; }
+    .p { background: var(--taste-blue); color: #fff; } .s { background: var(--taste-surface); color: var(--taste-ink); }
+    button:hover { filter: brightness(1.06); } button:active { transform: scale(.97); }
+    button:focus-visible { outline: 3px solid var(--taste-pink); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+  <div class="row"><button class="p" type="button">분석하기</button><button class="s" type="button">다시 보기</button></div>
+</template>
+
+<!-- Timeline bars -->
+<template id="bars" data-name="Mark · 장소별 타임라인 막대와 오방색 띠" data-w="640" data-h="320">
+  <style>
+    :host { display: block; background: var(--taste-surface); padding: 24px; font-family: var(--taste-sans); }
+    .band { display: grid; grid-template-columns: repeat(24, 1fr); height: 20px; border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+    .band i:nth-child(4n+1) { background: var(--taste-blue); } .band i:nth-child(4n+2) { background: var(--taste-pink); }
+    .band i:nth-child(4n+3) { background: var(--taste-yellow); } .band i:nth-child(4n) { background: var(--taste-green); }
+    .lane { display: grid; grid-template-columns: 36px 120px 1fr; align-items: center; gap: 12px; margin: 10px 0; font-size: 14px; font-weight: 600; }
+    .rail { height: 24px; border-radius: 999px; background: var(--taste-ground); position: relative; }
+    .bar { position: absolute; top: 0; height: 24px; border-radius: 999px; }
+    .head { position: absolute; width: 4px; border-radius: 4px; background: var(--taste-ink); }
+    .rails { position: relative; }
+  </style>
+  <div class="band" id="b"></div>
+  <div id="l"></div>
+</template>
+<script>taste.setup('bars', function (root) {
+  root.getElementById('b').innerHTML = '<i></i>'.repeat(24);
+  var rows = [["창덕궁", 4, 16, "#044ec1"], ["광장시장", 22, 26, "#f84ba2"], ["명동", 56, 24, "#0db37c"], ["청계천", 40, 12, "#f1d923"]];
+  root.getElementById('l').innerHTML = rows.map(function (r) {
+    return '<div class="lane"><span>' + window.flowerSvg(r[0], 32) + '</span><span>' + r[0] + '</span><div class="rail"><div class="bar" style="left:' + r[1] + '%;width:' + r[2] + '%;background:' + r[3] + '"></div></div></div>';
+  }).join('');
+});</script>
+
+<!-- Application: 홈 검색 -->
+<template id="application" data-name="Application · 쇼츠 링크 입력과 첫 결과" data-w="640" data-h="360">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 32px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    h2 { margin: 0 0 6px; font-size: 34px; line-height: 42px; letter-spacing: -.02em; }
+    p { margin: 0 0 20px; color: var(--taste-ink-soft); font-size: 15px; line-height: 24px; }
+    .search { display: flex; gap: 12px; }
+    .field { flex: 1; height: 52px; border-radius: 999px; background: var(--taste-surface); display: flex; align-items: center; padding: 0 24px; color: var(--taste-ink-soft); font-size: 15px; }
+    button { height: 52px; padding: 0 32px; border: 0; border-radius: 999px; background: var(--taste-blue); color: #fff; font: 600 15px var(--taste-sans); cursor: pointer; transition: transform 180ms var(--taste-ease), filter 180ms; }
+    button:hover { filter: brightness(1.06); } button:active { transform: scale(.97); }
+    button:focus-visible { outline: 3px solid var(--taste-pink); outline-offset: 3px; }
+    .res { display: flex; gap: 12px; margin-top: 24px; }
+    .card { flex: 1; background: var(--taste-surface); border-radius: 24px; padding: 18px; display: flex; gap: 14px; align-items: center; }
+    .card b { display: block; font-size: 17px; } .card small { color: var(--taste-ink-soft); font-size: 12px; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+  <h2>영상 타임라인</h2>
+  <p>쇼츠 링크를 붙여 넣으면 몇 초에 어떤 장소가 나오는지 보여 드려요.</p>
+  <div class="search"><div class="field">youtube.com/shorts/…</div><button type="button">분석하기</button></div>
+  <div class="res">
+    <div class="card"><span id="a"></span><div><b>창덕궁</b><small>0:04 – 0:06</small></div></div>
+    <div class="card"><span id="b"></span><div><b>광장시장</b><small>0:07 – 0:10</small></div></div>
+  </div>
+</template>
+<script>taste.setup('application', function (root) {
+  root.getElementById('a').innerHTML = window.flowerSvg('창덕궁', 56);
+  root.getElementById('b').innerHTML = window.flowerSvg('광장시장', 56);
+});</script>
+</body>
+</html>

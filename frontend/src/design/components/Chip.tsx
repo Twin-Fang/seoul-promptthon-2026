@@ -11,7 +11,7 @@ export function Chip({ children, className, ...buttonAttributes }: ChipProps) {
     <button
       type="button"
       className={joinClassNames(
-        "inline-flex items-center rounded-sm border border-dashed border-border-strong px-2.5 py-1 text-sm text-text",
+        "inline-flex items-center rounded-full border border-dashed border-border-strong px-3 py-1 text-sm text-text",
         "transition-[background-color,border-color,transform] duration-(--seoulit-duration-fast) ease-spring hover:border-solid hover:border-text hover:bg-surface active:scale-[0.98]",
         "disabled:cursor-not-allowed disabled:opacity-45",
         className,

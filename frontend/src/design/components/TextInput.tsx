@@ -14,11 +14,11 @@ interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const classNameByAppearance: Record<TextInputAppearance, string> = {
-  hero: "h-14 bg-surface border border-border px-5",
-  outlined: "h-11 bg-surface border border-border px-4",
+  hero: "h-14 bg-surface border border-border px-6",
+  outlined: "h-11 bg-surface border border-border px-5",
 };
 
-/** 한 줄 입력: 각진 상자(반경 2), 라벨 포함 */
+/** 한 줄 입력: 알약 상자, 라벨 포함 */
 export function TextInput({
   label,
   isLabelHidden = false,
@@ -40,7 +40,7 @@ export function TextInput({
       </span>
       <span
         className={joinClassNames(
-          "seoulit-field flex items-center gap-2 rounded-sm",
+          "seoulit-field flex items-center gap-2 rounded-full",
           classNameByAppearance[appearance],
           className,
         )}
