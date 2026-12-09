@@ -27,7 +27,34 @@
   /* 종이 위 주홍 글자·도장 선 (AA 대비를 위해 면 색보다 한 단계 어둡게) */
   --seoulit-accent-text: light-dark(#c4321f, #f36c5f);
 
-  /* 공식 확인 초록 (두 번째이자 마지막 색): 도장 선·글자 */
+  /* 장소 꽃 색 조합 8개 (꽃잎·속잎·꽃술) + 외곽선: 테마와 무관하게 고정 */
+  --seoulit-flower-outline: #ffffff;
+  --seoulit-flower-0-petal: #f84ba2;
+  --seoulit-flower-0-inner: #ffffff;
+  --seoulit-flower-0-center: #f1d923;
+  --seoulit-flower-1-petal: #044ec1;
+  --seoulit-flower-1-inner: #8dbdcd;
+  --seoulit-flower-1-center: #f1d923;
+  --seoulit-flower-2-petal: #0db37c;
+  --seoulit-flower-2-inner: #e3ece6;
+  --seoulit-flower-2-center: #dd3345;
+  --seoulit-flower-3-petal: #f1d923;
+  --seoulit-flower-3-inner: #f84ba2;
+  --seoulit-flower-3-center: #044ec1;
+  --seoulit-flower-4-petal: #dd3345;
+  --seoulit-flower-4-inner: #f2d9b9;
+  --seoulit-flower-4-center: #462a68;
+  --seoulit-flower-5-petal: #462a68;
+  --seoulit-flower-5-inner: #b5abcc;
+  --seoulit-flower-5-center: #f1d923;
+  --seoulit-flower-6-petal: #c66a3f;
+  --seoulit-flower-6-inner: #ddbea0;
+  --seoulit-flower-6-center: #1f5346;
+  --seoulit-flower-7-petal: #fe0a72;
+  --seoulit-flower-7-inner: #a8bacd;
+  --seoulit-flower-7-center: #f1d923;
+
+  /* 공식 확인 초록: 도장 선·글자 */
   --seoulit-verified: light-dark(#1f6f54, #4fb08c);
 
   /* 뒤집은 잉크 블록 (다크에서는 밝은 종이로 뒤집음) */
@@ -142,8 +169,10 @@
   --container-dialog: 32.5rem;
   --container-sheet: 36rem;
 
-  /* 모서리 2종뿐: 각진 것 2 (입력·버튼·카드·표), 원 (도장·상태 인장) / 그림자 없음 */
+  /* 모서리: 판 24, 시트 32, 알약·원 (버튼·입력·칩·인장), 작은 각 2 (표 셀·코드) / 그림자 없음 */
   --radius-sm: 0.125rem;
+  --radius-panel: 1.5rem;
+  --radius-sheet: 2rem;
   --radius-full: 9999px;
 
   /* 움직임 */

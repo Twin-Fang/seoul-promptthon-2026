@@ -19,7 +19,7 @@ export function TimelineNowShowing({
     return null;
   }
   return (
-    <section className="flex flex-col gap-3 border border-border bg-surface p-4">
+    <section className="flex flex-col gap-3 rounded-panel bg-surface p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="label-caps text-text-muted">{messages.nowShowingHeading}</h2>
         <span className="text-sm font-semibold tabular-nums text-text">

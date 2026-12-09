@@ -2,6 +2,7 @@ import type { TimelineResponse } from "@/api/seoulitTimelineApiTypes";
 import { formatClockText } from "@/core/timelineMath";
 import { Badge } from "@/design/components/Badge";
 import { Chip } from "@/design/components/Chip";
+import { PlaceFlower } from "@/design/components/PlaceFlower";
 import type { TimelineMessages } from "@/i18n/TimelineMessages";
 
 interface TimelinePlaceListProps {
@@ -10,7 +11,7 @@ interface TimelinePlaceListProps {
   onSeekRequested: (seconds: number) => void;
 }
 
-/** 영상 속 장소 목록: 이름, 공식 데이터 여부, 주소, 나오는 시각(누르면 이동) */
+/** 영상 속 장소 목록: 장소 꽃, 이름, 공식 데이터 여부, 주소, 나오는 시각(누르면 이동) */
 export function TimelinePlaceList({
   messages,
   places,
@@ -26,10 +27,11 @@ export function TimelinePlaceList({
         {places.map((place) => (
           <li
             key={place.placeKey}
-            className="flex flex-col gap-2 border border-border bg-surface p-4"
+            className="flex flex-col gap-2 rounded-panel bg-surface p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-display text-lg font-bold text-text">
+              <span className="flex items-center gap-3 text-lg font-bold text-text">
+                <PlaceFlower placeKey={place.placeKey} sizePixels={36} />
                 {place.displayName}
               </span>
               <Badge tone={place.matchStatus === "MATCHED" ? "verified" : "outline"}>

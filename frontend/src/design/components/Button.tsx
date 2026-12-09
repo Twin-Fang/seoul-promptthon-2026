@@ -28,14 +28,14 @@ const classNameBySize: Record<ButtonSize, string> = {
   large: "h-14 px-8 text-base gap-2",
 };
 
-/** 각진 버튼 공통 클래스 (링크 모양 버튼도 같은 값 사용) */
+/** 알약 버튼 공통 클래스 (링크 모양 버튼도 같은 값 사용) */
 export function toButtonClassName(
   variant: ButtonVariant,
   size: ButtonSize,
   className?: string,
 ): string {
   return joinClassNames(
-    "inline-flex shrink-0 items-center justify-center rounded-sm font-semibold whitespace-nowrap",
+    "inline-flex shrink-0 items-center justify-center rounded-full font-semibold whitespace-nowrap",
     "transition-[background-color,transform,opacity] duration-(--seoulit-duration-fast) ease-spring active:scale-[0.98]",
     "disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100",
     classNameByVariant[variant],
@@ -44,7 +44,7 @@ export function toButtonClassName(
   );
 }
 
-/** 각진 버튼(반경 2): 종류 4개, 크기 3개, 누르면 살짝 줄어듦, 진행 중 점 표시 */
+/** 알약 버튼: 종류 4개, 크기 3개, 누르면 살짝 줄어듦, 진행 중 점 표시 */
 export function Button({
   variant = "primary",
   size = "medium",

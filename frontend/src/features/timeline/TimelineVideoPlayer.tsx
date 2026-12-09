@@ -21,7 +21,7 @@ export function TimelineVideoPlayer({
     origin: window.location.origin,
   });
   return (
-    <div className="mx-auto aspect-9/16 w-full max-w-80 overflow-hidden border border-border bg-inverse">
+    <div className="mx-auto aspect-9/16 w-full max-w-80 overflow-hidden rounded-panel bg-inverse">
       <iframe
         ref={iframeRef}
         title={title}

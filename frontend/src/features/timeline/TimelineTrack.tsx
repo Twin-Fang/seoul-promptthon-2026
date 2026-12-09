@@ -1,5 +1,6 @@
 import type { TimelineResponse } from "@/api/seoulitTimelineApiTypes";
 import { formatClockText, toPercentOfDuration } from "@/core/timelineMath";
+import { PlaceFlower, toPlaceColorVariable } from "@/design/components/PlaceFlower";
 import { joinClassNames } from "@/design/joinClassNames";
 
 interface TimelineTrackProps {
@@ -67,7 +68,7 @@ export function TimelineTrack({
         </div>
 
         <span className="label-caps text-text-muted">{scenesLabel}</span>
-        <div className="relative flex h-20 border border-border bg-surface-muted">
+        <div className="relative flex h-20 overflow-hidden rounded-panel bg-surface-muted">
           {timeline.segments.map((segment, segmentIndex) => (
             <button
               key={segment.startSeconds}
@@ -123,10 +124,14 @@ function PlaceLane({
   const isMatched = place.matchStatus === "MATCHED";
   return (
     <>
-      <span className="truncate text-sm font-semibold text-text" title={place.displayName}>
-        {place.displayName}
+      <span
+        className="flex items-center gap-2 truncate text-sm font-semibold text-text"
+        title={place.displayName}
+      >
+        <PlaceFlower placeKey={place.placeKey} sizePixels={24} />
+        <span className="truncate">{place.displayName}</span>
       </span>
-      <div className="relative h-7 border border-border bg-surface-muted">
+      <div className="relative h-7 overflow-hidden rounded-full bg-surface-muted">
         {place.appearances.map((appearance) => (
           <button
             key={appearance.startSeconds}
@@ -134,10 +139,13 @@ function PlaceLane({
             aria-label={`${place.displayName} ${formatClockText(appearance.startSeconds)}`}
             onClick={() => onSeekRequested(appearance.startSeconds)}
             className={joinClassNames(
-              "absolute inset-y-0.5 transition-opacity duration-(--seoulit-duration-fast) hover:opacity-80",
-              isMatched ? "bg-verified" : "bg-border-strong",
+              "absolute inset-y-1 rounded-full transition-opacity duration-(--seoulit-duration-fast) hover:opacity-80",
+              // 공식 데이터 없는 장소는 점선 막대 (색이 아닌 모양으로 구분)
+              !isMatched && "border-2 border-dashed border-border-strong",
             )}
             style={{
+              // 꽃과 같은 색 (공식 데이터 있는 장소만 면을 채움)
+              backgroundColor: isMatched ? toPlaceColorVariable(place.placeKey) : undefined,
               left: `${toPercentOfDuration(appearance.startSeconds, durationSeconds)}%`,
               width: `${toPercentOfDuration(appearance.endSeconds - appearance.startSeconds, durationSeconds)}%`,
             }}
