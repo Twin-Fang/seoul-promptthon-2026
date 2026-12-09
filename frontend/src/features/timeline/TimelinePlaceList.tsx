@@ -24,14 +24,14 @@ export function TimelinePlaceList({
         <p className="text-sm text-text-muted">{messages.noPlacesFound}</p>
       )}
       <ul className="flex flex-col gap-3">
-        {places.map((place) => (
+        {places.map((place, placeIndex) => (
           <li
             key={place.placeKey}
             className="flex flex-col gap-2 rounded-panel bg-surface p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-3 text-lg font-bold text-text">
-                <PlaceFlower placeKey={place.placeKey} sizePixels={36} />
+                <PlaceFlower placeKey={place.placeKey} variantNumber={placeIndex} sizePixels={36} />
                 {place.displayName}
               </span>
               <Badge tone={place.matchStatus === "MATCHED" ? "verified" : "outline"}>

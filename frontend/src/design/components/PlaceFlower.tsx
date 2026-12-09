@@ -123,22 +123,37 @@ function renderPetals(shape: number): ReactNode {
   }
 }
 
-/** 장소 키 > 그 장소 꽃의 꽃잎 색 (막대·표식이 꽃과 같은 색을 쓰도록) */
-export function toPlaceColorVariable(placeKey: string): string {
-  return `var(--seoulit-flower-${hashKey(placeKey) % FLOWER_COLOR_SET_COUNT}-petal)`;
+/** 꽃 모양·색 번호 결정: 장소 순서가 있으면 순서대로(한 영상 안에서 겹치지 않음), 없으면 장소 키 해시 */
+function resolveFlowerLook(placeKey: string, variantNumber?: number) {
+  if (variantNumber !== undefined) {
+    return {
+      colorSetNumber: variantNumber % FLOWER_COLOR_SET_COUNT,
+      shape: (variantNumber * 5 + Math.floor(variantNumber / FLOWER_COLOR_SET_COUNT)) % FLOWER_SHAPE_COUNT,
+    };
+  }
+  const hash = hashKey(placeKey);
+  return {
+    colorSetNumber: hash % FLOWER_COLOR_SET_COUNT,
+    shape: Math.floor(hash / FLOWER_COLOR_SET_COUNT) % FLOWER_SHAPE_COUNT,
+  };
+}
+
+/** 그 장소 꽃의 꽃잎 색 (막대·표식이 꽃과 같은 색을 쓰도록) */
+export function toPlaceColorVariable(placeKey: string, variantNumber?: number): string {
+  return `var(--seoulit-flower-${resolveFlowerLook(placeKey, variantNumber).colorSetNumber}-petal)`;
 }
 
 interface PlaceFlowerProps {
   // 장소를 구분하는 값 (같은 값이면 어디서나 같은 꽃)
   placeKey: string;
+  // 한 화면 안 장소 순서 (주면 서로 다른 꽃이 보장됨)
+  variantNumber?: number;
   sizePixels?: number;
 }
 
 /** 장소 꽃: 장소 키 > 고유한 전통 꽃 문양 (모양 7종 x 색 8조합) */
-export function PlaceFlower({ placeKey, sizePixels = 40 }: PlaceFlowerProps) {
-  const hash = hashKey(placeKey);
-  const colorSetNumber = hash % FLOWER_COLOR_SET_COUNT;
-  const shape = Math.floor(hash / FLOWER_COLOR_SET_COUNT) % FLOWER_SHAPE_COUNT;
+export function PlaceFlower({ placeKey, variantNumber, sizePixels = 40 }: PlaceFlowerProps) {
+  const { colorSetNumber, shape } = resolveFlowerLook(placeKey, variantNumber);
   const colorVariables = {
     "--flower-petal": `var(--seoulit-flower-${colorSetNumber}-petal)`,
     "--flower-inner": `var(--seoulit-flower-${colorSetNumber}-inner)`,

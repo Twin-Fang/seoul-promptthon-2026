@@ -96,10 +96,11 @@ export function TimelineTrack({
           <PlayheadLine percent={playheadPercent} />
         </div>
 
-        {timeline.places.map((place) => (
+        {timeline.places.map((place, placeIndex) => (
           <PlaceLane
             key={place.placeKey}
             place={place}
+            placeIndex={placeIndex}
             durationSeconds={durationSeconds}
             playheadPercent={playheadPercent}
             onSeekRequested={onSeekRequested}
@@ -112,11 +113,13 @@ export function TimelineTrack({
 
 function PlaceLane({
   place,
+  placeIndex,
   durationSeconds,
   playheadPercent,
   onSeekRequested,
 }: {
   place: TimelineResponse["places"][number];
+  placeIndex: number;
   durationSeconds: number;
   playheadPercent: number;
   onSeekRequested: (seconds: number) => void;
@@ -128,7 +131,7 @@ function PlaceLane({
         className="flex items-center gap-2 truncate text-sm font-semibold text-text"
         title={place.displayName}
       >
-        <PlaceFlower placeKey={place.placeKey} sizePixels={24} />
+        <PlaceFlower placeKey={place.placeKey} variantNumber={placeIndex} sizePixels={24} />
         <span className="truncate">{place.displayName}</span>
       </span>
       <div className="relative h-7 overflow-hidden rounded-full bg-surface-muted">
@@ -145,7 +148,7 @@ function PlaceLane({
             )}
             style={{
               // 꽃과 같은 색 (공식 데이터 있는 장소만 면을 채움)
-              backgroundColor: isMatched ? toPlaceColorVariable(place.placeKey) : undefined,
+              backgroundColor: isMatched ? toPlaceColorVariable(place.placeKey, placeIndex) : undefined,
               left: `${toPercentOfDuration(appearance.startSeconds, durationSeconds)}%`,
               width: `${toPercentOfDuration(appearance.endSeconds - appearance.startSeconds, durationSeconds)}%`,
             }}
