@@ -5,6 +5,7 @@ import type { UiLanguage } from "@/api/seoulitApiTypes";
 import { Button } from "@/design/components/Button";
 import { Icon } from "@/design/components/Icon";
 import { Modal } from "@/design/components/Modal";
+import { joinClassNames } from "@/design/joinClassNames";
 import { getProfileMessages } from "@/i18n/profileMessages";
 import { ChoiceGroup } from "./ChoiceGroup";
 import {
@@ -23,7 +24,7 @@ import { readTravelerProfile, writeTravelerProfile } from "./travelerProfileStor
 interface ProfileDialogProps {
   isOpen: boolean;
   uiLanguage: UiLanguage;
-  // 저장하고 분석 시작
+  // 분석 시작 (저장하기·건너뛰기 공통)
   onConfirmed: () => void;
   // 닫기: 검색 취소
   onCloseRequested: () => void;
@@ -38,7 +39,7 @@ export function ProfileDialog({ isOpen, uiLanguage, onConfirmed, onCloseRequeste
   );
   const countryNames = new Intl.DisplayNames([uiLanguage], { type: "region" });
 
-  const onStartPressed = () => {
+  const onSavePressed = () => {
     writeTravelerProfile(profile);
     onConfirmed();
   };
@@ -52,10 +53,24 @@ export function ProfileDialog({ isOpen, uiLanguage, onConfirmed, onCloseRequeste
       closeLabel={messages.closeLabel}
       onCloseRequested={onCloseRequested}
       footer={
-        <Button size="large" className="seoulit-shine w-full" onClick={onStartPressed}>
-          {messages.startButton}
-          <Icon name="arrowRight" />
-        </Button>
+        <>
+          {/* 건너뛰기: 이번에 고른 값은 저장하지 않고 분석 */}
+          <Button
+            variant="outline"
+            size="large"
+            className="h-16! rounded-button! border-border-strong! px-5! text-lg! font-medium!"
+            onClick={onConfirmed}
+          >
+            {messages.skipButton}
+          </Button>
+          <Button
+            size="large"
+            className="h-16! flex-1 rounded-button! bg-brand! text-lg! hover:bg-accent! sm:w-[10.625rem] sm:flex-none"
+            onClick={onSavePressed}
+          >
+            {messages.saveButton}
+          </Button>
+        </>
       }
     >
       <div className="flex flex-col gap-7">
@@ -67,7 +82,10 @@ export function ProfileDialog({ isOpen, uiLanguage, onConfirmed, onCloseRequeste
               onChange={(event) =>
                 setProfile({ ...profile, countryCode: (event.target.value || null) as CountryCode | null })
               }
-              className="h-16 w-full cursor-pointer appearance-none rounded-field border border-border bg-surface pr-14 pl-6 text-base transition-colors hover:border-border-strong"
+              className={joinClassNames(
+                "h-16 w-full cursor-pointer appearance-none rounded-field border border-border bg-surface pr-14 pl-6 text-base transition-colors hover:border-border-strong",
+                profile.countryCode === null && "text-text-muted",
+              )}
             >
               <option value="">{messages.countryNone}</option>
               {COUNTRY_CODES.map((countryCode) => (
@@ -114,6 +132,9 @@ export function ProfileDialog({ isOpen, uiLanguage, onConfirmed, onCloseRequeste
           selectedValues={profile.conditions}
           onPressed={(value) => setProfile({ ...profile, conditions: toggleInList(profile.conditions, value) })}
         />
+        <p className="-mt-1 rounded-notice bg-surface-muted p-4 text-base leading-tight whitespace-pre-line text-text-muted">
+          {messages.privacyNotice}
+        </p>
       </div>
     </Modal>
   );

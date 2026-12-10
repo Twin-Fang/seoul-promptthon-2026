@@ -11,7 +11,7 @@ interface ChoiceGroupProps<Value extends string> {
   onPressed: (value: Value) => void;
 }
 
-/** 선택 알약 묶음: 고르면 분홍 테두리·옅은 분홍 면으로 살짝 튀어오름 */
+/** 선택 알약 묶음: 고르면 분홍 2px 테두리·옅은 분홍 면 */
 export function ChoiceGroup<Value extends string>({
   legend,
   options,
@@ -36,10 +36,10 @@ export function ChoiceGroup<Value extends string>({
               aria-pressed={isSelected}
               onClick={() => onPressed(option)}
               className={joinClassNames(
-                "h-12 cursor-pointer rounded-field border px-5 text-base transition-all duration-(--seoulit-duration-base) ease-spring active:scale-95 sm:h-14 sm:px-6",
+                "h-12 cursor-pointer rounded-field px-5 text-base font-medium transition-all duration-(--seoulit-duration-base) ease-spring active:scale-95 sm:h-14 sm:px-6",
                 isSelected
-                  ? "scale-[1.04] border-accent bg-accent font-semibold text-on-accent shadow-glow"
-                  : "border-border bg-surface text-text-muted hover:-translate-y-1 hover:border-accent hover:text-accent-text hover:shadow-glow",
+                  ? "border-2 border-brand bg-brand/5 text-selected-text"
+                  : "border border-border bg-surface text-text-muted hover:-translate-y-1 hover:border-accent hover:text-accent-text hover:shadow-glow",
               )}
             >
               {nameByValue[option]}
