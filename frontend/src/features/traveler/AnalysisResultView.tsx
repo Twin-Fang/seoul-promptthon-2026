@@ -7,6 +7,7 @@ import { Icon } from "@/design/components/Icon";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { SectionHeading } from "@/design/components/SectionHeading";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import { AnalysisLoading } from "./AnalysisLoading";
 import { AnalysisResultCards } from "./AnalysisResultCards";
 import { ModelOutputModal } from "./ModelOutputModal";
 import { PipelineStepper } from "./PipelineStepper";
@@ -31,7 +32,7 @@ interface AnalysisResultViewProps {
   onNewSearchRequested: () => void;
 }
 
-/** 결과 화면: 새로 찾기 > 입력 줄 > 한 줄 상태 > 단계 띠(탑승권) > 결과 요약 띠 > 결과 카드 (실패해도 이전 결과 유지, 장소 0곳이면 요약 띠·공유 없음) */
+/** 결과 화면: 새로 찾기 > 입력 줄 > 한 줄 상태 > 대기 화면 | 단계 띠 > 결과 요약 띠 > 결과 카드 (실패해도 이전 결과 유지, 장소 0곳이면 요약 띠·공유 없음) */
 export function AnalysisResultView({
   runnerState,
   uiLanguage,
@@ -113,17 +114,20 @@ export function AnalysisResultView({
           </InlineStatus>
         )}
 
-        {stepViews.length > 0 && (
+        {isRunning && (
+          <AnalysisLoading
+            stepViews={stepViews}
+            hint={hintByProgressMode[runnerState.progressMode]}
+            messages={messages}
+          />
+        )}
+
+        {!isRunning && stepViews.length > 0 && (
           <section className="flex flex-col gap-4 pt-3">
             <SectionHeading
-              title={isRunning ? messages.progressTitle : messages.pipelineTitle}
-              description={
-                isRunning
-                  ? hintByProgressMode[runnerState.progressMode]
-                  : messages.pipelineDescription
-              }
+              title={messages.pipelineTitle}
+              description={messages.pipelineDescription}
               action={
-                !isRunning &&
                 completed !== null && (
                   <p className="font-mono text-title font-semibold text-text tabular-nums">
                     {formatDuration(completed.analysis.elapsedMilliseconds)}
