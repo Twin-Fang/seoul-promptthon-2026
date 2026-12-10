@@ -94,19 +94,19 @@ export const travelerMessagesKorean: TravelerMessages = {
       `${elapsedText} 만에 장소 ${placeCount}곳`,
       `공식 데이터 확인 ${verifiedPlaceCount}곳`,
       ...(missingPlaceCount > 0
-        ? [`비짓서울에 아직 없음 ${missingPlaceCount}곳`]
+        ? [`공식 데이터에 아직 없음 ${missingPlaceCount}곳`]
         : []),
     ].join(" · "),
 
-  stampVerifiedText: "✓ 비짓서울",
+  stampVerifiedText: "✓ 공식 데이터",
   stampMissingText: "데이터에 없음",
   stampSampleText: "예시",
   stampFallbackTopLabel: "서울",
 
-  verifiedBadge: "비짓서울 공식 데이터",
+  verifiedBadge: "공식 관광 데이터",
   unverifiedBadge: "미확인",
   unverifiedBody:
-    "비짓서울 데이터에서 찾지 못해 미확인으로 표시합니다. 주소는 지어내지 않으므로 보여 주지 않습니다.",
+    "공식 데이터에서 찾지 못해 미확인으로 표시합니다. 주소는 지어내지 않으므로 보여 주지 않습니다.",
   addressLabel: "주소",
   operatingHoursLabel: "운영시간",
   subwayLabel: "지하철",
@@ -244,5 +244,5 @@ export const travelerMessagesKorean: TravelerMessages = {
   unknownErrorText: "예상하지 못한 문제가 생겼습니다.",
 
   footerText:
-    "공식 장소 데이터: 서울관광재단(비짓서울). 실시간 혼잡: 서울 실시간 도시데이터. 지도: © OpenStreetMap contributors.",
+    "공식 장소 데이터: 한국관광공사·서울시 공공데이터. 실시간 혼잡: 서울 실시간 도시데이터. 지도: © OpenStreetMap contributors.",
 };

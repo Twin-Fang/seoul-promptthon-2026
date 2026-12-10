@@ -9,7 +9,7 @@ import kr.twinfang.seoulit.common.SeoulTime;
 
 /**
  * 공식 장소 정보 1건(특정 언어판): 장소 카드의 official 칸
- * 값의 원천: get_content_detail 원문, 조회 실패 시 검색 색인 (설명 칸은 OfficialTextCleaner로 서식 흔적만 정리)
+ * 값의 원천: get_place 결과(DataServerResponseMapper 변환), 조회 실패 시 검색 색인 (설명 칸은 OfficialTextCleaner로 서식 흔적만 정리)
  */
 public record OfficialPlaceView(
         String contentId,
@@ -26,7 +26,7 @@ public record OfficialPlaceView(
         OffsetDateTime sourceFetchedAt) {
 
     /**
-     * get_content_detail의 results > 공식 장소 정보
+     * 상세(변환된 형식) > 공식 장소 정보
      */
     public static OfficialPlaceView fromDetail(JsonNode detail) {
         JsonNode location = detail.path("location");

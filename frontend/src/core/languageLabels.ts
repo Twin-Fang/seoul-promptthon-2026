@@ -3,7 +3,7 @@
  */
 import type { UiLanguage } from "@/api/seoulitApiTypes";
 
-// 재단 공식 페이지 언어판 7개 (비짓서울)
+// 언어 공백 계산 기준 언어판 7개
 export const officialLanguageEditionCodes = [
   "ko",
   "en",

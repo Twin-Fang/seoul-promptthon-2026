@@ -14,7 +14,7 @@ interface TopPlacesTableProps {
   onPlaceSelected: (place: TopPlace) => void;
 }
 
-/** 관심 장소 순위표: 서버가 정한 순위 그대로, 비짓서울 칸은 상태 인장(일치·찾지 못함), 행을 누르면 근거 영상 서랍 */
+/** 관심 장소 순위표: 서버가 정한 순위 그대로, 공식 데이터 칸은 상태 인장(일치·찾지 못함), 행을 누르면 근거 영상 서랍 */
 export function TopPlacesTable({
   topPlaces,
   onPlaceSelected,
@@ -101,7 +101,7 @@ export function TopPlacesTable({
     },
     {
       columnKey: "visitSeoul",
-      header: "비짓서울",
+      header: "공식 데이터",
       renderCell: (place) =>
         place.isInVisitSeoul ? (
           <StatusSeal tone="verified" label="일치" />

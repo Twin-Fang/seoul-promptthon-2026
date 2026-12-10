@@ -6,15 +6,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 /**
- * 재단 MCP 응답 해석: SSE 본문 > JSON-RPC 봉투 > content[0].text(JSON 문자열) > 도구 결과
- * 도구 결과 형태: { results, status: ok|empty, message }
+ * 데이터 서버 MCP 응답 해석: JSON(또는 SSE) 본문 > JSON-RPC 봉투 > result.structuredContent
+ * 도구 오류 문구: "Error executing tool {도구}: {코드}: {설명}"
  */
 @Component
 public class McpResponseParser {
 
     private static final String SSE_DATA_PREFIX = "data:";
-    // status 값: ok 결과 있음, empty 0건
-    private static final String STATUS_EMPTY = "empty";
+    // 재시도 가능한 오류 코드 (NOT_FOUND, INVALID_ARGUMENT, 코드 없는 인자 검증 실패는 재시도 안 함)
+    private static final String RETRYABLE_ERROR_CODE = "INTERNAL:";
 
     private final ObjectMapper objectMapper;
 
@@ -23,24 +23,23 @@ public class McpResponseParser {
     }
 
     /**
-     * 응답 본문 > 도구 결과의 results 노드 (0건이면 null)
+     * 응답 본문 > 도구 결과 객체
      */
-    public JsonNode parseToolResults(String responseBody) {
+    public JsonNode parseStructuredContent(String responseBody) {
         JsonNode rpcEnvelope = parseRpcEnvelope(responseBody);
         if (rpcEnvelope.has("error")) {
             throw new McpResponseException("rpc error: " + rpcEnvelope.path("error").path("message").asText());
         }
         JsonNode toolResult = rpcEnvelope.path("result");
-        String toolText = toolResult.path("content").path(0).path("text").asText("");
         if (toolResult.path("isError").asBoolean(false)) {
-            throw new McpResponseException("tool error: " + toolText);
+            String errorText = toolResult.path("content").path(0).path("text").asText("");
+            throw new McpResponseException("tool error: " + errorText, errorText.contains(RETRYABLE_ERROR_CODE));
         }
-        JsonNode toolPayload = parseJson(toolText, "tool text is not json");
-        JsonNode results = toolPayload.path("results");
-        boolean isEmptyResult = STATUS_EMPTY.equals(toolPayload.path("status").asText())
-                || results.isMissingNode()
-                || results.isNull();
-        return isEmptyResult ? null : results;
+        JsonNode structuredContent = toolResult.path("structuredContent");
+        if (!structuredContent.isObject()) {
+            throw new McpResponseException("no structured content");
+        }
+        return structuredContent;
     }
 
     // SSE면 마지막 data 줄, 아니면 본문 전체를 JSON-RPC 봉투로 읽음

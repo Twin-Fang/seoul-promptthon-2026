@@ -174,5 +174,6 @@ curl -s http://localhost:3011/api/dashboard/auth-status         # 프론트 경�
 - **대시보드(`/dashboard`, `/api/dashboard/**`)는 비밀번호·로그인 없이 열려 있다.** 공개 주소를 아는 누구나 볼 수 있고, API 호출을 쓰는 버튼(수집 실행, AI 요약, 평가 실행, 검색 색인 다시 만들기)도 누를 수 있다. 막아야 하면 DSM 역방향 프록시의 접근 제어 프로필 등 앞단에서 막는다.
 - `/api/dashboard/auth-status` 는 워크플로 성공 판정이 부르므로 남겨 두었다. 항상 `{"isPasswordRequired":false}` 를 돌려준다.
 - `/mcp` 는 운영에서 토큰이 필요하다(2026-11-25 설정). 토큰 없이는 401, `Authorization: Bearer <토큰>` 으로 호출한다. 값은 서버의 `backend.env` `MCP_SERVER_TOKEN` 에 있고 사본은 자격 저장소 `seoulit-mcp-token` 에 있다. `MCP_SERVER_TOKEN` 을 비우면 인증 없이 열리므로 비우지 않는다.
+- 공식 장소 데이터는 서울릿 데이터 서버 MCP 에서 받는다. 서버의 `backend.env` 에 `DATA_SERVER_TOKEN` 이 있어야 한다(없으면 모든 장소가 미확인). 주소를 바꿀 때만 `DATA_SERVER_URL` 을 넣는다. 사본은 자격 저장소 `seoulit-data-token`.
 - `SEOUL_OPENAPI_KEY` 가 비어 있으면 혼잡 정보가 나오지 않는다.
 - 백엔드 힙 상한은 `backend/Dockerfile` 의 `JAVA_OPTS` (`-Xmx768m`).

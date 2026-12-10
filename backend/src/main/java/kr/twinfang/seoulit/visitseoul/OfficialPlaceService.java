@@ -16,7 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * S5 공식 상세: 캐시 확인(base_id 기준 24시간) > get_content_detail > 언어판 누락 계산 > 저장
+ * S5 공식 상세: 캐시 확인(base_id 기준 24시간) > get_place > 언어판 누락 계산 > 저장
  * 조회 실패 시 대체 순서: 기한 지난 캐시 > 검색 색인의 공식 정보
  * 요청 언어판과 한국어판 2개를 받아 둠 (대시보드 표시 이름은 한국어 우선)
  */

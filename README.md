@@ -48,6 +48,8 @@ DB를 설정하지 않으면 `backend/data/` 아래 H2 파일로 뜹니다. 키�
 | `YOUTUBE_API_KEY` | 선택 | 없음 | YouTube Data API v3 키 | 링크는 제목·채널명만 읽음(oEmbed), YouTube 수집 불가, 샘플 수집은 가능 |
 | `SEOUL_OPENAPI_KEY` | 선택 | 없음 | 서울 열린데이터광장 키 | 혼잡 정보가 "예시 데이터"로 표시됨 (광화문·덕수궁 주변만 실제 값) |
 | `MCP_SERVER_TOKEN` | 선택 | 없음 | `/mcp` 접근 토큰 | `/mcp`가 인증 없이 열림 |
+| `DATA_SERVER_TOKEN` | 필수 | 없음 | 서울릿 데이터 서버 MCP 토큰 | 장소 대조가 실패해 모두 미확인 |
+| `DATA_SERVER_URL` | 선택 | `http://suh-project.synology.me:8002/mcp` | 데이터 서버 주소 | 기본 주소 사용 |
 | `DATABASE_URL` | 선택 | 없음 | 예: `jdbc:postgresql://host:5432/seoulit` | H2 파일 DB, RAG 꺼짐 |
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | 선택 | 없음 | DB 계정 | `DATABASE_URL`과 함께 씀 |
 | `EMBEDDING_BASE_URL` | 선택 | 없음 | 임베딩 서버 주소 | 키워드 검색만으로 대조 |

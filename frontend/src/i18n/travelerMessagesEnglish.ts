@@ -97,19 +97,19 @@ export const travelerMessagesEnglish: TravelerMessages = {
       `${placeCount === 1 ? "1 place" : `${placeCount} places`} found in ${elapsedText}`,
       `${verifiedPlaceCount} verified against official data`,
       ...(missingPlaceCount > 0
-        ? [`${missingPlaceCount} not in Visit Seoul yet`]
+        ? [`${missingPlaceCount} not in official data yet`]
         : []),
     ].join(" · "),
 
-  stampVerifiedText: "✓ Visit Seoul",
+  stampVerifiedText: "✓ Official data",
   stampMissingText: "not in data",
   stampSampleText: "sample",
   stampFallbackTopLabel: "Seoul",
 
-  verifiedBadge: "Visit Seoul official data",
+  verifiedBadge: "Official tourism data",
   unverifiedBadge: "Unverified",
   unverifiedBody:
-    "Not found in Visit Seoul data: shown as unverified. No address is shown, because we do not invent one.",
+    "Not found in official data: shown as unverified. No address is shown, because we do not invent one.",
   addressLabel: "Address",
   operatingHoursLabel: "Hours",
   subwayLabel: "Subway",
@@ -257,5 +257,5 @@ export const travelerMessagesEnglish: TravelerMessages = {
   unknownErrorText: "Something unexpected happened.",
 
   footerText:
-    "Official place data: Seoul Tourism Organization (Visit Seoul). Live crowd data: Seoul Real-Time City Data. Map: © OpenStreetMap contributors.",
+    "Official place data: Korea Tourism Organization and Seoul open data. Live crowd data: Seoul Real-Time City Data. Map: © OpenStreetMap contributors.",
 };

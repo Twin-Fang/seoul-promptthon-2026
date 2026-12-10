@@ -61,7 +61,7 @@ export function PlaceTodoLists({
       <TodoList
         title="자동 대조에서 찾지 못한 곳"
         nextAction="신규 콘텐츠 후보"
-        description="비짓서울에 없다는 뜻이 아니라 자동 대조가 실패했을 수 있습니다. 실무자 확인이 필요합니다."
+        description="공식 데이터에 없다는 뜻이 아니라 자동 대조가 실패했을 수 있습니다. 실무자 확인이 필요합니다."
         placeCount={missingFromVisitSeoul.length}
       >
         {missingFromVisitSeoul.map((place) => (
@@ -86,7 +86,7 @@ export function PlaceTodoLists({
       <TodoList
         title="관심 높은데 언어판이 빈 곳"
         nextAction="번역 우선순위"
-        description="외국인 관심은 확인됐지만 비짓서울 공식 페이지가 없는 언어입니다."
+        description="외국인 관심은 확인됐지만 공식 데이터가 없는 언어입니다."
         placeCount={languageGaps.length}
       >
         {languageGaps.map((place) => (

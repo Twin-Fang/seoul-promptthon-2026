@@ -43,7 +43,12 @@ public record SeoulitProperties(
         }
     }
 
-    public record VisitSeoul(String endpointUrl, int timeoutSeconds) {
+    // 서울릿 데이터 서버 MCP (token이 비면 인증 헤더 생략)
+    public record VisitSeoul(String endpointUrl, String token, int timeoutSeconds) {
+
+        public boolean hasToken() {
+            return hasText(token);
+        }
     }
 
     public record InterestScore(
