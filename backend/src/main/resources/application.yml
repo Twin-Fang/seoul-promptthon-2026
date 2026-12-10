@@ -24,8 +24,10 @@ seoulit:
   seoul-open-api:
     key: ${SEOUL_OPENAPI_KEY:}
     timeout-seconds: 8
+  # 서울릿 데이터 서버 MCP (토큰은 BE 자신의 MCP_SERVER_TOKEN과 별개)
   visit-seoul:
-    endpoint-url: https://mcp.namu.ai.kr/mcp
+    endpoint-url: ${DATA_SERVER_URL:http://suh-project.synology.me:8002/mcp}
+    token: ${DATA_SERVER_TOKEN:}
     timeout-seconds: 8
   # 영상 타임라인: 분석 서버(ai/) 주소·키, 구간 읽기 동시 호출 수
   timeline:

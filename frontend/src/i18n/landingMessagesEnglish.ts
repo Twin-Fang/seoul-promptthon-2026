@@ -46,7 +46,7 @@ export const landingMessagesEnglish: LandingMessages = {
   publicDataTitle: "Checked against 12 public datasets",
   publicDataLead: "See from official data whether a place exists and whether now is a good time to go",
   publicDataItems: {
-    visitSeoul: { name: "Visit Seoul", description: "Official tourism info" },
+    seoulTransit: { name: "Seoul transit data", description: "Subway, bus, public bikes" },
     tourApi: { name: "KTO TourAPI", description: "Multilingual info, nearby sights" },
     cityData: { name: "Seoul real-time city data", description: "Crowds, weather, public bikes" },
     weather: { name: "KMA forecast", description: "Rain and snow" },

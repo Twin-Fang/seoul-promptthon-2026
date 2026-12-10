@@ -46,7 +46,7 @@ export const landingMessagesKorean: LandingMessages = {
   publicDataTitle: "공공데이터 12종을 함께 확인해요",
   publicDataLead: "장소가 실제로 있는지, 지금 가기 좋은지 공식 데이터로 볼 수 있어요",
   publicDataItems: {
-    visitSeoul: { name: "Visit Seoul", description: "공식 관광 정보" },
+    seoulTransit: { name: "서울시 교통 데이터", description: "지하철•버스•따릉이" },
     tourApi: { name: "한국관광공사 TourAPI", description: "다국어 관광 정보, 주변 관광지" },
     cityData: { name: "서울시 실시간 도시 데이터", description: "혼잡도, 날씨, 따릉이" },
     weather: { name: "기상청 단기예보", description: "눈•비 예보" },

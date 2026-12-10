@@ -48,9 +48,8 @@ public class PlaceMatchingPipeline {
             return new PlaceMatchingOutcome(List.of(), placeSearchService.findDefaultRetrievalMode(), null);
         }
         PlaceSearchResult searchResult = searchCandidates(extractedPlaces, stepRecorder, callTrace, timeBudget);
-        List<List<OfficialCandidate>> candidatesByPlaceIndex = searchResult.toOfficialCandidateLists();
         MatchJudgementResult judgementResult =
-                judgeMatches(extractedPlaces, candidatesByPlaceIndex, stepRecorder, callTrace, timeBudget);
+                judgeMatches(extractedPlaces, searchResult, stepRecorder, callTrace, timeBudget);
         Map<Integer, OfficialCandidate> matchedCandidateByPlaceIndex = judgementResult.matchedCandidateByPlaceIndex();
         Map<Integer, ResolvedOfficialPlace> officialPlaceByPlaceIndex =
                 resolveOfficialPlaces(matchedCandidateByPlaceIndex, uiLanguage, stepRecorder, callTrace, timeBudget);
@@ -92,19 +91,23 @@ public class PlaceMatchingPipeline {
                         PipelineStepFacts.RETRIEVAL_MODE, searchResult.retrievalMode().name()));
     }
 
-    // S4 (LLM 실패·시간 초과: 규칙 기반 판정)
+    // S4: 확정 못 한 장소만 판정 > 확정 장소 합치기 (LLM 실패·시간 초과: 규칙 기반 판정)
     private MatchJudgementResult judgeMatches(
-            List<ExtractedPlace> extractedPlaces, List<List<OfficialCandidate>> candidatesByPlaceIndex,
+            List<ExtractedPlace> extractedPlaces, PlaceSearchResult searchResult,
             PipelineStepRecorder stepRecorder, CallTrace callTrace, TimeBudget timeBudget) {
+        List<List<OfficialCandidate>> candidatesByPlaceIndex = searchResult.toCandidateListsNeedingJudgement();
+        Map<Integer, OfficialCandidate> confirmedCandidates = searchResult.findConfirmedCandidates();
         return stepRecorder.runStep(
                 PipelineStep.S4,
                 () -> stepDeadlineRunner.runWithin(
                         timeBudget.calculateRemainingMillisecondsAtLeast(MINIMUM_REQUIRED_STEP_MILLISECONDS),
-                        () -> placeMatchJudgeService.judgeMatches(extractedPlaces, candidatesByPlaceIndex, callTrace),
+                        () -> placeMatchJudgeService.judgeMatches(extractedPlaces, candidatesByPlaceIndex, callTrace)
+                                .withConfirmed(confirmedCandidates),
                         () -> {
                             stepRecorder.markStepDegraded(PipelineStep.S4, REASON_TIME_BUDGET_EXCEEDED);
                             return placeMatchJudgeService.judgeByRules(
-                                    extractedPlaces, candidatesByPlaceIndex, callTrace, REASON_TIME_BUDGET_EXCEEDED);
+                                    extractedPlaces, candidatesByPlaceIndex, callTrace, REASON_TIME_BUDGET_EXCEEDED)
+                                    .withConfirmed(confirmedCandidates);
                         }),
                 judgementResult -> judgementResult.matchedCandidateByPlaceIndex().size(),
                 judgementResult -> judgementResult.matchedCandidateByPlaceIndex().size() + " of "

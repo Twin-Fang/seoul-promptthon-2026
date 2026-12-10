@@ -1,15 +1,47 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-10T11:27:39Z",
-    "currentVersion": "0.6.3",
+    "lastUpdated": "2026-12-10T11:56:42Z",
+    "currentVersion": "0.7.0",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 13
+    "totalReleases": 14
   },
   "releases": [
+    {
+      "version": "0.7.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-10",
+      "pr_number": 68,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 새 공식 관광 데이터로 장소를 확인하고 주소와 지하철 정보를 보여 줘요\n\n* **버그 수정**\n  * 영상 속 장소가 모두 미확인으로 보이던 문제를 고쳤어요\n\n* **개선**\n  * 데이터 출처 안내를 실제 출처에 맞게 바꿨어요",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "새 공식 관광 데이터로 장소를 확인하고 주소와 지하철 정보를 보여 줘요"
+          ]
+        },
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "영상 속 장소가 모두 미확인으로 보이던 문제를 고쳤어요"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "데이터 출처 안내를 실제 출처에 맞게 바꿨어요"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.6.3",
       "project_type": "spring",

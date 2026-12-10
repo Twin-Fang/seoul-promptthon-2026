@@ -12,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 재단 데이터 동기화 상태 조회: get_sync_status, 10분 메모리 캐시
+ * 공식 데이터 동기화 상태 조회: get_data_status, 10분 메모리 캐시
  */
 @Service
 @RequiredArgsConstructor

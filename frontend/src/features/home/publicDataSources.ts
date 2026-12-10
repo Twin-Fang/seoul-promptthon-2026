@@ -6,7 +6,7 @@ export const publicDataSources: Array<{
   sourceId: PublicDataSourceId;
   iconName: IconName;
 }> = [
-  { sourceId: "visitSeoul", iconName: "seoul" },
+  { sourceId: "seoulTransit", iconName: "seoul" },
   { sourceId: "tourApi", iconName: "signpost" },
   { sourceId: "cityData", iconName: "map" },
   { sourceId: "weather", iconName: "rain" },
