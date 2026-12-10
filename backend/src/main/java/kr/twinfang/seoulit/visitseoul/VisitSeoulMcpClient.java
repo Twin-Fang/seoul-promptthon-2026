@@ -43,7 +43,8 @@ public class VisitSeoulMcpClient {
     private static final String ACCEPT_HEADER_VALUE = "application/json, text/event-stream";
     // match_place 동시 호출 상한 (데이터 서버 계약: 5개 이하)
     private static final int MAXIMUM_CONCURRENT_MATCH_COUNT = 5;
-    private static final int MATCH_CANDIDATE_LIMIT = 5;
+    // match_place 후보 수 (데이터 서버 계약 상한 10, 투어형 항목은 순위가 뒤라 5개면 누락) (#70)
+    private static final int MATCH_CANDIDATE_LIMIT = 10;
     // match_place context 최대 글자 수
     private static final int MAXIMUM_CONTEXT_LENGTH = 200;
 
