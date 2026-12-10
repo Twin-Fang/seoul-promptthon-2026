@@ -7,11 +7,21 @@ import { prepaintScript } from "@/core/prepaintScript";
 import { readTokenColor } from "@/design/readTokenColor";
 import "./globals.css";
 
+const SHARE_DESCRIPTION = "쇼츠에서 본 서울, 어디인지 찾아드려요";
+
 export const metadata: Metadata = {
+  // 공유 미리보기 이미지(opengraph-image.png)의 절대 주소 기준
+  metadataBase: new URL("https://seoulit.suhsaechan.kr"),
   title: "SEOULIT 서울릿",
-  description:
-    "Find the Seoul places in a short video and connect them to the Seoul Tourism Organization's official data.",
+  description: SHARE_DESCRIPTION,
   applicationName: "SEOULIT",
+  openGraph: {
+    title: "SEOULIT 서울릿",
+    description: SHARE_DESCRIPTION,
+    siteName: "SEOULIT",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 const canvasColor = readTokenColor("canvas");
