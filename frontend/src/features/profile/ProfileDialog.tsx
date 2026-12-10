@@ -132,7 +132,7 @@ export function ProfileDialog({ isOpen, uiLanguage, onConfirmed, onCloseRequeste
           selectedValues={profile.conditions}
           onPressed={(value) => setProfile({ ...profile, conditions: toggleInList(profile.conditions, value) })}
         />
-        <p className="-mt-1 rounded-notice bg-surface-muted p-4 text-base leading-tight whitespace-pre-line text-text-muted">
+        <p className="-mt-1 rounded-notice bg-surface-muted p-4 text-base leading-tight text-text-muted">
           {messages.privacyNotice}
         </p>
       </div>
