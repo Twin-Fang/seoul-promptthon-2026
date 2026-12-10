@@ -43,6 +43,11 @@ h4 {
   outline-offset: 2px;
 }
 
+/* 모달 패널은 열릴 때 초점만 받음 > 테두리 표시 안 함 (안쪽 버튼은 그대로 표시) */
+[role="dialog"]:focus-visible {
+  outline: none;
+}
+
 /* 입력은 안쪽 input 대신 바깥 테두리 상자에 초점 표시 */
 .seoulit-field:focus-within {
   border-color: var(--color-text);

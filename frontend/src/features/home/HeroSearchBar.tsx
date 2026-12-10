@@ -33,7 +33,7 @@ export function HeroSearchBar({
 
   return (
     <form onSubmit={onFormSubmitted} noValidate className="w-full max-w-4xl">
-      <div className="flex items-center gap-2 rounded-field bg-field-on-photo p-1 shadow-float transition-transform duration-(--seoulit-duration-base) ease-spring focus-within:scale-[1.015]">
+      <div className="flex items-center gap-2 rounded-field bg-field-on-photo p-1 shadow-float transition-transform duration-(--seoulit-duration-base) ease-spring hover:scale-[1.01] focus-within:scale-[1.025]">
         <input
           ref={inputRef}
           type="text"
@@ -48,9 +48,9 @@ export function HeroSearchBar({
           type="submit"
           disabled={!canSubmit}
           className={joinClassNames(
-            "h-14 shrink-0 rounded-field px-5 text-base font-semibold text-on-photo transition-all duration-(--seoulit-duration-base) ease-spring sm:px-7 sm:text-lg",
+            "seoulit-shine h-14 shrink-0 rounded-field px-5 text-base font-semibold text-on-photo transition-all duration-(--seoulit-duration-base) ease-spring sm:px-7 sm:text-lg",
             canSubmit
-              ? "cursor-pointer bg-accent hover:bg-accent-hover active:scale-95"
+              ? "cursor-pointer bg-accent hover:scale-[1.04] hover:bg-accent-hover active:scale-95"
               : "bg-accent-soft",
           )}
         >

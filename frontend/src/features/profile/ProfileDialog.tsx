@@ -1,0 +1,120 @@
+"use client";
+
+import { useState } from "react";
+import type { UiLanguage } from "@/api/seoulitApiTypes";
+import { Button } from "@/design/components/Button";
+import { Icon } from "@/design/components/Icon";
+import { Modal } from "@/design/components/Modal";
+import { getProfileMessages } from "@/i18n/profileMessages";
+import { ChoiceGroup } from "./ChoiceGroup";
+import {
+  AGE_GROUPS,
+  COUNTRY_CODES,
+  emptyTravelerProfile,
+  GENDERS,
+  INTERESTS,
+  toggleInList,
+  toggleSingle,
+  TRAVEL_CONDITIONS,
+  type CountryCode,
+} from "./travelerProfile";
+import { readTravelerProfile, writeTravelerProfile } from "./travelerProfileStorage";
+
+interface ProfileDialogProps {
+  isOpen: boolean;
+  uiLanguage: UiLanguage;
+  // 저장하고 분석 시작
+  onConfirmed: () => void;
+  // 닫기: 검색 취소
+  onCloseRequested: () => void;
+}
+
+/** 분석 전 "내 정보 입력" 창: 국적 > 연령대 > 성별 > 관심사 > 여행 조건 (모두 선택 사항, 브라우저에만 저장) */
+export function ProfileDialog({ isOpen, uiLanguage, onConfirmed, onCloseRequested }: ProfileDialogProps) {
+  const messages = getProfileMessages(uiLanguage);
+  // 지난번에 고른 값으로 시작 (서버 렌더에서는 빈 값)
+  const [profile, setProfile] = useState(() =>
+    typeof window === "undefined" ? emptyTravelerProfile : readTravelerProfile(),
+  );
+  const countryNames = new Intl.DisplayNames([uiLanguage], { type: "region" });
+
+  const onStartPressed = () => {
+    writeTravelerProfile(profile);
+    onConfirmed();
+  };
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      size="large"
+      title={messages.title}
+      description={messages.description}
+      closeLabel={messages.closeLabel}
+      onCloseRequested={onCloseRequested}
+      footer={
+        <Button size="large" className="seoulit-shine w-full" onClick={onStartPressed}>
+          {messages.startButton}
+          <Icon name="arrowRight" />
+        </Button>
+      }
+    >
+      <div className="flex flex-col gap-7">
+        <label className="flex animate-rise flex-col gap-2.5">
+          <span className="text-base font-semibold">{messages.countryLabel}</span>
+          <span className="relative">
+            <select
+              value={profile.countryCode ?? ""}
+              onChange={(event) =>
+                setProfile({ ...profile, countryCode: (event.target.value || null) as CountryCode | null })
+              }
+              className="h-16 w-full cursor-pointer appearance-none rounded-field border border-border bg-surface pr-14 pl-6 text-base transition-colors hover:border-border-strong"
+            >
+              <option value="">{messages.countryNone}</option>
+              {COUNTRY_CODES.map((countryCode) => (
+                <option key={countryCode} value={countryCode}>
+                  {countryNames.of(countryCode)}
+                </option>
+              ))}
+            </select>
+            <Icon
+              name="chevronDown"
+              className="pointer-events-none absolute top-1/2 right-6 size-5 -translate-y-1/2 text-text-muted"
+            />
+          </span>
+        </label>
+        <ChoiceGroup
+          order={1}
+          legend={messages.ageLabel}
+          options={AGE_GROUPS}
+          nameByValue={messages.ageNames}
+          selectedValues={profile.ageGroup === null ? [] : [profile.ageGroup]}
+          onPressed={(value) => setProfile({ ...profile, ageGroup: toggleSingle(profile.ageGroup, value) })}
+        />
+        <ChoiceGroup
+          order={2}
+          legend={messages.genderLabel}
+          options={GENDERS}
+          nameByValue={messages.genderNames}
+          selectedValues={profile.gender === null ? [] : [profile.gender]}
+          onPressed={(value) => setProfile({ ...profile, gender: toggleSingle(profile.gender, value) })}
+        />
+        <ChoiceGroup
+          order={3}
+          legend={messages.interestLabel}
+          options={INTERESTS}
+          nameByValue={messages.interestNames}
+          selectedValues={profile.interests}
+          onPressed={(value) => setProfile({ ...profile, interests: toggleInList(profile.interests, value) })}
+        />
+        <ChoiceGroup
+          order={4}
+          legend={messages.conditionLabel}
+          options={TRAVEL_CONDITIONS}
+          nameByValue={messages.conditionNames}
+          selectedValues={profile.conditions}
+          onPressed={(value) => setProfile({ ...profile, conditions: toggleInList(profile.conditions, value) })}
+        />
+      </div>
+    </Modal>
+  );
+}

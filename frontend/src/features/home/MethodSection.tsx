@@ -24,7 +24,7 @@ export function MethodSection({ messages, onSuggestionSelected }: MethodSectionP
           width={80}
           height={80}
           unoptimized
-          className="animate-spin-slow"
+          className="animate-spin-slow transition-transform duration-(--seoulit-duration-slow) ease-spring hover:scale-125"
         />
         <h2 className="flex flex-wrap items-center justify-center gap-x-2 text-center text-title tracking-tight sm:text-heading">
           {beforeLogo}
@@ -39,7 +39,11 @@ export function MethodSection({ messages, onSuggestionSelected }: MethodSectionP
             badge={messages.linkMethod.badge}
             description={messages.linkMethod.description}
           >
-            <LinkMethodDemo copyChip={messages.linkMethod.copyChip} />
+            <LinkMethodDemo
+              copyChip={messages.linkMethod.copyChip}
+              searchingLabel={messages.linkMethod.searchingLabel}
+              foundPlaces={messages.linkMethod.foundPlaces}
+            />
           </MethodCard>
         </Reveal>
         <Reveal order={2} className="min-w-0">

@@ -36,7 +36,14 @@ export interface LandingMessages {
 
   // 찾는 방법 2가지: 제목은 로고 앞뒤 글
   methodsTitle: { beforeLogo: string; afterLogo: string };
-  linkMethod: { badge: string; description: string; copyChip: string };
+  linkMethod: {
+    badge: string;
+    description: string;
+    copyChip: string;
+    // 시연 애니메이션: 찾는 중 문구와 찾아낸 장소 예시
+    searchingLabel: string;
+    foundPlaces: string[];
+  };
   keywordMethod: {
     badge: string;
     description: string;

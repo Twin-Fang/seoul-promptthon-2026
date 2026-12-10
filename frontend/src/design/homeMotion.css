@@ -1,4 +1,4 @@
-/* 홈·로딩 움직임: 사진 확대, 추천어 흐름, 꽃 피기, 파문, 스크롤 등장, 링크 타이핑 */
+/* 홈·로딩 움직임: 사진 확대, 추천어 흐름, 꽃 피기, 파문, 스크롤 등장 */
 
 @keyframes seoulit-ken-burns {
   from {
@@ -56,20 +56,6 @@
   }
 }
 
-@keyframes seoulit-typing {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  35%,
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-.seoulit-typing {
-  animation: seoulit-typing 6s steps(40, end) infinite;
-}
-
 /* 손을 올리면 흐름을 멈춰 누를 수 있게 */
 .seoulit-drift-row:hover > *,
 .seoulit-drift-row:focus-within > * {
@@ -94,4 +80,55 @@
 .seoulit-reveal[data-visible="true"] {
   opacity: 1;
   transform: none;
+}
+
+/* 마우스를 따라다니는 옅은 빛 (색은 --seoulit-spot-color, 좌표는 trackPointer.ts) */
+.seoulit-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+
+.seoulit-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    22rem circle at var(--seoulit-spot-x, 50%) var(--seoulit-spot-y, 50%),
+    color-mix(in srgb, var(--seoulit-spot-color, var(--color-brand)) 18%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--seoulit-duration-slow) ease-out;
+}
+
+.seoulit-spotlight:hover::before {
+  opacity: 1;
+}
+
+/* 누를 수 있는 분홍 버튼: 손을 올리면 빛이 한 번 스침 */
+.seoulit-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.seoulit-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    color-mix(in srgb, var(--color-on-photo) 45%, transparent) 50%,
+    transparent 65%
+  );
+  transform: translateX(-110%);
+}
+
+.seoulit-shine:not(:disabled):hover::after {
+  transform: translateX(110%);
+  transition: transform 700ms var(--seoulit-ease-spring);
 }

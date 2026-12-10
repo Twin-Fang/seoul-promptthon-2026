@@ -205,6 +205,7 @@
   --container-dashboard: 80rem;
   --container-prose: 44rem;
   --container-dialog: 32.5rem;
+  --container-form: 51rem;
   --container-sheet: 36rem;
 
   /* 모서리: 작은 각 2, 입력창 20, 판 24, 시트 32, 데이터 카드 48, 큰 판 64, 알약 / 그림자는 위 2개만 */

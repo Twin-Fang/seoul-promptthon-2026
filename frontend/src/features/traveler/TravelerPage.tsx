@@ -14,6 +14,8 @@ import {
 import { LAST_ANALYSIS_STORAGE_KEY } from "@/core/storageKeys";
 import { Button } from "@/design/components/Button";
 import { HomeLanding } from "@/features/home/HomeLanding";
+import { ProfileDialog } from "@/features/profile/ProfileDialog";
+import { ProfileSummary } from "@/features/profile/ProfileSummary";
 import { AppTopBar } from "@/features/shared/AppTopBar";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
 import { AnalysisResultView } from "./AnalysisResultView";
@@ -89,21 +91,39 @@ function TravelerScreen({
     void startAnalysis(submittedInput);
   };
 
+  // 홈에서 누른 검색: 내 정보 창을 거친 뒤 시작 (null 이면 창 닫힘)
+  const [pendingSearch, setPendingSearch] = useState<SubmittedInput | null>(null);
+  const onProfileConfirmed = () => {
+    if (pendingSearch === null) {
+      return;
+    }
+    setPendingSearch(null);
+    // 결과 화면 입력 줄에 같은 값이 남게
+    setFormValues({
+      videoUrl: pendingSearch.videoUrl ?? "",
+      captionText: pendingSearch.captionText ?? "",
+    });
+    onAnalysisRequested(pendingSearch);
+  };
+
   const hasResultView =
     runnerState.isRunning ||
     runnerState.completed !== null ||
     runnerState.lastError !== null;
   const searchForm = (
-    <VideoSearchForm
-      messages={messages}
-      appearance="compact"
-      formValues={formValues}
-      onFormValuesChanged={setFormValues}
-      isSubmitting={runnerState.isRunning}
-      onAnalysisRequested={(videoUrl, captionText) =>
-        onAnalysisRequested({ videoUrl, captionText, uiLanguage })
-      }
-    />
+    <>
+      <VideoSearchForm
+        messages={messages}
+        appearance="compact"
+        formValues={formValues}
+        onFormValuesChanged={setFormValues}
+        isSubmitting={runnerState.isRunning}
+        onAnalysisRequested={(videoUrl, captionText) =>
+          onAnalysisRequested({ videoUrl, captionText, uiLanguage })
+        }
+      />
+      <ProfileSummary uiLanguage={uiLanguage} />
+    </>
   );
 
   return hasResultView ? (
@@ -141,16 +161,17 @@ function TravelerScreen({
       <HomeLanding
         messages={messages}
         onLanguageToggleRequested={onLanguageToggleRequested}
-        onSearchRequested={(videoUrl, captionText) => {
-          // 결과 화면 입력 줄에 같은 값이 남게
-          setFormValues({
-            videoUrl: videoUrl ?? "",
-            captionText: captionText ?? "",
-          });
-          onAnalysisRequested({ videoUrl, captionText, uiLanguage });
-        }}
+        onSearchRequested={(videoUrl, captionText) =>
+          setPendingSearch({ videoUrl, captionText, uiLanguage })
+        }
       />
       <TravelerFooter messages={messages} hasSiteQrCode />
+      <ProfileDialog
+        isOpen={pendingSearch !== null}
+        uiLanguage={uiLanguage}
+        onConfirmed={onProfileConfirmed}
+        onCloseRequested={() => setPendingSearch(null)}
+      />
     </>
   );
 }

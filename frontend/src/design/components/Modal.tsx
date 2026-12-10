@@ -14,6 +14,8 @@ interface ModalProps {
   description?: string;
   closeLabel: string;
   placement?: ModalPlacement;
+  // large: 선택지가 많은 입력 창 (가운데 배치, 폭 818)
+  size?: "default" | "large";
   // true: 다른 모달 위에 뜨는 층 (확인 대화상자, 가림막이 아래 모달까지 덮음)
   isRaised?: boolean;
   onCloseRequested: () => void;
@@ -29,18 +31,18 @@ const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const panelClassNameByPlacement: Record<ModalPlacement, string> = {
-  center:
-    "max-h-[85dvh] w-full border-t border-text sm:max-w-dialog sm:rounded-sheet sm:border",
-  side: "max-h-[85dvh] w-full border-t border-text sm:h-full sm:max-h-none sm:max-w-sheet sm:border-t-0 sm:border-l",
+  center: "max-h-[92dvh] w-full rounded-t-sheet shadow-float sm:rounded-card",
+  side: "max-h-[85dvh] w-full rounded-t-sheet shadow-float sm:h-full sm:max-h-none sm:max-w-sheet sm:rounded-none",
 };
 
-/** 모달(잉크 1px 선, 그림자 없음, 머리 아래 절취선): 가림막 페이드, 패널 등장·퇴장 움직임, 초점 가두기, Esc·가림막 닫기, 바탕 스크롤 잠금 */
+/** 모달(크게 둥근 흰 판): 가림막 페이드, 패널 등장·퇴장 움직임, 초점 가두기, Esc·가림막 닫기, 바탕 스크롤 잠금 */
 export function Modal({
   isOpen,
   title,
   description,
   closeLabel,
   placement = "center",
+  size = "default",
   isRaised = false,
   onCloseRequested,
   footer,
@@ -133,7 +135,7 @@ export function Modal({
         tabIndex={-1}
         aria-label={closeLabel}
         onClick={onCloseRequested}
-        className="seoulit-modal-backdrop absolute inset-0 cursor-default bg-overlay"
+        className="seoulit-modal-backdrop absolute inset-0 cursor-default bg-overlay backdrop-blur-sm"
       />
       <aside
         ref={panelRef}
@@ -151,9 +153,10 @@ export function Modal({
         className={joinClassNames(
           "seoulit-modal-panel relative flex flex-col bg-surface outline-none",
           panelClassNameByPlacement[placement],
+          placement === "center" && (size === "large" ? "sm:max-w-form" : "sm:max-w-dialog"),
         )}
       >
-        <header className="perforation-bottom mx-6 flex items-start justify-between gap-4 pt-6 pb-4 sm:mx-8">
+        <header className="mx-6 flex items-start justify-between gap-4 pt-8 pb-2 sm:mx-10">
           <div className="min-w-0">
             <h2 className="font-display text-title break-words text-text">{title}</h2>
             {description && (
@@ -165,16 +168,16 @@ export function Modal({
             aria-label={closeLabel}
             title={closeLabel}
             onClick={onCloseRequested}
-            className="flex size-9 shrink-0 items-center justify-center rounded-sm text-text transition-[background-color,transform] duration-(--seoulit-duration-fast) ease-spring hover:bg-surface-muted active:scale-[0.98]"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full text-text transition-[background-color,transform] duration-(--seoulit-duration-fast) ease-spring hover:bg-surface-muted active:scale-[0.98]"
           >
             <Icon name="close" className="size-5" />
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-6 sm:px-8">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-6 sm:px-10">
           {children}
         </div>
         {footer && (
-          <footer className="flex flex-wrap justify-end gap-2 px-6 pb-6 sm:px-8">
+          <footer className="flex flex-wrap justify-end gap-2 border-t border-border px-6 py-5 sm:px-10">
             {footer}
           </footer>
         )}
