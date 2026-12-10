@@ -24,7 +24,7 @@ export function HeroPager({
             aria-label={`${slideLabel} ${slideIndex + 1}`}
             aria-current={isActive}
             onClick={() => onSlideSelected(slideIndex)}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-full"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-full transition-transform duration-(--seoulit-duration-fast) ease-spring hover:scale-150"
           >
             <span
               className={joinClassNames(

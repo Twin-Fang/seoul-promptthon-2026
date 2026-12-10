@@ -37,7 +37,7 @@ export function HomeHero({
           <button
             type="button"
             onClick={onLanguageToggleRequested}
-            className="h-11 cursor-pointer rounded-field border border-on-photo px-5 text-sm font-semibold uppercase transition-colors duration-(--seoulit-duration-fast) hover:bg-on-photo-glass"
+            className="h-11 cursor-pointer rounded-field border border-on-photo px-5 text-sm font-semibold uppercase transition-all duration-(--seoulit-duration-base) ease-spring hover:scale-105 hover:bg-field-on-photo hover:text-field-on-photo-text active:scale-95"
           >
             {languageButtonLabel}
           </button>
@@ -75,7 +75,7 @@ export function HomeHero({
                 <button
                   type="button"
                   onClick={() => onInspirationSelected(inspiration.query)}
-                  className="h-10 cursor-pointer rounded-full border border-on-photo bg-on-photo-glass px-5 text-base backdrop-blur-xl transition-transform duration-(--seoulit-duration-fast) ease-spring hover:-translate-y-0.5 active:scale-95"
+                  className="h-10 cursor-pointer rounded-full border border-on-photo bg-on-photo-glass px-5 text-base backdrop-blur-xl transition-all duration-(--seoulit-duration-base) ease-spring hover:-translate-y-1 hover:scale-105 hover:bg-field-on-photo hover:text-field-on-photo-text hover:shadow-float active:scale-95"
                 >
                   {inspiration.label}
                 </button>

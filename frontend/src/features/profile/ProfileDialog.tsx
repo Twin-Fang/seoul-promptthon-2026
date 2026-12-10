@@ -52,7 +52,7 @@ export function ProfileDialog({ isOpen, uiLanguage, onConfirmed, onCloseRequeste
       closeLabel={messages.closeLabel}
       onCloseRequested={onCloseRequested}
       footer={
-        <Button size="large" className="w-full" onClick={onStartPressed}>
+        <Button size="large" className="seoulit-shine w-full" onClick={onStartPressed}>
           {messages.startButton}
           <Icon name="arrowRight" />
         </Button>
