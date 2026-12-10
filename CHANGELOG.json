@@ -1,15 +1,43 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-10T10:16:31Z",
-    "currentVersion": "0.5.1",
+    "lastUpdated": "2026-12-10T11:16:56Z",
+    "currentVersion": "0.6.0",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 9
+    "totalReleases": 10
   },
   "releases": [
+    {
+      "version": "0.6.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-10",
+      "pr_number": 55,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리즈 노트\n\n* **새 기능**\n  * 홈 화면을 새 디자인으로 교체\n  * 링크나 장소 설명을 한 칸에 넣어 검색\n  * 분석 대기 화면과 화면 움직임 추가\n\n* **개선**\n  * 전체 화면 색과 모서리 통일",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "홈 화면을 새 디자인으로 교체",
+            "링크나 장소 설명을 한 칸에 넣어 검색",
+            "분석 대기 화면과 화면 움직임 추가"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "전체 화면 색과 모서리 통일"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.5.1",
       "project_type": "spring",
