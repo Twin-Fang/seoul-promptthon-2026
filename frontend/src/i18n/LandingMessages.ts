@@ -1,6 +1,6 @@
 // 공공데이터 카드 12종의 식별자 (순서와 아이콘은 features/home/publicDataSources.ts)
 export type PublicDataSourceId =
-  | "visitSeoul"
+  | "seoulTransit"
   | "tourApi"
   | "cityData"
   | "weather"
