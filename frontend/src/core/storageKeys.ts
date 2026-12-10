@@ -8,3 +8,5 @@ export const THEME_STORAGE_KEY = "seoulit.theme";
 export const UI_LANGUAGE_STORAGE_KEY = "seoulit.uiLanguage";
 // sessionStorage: 마지막으로 성공한 분석 (새로고침 뒤 복원)
 export const LAST_ANALYSIS_STORAGE_KEY = "seoulit.lastAnalysis";
+// localStorage: 사용자가 입력한 내 정보 (국적, 연령대, 성별, 관심사, 여행 조건)
+export const TRAVELER_PROFILE_STORAGE_KEY = "seoulit.travelerProfile";

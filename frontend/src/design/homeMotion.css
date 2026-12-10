@@ -1,4 +1,4 @@
-/* 홈·로딩 움직임: 사진 확대, 추천어 흐름, 꽃 피기, 파문, 스크롤 등장, 링크 타이핑 */
+/* 홈·로딩 움직임: 사진 확대, 추천어 흐름, 꽃 피기, 파문, 스크롤 등장 */
 
 @keyframes seoulit-ken-burns {
   from {
@@ -54,20 +54,6 @@
   50% {
     transform: translateY(-0.5rem);
   }
-}
-
-@keyframes seoulit-typing {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  35%,
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-.seoulit-typing {
-  animation: seoulit-typing 6s steps(40, end) infinite;
 }
 
 /* 손을 올리면 흐름을 멈춰 누를 수 있게 */
