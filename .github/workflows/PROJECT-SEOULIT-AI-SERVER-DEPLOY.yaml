@@ -28,6 +28,9 @@ env:
   # 서버 업로드 위치 (설치 스크립트가 읽고 지움)
   REMOTE_ZIP_PATH: C:/AI/seoulit-ai.zip
   REMOTE_SCRIPT_PATH: C:/AI/install-seoulit.ps1
+  # 접속 실패 재시도: 최대 시도 횟수, 간격(초). 서버 sshd 가 무작위 대입 접속이 몰리면 새 연결을 끊음 (#48)
+  SSH_RETRY_ATTEMPT_LIMIT: 6
+  SSH_RETRY_DELAY_SECONDS: 30
 
 jobs:
   deploy:
@@ -51,24 +54,41 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$AI_SERVER_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+          # 접속 실패(255)일 때만 재시도, 원격 명령 실패는 바로 종료
+          cat > ~/.ssh/retry.sh <<'SCRIPT'
+          retry_on_connection_failure() {
+            local attempt=1 status
+            while true; do
+              status=0
+              "$@" || status=$?
+              if [ "$status" -ne 255 ] || [ "$attempt" -ge "$SSH_RETRY_ATTEMPT_LIMIT" ]; then return "$status"; fi
+              echo "[retry] connection failed ($attempt/$SSH_RETRY_ATTEMPT_LIMIT), wait ${SSH_RETRY_DELAY_SECONDS}s" >&2
+              attempt=$((attempt + 1))
+              sleep "$SSH_RETRY_DELAY_SECONDS"
+            done
+          }
+          SCRIPT
 
       - name: 업로드 (scp)
         env:
           AI_SERVER_HOST: ${{ secrets.AI_SERVER_HOST }}
         run: |
           SSH_OPTIONS="-i $HOME/.ssh/deploy_key -P ${SERVER_SSH_PORT} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30"
-          scp $SSH_OPTIONS seoulit-ai.zip "${SERVER_USER}@${AI_SERVER_HOST}:${REMOTE_ZIP_PATH}"
-          scp $SSH_OPTIONS ai/deploy/install-windows.ps1 "${SERVER_USER}@${AI_SERVER_HOST}:${REMOTE_SCRIPT_PATH}"
+          source ~/.ssh/retry.sh
+          retry_on_connection_failure scp $SSH_OPTIONS seoulit-ai.zip "${SERVER_USER}@${AI_SERVER_HOST}:${REMOTE_ZIP_PATH}"
+          retry_on_connection_failure scp $SSH_OPTIONS ai/deploy/install-windows.ps1 "${SERVER_USER}@${AI_SERVER_HOST}:${REMOTE_SCRIPT_PATH}"
 
       - name: 설치 스크립트 실행 (서비스 재시작, health 확인)
         env:
           AI_SERVER_HOST: ${{ secrets.AI_SERVER_HOST }}
         run: |
-          ssh -i "$HOME/.ssh/deploy_key" -p "${SERVER_SSH_PORT}" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 \
+          set -o pipefail
+          source ~/.ssh/retry.sh
+          retry_on_connection_failure ssh -i "$HOME/.ssh/deploy_key" -p "${SERVER_SSH_PORT}" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 \
             "${SERVER_USER}@${AI_SERVER_HOST}" \
             "powershell -NoProfile -ExecutionPolicy Bypass -File ${REMOTE_SCRIPT_PATH}" | tee deploy.log
           grep -q '"status":"ok"' deploy.log
 
       - name: SSH 키 정리
         if: always()
-        run: rm -f ~/.ssh/deploy_key
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/retry.sh
