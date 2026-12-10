@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { isMockApiEnabled } from "@/api/seoulitApiClient";
 import { Badge } from "@/design/components/Badge";
-import { BrandMark } from "@/design/components/BrandMark";
 import { toButtonClassName } from "@/design/components/Button";
 import { LinkButton } from "@/design/components/LinkButton";
+import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { ThemeToggle } from "@/design/components/ThemeToggle";
 import { joinClassNames } from "@/design/joinClassNames";
 import { TravelerHomeLink } from "./TravelerHomeLink";
@@ -25,7 +25,7 @@ interface AppTopBarProps {
   onTravelerHomeRequested?: () => void;
 }
 
-/** 상단 바: 72 높이 종이 면 + 아래 가는 선, 도장 표식과 서비스 이름, 두 화면 이동(넓은 화면: 글자 링크, 좁은 화면: 버튼 1개) */
+/** 상단 바: 72 높이 면 + 아래 가는 선, SEOULIT 로고, 두 화면 이동(넓은 화면: 글자 링크, 좁은 화면: 버튼 1개) */
 export function AppTopBar({
   currentScreen,
   themeToggleLabel,
@@ -67,13 +67,7 @@ export function AppTopBar({
           className="flex items-center gap-2.5"
           onTravelerHomeRequested={onTravelerHomeRequested}
         >
-          <BrandMark />
-          <span className="font-display text-lead font-bold tracking-tight text-text">
-            SEOULIT
-          </span>
-          <span className="hidden font-display text-sm text-text-muted sm:inline">
-            서울릿
-          </span>
+          <SeoulitLogo className="h-5 text-text" />
         </TravelerHomeLink>
         <nav className="hidden items-center gap-8 md:flex">
           {screenLinks.map((screenLink) => {

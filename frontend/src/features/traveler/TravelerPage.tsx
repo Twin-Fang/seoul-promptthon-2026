@@ -13,13 +13,13 @@ import {
 } from "@/core/sessionSnapshot";
 import { LAST_ANALYSIS_STORAGE_KEY } from "@/core/storageKeys";
 import { Button } from "@/design/components/Button";
+import { HomeLanding } from "@/features/home/HomeLanding";
 import { AppTopBar } from "@/features/shared/AppTopBar";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
 import { AnalysisResultView } from "./AnalysisResultView";
 import { isYouTubeLink } from "./isYouTubeLink";
 import { toSharedInput, type SharedInput } from "./toSharedInput";
 import { TravelerFooter } from "./TravelerFooter";
-import { TravelerLanding } from "./TravelerLanding";
 import { useAnalysisRunner, type SubmittedInput } from "./useAnalysisRunner";
 import {
   VideoSearchForm,
@@ -42,9 +42,11 @@ function readSharedInputFromLocation(): SharedInput | null {
 /** 여행자 화면 본문 (브라우저에서만 그림: 저장된 결과·주소 쿼리를 바로 읽음) */
 function TravelerScreen({
   uiLanguage,
+  onLanguageToggleRequested,
   onNewSearchRequested,
 }: {
   uiLanguage: UiLanguage;
+  onLanguageToggleRequested: () => void;
   // 결과를 지우고 첫 화면으로
   onNewSearchRequested: () => void;
 }) {
@@ -94,7 +96,7 @@ function TravelerScreen({
   const searchForm = (
     <VideoSearchForm
       messages={messages}
-      appearance={hasResultView ? "compact" : "hero"}
+      appearance="compact"
       formValues={formValues}
       onFormValuesChanged={setFormValues}
       isSubmitting={runnerState.isRunning}
@@ -106,6 +108,24 @@ function TravelerScreen({
 
   return hasResultView ? (
     <>
+      <AppTopBar
+        onTravelerHomeRequested={onNewSearchRequested}
+        currentScreen="traveler"
+        themeToggleLabel={messages.themeToggleLabel}
+        travelerScreenLinkLabel={messages.travelerScreenLinkLabel}
+        dashboardScreenLinkLabel={messages.dashboardScreenLinkLabel}
+        dashboardScreenShortLabel={messages.dashboardScreenShortLabel}
+        trailingContent={
+          <Button
+            variant="outline"
+            size="small"
+            className="sm:h-10 sm:px-5"
+            onClick={onLanguageToggleRequested}
+          >
+            {messages.languageToggleLabel}
+          </Button>
+        }
+      />
       <AnalysisResultView
         runnerState={runnerState}
         uiLanguage={uiLanguage}
@@ -118,13 +138,24 @@ function TravelerScreen({
     </>
   ) : (
     <>
-      <TravelerLanding messages={messages} searchForm={searchForm} />
+      <HomeLanding
+        messages={messages}
+        onLanguageToggleRequested={onLanguageToggleRequested}
+        onSearchRequested={(videoUrl, captionText) => {
+          // 결과 화면 입력 줄에 같은 값이 남게
+          setFormValues({
+            videoUrl: videoUrl ?? "",
+            captionText: captionText ?? "",
+          });
+          onAnalysisRequested({ videoUrl, captionText, uiLanguage });
+        }}
+      />
       <TravelerFooter messages={messages} hasSiteQrCode />
     </>
   );
 }
 
-/** 여행자 화면: 상단 바 + (첫 화면 | 결과 화면), 영어 기본·한국어 전환(고른 언어는 보관) */
+/** 여행자 화면: 홈 | (상단 바 + 결과 화면), 영어 기본·한국어 전환(고른 언어는 보관) */
 export function TravelerPage() {
   const [uiLanguage, setUiLanguage] = useUiLanguage();
   const messages = getTravelerMessages(uiLanguage);
@@ -134,6 +165,9 @@ export function TravelerPage() {
   useDocumentLanguage(uiLanguage);
 
   usePrepaintRelease();
+
+  const onLanguageToggleRequested = () =>
+    runWithCrossFade(() => setUiLanguage(uiLanguage === "en" ? "ko" : "en"));
 
   // 로고·"장소 찾기"·"새로 찾기": 보관한 결과를 지우고 첫 화면으로
   const onLandingRequested = () => {
@@ -148,38 +182,20 @@ export function TravelerPage() {
       data-prepaint-hidden
       className="flex min-h-full flex-1 flex-col"
     >
-      <AppTopBar
-        onTravelerHomeRequested={onLandingRequested}
-        currentScreen="traveler"
-        themeToggleLabel={messages.themeToggleLabel}
-        travelerScreenLinkLabel={messages.travelerScreenLinkLabel}
-        dashboardScreenLinkLabel={messages.dashboardScreenLinkLabel}
-        dashboardScreenShortLabel={messages.dashboardScreenShortLabel}
-        trailingContent={
-          <Button
-            variant="outline"
-            size="small"
-            className="sm:h-10 sm:px-5"
-            onClick={() =>
-              runWithCrossFade(() =>
-                setUiLanguage(uiLanguage === "en" ? "ko" : "en"),
-              )
-            }
-          >
-            {messages.languageToggleLabel}
-          </Button>
-        }
-      />
       <main className="flex flex-1 flex-col">
         {hasMounted ? (
           <TravelerScreen
             key={landingResetCount}
             uiLanguage={uiLanguage}
+            onLanguageToggleRequested={onLanguageToggleRequested}
             onNewSearchRequested={onLandingRequested}
           />
         ) : (
           // 서버 렌더·첫 수화: 입력 없는 첫 화면 틀 (검색 엔진·느린 기기용)
-          <TravelerLanding messages={messages} searchForm={null} />
+          <HomeLanding
+            messages={messages}
+            onLanguageToggleRequested={onLanguageToggleRequested}
+          />
         )}
       </main>
     </div>

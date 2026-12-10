@@ -12,7 +12,20 @@ export type IconName =
   | "mapPin"
   | "warning"
   | "question"
-  | "theme";
+  | "theme"
+  | "link"
+  | "landmark"
+  | "seoul"
+  | "signpost"
+  | "map"
+  | "rain"
+  | "wind"
+  | "sparkles"
+  | "ticket"
+  | "store"
+  | "cutlery"
+  | "stroller"
+  | "info";
 
 interface IconProps {
   name: IconName;
@@ -36,6 +49,19 @@ const pathByIconName: Record<IconName, string> = {
   warning: "M12 4l9 16H3zM12 10v5M12 17.5v.5",
   question: "M8.5 9a3.5 3.5 0 116 2.4c-1.2 1-2.5 1.6-2.5 3.6M12 18.5v.5",
   theme: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18",
+  link: "M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1",
+  landmark: "M3 9l9-5 9 5zM6 11v6M10 11v6M14 11v6M18 11v6M4 20h16",
+  seoul: "M12 21a9 9 0 100-18 9 9 0 000 18zM15 9.2c-.6-1-1.7-1.5-3-1.5-1.6 0-2.9.8-2.9 2.1 0 2.9 6 1.5 6 4.4 0 1.3-1.4 2.1-3.1 2.1-1.4 0-2.600-.6-3.2-1.6",
+  signpost: "M12 3v18M5 6h12l3 3-3 3H5z",
+  map: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14",
+  rain: "M7 15a4 4 0 01-.5-8 6 6 0 0111.5 1.5A3.5 3.5 0 0117 15zM8 18l-1 3M13 18l-1 3M18 18l-1 3",
+  wind: "M3 8h10a3 3 0 10-3-3M3 12h15a3 3 0 11-3 3M3 16h7a2.500 2.500 0 11-2.500 2.500",
+  sparkles: "M9 4l1.8 4.700L15.500 10.500l-4.700 1.800L9 17l-1.800-4.700L2.500 10.500l4.700-1.800zM18 4v5M15.500 6.500h5M17 15v5M14.500 17.500h5",
+  ticket: "M4 6h16v4a2 2 0 000 4v4H4v-4a2 2 0 000-4zM14 6v12",
+  store: "M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6",
+  cutlery: "M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-2.500 1.500-3.500 4.500-3.500 9H17",
+  stroller: "M11 14V4a8 8 0 018 8v2H8L5 5H3M9.5 20a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17.5 20a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
+  info: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.5v.5",
 };
 
 /** 선 아이콘: 글자색을 따르는 24x24 SVG (장식용, 보조 기술에는 숨김) */

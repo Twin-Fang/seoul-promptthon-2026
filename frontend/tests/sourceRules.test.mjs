@@ -51,8 +51,8 @@ const forbiddenPatterns = [
   },
   {
     ruleName:
-      "drop shadow or large corner radius (square corners and 1px lines only; circles via rounded-full)",
-    pattern: /\bshadow-(?!none\b)[a-z0-9]|\brounded(?:-[trbl]{1,2})?-(?:xs|md|lg|xl|2xl|3xl)\b/,
+      "untokened shadow or Tailwind default radius (use shadow-float/glow, rounded-field/panel/card/hero)",
+    pattern: /\bshadow-(?!none\b|float\b|glow\b)[a-z0-9]|\brounded(?:-[trbl]{1,2})?-(?:xs|md|lg|xl|2xl|3xl)\b/,
   },
   {
     ruleName:
@@ -129,10 +129,10 @@ test("design components use colour tokens only", () => {
   assert.deepEqual(violations, []);
 });
 
-// 디자인 컴포넌트·스타일도 그림자와 큰 반경 없이 (각진 모서리 + 1px 선, 원은 rounded-full)
+// 디자인 컴포넌트·스타일도 그림자는 토큰 2개(float, glow)만, 반경은 토큰 이름만
 test("design layer has no drop shadow, large radius or retired palette name", () => {
   const forbiddenShapePattern =
-    /\bshadow-(?!none\b)[a-z0-9]|box-shadow:(?!\s*none)|\brounded(?:-[trbl]{1,2})?-(?:xs|md|lg|xl|2xl|3xl)\b|lavender|\bmint\b|hero-gradient/i;
+    /\bshadow-(?!none\b|float\b|glow\b)[a-z0-9]|box-shadow:(?!\s*none)|\brounded(?:-[trbl]{1,2})?-(?:xs|md|lg|xl|2xl|3xl)\b|lavender|\bmint\b|hero-gradient/i;
   const violations = [];
   for (const filePath of listSourceFiles(join(projectRoot, "src/design"))) {
     readFileSync(filePath, "utf8")
