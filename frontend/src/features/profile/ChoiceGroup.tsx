@@ -39,7 +39,7 @@ export function ChoiceGroup<Value extends string>({
                 "h-12 cursor-pointer rounded-field border px-5 text-base transition-all duration-(--seoulit-duration-base) ease-spring active:scale-95 sm:h-14 sm:px-6",
                 isSelected
                   ? "scale-[1.04] border-accent bg-accent font-semibold text-on-accent shadow-glow"
-                  : "border-border bg-surface text-text-muted hover:-translate-y-0.5 hover:border-border-strong hover:text-text",
+                  : "border-border bg-surface text-text-muted hover:-translate-y-1 hover:border-accent hover:text-accent-text hover:shadow-glow",
               )}
             >
               {nameByValue[option]}

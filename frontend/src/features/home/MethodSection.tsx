@@ -24,7 +24,7 @@ export function MethodSection({ messages, onSuggestionSelected }: MethodSectionP
           width={80}
           height={80}
           unoptimized
-          className="animate-spin-slow"
+          className="animate-spin-slow transition-transform duration-(--seoulit-duration-slow) ease-spring hover:scale-125"
         />
         <h2 className="flex flex-wrap items-center justify-center gap-x-2 text-center text-title tracking-tight sm:text-heading">
           {beforeLogo}

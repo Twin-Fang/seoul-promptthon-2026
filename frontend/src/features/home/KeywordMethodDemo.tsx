@@ -83,7 +83,7 @@ export function KeywordMethodDemo({
                           tabIndex={isDuplicate || index >= rowSuggestions.length ? -1 : 0}
                           onClick={() => onSuggestionSelected(suggestion.label)}
                           className={joinClassNames(
-                            "h-14 cursor-pointer rounded-full px-6 text-lead font-semibold whitespace-nowrap text-on-photo transition-all duration-(--seoulit-duration-slow) ease-spring hover:scale-105 active:scale-95",
+                            "h-14 cursor-pointer rounded-full px-6 text-lead font-semibold whitespace-nowrap text-on-photo transition-all duration-(--seoulit-duration-slow) ease-spring hover:scale-110 hover:opacity-100 hover:shadow-float active:scale-95",
                             backgroundClassNameByTone[suggestion.tone],
                             isTypedNow ? "scale-110" : frame.isComplete && "opacity-55",
                           )}

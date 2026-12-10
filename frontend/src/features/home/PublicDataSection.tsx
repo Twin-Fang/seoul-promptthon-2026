@@ -3,6 +3,7 @@
 import { Icon } from "@/design/components/Icon";
 import { Reveal } from "@/design/components/Reveal";
 import { joinClassNames } from "@/design/joinClassNames";
+import { trackPointer } from "@/design/trackPointer";
 import type { LandingMessages } from "@/i18n/LandingMessages";
 import { publicDataSources } from "./publicDataSources";
 import { useTicker } from "./useTicker";
@@ -34,8 +35,10 @@ export function PublicDataSection({ messages }: { messages: LandingMessages }) {
             <li key={sourceId}>
               <Reveal order={sourceIndex % COLUMN_COUNT} className="h-full">
                 <div
+                  onPointerMove={trackPointer}
+                  style={{ ["--seoulit-spot-color" as string]: "var(--color-tag-teal)" }}
                   className={joinClassNames(
-                    "group relative flex h-full flex-col items-start gap-2 overflow-hidden rounded-card bg-surface-muted p-8 transition-transform duration-(--seoulit-duration-slow) ease-spring hover:-translate-y-1 2xl:p-10",
+                    "seoulit-spotlight group flex h-full flex-col items-start gap-2 overflow-hidden rounded-card bg-surface-muted p-8 transition-all duration-(--seoulit-duration-slow) ease-spring hover:-translate-y-2 hover:shadow-float 2xl:p-10",
                     isChecking && "-translate-y-2",
                   )}
                 >
@@ -45,15 +48,15 @@ export function PublicDataSection({ messages }: { messages: LandingMessages }) {
                     )}
                     <span
                       className={joinClassNames(
-                        "relative flex size-14 items-center justify-center rounded-full transition-all duration-(--seoulit-duration-slow) ease-spring group-hover:scale-110 group-hover:-rotate-6",
+                        "relative flex size-14 items-center justify-center rounded-full transition-all duration-(--seoulit-duration-slow) ease-spring group-hover:scale-125 group-hover:-rotate-12 group-hover:bg-tag-teal group-hover:text-on-photo",
                         isChecking ? "scale-110 bg-tag-teal text-on-photo" : "bg-surface text-tag-teal",
                       )}
                     >
                       <Icon name={isChecking ? "check" : iconName} className="size-7" />
                     </span>
                   </span>
-                  <h3 className="text-lead tracking-tight 2xl:text-title">{item.name}</h3>
-                  <p className="text-base text-text-muted 2xl:text-lead">{item.description}</p>
+                  <h3 className="text-lead tracking-tight transition-transform duration-(--seoulit-duration-base) ease-spring group-hover:translate-x-1 2xl:text-title">{item.name}</h3>
+                  <p className="text-base text-text-muted transition-all duration-(--seoulit-duration-base) ease-spring group-hover:translate-x-1 group-hover:text-text 2xl:text-lead">{item.description}</p>
                 </div>
               </Reveal>
             </li>
