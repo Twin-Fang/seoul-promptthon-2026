@@ -30,6 +30,9 @@
   /* 흰 바탕 위 분홍 글자 (AA 대비) */
   --seoulit-accent-text: light-dark(#d10b4b, #ff6e9b);
 
+  /* 고른 선택 알약의 글자 (Figma 71:5727) */
+  --seoulit-selected-text: light-dark(#bc003a, #ff8fb0);
+
   /* 분류 색: 추천어 알약, 공공데이터 아이콘 (흰 글자를 얹는 면) */
   --seoulit-tag-teal: #20cfd3;
   --seoulit-tag-orange: #ffa300;
@@ -128,6 +131,7 @@
   --color-accent-hover: var(--seoulit-accent-hover);
   --color-on-accent: var(--seoulit-on-accent);
   --color-accent-text: var(--seoulit-accent-text);
+  --color-selected-text: var(--seoulit-selected-text);
   --color-verified: var(--seoulit-verified);
   --color-brand: var(--seoulit-brand);
   --color-accent-soft: var(--seoulit-accent-soft);
@@ -210,6 +214,8 @@
 
   /* 모서리: 작은 각 2, 입력창 20, 판 24, 시트 32, 데이터 카드 48, 큰 판 64, 알약 / 그림자는 위 2개만 */
   --radius-sm: 0.125rem;
+  --radius-notice: 0.625rem;
+  --radius-button: 1rem;
   --radius-field: 1.25rem;
   --radius-panel: 1.5rem;
   --radius-sheet: 2rem;

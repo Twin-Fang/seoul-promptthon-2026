@@ -158,9 +158,18 @@ export function Modal({
       >
         <header className="mx-6 flex items-start justify-between gap-4 pt-8 pb-2 sm:mx-10">
           <div className="min-w-0">
-            <h2 className="font-display text-title break-words text-text">{title}</h2>
+            <h2
+              className={joinClassNames(
+                "font-display break-words text-text",
+                size === "large" ? "text-[1.5rem] leading-tight font-semibold" : "text-title",
+              )}
+            >
+              {title}
+            </h2>
             {description && (
-              <p className="mt-2 text-sm text-text-muted">{description}</p>
+              <p className={joinClassNames("mt-2 text-text-muted", size === "large" ? "text-base sm:text-[1.25rem]" : "text-sm")}>
+                {description}
+              </p>
             )}
           </div>
           <button
@@ -168,16 +177,27 @@ export function Modal({
             aria-label={closeLabel}
             title={closeLabel}
             onClick={onCloseRequested}
-            className="flex size-10 shrink-0 items-center justify-center rounded-full text-text transition-[background-color,transform] duration-(--seoulit-duration-fast) ease-spring hover:bg-surface-muted active:scale-[0.98]"
+            className="flex size-[1.875rem] shrink-0 items-center justify-center rounded-full bg-border text-text-muted transition-[color,transform] duration-(--seoulit-duration-fast) ease-spring hover:text-text active:scale-[0.98]"
           >
-            <Icon name="close" className="size-5" />
+            <Icon name="close" className="size-4" />
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-6 sm:px-10">
+        <div
+          className={joinClassNames(
+            "min-h-0 flex-1 overflow-y-auto px-6 pt-5 sm:px-10",
+            size === "large" ? "pb-0" : "pb-6",
+          )}
+        >
           {children}
         </div>
+        {/* large 입력 창은 구분선 없이 본문에 이어짐 */}
         {footer && (
-          <footer className="flex flex-wrap justify-end gap-2 border-t border-border px-6 py-5 sm:px-10">
+          <footer
+            className={joinClassNames(
+              "flex flex-wrap justify-end gap-2 px-6 sm:px-10",
+              size === "large" ? "pt-4 pb-6 sm:pb-10" : "border-t border-border py-5",
+            )}
+          >
             {footer}
           </footer>
         )}
