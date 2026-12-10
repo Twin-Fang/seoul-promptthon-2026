@@ -16,7 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * S5 공식 상세: 캐시 확인(base_id 기준 24시간) > get_content_detail > 언어판 누락 계산 > 저장
+ * S5 공식 상세: 캐시 확인(base_id 기준 24시간) > get_place > 언어판 누락 계산 > 저장
+ * 조회 실패 시 대체 순서: 기한 지난 캐시 > 검색 색인의 공식 정보
  * 요청 언어판과 한국어판 2개를 받아 둠 (대시보드 표시 이름은 한국어 우선)
  */
 @Slf4j
@@ -45,6 +46,30 @@ public class OfficialPlaceService {
             }
             Optional<ResolvedOfficialPlace> fetchedPlace = fetchAndStore(contentId, language, callTrace);
             return fetchedPlace.isPresent() ? fetchedPlace : findStaleCache(estimatedBaseId, language);
+        }
+    }
+
+    /**
+     * 대조된 후보 1건의 공식 정보 (상세를 못 받으면 검색 색인의 값으로 대체, #65)
+     */
+    public Optional<ResolvedOfficialPlace> resolveOfficialPlace(
+            OfficialCandidate candidate, String language, CallTrace callTrace) {
+        return resolveOfficialPlace(candidate.contentId(), language, callTrace)
+                .or(() -> Optional.of(resolveFromIndexedCandidate(candidate)));
+    }
+
+    // 처음 보는 장소만 저장 (기존 저장값은 덮어쓰지 않음)
+    private ResolvedOfficialPlace resolveFromIndexedCandidate(OfficialCandidate candidate) {
+        String baseId = ContentIdParser.toBaseId(candidate.contentId());
+        synchronized (lockByBaseId.computeIfAbsent(baseId, key -> new Object())) {
+            OfficialPlace officialPlace = officialPlaceRepository.findByBaseId(baseId)
+                    .orElseGet(() -> {
+                        OfficialPlace newPlace = OfficialPlace.create(baseId);
+                        newPlace.applyIndexedCandidate(candidate);
+                        return officialPlaceRepository.save(newPlace);
+                    });
+            log.warn("[fallback] indexed official candidate used : base_id={}", baseId);
+            return new ResolvedOfficialPlace(officialPlace, OfficialPlaceView.fromCandidate(candidate));
         }
     }
 

@@ -108,7 +108,7 @@ public class ReportExportService {
             markdown.append("이 주에 집계된 장소가 없습니다.\n\n");
             return;
         }
-        markdown.append("| 순위 | 장소 | 분류 | 관심점수 | 영상 수 | 여행자 제출 | 비짓서울 | 언어 공백 |\n");
+        markdown.append("| 순위 | 장소 | 분류 | 관심점수 | 영상 수 | 여행자 제출 | 공식 데이터 | 언어 공백 |\n");
         markdown.append("|---|---|---|---|---|---|---|---|\n");
         weeklyReport.topPlaces().forEach(topPlace -> markdown
                 .append("| ").append(topPlace.rank())
@@ -133,7 +133,7 @@ public class ReportExportService {
                 .append("- ").append(escapeMarkdownCell(missingPlace.displayName()))
                 .append(" (관심점수 ").append(missingPlace.interestScore())
                 .append(", 영상 ").append(missingPlace.videoCount()).append("개)\n"));
-        markdown.append("\n\"찾지 못함\"은 비짓서울에 없다는 뜻이 아니라 자동 대조가 실패했다는 뜻입니다. 확인 후 판단하세요.\n\n");
+        markdown.append("\n\"찾지 못함\"은 공식 데이터에 없다는 뜻이 아니라 자동 대조가 실패했다는 뜻입니다. 확인 후 판단하세요.\n\n");
     }
 
     private void appendLanguageGaps(StringBuilder markdown, WeeklyReportResponse weeklyReport) {

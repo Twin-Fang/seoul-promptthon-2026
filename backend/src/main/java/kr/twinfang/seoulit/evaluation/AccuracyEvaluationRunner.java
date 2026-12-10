@@ -103,7 +103,8 @@ public class AccuracyEvaluationRunner {
             PlaceSearchResult searchResult = placeSearchService.searchCandidates(extractedPlaces, callTrace);
             usedRetrievalModes.add(searchResult.retrievalMode());
             MatchJudgementResult judgementResult = placeMatchJudgeService.judgeMatches(
-                    extractedPlaces, searchResult.toOfficialCandidateLists(), callTrace);
+                    extractedPlaces, searchResult.toCandidateListsNeedingJudgement(), callTrace)
+                    .withConfirmed(searchResult.findConfirmedCandidates());
             return AccuracyCaseEvaluator.evaluate(
                     labelledCase, toEnginePlaces(extractedPlaces, judgementResult.matchedCandidateByPlaceIndex()));
         } catch (RuntimeException exception) {

@@ -92,6 +92,18 @@ public class OfficialPlace {
         this.cachedAt = Instant.now();
     }
 
+    /**
+     * 검색 색인의 값만 반영 (cachedAt을 비워 두어 다음 요청에서 상세를 다시 조회)
+     */
+    public void applyIndexedCandidate(OfficialCandidate candidate) {
+        this.categoryGroup = candidate.categoryGroup();
+        this.titleKo = VisitSeoulLanguages.KOREAN.equals(candidate.language()) ? candidate.title() : null;
+        this.titleEn = VisitSeoulLanguages.ENGLISH.equals(candidate.language()) ? candidate.title() : null;
+        this.address = candidate.address();
+        this.latitude = candidate.latitude();
+        this.longitude = candidate.longitude();
+    }
+
     public List<String> findMissingLanguageList() {
         return splitLanguages(missingLanguages);
     }

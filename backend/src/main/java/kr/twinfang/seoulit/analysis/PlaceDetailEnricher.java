@@ -42,13 +42,13 @@ public class PlaceDetailEnricher {
      */
     public Map<Integer, ResolvedOfficialPlace> resolveOfficialPlaces(
             Map<Integer, OfficialCandidate> matchedCandidateByPlaceIndex, String language, CallTrace callTrace) {
-        List<String> uniqueContentIds = matchedCandidateByPlaceIndex.values().stream()
-                .map(OfficialCandidate::contentId)
-                .distinct()
-                .toList();
+        Map<String, OfficialCandidate> candidateByContentId = matchedCandidateByPlaceIndex.values().stream()
+                .collect(Collectors.toMap(
+                        OfficialCandidate::contentId, Function.identity(), (first, duplicate) -> first));
         Map<String, Optional<ResolvedOfficialPlace>> officialPlaceByContentId = runInParallel(
-                uniqueContentIds,
-                contentId -> officialPlaceService.resolveOfficialPlace(contentId, language, callTrace));
+                List.copyOf(candidateByContentId.keySet()),
+                contentId -> officialPlaceService.resolveOfficialPlace(
+                        candidateByContentId.get(contentId), language, callTrace));
         Map<Integer, ResolvedOfficialPlace> officialPlaceByPlaceIndex = new HashMap<>();
         matchedCandidateByPlaceIndex.forEach((placeIndex, candidate) -> officialPlaceByContentId
                 .get(candidate.contentId())
