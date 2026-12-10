@@ -9,7 +9,7 @@ import kr.twinfang.seoulit.common.SeoulTime;
 
 /**
  * 공식 장소 정보 1건(특정 언어판): 장소 카드의 official 칸
- * 모든 값은 get_content_detail 원문에서만 가져옴 (설명 4칸은 OfficialTextCleaner로 서식 흔적만 정리)
+ * 값의 원천: get_content_detail 원문, 조회 실패 시 검색 색인 (설명 칸은 OfficialTextCleaner로 서식 흔적만 정리)
  */
 public record OfficialPlaceView(
         String contentId,
@@ -46,6 +46,25 @@ public record OfficialPlaceView(
                 availableLanguages,
                 VisitSeoulLanguages.findMissingLanguages(availableLanguages),
                 readFetchedAt(detail));
+    }
+
+    /**
+     * 검색 색인의 후보 > 공식 장소 정보 (지하철·운영시간·누락 언어·동기화 시각은 색인에 없어 비움)
+     */
+    public static OfficialPlaceView fromCandidate(OfficialCandidate candidate) {
+        return new OfficialPlaceView(
+                candidate.contentId(),
+                ContentIdParser.toBaseId(candidate.contentId()),
+                candidate.title(),
+                OfficialTextCleaner.clean(candidate.summary()),
+                OfficialTextCleaner.clean(candidate.address()),
+                null,
+                null,
+                candidate.latitude(),
+                candidate.longitude(),
+                candidate.language() == null ? List.of() : List.of(candidate.language()),
+                List.of(),
+                null);
     }
 
     public boolean hasCoordinates() {

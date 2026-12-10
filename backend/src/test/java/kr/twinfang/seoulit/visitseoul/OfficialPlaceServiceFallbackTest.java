@@ -47,6 +47,46 @@ class OfficialPlaceServiceFallbackTest {
         assertThat(officialPlaceService.resolveOfficialPlace("ENP000072", "en", new CallTrace())).isEmpty();
     }
 
+    // 상세도 저장값도 없으면 검색 색인의 공식 정보로 표시 (#65)
+    @Test
+    void usesIndexedCandidateWhenDetailFetchFailsAndNoCacheExists() {
+        when(visitSeoulMcpClient.fetchContentDetail(any(), any(), any())).thenReturn(Optional.empty());
+        when(officialPlaceRepository.findByBaseId("000072")).thenReturn(Optional.empty());
+        when(officialPlaceRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Optional<ResolvedOfficialPlace> resolvedPlace =
+                officialPlaceService.resolveOfficialPlace(createKoreanCandidate(), "ko", new CallTrace());
+
+        assertThat(resolvedPlace).isPresent();
+        OfficialPlaceView view = resolvedPlace.get().officialPlaceView();
+        assertThat(view.title()).isEqualTo("경복궁");
+        assertThat(view.address()).isEqualTo("서울 종로구 사직로 161");
+        assertThat(view.latitude()).isEqualTo(37.5796);
+        assertThat(view.availableLanguages()).containsExactly("ko");
+        // 색인에 없는 값은 지어내지 않음
+        assertThat(view.operatingHours()).isNull();
+        assertThat(view.missingLanguages()).isEmpty();
+        assertThat(view.sourceFetchedAt()).isNull();
+        assertThat(resolvedPlace.get().officialPlace().getTitleKo()).isEqualTo("경복궁");
+    }
+
+    // 저장값이 있으면 색인보다 저장값 우선
+    @Test
+    void prefersStaleCacheOverIndexedCandidate() throws Exception {
+        when(visitSeoulMcpClient.fetchContentDetail(any(), any(), any())).thenReturn(Optional.empty());
+        when(officialPlaceRepository.findByBaseId("000072")).thenReturn(Optional.of(createStalePlace()));
+
+        Optional<ResolvedOfficialPlace> resolvedPlace =
+                officialPlaceService.resolveOfficialPlace(createKoreanCandidate(), "ko", new CallTrace());
+
+        assertThat(resolvedPlace.orElseThrow().officialPlaceView().availableLanguages()).containsExactly("ko", "en");
+    }
+
+    private OfficialCandidate createKoreanCandidate() {
+        return new OfficialCandidate(
+                "KOP000072", "ko", "attraction", "경복궁", "조선의 법궁", "서울 종로구 사직로 161", 37.5796, 126.977);
+    }
+
     // 3일 전에 저장된 한국어판 캐시
     private OfficialPlace createStalePlace() throws Exception {
         JsonNode koreanDetail = objectMapper.readTree(KOREAN_DETAIL_JSON);
