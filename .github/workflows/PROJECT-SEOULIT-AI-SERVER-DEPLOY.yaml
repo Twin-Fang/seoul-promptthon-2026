@@ -1,0 +1,74 @@
+# ===================================================================
+# 서울릿 분석 서버(ai/) AI 서버 배포: zip 업로드(scp) > 설치 스크립트 실행(ssh)
+# ===================================================================
+# 트리거: deploy 브랜치에 ai/** 변경 푸시, 또는 수동 실행(workflow_dispatch)
+# 필요한 Secrets: AI_SERVER_HOST (AI 서버 호스트), AI_SERVER_SSH_KEY (배포 전용 ed25519 비밀 키)
+# 서버 쪽: C:\AI\seoulit, NSSM 서비스 seoulit (ai/deploy/README.md)
+# ===================================================================
+
+name: PROJECT-SEOULIT-AI-SERVER-DEPLOY
+
+on:
+  push:
+    branches: ["deploy"]
+    paths:
+      - "ai/**"
+      - ".github/workflows/PROJECT-SEOULIT-AI-SERVER-DEPLOY.yaml"
+  workflow_dispatch:
+
+# 같은 서버에 동시에 두 번 배포하지 않음
+concurrency:
+  group: seoulit-ai-server-deploy
+  cancel-in-progress: false
+
+env:
+  # AI 서버 sshd 포트, 계정
+  SERVER_SSH_PORT: 2023
+  SERVER_USER: kimchi
+  # 서버 업로드 위치 (설치 스크립트가 읽고 지움)
+  REMOTE_ZIP_PATH: C:/AI/seoulit-ai.zip
+  REMOTE_SCRIPT_PATH: C:/AI/install-seoulit.ps1
+
+jobs:
+  deploy:
+    name: 분석 서버 배포
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 소스 가져오기
+        uses: actions/checkout@v4
+
+      - name: 배포 파일 준비 (app, pyproject.toml 압축)
+        run: |
+          cd ai
+          zip -qr ../seoulit-ai.zip app pyproject.toml -x "*/__pycache__/*"
+          ls -la ../seoulit-ai.zip
+
+      - name: SSH 키 준비
+        env:
+          AI_SERVER_SSH_KEY: ${{ secrets.AI_SERVER_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$AI_SERVER_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+      - name: 업로드 (scp)
+        env:
+          AI_SERVER_HOST: ${{ secrets.AI_SERVER_HOST }}
+        run: |
+          SSH_OPTIONS="-i $HOME/.ssh/deploy_key -P ${SERVER_SSH_PORT} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30"
+          scp $SSH_OPTIONS seoulit-ai.zip "${SERVER_USER}@${AI_SERVER_HOST}:${REMOTE_ZIP_PATH}"
+          scp $SSH_OPTIONS ai/deploy/install-windows.ps1 "${SERVER_USER}@${AI_SERVER_HOST}:${REMOTE_SCRIPT_PATH}"
+
+      - name: 설치 스크립트 실행 (서비스 재시작, health 확인)
+        env:
+          AI_SERVER_HOST: ${{ secrets.AI_SERVER_HOST }}
+        run: |
+          ssh -i "$HOME/.ssh/deploy_key" -p "${SERVER_SSH_PORT}" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 \
+            "${SERVER_USER}@${AI_SERVER_HOST}" \
+            "powershell -NoProfile -ExecutionPolicy Bypass -File ${REMOTE_SCRIPT_PATH}" | tee deploy.log
+          grep -q '"status":"ok"' deploy.log
+
+      - name: SSH 키 정리
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
