@@ -24,6 +24,8 @@ export const landingMessagesKorean: LandingMessages = {
     badge: "쇼츠 링크로",
     description: "쇼츠 링크만 첨부하면\n영상 속 장소를 찾아드려요",
     copyChip: "복사",
+    searchingLabel: "영상 속 장소를 찾는 중",
+    foundPlaces: ["광장시장", "경복궁", "익선동 한옥거리"],
   },
   keywordMethod: {
     badge: "이름이나 설명으로",

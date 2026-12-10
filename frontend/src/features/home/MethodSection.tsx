@@ -39,7 +39,11 @@ export function MethodSection({ messages, onSuggestionSelected }: MethodSectionP
             badge={messages.linkMethod.badge}
             description={messages.linkMethod.description}
           >
-            <LinkMethodDemo copyChip={messages.linkMethod.copyChip} />
+            <LinkMethodDemo
+              copyChip={messages.linkMethod.copyChip}
+              searchingLabel={messages.linkMethod.searchingLabel}
+              foundPlaces={messages.linkMethod.foundPlaces}
+            />
           </MethodCard>
         </Reveal>
         <Reveal order={2} className="min-w-0">

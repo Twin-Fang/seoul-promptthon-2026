@@ -25,7 +25,8 @@ export type IconName =
   | "store"
   | "cutlery"
   | "stroller"
-  | "info";
+  | "info"
+  | "search";
 
 interface IconProps {
   name: IconName;
@@ -62,6 +63,7 @@ const pathByIconName: Record<IconName, string> = {
   cutlery: "M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-2.500 1.500-3.500 4.500-3.500 9H17",
   stroller: "M11 14V4a8 8 0 018 8v2H8L5 5H3M9.5 20a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17.5 20a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
   info: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.5v.5",
+  search: "M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4",
 };
 
 /** 선 아이콘: 글자색을 따르는 24x24 SVG (장식용, 보조 기술에는 숨김) */
