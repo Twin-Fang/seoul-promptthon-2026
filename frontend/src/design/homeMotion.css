@@ -1,0 +1,97 @@
+/* 홈·로딩 움직임: 사진 확대, 추천어 흐름, 꽃 피기, 파문, 스크롤 등장, 링크 타이핑 */
+
+@keyframes seoulit-ken-burns {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* 같은 목록을 두 번 이어 붙인 줄이 절반만큼 흐르면 처음과 같아짐 */
+@keyframes seoulit-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes seoulit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes seoulit-bloom {
+  0%,
+  100% {
+    transform: scale(0.86);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes seoulit-ripple {
+  from {
+    opacity: 0.55;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes seoulit-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.5rem);
+  }
+}
+
+@keyframes seoulit-typing {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  35%,
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.seoulit-typing {
+  animation: seoulit-typing 6s steps(40, end) infinite;
+}
+
+/* 손을 올리면 흐름을 멈춰 누를 수 있게 */
+.seoulit-drift-row:hover > *,
+.seoulit-drift-row:focus-within > * {
+  animation-play-state: paused;
+}
+
+/* 아래에서 위로 사라지는 가장자리 */
+.seoulit-fade-bottom {
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+/* 스크롤해서 보이면 떠오름 (Reveal 컴포넌트가 data-visible 을 붙임) */
+.seoulit-reveal {
+  opacity: 0;
+  transform: translateY(2rem);
+  transition:
+    opacity 700ms var(--seoulit-ease-spring),
+    transform 700ms var(--seoulit-ease-spring);
+  transition-delay: calc(var(--seoulit-stagger-order, 0) * 70ms);
+}
+
+.seoulit-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}

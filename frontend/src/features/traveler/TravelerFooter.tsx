@@ -1,7 +1,9 @@
 "use client";
 
 import { useHasMounted } from "@/core/useHasMounted";
+import { LinkButton } from "@/design/components/LinkButton";
 import { QrCode } from "@/design/components/QrCode";
+import { ThemeToggle } from "@/design/components/ThemeToggle";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 
 interface TravelerFooterProps {
@@ -20,7 +22,18 @@ export function TravelerFooter({
   return (
     <footer className="mx-auto w-full max-w-dashboard px-4 sm:px-6">
       <div className="perforation-top flex flex-wrap items-end justify-between gap-6 py-10">
-        <p className="max-w-prose text-sm text-text-muted">{messages.footerText}</p>
+        <div className="flex max-w-prose flex-col items-start gap-4">
+          <p className="text-sm text-text-muted">{messages.footerText}</p>
+          {/* 홈에는 상단 바가 없어 대시보드 이동·화면 모드를 여기에 둠 */}
+          {hasSiteQrCode && (
+            <div className="flex items-center gap-3">
+              <LinkButton href="/dashboard" variant="outline" size="small">
+                {messages.dashboardScreenLinkLabel}
+              </LinkButton>
+              <ThemeToggle label={messages.themeToggleLabel} />
+            </div>
+          )}
+        </div>
         {hasSiteQrCode && hasMounted && (
           <figure className="flex items-center gap-3">
             <QrCode

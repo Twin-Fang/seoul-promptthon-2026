@@ -1,45 +1,52 @@
+// 공공데이터 카드 12종의 식별자 (순서와 아이콘은 features/home/publicDataSources.ts)
+export type PublicDataSourceId =
+  | "visitSeoul"
+  | "tourApi"
+  | "cityData"
+  | "weather"
+  | "airKorea"
+  | "culturalEvents"
+  | "publicReservation"
+  | "smallBusiness"
+  | "restaurantLicense"
+  | "heritage"
+  | "barrierFree"
+  | "touristInformation";
+
+export type TagTone = "teal" | "orange" | "purple" | "pink";
+
 /**
- * 여행자 첫 화면 구역 문구 형태 (en, ko 가 같은 키를 채움)
+ * 홈 화면 문구 형태 (en, ko 가 같은 키를 채움)
  */
 export interface LandingMessages {
-  // 첫 화면 머리: 작은 대문자 줄, 두 줄 제목(둘째 줄은 앞 + 주홍 낱말 + 뒤), 리드 한 문장
-  heroEyebrow: string;
-  heroTitleFirstLine: string;
-  heroTitleSecondLine: { before: string; accent: string; after: string };
+  // 사진 위 두 줄 제목과 설명 한 문장
+  heroTitleLines: [string, string];
   heroLead: string;
-  // 제목 옆 사실 3개의 이름 (숫자는 코드의 상수에서)
-  heroFactLabels: {
-    languageEditions: string;
-    pipelineSteps: string;
-    inventedAddresses: string;
+  heroSlideLabel: string;
+
+  // 검색창 한 칸 (링크 또는 설명)
+  searchLabel: string;
+  searchPlaceholder: string;
+  searchButton: string;
+  unsupportedLinkError: string;
+
+  // 추천 입력: query 가 null 이면 예시 영상(또는 예시 글)
+  inspirationTitle: string;
+  inspirations: Array<{ label: string; query: string | null }>;
+
+  // 찾는 방법 2가지: 제목은 로고 앞뒤 글
+  methodsTitle: { beforeLogo: string; afterLogo: string };
+  linkMethod: { badge: string; description: string; copyChip: string };
+  keywordMethod: {
+    badge: string;
+    description: string;
+    suggestions: Array<{ label: string; tone: TagTone }>;
   };
-  heroStampsLabel: string;
-  // 머리 아래 주홍 띠 한 문장
-  heroBandSentence: string;
-  youWillSeeTitle: string;
-  youWillSeeItems: string[];
 
-  // 3단계
-  howItWorksSteps: string[];
-
-  // 영상 글이 거치는 과정 (3칸)
-  processTitle: string;
-  processDescription: string;
-  processCards: Array<{ title: string; description: string }>;
-
-  // 앱에서 바로 공유
-  shareFromAppTitle: string;
-  shareFromAppDescription: string;
-  shareFromAppSteps: string[];
-
-  // 대시보드 띠
-  dashboardBandTitle: string;
-  dashboardBandDescription: string;
-  dashboardBandButton: string;
-
-  // 자주 묻는 질문
-  faqTitle: string;
-  faqItems: Array<{ question: string; answer: string }>;
+  // 공공데이터 구역
+  publicDataTitle: string;
+  publicDataLead: string;
+  publicDataItems: Record<PublicDataSourceId, { name: string; description: string }>;
 
   // 바닥글
   footerQrCaption: string;

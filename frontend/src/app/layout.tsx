@@ -1,12 +1,7 @@
 import type { Metadata, Viewport } from "next";
-// 글꼴 5개: npm 자체 호스팅 (빌드 시 외부 내려받기 없음)
-// 본문 Inter + Pretendard, 제목 Fraunces(정체·기울임) + 고운바탕, 숫자 JetBrains Mono
+// 글꼴: npm 자체 호스팅 (빌드 시 외부 내려받기 없음), 본문·제목 Pretendard, 숫자 JetBrains Mono
 import "@fontsource-variable/inter/index.css";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
-import "@fontsource-variable/fraunces/index.css";
-import "@fontsource-variable/fraunces/wght-italic.css";
-import "@fontsource/gowun-batang/400.css";
-import "@fontsource/gowun-batang/700.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import { prepaintScript } from "@/core/prepaintScript";
 import { readTokenColor } from "@/design/readTokenColor";
