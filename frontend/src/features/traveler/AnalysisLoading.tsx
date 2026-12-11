@@ -8,6 +8,7 @@ import { paceSteps } from "@/core/loadingPace";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { SeoulCardCarousel } from "./SeoulCardCarousel";
 import type { PipelineStepView } from "./pipelineStepViews";
+import { shouldShowLongWaitNotice } from "./longWaitNotice";
 import { WaitingChecklist } from "./WaitingChecklist";
 import { toWaitingChecklistRows } from "./toWaitingChecklistRows";
 import type { WaitingStage } from "./waitingStages";
@@ -55,10 +56,8 @@ export function AnalysisLoading({
 }: AnalysisLoadingProps) {
   const { waiting } = messages;
   // 저장된 결과처럼 일이 먼저 끝나도 줄은 최소 표시 시간에 걸쳐 차례로 체크됨
-  const checklistRows = paceSteps(
-    toWaitingChecklistRows(stepViews, stages),
-    useElapsedMilliseconds(),
-  );
+  const elapsedMilliseconds = useElapsedMilliseconds();
+  const checklistRows = paceSteps(toWaitingChecklistRows(stepViews, stages), elapsedMilliseconds);
   const labelByRowKey: Record<string, string> = {
     ...messages.pipelineStepLabelByStepId,
     scenes: waiting.sceneStepLabel,
@@ -110,6 +109,12 @@ export function AnalysisLoading({
             labelByRowKey={labelByRowKey}
             checklistLabel={waiting.checklistLabel}
           />
+          {/* 한 줄 자리를 미리 확보해 나타날 때 레이아웃이 밀리지 않음 */}
+          <p className="mt-4 min-h-6 text-center text-base leading-6 text-text-muted">
+            {shouldShowLongWaitNotice(elapsedMilliseconds) && (
+              <span className="animate-fade">{waiting.longWaitNotice}</span>
+            )}
+          </p>
         </div>
       </div>
       <div className="min-w-0 flex-1">

@@ -47,7 +47,7 @@ export const travelerMessagesSpanish: TravelerMessages = {
     S2: "La IA está buscando lugares de Seúl",
     S3: "Comprobando la información oficial de Visit Seoul",
     S4: "Verificando que los lugares coincidan",
-    S5: "Obteniendo detalles del MCP de datos turísticos de Seúl",
+    S5: "Obteniendo información oficial de turismo de Seúl",
     S6: "Consultando los datos abiertos de Seúl",
   },
 

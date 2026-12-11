@@ -6,6 +6,7 @@ export const waitingMessagesRussian: WaitingMessages = {
   sceneStepLabel: "ИИ просматривает сцены видео",
   checklistLabel: "Шаги поиска мест",
   viewVideoLabel: "Смотреть видео",
+  longWaitNotice: "Ищем изо всех сил, подождите ещё немного",
   formatFoundPlaceCount: (placeCount) =>
     formatRussianCount(placeCount, "место", "места", "мест"),
   cardKindLabels: {

@@ -6,6 +6,7 @@ import { getPlaceFactMessages } from "@/i18n/PlaceFactMessages";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { toAccessibilityText } from "./toAccessibilityText";
+import { pickSubwayInfoText, toOfficialSubwayStations, type OfficialSubwayStation } from "./toOfficialSubwayStations";
 
 interface OfficialPlaceFactsProps {
   official: OfficialPlace;
@@ -14,19 +15,27 @@ interface OfficialPlaceFactsProps {
   messages: TravelerMessages;
 }
 
-// 역 안내 한 줄의 노선 번호 (예: "지하철 2호선 삼성역", "종로5가 (1호선)")
-const SUBWAY_LINE_PATTERN = /([1-9])호선/;
-
-/** 역 안내 여러 줄 > 첫 줄의 노선 번호와 이름 (번호 배지로 그리므로 글에서 노선 표기 제거) */
-function toNearestStation(subwayText: string) {
-  const firstLine = subwayText.split("\n").map((line) => line.trim()).find(Boolean) ?? "";
-  const lineNumber = firstLine.match(SUBWAY_LINE_PATTERN)?.[1];
-  const stationText = firstLine.replace(/^지하철\s*[1-9]호선\s*/, "").replace(/\s*\([1-9]호선[^)]*\)/, "");
-  return { lineNumber, stationText };
+/** 역 한 줄: 노선 번호 색 원(여러 노선이면 나란히) + 역 이름·거리 */
+function SubwayStationRow({ station }: { station: OfficialSubwayStation }) {
+  return (
+    <span className="flex items-start gap-1">
+      {station.lineNumbers.map((lineNumber) => (
+        <span
+          key={lineNumber}
+          // 노선 색은 토큰 변수 (1~9호선)
+          style={{ backgroundColor: `var(--seoulit-subway-line-${lineNumber})` }}
+          className="flex size-5 shrink-0 items-center justify-center rounded-full text-base leading-none font-semibold text-on-photo"
+        >
+          {lineNumber}
+        </span>
+      ))}
+      {station.stationText}
+    </span>
+  );
 }
 
-const joinSubwayInfo = (official: OfficialPlace, foundationSubwayInfo?: string | null) =>
-  [foundationSubwayInfo, official.subwayInfo].filter(Boolean).join("\n");
+const toStations = (official: OfficialPlace, foundationSubwayInfo: string | null | undefined, uiLanguage: string) =>
+  toOfficialSubwayStations(pickSubwayInfoText(official.subwayInfo, foundationSubwayInfo, uiLanguage === "ko"));
 
 /** 공식 정보 표 (시안 137:6588): 주소, 운영 정보, 가까운 역, 공식 외국어 (값이 있는 줄만) */
 export function OfficialPlaceFacts({
@@ -35,25 +44,13 @@ export function OfficialPlaceFacts({
   messages,
 }: OfficialPlaceFactsProps) {
   const resultMessages = getResultMessages(messages.uiLanguage);
-  const { lineNumber, stationText } = toNearestStation(joinSubwayInfo(official, foundationSubwayInfo));
+  const nearestStation = toStations(official, foundationSubwayInfo, messages.uiLanguage)[0];
   const rows = [
     { label: messages.addressLabel, content: official.address },
     { label: resultMessages.operatingInfoLabel, content: official.operatingHours && <OpeningHoursText openingHoursText={official.operatingHours} /> },
     {
       label: resultMessages.nearestStationLabel,
-      content: stationText && (
-        <span className="flex items-start gap-1">
-          {lineNumber && (
-            <span
-              style={{ backgroundColor: `var(--seoulit-subway-line-${lineNumber})` }}
-              className="flex size-5 shrink-0 items-center justify-center rounded-full text-base leading-none font-semibold text-on-photo"
-            >
-              {lineNumber}
-            </span>
-          )}
-          {stationText}
-        </span>
-      ),
+      content: nearestStation && <SubwayStationRow station={nearestStation} />,
     },
     {
       label: resultMessages.officialLanguagesLabel,
@@ -98,8 +95,21 @@ export function OfficialPlaceExtraFacts({
   const factMessages = getPlaceFactMessages(messages.uiLanguage);
   const labels = resultMessages.detailLabels;
   const { extras } = official;
+  const otherStations = toStations(official, foundationSubwayInfo, messages.uiLanguage).slice(1);
+  // 편의시설 문구는 한국어 원문뿐이라 한국어 화면에서만
+  const accessibilityText = messages.uiLanguage === "ko" ? toAccessibilityText(extras?.accessibility, labels) : "";
   const extraRows = [
-    { label: resultMessages.nearestStationLabel, factText: joinSubwayInfo(official, foundationSubwayInfo) },
+    {
+      // 가장 가까운 역은 위 표에 있으므로 나머지 역만 (같은 역 중복 없음)
+      label: resultMessages.nearestStationLabel,
+      factText: otherStations.length > 0 && (
+        <span className="flex flex-col gap-1">
+          {otherStations.map((station) => (
+            <SubwayStationRow key={station.stationText} station={station} />
+          ))}
+        </span>
+      ),
+    },
     { label: factMessages.descriptionLabel, factText: official.summary },
     { label: labels.closedDays, factText: extras?.closedDays },
     { label: labels.phone, factText: extras?.phone },
@@ -108,7 +118,7 @@ export function OfficialPlaceExtraFacts({
     { label: labels.venue, factText: extras?.venue },
     { label: labels.audience, factText: extras?.audience },
     { label: labels.reservation, factText: extras?.reservationStatus },
-    { label: labels.accessibility, factText: toAccessibilityText(extras?.accessibility, labels) },
+    { label: labels.accessibility, factText: accessibilityText },
     {
       label: factMessages.localNamesLabel,
       factText: extras?.titles.map((title) => `${title.language.toUpperCase()} ${title.title}`).join("\n"),

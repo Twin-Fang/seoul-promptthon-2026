@@ -46,7 +46,7 @@ export const travelerMessagesJapanese: TravelerMessages = {
     S2: "AIがソウルのスポットを探しています",
     S3: "Visit Seoulの公式情報を確認しています",
     S4: "スポットが一致するか確かめています",
-    S5: "ソウル観光データMCPから詳細を取得しています",
+    S5: "ソウル観光の公式情報を取得しています",
     S6: "ソウル市のオープンデータを確認しています",
   },
 

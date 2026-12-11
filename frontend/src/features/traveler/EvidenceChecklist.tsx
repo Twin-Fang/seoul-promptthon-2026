@@ -1,3 +1,4 @@
+import { toLocalizedPlaceName } from "./toLocalizedPlaceName";
 import type { AnalyzedPlace } from "@/api/seoulitApiTypes";
 import { Icon } from "@/design/components/Icon";
 import { joinClassNames } from "@/design/joinClassNames";
@@ -57,7 +58,10 @@ function toCheckItems(
   if (place.realtime && place.realtime.dataSource !== "DEMO") {
     items.push({
       title: result.realtimeCheckTitle,
-      description: result.formatRealtimeCheck(place.realtime.areaName),
+      description: result.formatRealtimeCheck(
+        // 구역 이름은 한국어뿐이라 다른 화면 언어는 장소 이름으로
+        messages.uiLanguage === "ko" ? place.realtime.areaName : toLocalizedPlaceName(place, messages.uiLanguage),
+      ),
       isConfirmed: true,
     });
   }

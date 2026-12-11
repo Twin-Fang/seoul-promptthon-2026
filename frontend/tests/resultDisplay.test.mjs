@@ -621,3 +621,43 @@ test("unknown codes fall back to a generic place", () => {
   assert.equal(toPlaceKind({ category: null }), "place");
 });
 }
+
+// 화면 언어 제목·지하철·카드 제목·영업시간 표시 (#321)
+import { toLocalizedPlaceName } from "../src/features/traveler/toLocalizedPlaceName.ts";
+import { toOfficialSubwayStations, pickSubwayInfoText } from "../src/features/traveler/toOfficialSubwayStations.ts";
+import { toCardTitle } from "../src/features/traveler/toResultCards.ts";
+import { toOpeningHoursDisplayLine } from "../src/core/toOpeningHoursLines.ts";
+import { LONG_WAIT_NOTICE_DELAY_MILLISECONDS, shouldShowLongWaitNotice } from "../src/features/traveler/longWaitNotice.ts";
+
+test("화면 언어 제목이 있으면 그것, 없으면 저장된 이름", () => {
+  const place = { displayName: "北村韓屋村", official: { extras: { titles: [{ language: "en", title: "Bukchon Hanok Village" }] } } };
+  assert.equal(toLocalizedPlaceName(place, "en"), "Bukchon Hanok Village");
+  assert.equal(toLocalizedPlaceName(place, "fr"), "北村韓屋村");
+  assert.equal(toLocalizedPlaceName({ displayName: "A", official: null }, "en"), "A");
+});
+
+test("지하철 안내는 노선 표기를 번호로 빼고 같은 역은 한 번만", () => {
+  const stations = toOfficialSubwayStations("アングク (3호선) 301m\nチョンノサムガ (1호선, 3호선, 5호선) 925m\nアングク (3호선) 301m");
+  assert.deepEqual(stations, [
+    { lineNumbers: ["3"], stationText: "アングク 301m" },
+    { lineNumbers: ["1", "3", "5"], stationText: "チョンノサムガ 925m" },
+  ]);
+  assert.equal(pickSubwayInfoText("공식", "재단", false), "공식");
+  assert.equal(pickSubwayInfoText(null, "재단", false), "");
+  assert.equal(pickSubwayInfoText(null, "재단", true), "재단");
+});
+
+test("카드 제목 앞 대괄호 접두사 제거", () => {
+  assert.equal(toCardTitle("[사후면세점] 올리브영"), "올리브영");
+  assert.equal(toCardTitle("[事後免税店]ABC"), "ABC");
+  assert.equal(toCardTitle("[only]"), "[only]");
+});
+
+test("영업시간 요일 대괄호 제거", () => {
+  assert.equal(toOpeningHoursDisplayLine("[평일] 11:00-21:00"), "평일 11:00-21:00");
+});
+
+test("대기 안내는 20초부터", () => {
+  assert.equal(shouldShowLongWaitNotice(LONG_WAIT_NOTICE_DELAY_MILLISECONDS - 1000), false);
+  assert.equal(shouldShowLongWaitNotice(20_000), true);
+});
