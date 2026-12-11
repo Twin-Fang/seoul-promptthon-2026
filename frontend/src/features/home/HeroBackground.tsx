@@ -23,11 +23,7 @@ export function HeroBackground({ activeSlideIndex }: { activeSlideIndex: number 
               unoptimized
               priority={slideIndex === 0}
               sizes="100vw"
-              className={joinClassNames(
-                "object-cover",
-                slide.focusClassName,
-                isActive && "animate-ken-burns",
-              )}
+              className={joinClassNames("object-cover", isActive && "animate-ken-burns")}
             />
           </div>
         );

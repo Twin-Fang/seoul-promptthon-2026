@@ -1,16 +1,13 @@
-/** 히어로 배경 목록: 사진을 늘리려면 public/home 에 넣고 한 줄 추가 */
+/** 히어로 배경 목록: 배열 순서 = 전환 순서. 사진을 늘리려면 public/home 에 넣고 한 줄 추가 */
 export interface HeroSlide {
   slideKey: string;
   imageSource: string;
-  // 같은 사진의 보여 줄 위치 (시안 사진 1장을 4개 구도로 사용)
-  focusClassName: string;
 }
 
-const HERO_IMAGE = "/home/hero-palace.jpg";
-
+// 순서는 디자이너 지정 (Figma 71:2938 > 231:174 > 231:320 > 231:466)
 export const heroSlides: HeroSlide[] = [
-  { slideKey: "center", imageSource: HERO_IMAGE, focusClassName: "object-center" },
-  { slideKey: "city", imageSource: HERO_IMAGE, focusClassName: "object-left" },
-  { slideKey: "sky", imageSource: HERO_IMAGE, focusClassName: "object-top" },
-  { slideKey: "river", imageSource: HERO_IMAGE, focusClassName: "object-right-bottom" },
+  { slideKey: "hangang-sunset", imageSource: "/home/hero-hangang-sunset.jpg" },
+  { slideKey: "palace-tower", imageSource: "/home/hero-palace-tower.jpg" },
+  { slideKey: "cheonggyecheon", imageSource: "/home/hero-cheonggyecheon.jpg" },
+  { slideKey: "deoksugung", imageSource: "/home/hero-deoksugung.jpg" },
 ];
