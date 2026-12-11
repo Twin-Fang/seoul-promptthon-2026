@@ -1,0 +1,7 @@
+# 운영 설정 (비밀값 없음): 비밀값은 서버 파일 backend.env 에서 읽음, 파일이 없으면 기동 실패
+spring:
+  config:
+    import: file:/mnt/seoul-promptthon-2026/backend.env[.properties]
+seoulit:
+  web:
+    allowed-origin: https://seoulit.suhsaechan.kr
