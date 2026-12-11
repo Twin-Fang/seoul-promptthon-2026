@@ -13,6 +13,7 @@ export interface TimelineTrackData {
     visibleTexts: string[];
     placeKeys: string[];
     thumbnailBase64: string | null;
+    imageUrl?: string | null;
   }[];
   places: {
     placeKey: string;

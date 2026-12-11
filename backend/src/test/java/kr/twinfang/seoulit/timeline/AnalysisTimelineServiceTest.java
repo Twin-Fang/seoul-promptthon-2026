@@ -28,6 +28,7 @@ import kr.twinfang.seoulit.extraction.ExtractedPlace;
 import kr.twinfang.seoulit.extraction.ExtractionConfidence;
 import kr.twinfang.seoulit.extraction.PlaceCategory;
 import kr.twinfang.seoulit.rag.RetrievalMode;
+import kr.twinfang.seoulit.sceneimage.SceneImageStorage;
 import kr.twinfang.seoulit.video.CollectedVideo;
 import kr.twinfang.seoulit.video.Video;
 import kr.twinfang.seoulit.video.VideoPlatform;
@@ -62,6 +63,7 @@ class AnalysisTimelineServiceTest {
 
     @MockitoBean private TimelineService timelineService;
     @MockitoBean private PlaceMatchingPipeline placeMatchingPipeline;
+    @MockitoBean private SceneImageStorage sceneImageStorage;
     @MockitoBean(answers = Answers.RETURNS_DEEP_STUBS) private SeoulitExpansionProperties expansionProperties;
 
     @Test
@@ -83,6 +85,8 @@ class AnalysisTimelineServiceTest {
                         List.of(new PlaceOutcome(place, null, null, List.of(), null, null, List.of())),
                         RetrievalMode.KEYWORD_ONLY, null));
 
+        when(sceneImageStorage.saveScenes(anyString(), anyList())).thenReturn(List.of("/api/scene-images/x/0"));
+
         AnalysisResponse first = CompletableFuture.supplyAsync(() -> analysisTimelineService.addTimeline(shareId))
                 .join();
         AnalysisResponse second = analysisTimelineService.addTimeline(shareId);
@@ -91,6 +95,7 @@ class AnalysisTimelineServiceTest {
         assertThat(first.places()).hasSize(1);
         assertThat(first.timeline().segments().get(0).thumbnailBase64()).isEqualTo("image");
         assertThat(second.timeline().segments().get(0).thumbnailBase64()).isNull();
+        assertThat(second.timeline().segments().get(0).imageUrl()).isEqualTo("/api/scene-images/x/0");
         assertThat(second.timeline().places().get(0).isFoundInVideo()).isTrue();
         assertThat(savedAnalysisResultService.findSharedResult(shareId).places()).hasSize(1);
         assertThat(placeMentionRepository.count()).isEqualTo(1);

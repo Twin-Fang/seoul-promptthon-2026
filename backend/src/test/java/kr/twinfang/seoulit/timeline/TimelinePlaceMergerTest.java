@@ -48,7 +48,7 @@ class TimelinePlaceMergerTest {
                 List.of(place("name:a", "A", "", 5), place("name:b", "B", "", 0)));
 
         VideoTimeline videoTimeline = merger.buildTimeline(
-                timeline, Map.of("name:a", 7L, "name:b", 7L), Set.of(7L), 6);
+                timeline, Map.of("name:a", 7L, "name:b", 7L), Set.of(7L), 6, java.util.List.of("/api/scene-images/x/0"));
 
         assertThat(videoTimeline.places()).hasSize(1);
         assertThat(videoTimeline.places().get(0).appearances())
