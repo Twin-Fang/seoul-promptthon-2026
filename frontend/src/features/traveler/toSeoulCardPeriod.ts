@@ -1,11 +1,6 @@
 /** 서울 소식 카드의 기간 문구: 날짜는 YYYY-MM-DD 를 UTC 로 읽어 월·일만 씀 (시간대에 따라 하루 밀리지 않게) */
 import type { UiLanguage } from "@/api/seoulitApiTypes";
-
-const englishMonthDayFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
+import { toIntlLocale } from "@/core/uiLanguages";
 
 function parseUtcDate(dateText: string): Date {
   return new Date(`${dateText}T00:00:00Z`);
@@ -14,7 +9,11 @@ function parseUtcDate(dateText: string): Date {
 function toMonthDayText(date: Date, uiLanguage: UiLanguage): string {
   return uiLanguage === "ko"
     ? `${date.getUTCMonth() + 1}.${date.getUTCDate()}`
-    : englishMonthDayFormatter.format(date);
+    : new Intl.DateTimeFormat(toIntlLocale(uiLanguage), {
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      }).format(date);
 }
 
 // 끝 날짜가 시작일로부터 1년을 넘으면 기간이 아니라 상시로 봄
