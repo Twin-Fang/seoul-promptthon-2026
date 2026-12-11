@@ -8,8 +8,9 @@ interface AreaTrendLineProps {
 
 // 그래프 좌표 크기 (viewBox 단위, 화면 크기는 너비에 맞춤)
 const CHART_WIDTH = 320;
-const CHART_HEIGHT = 110;
-const CHART_PADDING = 14;
+// 여백: 최댓값 라벨(점 위 8 + 글자 높이)이 위쪽에서 잘리지 않게 넉넉히
+const CHART_HEIGHT = 120;
+const CHART_PADDING = 24;
 
 /** 주별 쇼츠 수 선 그래프: 선이 그려지는 움직임(움직임 줄이기에서는 완성된 선), 점마다 값 */
 export function AreaTrendLine({ weeklyVideoCounts, areaName }: AreaTrendLineProps) {

@@ -65,8 +65,8 @@ function LanguageGapCard({ report }: { report: WeeklyReport }) {
         <>
           <ul aria-label="언어별 영상 비중과 비짓서울 언어판 비중" className="flex flex-col gap-3">
             {gapRows.map((row, rowOrder) => (
-              <li key={row.languageCode} className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 text-sm">
-                <span className="text-xs font-extrabold text-text">{row.languageCode.toUpperCase()}</span>
+              <li key={row.languageCode} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-3 text-sm">
+                <span className="text-xs font-extrabold text-text">{toKoreanLanguageName(row.languageCode)}</span>
                 <span className="flex flex-col gap-1" style={{ "--seoulit-stagger-order": rowOrder } as CSSProperties}>
                   <span
                     role="img"

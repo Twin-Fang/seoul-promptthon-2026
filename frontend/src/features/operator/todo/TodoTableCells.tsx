@@ -9,7 +9,6 @@ import { formatCompactViewCount, toDottedDate } from "./todoFormatters";
 import {
   countMonthsBetween,
   findLatestPublishedOn,
-  toLanguageChipCode,
   toLanguageVideoCounts,
 } from "./todoMetrics";
 import { todoStatusLabel, type TodoStatus } from "./todoStatus";
@@ -63,7 +62,7 @@ export function VideoCountCell({
   );
 }
 
-/** 영상 언어 칸: 언어 코드 칩 + 언어별 영상 수 (EN 4) */
+/** 영상 언어 칸: 언어 이름 칩 + 언어별 영상 수 (영어 4) */
 export function VideoLanguageCell({ item }: { item: TodoItem }) {
   const languageCounts = toLanguageVideoCounts(item);
   const shownCounts = languageCounts.slice(0, MAXIMUM_LANGUAGE_CHIP_COUNT);
@@ -73,10 +72,9 @@ export function VideoLanguageCell({ item }: { item: TodoItem }) {
       {shownCounts.map(({ languageCode, videoCount }) => (
         <span
           key={languageCode}
-          title={toKoreanLanguageName(languageCode)}
           className="rounded-full border border-border bg-surface-muted px-2 py-px text-xs font-semibold whitespace-nowrap"
         >
-          {toLanguageChipCode(languageCode)}{" "}
+          {toKoreanLanguageName(languageCode)}{" "}
           <b className="tabular-nums">{videoCount}</b>
         </span>
       ))}
@@ -125,7 +123,7 @@ export function LastColumnCell({
         <span className="flex flex-wrap gap-1">
           {item.missingLanguages.map((languageCode) => (
             <Badge key={languageCode} tone="alert">
-              {toLanguageChipCode(languageCode)}
+              {toKoreanLanguageName(languageCode)}
             </Badge>
           ))}
         </span>

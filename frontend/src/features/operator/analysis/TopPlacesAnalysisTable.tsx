@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { TopPlace } from "@/api/seoulitApiTypes";
 import { toCategoryName } from "@/core/categoryLabels";
+import { toKoreanLanguageName } from "@/core/languageLabels";
 import { formatCount } from "@/core/seoulitFormatters";
 import { Badge } from "@/design/components/Badge";
 import { DataTable, type DataTableColumn } from "@/design/components/DataTable";
@@ -115,7 +116,7 @@ export function TopPlacesAnalysisTable({
         <div className="flex flex-wrap gap-1">
           {toTopLanguageCodes(place.languageShare).map((languageCode) => (
             <Badge key={languageCode} tone="neutral">
-              {languageCode.toUpperCase()}
+              {toKoreanLanguageName(languageCode)}
             </Badge>
           ))}
         </div>
