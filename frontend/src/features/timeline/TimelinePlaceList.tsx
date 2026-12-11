@@ -34,14 +34,20 @@ export function TimelinePlaceList({
                 <PlaceFlower placeKey={place.placeKey} variantNumber={placeIndex} sizePixels={36} />
                 {place.displayName}
               </span>
-              <Badge tone={place.matchStatus === "MATCHED" ? "verified" : "outline"}>
+              <Badge
+                tone={place.matchStatus === "MATCHED" || place.locatedPlace ? "verified" : "outline"}
+              >
                 {place.matchStatus === "MATCHED"
                   ? messages.officialBadge
-                  : messages.unverifiedBadge}
+                  : place.locatedPlace
+                    ? messages.locatedBadge
+                    : messages.unverifiedBadge}
               </Badge>
             </div>
-            {place.official?.address != null && (
-              <p className="text-sm text-text-muted">{place.official.address}</p>
+            {(place.official?.address ?? place.locatedPlace?.address) != null && (
+              <p className="text-sm text-text-muted">
+                {place.official?.address ?? place.locatedPlace?.address}
+              </p>
             )}
             <div className="flex flex-wrap items-center gap-2">
               <span className="label-caps text-text-muted">{messages.appearsAtLabel}</span>

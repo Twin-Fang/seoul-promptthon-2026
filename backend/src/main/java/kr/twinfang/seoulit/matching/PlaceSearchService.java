@@ -10,6 +10,7 @@ import kr.twinfang.seoulit.calllog.CallTrace;
 import kr.twinfang.seoulit.config.ExecutorConfig;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
 import kr.twinfang.seoulit.rag.RetrievalMode;
+import kr.twinfang.seoulit.visitseoul.LocatedPlace;
 import kr.twinfang.seoulit.visitseoul.PlaceMatchAnswer;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -46,10 +47,16 @@ public class PlaceSearchService {
                 .filter(placeIndex -> answers.get(placeIndex).confirmedContentId() != null)
                 .forEach(placeIndex -> confirmedContentIdByPlaceIndex.put(
                         placeIndex, answers.get(placeIndex).confirmedContentId()));
+        Map<Integer, LocatedPlace> locatedPlaceByPlaceIndex = new HashMap<>();
+        IntStream.range(0, answers.size())
+                .filter(placeIndex -> answers.get(placeIndex).locatedPlace() != null)
+                .forEach(placeIndex -> locatedPlaceByPlaceIndex.put(
+                        placeIndex, answers.get(placeIndex).locatedPlace()));
         return new PlaceSearchResult(
                 answers.stream().map(PlaceSearchService::toMatchCandidates).toList(),
                 findDefaultRetrievalMode(),
-                confirmedContentIdByPlaceIndex);
+                confirmedContentIdByPlaceIndex,
+                locatedPlaceByPlaceIndex);
     }
 
     /**

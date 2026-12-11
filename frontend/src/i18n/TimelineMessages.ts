@@ -20,6 +20,7 @@ export interface TimelineMessages {
   onScreenTextLabel: string;
   officialBadge: string;
   unverifiedBadge: string;
+  locatedBadge: string;
   appearsAtLabel: string;
   backToHomeLink: string;
   videoPlayerTitle: string;

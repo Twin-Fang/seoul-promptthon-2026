@@ -20,11 +20,14 @@ public record ExtractedPlace(
                 String evidence,
         ExtractionConfidence confidence,
         @JsonPropertyDescription("TEXT if the evidence is in the video text, THUMBNAIL if it is only in the image")
-                EvidenceSource evidenceSource) {
+                EvidenceSource evidenceSource,
+        @JsonPropertyDescription("The same neighborhood in Hangul without suffix, e.g. 익선, 성수, 안국;"
+                        + " empty string if unknown")
+                String areaHintKo) {
 
     public ExtractedPlace(
             String nameOriginal, String nameKo, String nameEn, PlaceCategory category, String areaHint,
             String evidence, ExtractionConfidence confidence) {
-        this(nameOriginal, nameKo, nameEn, category, areaHint, evidence, confidence, EvidenceSource.TEXT);
+        this(nameOriginal, nameKo, nameEn, category, areaHint, evidence, confidence, EvidenceSource.TEXT, "");
     }
 }

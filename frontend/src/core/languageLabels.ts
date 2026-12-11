@@ -1,9 +1,9 @@
 /**
- * 언어 코드 표시 이름 단일 지점 (재단 언어판 7개 + 수집 영상에서 나오는 언어)
+ * 언어 코드 표시 이름 단일 지점 (재단 언어판 9개 + 수집 영상에서 나오는 언어)
  */
 import type { UiLanguage } from "@/api/seoulitApiTypes";
 
-// 언어 공백 계산 기준 언어판 7개
+// 언어 공백 계산 기준 언어판 9개
 export const officialLanguageEditionCodes = [
   "ko",
   "en",
@@ -11,7 +11,9 @@ export const officialLanguageEditionCodes = [
   "zh-CN",
   "zh-TW",
   "ru",
-  "ms",
+  "es",
+  "fr",
+  "de",
 ];
 
 // 언어 코드 > 한국어 이름

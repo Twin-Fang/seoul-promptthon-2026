@@ -32,7 +32,7 @@ export const mockWeeklyReport: WeeklyReport = {
       submittedCount: 1,
       languageShare: { en: 0.67, ja: 0.33 },
       isInVisitSeoul: true,
-      missingLanguages: ["ms"],
+      missingLanguages: ["es", "fr", "de"],
       evidenceVideos: [
         { placeMentionId: 31, videoTitle: "Hidden hanok cafes", videoUrl: "https://www.youtube.com/shorts/abc123", channelTitle: "seoul.vibes", evidence: "익선동 감꽃당 에그타르트", source: "SUBMITTED", viewCount: 120000, isMarkedMismatch: false, analyzedAt: "2026-11-25T15:10:00+09:00" },
         { placeMentionId: 41, videoTitle: "ソウル韓屋カフェ巡り", videoUrl: null, channelTitle: "seoul_trip_jp", evidence: "益善洞のカムコッタン", source: "SAMPLE", viewCount: 48000, isMarkedMismatch: false, analyzedAt: "2026-11-25T15:10:00+09:00" },
@@ -58,7 +58,7 @@ export const mockWeeklyReport: WeeklyReport = {
     { placeKey: "name:seoulsbestsaltbread", displayName: "Seoul's best salt bread", interestScore: 11.2, videoCount: 1 },
   ],
   languageGaps: [
-    { placeKey: "official:031927", displayName: "감꽃당", interestScore: 27.4, missingLanguages: ["ms"] },
+    { placeKey: "official:031927", displayName: "감꽃당", interestScore: 27.4, missingLanguages: ["es", "fr", "de"] },
   ],
   mismatchMarkedPlaces: [],
 };

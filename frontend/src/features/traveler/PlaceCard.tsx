@@ -3,7 +3,9 @@ import { Badge } from "@/design/components/Badge";
 import { Card } from "@/design/components/Card";
 import { PlaceStamp } from "@/design/components/PlaceStamp";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import { LocatedPlaceFacts } from "./LocatedPlaceFacts";
 import { MatchDecision } from "./MatchDecision";
+import { NearbyPanel } from "./NearbyPanel";
 import { OfficialPlaceFacts } from "./OfficialPlaceFacts";
 import { PlaceMapLinkPills } from "./PlaceMapLinkPills";
 import { RealtimeStatus } from "./RealtimeStatus";
@@ -28,6 +30,11 @@ export function PlaceCard({
   messages,
 }: PlaceCardProps) {
   const isVerified = place.matchStatus === "MATCHED" && place.official !== null;
+  const locatedPlace = isVerified ? null : (place.locatedPlace ?? null);
+  const isFound = isVerified || locatedPlace !== null;
+  // 주변 조회 기준 좌표 (공식 장소 또는 위치 확인 가게)
+  const latitude = (isVerified ? place.official?.latitude : locatedPlace?.latitude) ?? null;
+  const longitude = (isVerified ? place.official?.longitude : locatedPlace?.longitude) ?? null;
   const hasDifferentOriginalName = place.nameOriginal !== place.displayName;
   const matchCandidates = place.matchCandidates ?? [];
   const categoryName = place.category
@@ -38,15 +45,19 @@ export function PlaceCard({
     <Card entranceOrder={cardNumber - 1}>
       <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
         <PlaceStamp
-          tone={isVerified ? "verified" : "missing"}
+          tone={isFound ? "verified" : "missing"}
           topLabel={toStampTopLabel(
-            place.official?.address ?? null,
+            place.official?.address ?? locatedPlace?.address ?? null,
             categoryName,
             messages.stampFallbackTopLabel,
           )}
           name={place.displayName}
           statusText={
-            isVerified ? messages.stampVerifiedText : messages.stampMissingText
+            isVerified
+              ? messages.stampVerifiedText
+              : locatedPlace
+                ? messages.locatedStampText
+                : messages.stampMissingText
           }
           rotationDegrees={
             STAMP_ROTATION_DEGREES[(cardNumber - 1) % STAMP_ROTATION_DEGREES.length]
@@ -62,8 +73,12 @@ export function PlaceCard({
                 <span className="font-mono text-xs font-bold text-accent-text tabular-nums">
                   {String(cardNumber).padStart(2, "0")}
                 </span>
-                <Badge tone={isVerified ? "verified" : "alert"}>
-                  {isVerified ? messages.verifiedBadge : messages.unverifiedBadge}
+                <Badge tone={isFound ? "verified" : "alert"}>
+                  {isVerified
+                    ? messages.verifiedBadge
+                    : locatedPlace
+                      ? messages.locatedBadgeText[locatedPlace.source]
+                      : messages.unverifiedBadge}
                 </Badge>
                 {categoryName && <Badge tone="neutral">{categoryName}</Badge>}
               </div>
@@ -77,12 +92,18 @@ export function PlaceCard({
 
             {isVerified && place.official !== null ? (
               <OfficialPlaceFacts official={place.official} messages={messages} />
+            ) : locatedPlace ? (
+              <LocatedPlaceFacts locatedPlace={locatedPlace} messages={messages} />
             ) : (
               <p className="text-base text-text-muted">{messages.unverifiedBody}</p>
             )}
 
-            {isVerified && place.mapLinks && (
+            {isFound && place.mapLinks && (
               <PlaceMapLinkPills mapLinks={place.mapLinks} messages={messages} />
+            )}
+
+            {latitude !== null && longitude !== null && (
+              <NearbyPanel latitude={latitude} longitude={longitude} messages={messages} />
             )}
           </div>
 
@@ -117,7 +138,7 @@ export function PlaceCard({
         </div>
       </div>
 
-      {matchCandidates.length > 0 && (
+      {matchCandidates.length > 0 && locatedPlace === null && (
         <div className="perforation-top mt-6 pt-4">
           <MatchDecision
             matchCandidates={matchCandidates}

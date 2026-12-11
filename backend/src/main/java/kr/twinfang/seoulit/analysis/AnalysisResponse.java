@@ -7,6 +7,7 @@ import kr.twinfang.seoulit.analysis.MapLinkBuilder.MapLinks;
 import kr.twinfang.seoulit.citydata.RealtimeAreaInfo;
 import kr.twinfang.seoulit.citydata.RealtimeUnavailableReason;
 import kr.twinfang.seoulit.extraction.VideoInsight;
+import kr.twinfang.seoulit.visitseoul.LocatedPlace;
 import kr.twinfang.seoulit.visitseoul.OfficialPlaceView;
 
 /**
@@ -46,6 +47,17 @@ public record AnalysisResponse(
     }
 
     /**
+     * 저장용 응답: 위치만 확인한 가게 정보 제거 (카카오 지도 값은 저장 금지)
+     */
+    public AnalysisResponse withoutLocatedPlaces() {
+        return new AnalysisResponse(
+                analysisId, status, video, hasSuspiciousInstruction, elapsedMilliseconds,
+                places.stream().map(PlaceCard::withoutLocatedPlace).toList(), pipelineSteps,
+                insight, retrievalMode, rawModelOutputs, shareId, createdAt, isCachedResult,
+                suspiciousInstructionSignals);
+    }
+
+    /**
      * 영상 요약 (hasFullMetadata: YouTube 키로 설명란까지 가져왔으면 true)
      */
     public record VideoSummary(
@@ -59,7 +71,7 @@ public record AnalysisResponse(
     }
 
     /**
-     * 장소 카드 1장 (미확인이면 official·realtime·mapLinks는 null)
+     * 장소 카드 1장 (미확인이면 official·realtime은 null, locatedPlace가 있으면 mapLinks만 채움)
      * evidenceSource: TEXT 또는 THUMBNAIL, matchCandidates: S4에 넘긴 후보(최대 5)
      */
     public record PlaceCard(
@@ -75,7 +87,18 @@ public record AnalysisResponse(
             RealtimeUnavailableReason realtimeUnavailableReason,
             String evidenceSource,
             List<MatchCandidateView> matchCandidates,
-            MapLinks mapLinks) {
+            MapLinks mapLinks,
+            LocatedPlace locatedPlace) {
+
+        // 지도 링크도 같은 출처의 좌표라 함께 제거
+        PlaceCard withoutLocatedPlace() {
+            if (locatedPlace == null) {
+                return this;
+            }
+            return new PlaceCard(
+                    placeMentionId, nameOriginal, displayName, category, evidence, confidence, matchStatus, official,
+                    realtime, realtimeUnavailableReason, evidenceSource, matchCandidates, null, null);
+        }
     }
 
     /**

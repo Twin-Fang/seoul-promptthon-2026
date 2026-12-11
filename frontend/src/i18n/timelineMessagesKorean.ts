@@ -20,6 +20,7 @@ export const timelineMessagesKorean: TimelineMessages = {
   speechLabel: "들린 말",
   onScreenTextLabel: "화면 글자",
   officialBadge: "공식 데이터",
+  locatedBadge: "위치 확인",
   unverifiedBadge: "공식 데이터 없음",
   appearsAtLabel: "나오는 시각",
   backToHomeLink: "장소 찾기",

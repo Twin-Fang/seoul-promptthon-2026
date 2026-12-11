@@ -25,6 +25,23 @@ export interface TravelerMessages {
   languageToggleLabel: string;
   themeToggleLabel: string;
 
+  // 위치만 확인한 가게
+  locatedStampText: string;
+  locatedBadgeText: { publicData: string; mapData: string };
+  locatedBody: string;
+  phoneLabel: string;
+
+  // 주변 정보
+  nearbyButton: string;
+  nearbyLoadingText: string;
+  nearbyErrorText: string;
+  nearbyEmptyText: string;
+  nearbyFacilitiesTitle: string;
+  nearbyRestaurantsTitle: string;
+  nearbyEventsTitle: string;
+  nearbyFacilityTypeText: Record<"subway" | "bus" | "bike" | "toilet", string>;
+  formatWalkMinutes: (minutes: number) => string;
+
   // 입력 폼
   urlInputLabel: string;
   urlInputPlaceholder: string;
