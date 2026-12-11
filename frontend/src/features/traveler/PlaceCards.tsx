@@ -34,6 +34,7 @@ function CardSaveButton({ card, messages }: { card: ResultCard; messages: Travel
   return (
     <SaveButton
       placeName={card.title}
+      placeId={card.place?.id}
       category={toSavedPlaceCategory(card.iconName)}
       label={getResultMessages(messages.uiLanguage).savePlaceLabel}
       details={{
