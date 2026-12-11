@@ -42,7 +42,7 @@ export function ResultSections({ place, content, isLoading, hasFailed, currentVi
       {nowModel && <NowSection model={nowModel} messages={messages} />}
       {cards.spots.length > 0 && (
         <ResultCardSection sectionId="visit" title={resultMessages.nearbySpotsTitle} count={cards.spots.length}>
-          <SpotCardRow cards={cards.spots} messages={messages} />
+          <SpotCardRow cards={cards.spots} messages={messages} isDetailButtonShown />
         </ResultCardSection>
       )}
       {cards.restaurants.length > 0 && (
@@ -52,7 +52,7 @@ export function ResultSections({ place, content, isLoading, hasFailed, currentVi
       )}
       {cards.events.length > 0 && (
         <ResultCardSection sectionId="events" title={resultMessages.nearbyCultureTitle} count={cards.events.length}>
-          <SpotCardRow cards={cards.events} messages={messages} />
+          <SpotCardRow cards={cards.events} messages={messages} isDetailButtonShown={false} />
         </ResultCardSection>
       )}
       {availableSectionIds.includes("directions") && (

@@ -61,8 +61,8 @@ export function CongestionForecastBars({
   const resultMessages = getResultMessages(messages.uiLanguage);
 
   return (
-    // 판 높이는 왼쪽 2x2 카드 전체 높이에 맞춰 늘어남 (시안 426)
-    <div className="flex h-full min-h-106.5 flex-col rounded-field bg-surface-muted px-6 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-13">
+    // 판 높이는 내용 기준 시안 426 (왼쪽 카드에 맞춰 늘리지 않음)
+    <div className="flex min-h-106.5 flex-col rounded-field bg-surface-muted px-6 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-13">
       <div>
         <p className="font-display text-feature leading-8 font-bold tracking-heading break-keep text-text">
           {resultMessages.formatCalmestTime(toHourText(forecasts[calmestIndex].time))}

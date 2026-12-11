@@ -76,7 +76,7 @@ function toCheckItems(
 export function EvidenceChecklist({ place, messages }: EvidenceChecklistProps) {
   return (
     <section className="flex flex-col gap-6 rounded-field bg-surface-muted p-6">
-      <h3 className="text-lg leading-none font-semibold tracking-compact text-text-muted">
+      <h3 className="text-lg leading-none font-semibold tracking-compact text-text-panel-title">
         {getResultMessages(messages.uiLanguage).checkListTitle}
       </h3>
       <ul className="flex flex-col gap-5">

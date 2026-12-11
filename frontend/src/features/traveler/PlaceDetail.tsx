@@ -131,7 +131,7 @@ export function PlaceDetail({
             />
           ) : locatedPlace ? (
             <>
-              <h3 className="text-lg leading-none font-semibold tracking-compact text-text-muted">{resultMessages.locatedPanelTitle}</h3>
+              <h3 className="text-lg leading-none font-semibold tracking-compact text-text-panel-title">{resultMessages.locatedPanelTitle}</h3>
               <LocatedPlaceFacts locatedPlace={locatedPlace} messages={messages} />
             </>
           ) : (
