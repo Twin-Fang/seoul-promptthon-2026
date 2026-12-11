@@ -1,0 +1,145 @@
+package kr.twinfang.seoulit.operator;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import kr.twinfang.seoulit.admin.AdminSessionTokenService;
+import kr.twinfang.seoulit.analysis.Analysis;
+import kr.twinfang.seoulit.analysis.AnalysisRepository;
+import kr.twinfang.seoulit.analysis.AnalysisStatus;
+import kr.twinfang.seoulit.analysis.PlaceMention;
+import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
+import kr.twinfang.seoulit.extraction.ExtractedPlace;
+import kr.twinfang.seoulit.extraction.ExtractionConfidence;
+import kr.twinfang.seoulit.extraction.PlaceCategory;
+import kr.twinfang.seoulit.video.CollectedVideo;
+import kr.twinfang.seoulit.video.Video;
+import kr.twinfang.seoulit.video.VideoPlatform;
+import kr.twinfang.seoulit.video.VideoRepository;
+import kr.twinfang.seoulit.video.VideoSource;
+import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+/**
+ * 운영자 API: 전체 컨텍스트 기동(메모리 H2, 데이터 서버는 가짜), 잠금, 입력 검사, 응답 형식
+ */
+@SpringBootTest(properties = {
+    "seoulit.admin.password=test-only-password",
+    "seoulit.database.url=jdbc:h2:mem:operator-access;DB_CLOSE_DELAY=-1",
+    "seoulit.database.username=sa",
+    "seoulit.database.password=",
+    "seoulit.seoul-open-api.key="
+})
+@AutoConfigureMockMvc
+class OperatorAccessTest {
+
+    @Autowired private MockMvc mockMvc;
+    @Autowired private ObjectMapper objectMapper;
+    @Autowired private AdminSessionTokenService adminSessionTokenService;
+    @Autowired private VideoRepository videoRepository;
+    @Autowired private AnalysisRepository analysisRepository;
+    @Autowired private PlaceMentionRepository placeMentionRepository;
+
+    // 외부 데이터 서버는 부르지 않음 (설정 안 한 도구는 빈 값 = 사용 불가)
+    @MockitoBean private VisitSeoulMcpClient visitSeoulMcpClient;
+
+    @Test
+    void rejectsTodoRequestWithoutAdminToken() throws Exception {
+        mockMvc.perform(get("/api/admin/operator/todos")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/admin/operator/related").param("name", "감꽃당"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void rejectsRelatedNameThatIsBlankOrLongerThan100() throws Exception {
+        for (String name : List.of("", "   ", "가".repeat(101))) {
+            mockMvc.perform(asAdmin(get("/api/admin/operator/related").param("name", name)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+        }
+        mockMvc.perform(asAdmin(get("/api/admin/operator/related")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+    }
+
+    @Test
+    void returnsRelatedContentFromDataServer() throws Exception {
+        when(visitSeoulMcpClient.callTool(eq("find_related_content"), eq(Map.of("name", "가".repeat(100)))))
+                .thenReturn(Optional.of(objectMapper.readTree("""
+                        {"status":"ok","items":[{"id":"1","title":"감꽃당","relation":"same","reason":"같은 곳","url":null}]}
+                        """)));
+
+        mockMvc.perform(asAdmin(get("/api/admin/operator/related").param("name", "가".repeat(100))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ok"))
+                .andExpect(jsonPath("$.items[0].relation").value("same"))
+                .andExpect(jsonPath("$.items[0].url").isEmpty());
+    }
+
+    @Test
+    void returnsTodoListsBuiltFromSavedMentions() throws Exception {
+        PlaceMention placeMention = saveRecentMention();
+        when(visitSeoulMcpClient.callTool(eq("check_places"), any()))
+                .thenReturn(Optional.of(objectMapper.valueToTree(Map.of(
+                        "results", List.of(Map.of("key", placeMention.getPlaceKey(), "status", "unconfirmed"))))));
+
+        mockMvc.perform(asAdmin(get("/api/admin/operator/todos")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.periodStart").isString())
+                .andExpect(jsonPath("$.periodEnd").isString())
+                .andExpect(jsonPath("$.totalVideoCount").value(1))
+                .andExpect(jsonPath("$.isVisitSeoulCheckAvailable").value(false))
+                .andExpect(jsonPath("$.uncheckedPlaceCount").value(0))
+                .andExpect(jsonPath("$.newContent").isEmpty())
+                .andExpect(jsonPath("$.translate").isEmpty())
+                .andExpect(jsonPath("$.outdated").isEmpty())
+                .andExpect(jsonPath("$.verify[0].placeKey").value(placeMention.getPlaceKey()))
+                .andExpect(jsonPath("$.verify[0].displayName").value("감꽃당"))
+                .andExpect(jsonPath("$.verify[0].names[0]").value("감꽃당"))
+                .andExpect(jsonPath("$.verify[0].areaHint").isEmpty())
+                .andExpect(jsonPath("$.verify[0].videoCount").value(1))
+                .andExpect(jsonPath("$.verify[0].videoCountByLanguage.unknown").value(1))
+                .andExpect(jsonPath("$.verify[0].missingLanguages").isEmpty())
+                .andExpect(jsonPath("$.verify[0].lastUpdatedOn").isEmpty())
+                .andExpect(jsonPath("$.verify[0].visitSeoulUrl").isEmpty())
+                .andExpect(jsonPath("$.verify[0].isRegistered").value(false))
+                .andExpect(jsonPath("$.verify[0].videos[0].title").value("title"))
+                .andExpect(jsonPath("$.verify[0].videos[0].publishedOn").isString())
+                .andExpect(jsonPath("$.verify[0].videos[0].evidence").value("evidence"));
+    }
+
+    private MockHttpServletRequestBuilder asAdmin(MockHttpServletRequestBuilder request) {
+        return request.header(
+                HttpHeaders.AUTHORIZATION, "Bearer " + adminSessionTokenService.issueSession().token());
+    }
+
+    private PlaceMention saveRecentMention() {
+        Video video = videoRepository.save(Video.create(
+                new CollectedVideo(VideoPlatform.YOUTUBE, "recent", null, "title", null, null, null, null, null,
+                        null, Instant.now(), false, ""),
+                VideoSource.COLLECTED));
+        Analysis analysis =
+                analysisRepository.save(Analysis.create(video, "en", AnalysisStatus.SUCCEEDED, false, false, 0, null, null));
+        return placeMentionRepository.save(PlaceMention.create(
+                analysis,
+                new ExtractedPlace("감꽃당", "감꽃당", "", PlaceCategory.ATTRACTION, "", "evidence",
+                        ExtractionConfidence.HIGH),
+                null));
+    }
+}

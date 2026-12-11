@@ -60,7 +60,8 @@ public class OperatorDataClient {
     // match_place 동시 호출 상한(5) 중 일부만 사용해 관광객 분석 몫을 남김
     private static final int CALL_THREAD_COUNT = 3;
     // 병렬 호출 전체의 시간 한도 (match_place로 대신할 때 여기까지 못 물어본 곳은 UNAVAILABLE)
-    private static final Duration PARALLEL_CALL_TIME_LIMIT = Duration.ofSeconds(20);
+    // match_place는 약 42곳 × 1.3~1.9초를 3개씩 부르면 18~27초 걸림
+    private static final Duration PARALLEL_CALL_TIME_LIMIT = Duration.ofSeconds(40);
     // 장소 하나에 보내는 이름 수 (데이터 서버 계약: 1~5개)
     private static final int MAXIMUM_NAME_COUNT = 5;
     // 근거 문구 최대 글자 수: 묶음 도구, match_place
