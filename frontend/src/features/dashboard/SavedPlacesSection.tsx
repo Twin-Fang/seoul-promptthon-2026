@@ -8,12 +8,13 @@ import {
   type SavedPlaceStatistics,
 } from "@/api/seoulitSavedPlaceApiClient";
 import { useRemoteResource } from "@/core/useRemoteResource";
-import { BarList } from "@/design/components/BarList";
 import { Chip } from "@/design/components/Chip";
 import { DataTable } from "@/design/components/DataTable";
-import { EmptyState } from "@/design/components/EmptyState";
 import { ExternalLink } from "@/design/components/ExternalLink";
+import { InlineStatus } from "@/design/components/InlineStatus";
 import { joinClassNames } from "@/design/joinClassNames";
+import { SavedPlaceCategoryChart, SavedPlaceDailyChart } from "./charts/AnalysisCharts";
+import { ChartGrid } from "./charts/DashboardChartParts";
 import { DashboardSection } from "./DashboardSection";
 import { savedPlaceCategoryNames } from "./savedPlaceLabels";
 import { SavedPlaceRecordList } from "./SavedPlaceRecordList";
@@ -65,10 +66,9 @@ export function SavedPlacesSection() {
             />
           </div>
           {statistics.totalCount === 0 ? (
-            <EmptyState
-              title="이 조건에 받은 하트가 없습니다"
-              description="여행자가 결과 화면에서 하트를 누르면 여기에 쌓입니다."
-            />
+            <InlineStatus tone="info" isMuted>
+              이 조건에 받은 하트가 없습니다
+            </InlineStatus>
           ) : (
             <>
               <SavedPlaceSummary statistics={statistics} />
@@ -112,20 +112,10 @@ function SavedPlaceSummary({ statistics }: { statistics: SavedPlaceStatistics })
       <p className="text-sm text-text-muted">
         하트 {statistics.totalCount}건 · 장소 {statistics.placeCount}곳 · 누른 브라우저 {statistics.visitorCount}개
       </p>
-      <div className="grid gap-6 md:grid-cols-2">
-        <BarList
-          chartLabel="분류별 하트 수"
-          items={statistics.categoryCounts.map(({ category, count }) => ({
-            itemKey: category,
-            label: savedPlaceCategoryNames[category],
-            value: count,
-          }))}
-        />
-        <BarList
-          chartLabel="날짜별 하트 수 (최근 14일치)"
-          items={statistics.dailyCounts.slice(-14).map(({ date, count }) => ({ itemKey: date, label: date, value: count }))}
-        />
-      </div>
+      <ChartGrid>
+        <SavedPlaceCategoryChart statistics={statistics} />
+        <SavedPlaceDailyChart statistics={statistics} />
+      </ChartGrid>
     </div>
   );
 }

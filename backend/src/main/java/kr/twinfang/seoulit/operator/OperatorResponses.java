@@ -1,0 +1,152 @@
+package kr.twinfang.seoulit.operator;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import kr.twinfang.seoulit.operator.OperatorDataTypes.Festival;
+import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitSeoulUpdate;
+import kr.twinfang.seoulit.operator.OperatorPlace.OperatorVideo;
+
+/**
+ * 운영자 API 응답 형식
+ */
+public final class OperatorResponses {
+
+    private OperatorResponses() {
+    }
+
+    /**
+     * 할 일 1건. why는 목록에 들어온 이유
+     * missingLanguages, lastUpdatedOn, visitSeoulUrl은 비짓서울에서 찾은 곳만 값이 있음
+     * isRegistered: 비짓서울 새 소식에 같은 이름이 올라왔는지
+     */
+    public record TodoItem(
+            String placeKey,
+            String displayName,
+            List<String> names,
+            String category,
+            String areaHint,
+            long viewCount,
+            int videoCount,
+            Map<String, Integer> videoCountByLanguage,
+            String why,
+            List<String> missingLanguages,
+            String lastUpdatedOn,
+            String visitSeoulUrl,
+            boolean isRegistered,
+            List<OperatorVideo> videos) {
+    }
+
+    /**
+     * 할 일 4목록. uncheckedPlaceCount는 조회하지 못해 어느 목록에도 넣지 않은 장소 수
+     */
+    public record TodoLists(
+            List<TodoItem> newContent,
+            List<TodoItem> verify,
+            List<TodoItem> translate,
+            List<TodoItem> outdated,
+            int uncheckedPlaceCount) {
+    }
+
+    /**
+     * totalVideoCount는 기간 안에 분석한 영상 수 (장소가 없는 영상 포함)
+     */
+    public record TodoResponse(
+            LocalDate periodStart,
+            LocalDate periodEnd,
+            long totalVideoCount,
+            boolean isVisitSeoulCheckAvailable,
+            int uncheckedPlaceCount,
+            List<TodoItem> newContent,
+            List<TodoItem> verify,
+            List<TodoItem> translate,
+            List<TodoItem> outdated) {
+    }
+
+    /**
+     * 비짓서울 새 소식 한 쪽. isAvailable이 false면 데이터 서버에서 받지 못한 것 (목록은 비어 있음)
+     */
+    public record UpdateResponse(
+            boolean isAvailable,
+            int page,
+            int pageSize,
+            boolean hasNext,
+            int totalCount,
+            List<VisitSeoulUpdate> updates) {
+    }
+
+    /**
+     * 조사 지역 1곳의 뜨는 정도. visitRate와 shortsRate는 %, multiple = shortsRate ÷ visitRate (소수 1자리)
+     * placeKeys: 이 지역으로 판정된 장소, aiEstimatedPlaceCount: 그중 AI가 추정한 장소 수
+     */
+    public record TrendArea(
+            String name,
+            double latitude,
+            double longitude,
+            double visitRate,
+            int videoCount,
+            double shortsRate,
+            double multiple,
+            boolean isRising,
+            int aiEstimatedPlaceCount,
+            List<String> placeKeys) {
+    }
+
+    /**
+     * 실태조사에 없는 지역(동 이름 등) 1곳
+     */
+    public record OutsideArea(String name, int videoCount, List<String> placeKeys) {
+    }
+
+    /**
+     * 뜨는 지역 계산 결과. pendingPlaceCount는 지역 판정이 아직 안 된 장소 수,
+     * aiEstimatedPlaceCount는 조사 지역에 센 장소 중 AI 추정 수
+     */
+    public record AreaTrend(
+            List<TrendArea> areas,
+            List<OutsideArea> outsideAreas,
+            int pendingPlaceCount,
+            int aiEstimatedPlaceCount) {
+    }
+
+    /**
+     * 뜨는 지역 API 응답. isAvailable이 false면 방문율이나 지역 판정을 데이터 서버에서 받지 못한 것
+     * (숫자는 0, 문자열은 빈 값, 목록은 비어 있음)
+     */
+    public record AreaResponse(
+            boolean isAvailable,
+            String source,
+            String sourceUrl,
+            int sampleSize,
+            long totalVideoCount,
+            int minimumVideoCount,
+            double risingMultiple,
+            int pendingPlaceCount,
+            int aiEstimatedPlaceCount,
+            List<TrendArea> areas,
+            List<OutsideArea> outsideAreas) {
+    }
+
+    /**
+     * 축제·행사 API 응답. isAvailable이 false면 데이터 서버에서 받지 못한 것 (목록은 비어 있음)
+     * requiresArea: 위치 없이 전체 조회가 안 되어 areaNames 중 하나를 골라야 함
+     * totalCount는 데이터 서버가 주지 않으면 null
+     */
+    public record FestivalResponse(
+            boolean isAvailable,
+            boolean requiresArea,
+            List<String> areaNames,
+            int page,
+            boolean hasNext,
+            Integer totalCount,
+            List<Festival> festivals) {
+    }
+
+    /**
+     * AI 브리핑 API 응답. isAvailable이 false면 만들지 못한 것 (summary는 빈 문자열, 목록은 비어 있음)
+     * generatedAt: 만든 시각(+09:00), 캐시된 응답은 처음 만든 시각
+     */
+    public record BriefingResponse(
+            boolean isAvailable, String generatedAt, String summary, List<String> highlights, List<String> priorities) {
+    }
+}

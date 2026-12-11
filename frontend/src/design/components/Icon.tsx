@@ -43,8 +43,17 @@ export type IconName =
   | "bicycle"
   | "parking"
   | "heart"
-  | "globe"
   | "exclamation"
+  | "checkSquare"
+  | "bell"
+  | "download"
+  | "trendingUp"
+  | "calendar"
+  | "play"
+  | "barChart"
+  | "activity"
+  | "sliders"
+  | "globe"
   | "star"
   | "scale"
   | "toilet";
@@ -106,6 +115,15 @@ const pathByIconName: Record<IconName, string> = {
   heart: "M12 21C7 17.6 2 13.600 2 8.600C2 5.500 4.400 3.200 7.300 3.200C9.300 3.200 11.100 4.300 12 6C12.900 4.300 14.700 3.200 16.700 3.200C19.600 3.200 22 5.500 22 8.600C22 13.600 17 17.600 12 21z",
   globe: "M12 22a10 10 0 100-20 10 10 0 000 20zM12 2c-6 5-6 15 0 20M12 2c6 5 6 15 0 20M12 2v20M3.300 7h17.400M2 12h20M3.300 17h17.400",
   exclamation: "M12 6v8M12 18v.5",
+  checkSquare: "M9 11l3 3 8-8M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h10",
+  bell: "M6 9a6 6 0 0112 0c0 7 2 8 2 8H4s2-1 2-8M10 21h4",
+  download: "M12 4v11M7 11l5 5 5-5M5 20h14",
+  trendingUp: "M3 17l6-6 4 4 8-8M15 7h6v6",
+  calendar: "M4 6a1 1 0 011-1h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1zM4 10h16M8 3v4M16 3v4",
+  play: "M8 5l11 7-11 7z",
+  barChart: "M5 20V11M12 20V4M19 20v-6",
+  activity: "M3 12h4l3-8 4 16 3-8h4",
+  sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
   star: "M12 3l2.100 6 6 2.100-6 2.100L12 19.200l-2.100-6-6-2.100 6-2.100z",
   scale: "M12 4v16M6 20h12M5 8h14M5 8l-2.500 6a3 3 0 005 0zM19 8l-2.500 6a3 3 0 005 0z",
   toilet: "M12 3v18M7.500 4a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM5.500 20v-6l-1-3h6l-1 3v6M16.500 4a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM14.500 20v-4H13l2-5h3l2 5h-1.500v4",
