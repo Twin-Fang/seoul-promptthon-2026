@@ -261,16 +261,12 @@ export const mockOperatorAreas: OperatorAreas = {
 export const mockOperatorBriefing: OperatorBriefing = {
   isAvailable: true,
   generatedAt: "2026-12-12T09:00:00+09:00",
-  summary: "성수·망원 쇼츠가 4주 새 2배 넘게 늘었고, 서울대학교 의과대학이 조회수 701442회로 1위입니다.",
-  highlights: [
-    "망원동 쇼츠가 이전 4주의 3.7배로 가장 빠르게 늘고 있습니다.",
-    "일본어 영상이 31%인데 일본어판 비짓서울 콘텐츠는 18%뿐입니다.",
-    "성수 연방과 명동교자는 영상이 많지만 중국어·일본어 안내가 없습니다.",
-  ],
-  priorities: [
-    "달빛 소금빵 연구소의 비짓서울 콘텐츠를 새로 만든다.",
-    "성수 연방과 명동교자의 일본어·중국어 안내를 보강한다.",
-    "망원동 길거리 음식 영상이 몰린 곳을 점검한다.",
+  summary: "성수동 영상이 가장 많이 나왔고, 비짓서울에 없는 달빛 소금빵 연구소부터 채워야 합니다.",
+  sections: [
+    { topic: "POPULAR_PLACE", sentences: ["달빛 소금빵 연구소가 영상 12개, 조회수 701,442회로 가장 많이 나왔습니다."] },
+    { topic: "TRENDING_AREA", sentences: ["망원동은 이전 4주의 3.7배로 늘었고, 성수동은 최근 4주에 영상 9개가 새로 나왔습니다."] },
+    { topic: "VIDEO_LANGUAGE", sentences: ["일본어 영상이 31%인데 일본어판 비짓서울 콘텐츠는 18%뿐입니다."] },
+    { topic: "VISIT_SEOUL_GAP", sentences: ["성수 연방과 명동교자는 영상이 많지만 중국어·일본어 안내가 없습니다."] },
   ],
 };
 

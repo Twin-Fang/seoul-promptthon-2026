@@ -128,6 +128,17 @@ class WeeklyPlaceAggregatorTest {
                 .isCloseTo(Math.log1p(VIEW_COUNT) + TRAVELER_SUBMITTED_BONUS, within(0.05));
     }
 
+    // 집계 키가 이름으로 남아 있어도 공식 장소와 대조된 언급이 있으면 비짓서울에 있는 곳
+    @Test
+    void marksNameKeyedPlaceAsInVisitSeoulWhenMentionIsMatched() {
+        PlaceMention mention = createNamedMention(createVideo(1L), "Changdeokgung Palace", "창덕궁", mock(OfficialPlace.class));
+        ReflectionTestUtils.setField(mention, "placeKey", "name:changdeokgungpalace");
+
+        TopPlace topPlace = weeklyPlaceAggregator.aggregatePlaces(List.of(mention)).rankedPlaces().get(0);
+
+        assertThat(topPlace.isInVisitSeoul()).isTrue();
+    }
+
     // 미대조 묶음끼리: 영어 이름이 달라도 한국어 이름이 같으면 한 곳
     @Test
     void mergesUnmatchedGroupsWhenKoreanNameIsEqual() {
@@ -284,7 +295,7 @@ class WeeklyPlaceAggregatorTest {
         videoCountByLanguage.put("ja", 6);
         return new WeeklyReportResponse(
                 LocalDate.parse("2026-11-23"), LocalDate.parse("2026-11-29"),
-                new VideoCounts(14, 0, 12, 2, videoCountByLanguage), null, "formula",
+                new VideoCounts(14, 12, 2, videoCountByLanguage), null, "formula",
                 List.of(createTopPlace(1, "감꽃당", 27.4), createTopPlace(2, "경복궁", 20.1)),
                 List.of(new MissingPlace("name:seongsu", "성수 카페거리", 11.2, 1)),
                 List.of(new LanguageGap("official:031927", "감꽃당", 27.4, List.of("ms"))),

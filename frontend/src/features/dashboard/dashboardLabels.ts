@@ -28,14 +28,13 @@ export function toDashboardErrorText(apiError: SeoulitApiError): string {
   return errorTextByCode[apiError.code] ?? apiError.message;
 }
 
-// 영상 출처 3개 > 배지 문구와 색
+// 영상 출처 2개 > 배지 문구와 색
 const videoSourceBadgeBySource: Record<
   VideoSource,
   { label: string; tone: BadgeTone }
 > = {
   SUBMITTED: { label: "여행자 제출", tone: "ink" },
   COLLECTED: { label: "수집", tone: "neutral" },
-  SAMPLE: { label: "샘플", tone: "outline" },
 };
 
 /** 영상 출처 > 배지, 모르는 값은 원문 그대로 */

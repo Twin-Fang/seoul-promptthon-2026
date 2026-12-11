@@ -7,6 +7,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +27,7 @@ import kr.twinfang.seoulit.llm.LlmRequest;
 import kr.twinfang.seoulit.llm.LlmTask;
 import kr.twinfang.seoulit.llm.PromptTemplateLoader;
 import kr.twinfang.seoulit.operator.OperatorResponses.BriefingResponse;
+import kr.twinfang.seoulit.operator.OperatorResponses.BriefingSection;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -50,9 +53,10 @@ public class OperatorBriefingService {
     // Claude 호출 최대 횟수 (최초 1회 + 거절 사유를 덧붙인 재시도 1회)
     private static final int MAXIMUM_ATTEMPT_COUNT = 2;
     private static final String RETRY_NOTICE_PREFIX =
-            "\n\n이전 응답이 거절되었다. 자료에 없는 숫자를 쓰지 말고 다시 작성하라. 사유: ";
-    private static final int MINIMUM_LIST_SIZE = 1;
-    private static final int MAXIMUM_LIST_SIZE = 5;
+            "\n\n이전 응답이 거절되었다. 자료에 없는 숫자를 쓰지 말고 형식을 지켜 다시 작성하라. 사유: ";
+    // 섹션 1개당 문장 수
+    private static final int MINIMUM_SENTENCE_COUNT = 1;
+    private static final int MAXIMUM_SENTENCE_COUNT = 2;
     // 문장 정리용 (길이 검사는 정리 후 따로 하므로 자르지 않을 큰 값)
     private static final int NO_TRUNCATION_LENGTH = 10_000;
 
@@ -184,7 +188,7 @@ public class OperatorBriefingService {
     private record ValidationOutcome(BriefingResponse briefing, String rejectionReason) {
     }
 
-    // 출력 검증 (비어 있음, 개수 1~5, 길이) > 숫자 근거: 목록은 근거 없는 문장만 제외, 요약은 거절
+    // 출력 검증 (비어 있음, topic 값·중복, 섹션당 문장 수, 길이) > 숫자 근거: 문장은 근거 없는 것만 제외, 요약은 거절
     private ValidationOutcome validate(OperatorBriefingDraft draft, Set<String> digestNumbers) {
         Optional<String> rejectionReason = findFormatRejectionReason(draft);
         if (rejectionReason.isPresent()) {
@@ -194,55 +198,71 @@ public class OperatorBriefingService {
         if (!unknownSummaryNumbers.isEmpty()) {
             return new ValidationOutcome(null, "number not in digest " + unknownSummaryNumbers);
         }
-        List<String> highlights = dropSentencesWithUnknownNumbers("highlights", draft.highlights(), digestNumbers);
-        List<String> priorities = dropSentencesWithUnknownNumbers("priorities", draft.priorities(), digestNumbers);
-        if (highlights.isEmpty() || priorities.isEmpty()) {
+        // 문장이 다 빠진 섹션은 제거, 표시 순서는 topic 정의 순서
+        List<BriefingSection> sections = draft.sections().stream()
+                .sorted(Comparator.comparingInt(section -> BriefingTopic.valueOf(section.topic()).ordinal()))
+                .map(section -> new BriefingSection(
+                        section.topic(), dropSentencesWithUnknownNumbers(section.topic(), section.sentences(), digestNumbers)))
+                .filter(section -> !section.sentences().isEmpty())
+                .toList();
+        if (sections.isEmpty()) {
             return new ValidationOutcome(null, "no sentence left after dropping numbers not in digest");
         }
         return new ValidationOutcome(new BriefingResponse(
                 true,
                 DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(SeoulTime.toOffsetDateTime(clock.instant())),
-                cleanSentence(draft.summary()), highlights, priorities), null);
+                cleanSentence(draft.summary()), sections), null);
     }
 
     // 근거 없는 숫자가 든 문장 제외 (로그에는 숫자만)
     private List<String> dropSentencesWithUnknownNumbers(
-            String listName, List<String> sentences, Set<String> digestNumbers) {
+            String topic, List<String> sentences, Set<String> digestNumbers) {
         List<String> keptSentences = new ArrayList<>();
         for (String sentence : sentences) {
             Set<String> unknownNumbers = BriefingNumberChecker.findUnknownNumbers(sentence, digestNumbers);
             if (unknownNumbers.isEmpty()) {
                 keptSentences.add(cleanSentence(sentence));
             } else {
-                log.warn("[operator briefing] sentence dropped : list {} numbers not in digest {}",
-                        listName, LogTextSanitizer.sanitize(unknownNumbers.toString()));
+                log.warn("[operator briefing] sentence dropped : topic {} numbers not in digest {}",
+                        topic, LogTextSanitizer.sanitize(unknownNumbers.toString()));
             }
         }
         return keptSentences;
     }
 
     Optional<String> findFormatRejectionReason(OperatorBriefingDraft draft) {
-        if (draft == null || draft.summary() == null || draft.highlights() == null || draft.priorities() == null) {
+        if (draft == null || draft.summary() == null || draft.sections() == null) {
             return Optional.of("missing field");
         }
-        if (!isListSizeAllowed(draft.highlights()) || !isListSizeAllowed(draft.priorities())) {
-            return Optional.of("list size out of 1..5");
+        if (draft.sections().isEmpty() || draft.sections().size() > BriefingTopic.values().length) {
+            return Optional.of("section count out of 1.." + BriefingTopic.values().length);
         }
-        List<String> sentences = Stream.of(List.of(draft.summary()), draft.highlights(), draft.priorities())
-                .flatMap(List::stream).toList();
+        Set<String> seenTopics = new HashSet<>();
+        for (OperatorBriefingDraft.Section section : draft.sections()) {
+            if (section == null || section.topic() == null || section.sentences() == null) {
+                return Optional.of("missing field");
+            }
+            if (!BriefingTopic.isKnown(section.topic())) {
+                return Optional.of("unknown topic");
+            }
+            if (!seenTopics.add(section.topic())) {
+                return Optional.of("duplicate topic");
+            }
+            if (section.sentences().size() < MINIMUM_SENTENCE_COUNT || section.sentences().size() > MAXIMUM_SENTENCE_COUNT) {
+                return Optional.of("sentence count out of 1..2");
+            }
+        }
+        List<String> sentences = Stream.concat(
+                        Stream.of(draft.summary()), draft.sections().stream().flatMap(section -> section.sentences().stream()))
+                .toList();
         if (sentences.stream().anyMatch(sentence -> sentence == null || cleanSentence(sentence).isEmpty())) {
             return Optional.of("blank sentence");
         }
         if (codePointLength(draft.summary()) > MAXIMUM_SUMMARY_LENGTH
-                || Stream.concat(draft.highlights().stream(), draft.priorities().stream())
-                        .anyMatch(sentence -> codePointLength(sentence) > MAXIMUM_SENTENCE_LENGTH)) {
+                || sentences.stream().skip(1).anyMatch(sentence -> codePointLength(sentence) > MAXIMUM_SENTENCE_LENGTH)) {
             return Optional.of("sentence too long");
         }
         return Optional.empty();
-    }
-
-    private boolean isListSizeAllowed(List<String> sentences) {
-        return sentences.size() >= MINIMUM_LIST_SIZE && sentences.size() <= MAXIMUM_LIST_SIZE;
     }
 
     private int codePointLength(String sentence) {
@@ -256,7 +276,7 @@ public class OperatorBriefingService {
 
     private BriefingResponse createUnavailableResponse() {
         return new BriefingResponse(false, DateTimeFormatter.ISO_OFFSET_DATE_TIME
-                .format(SeoulTime.toOffsetDateTime(clock.instant())), "", List.of(), List.of());
+                .format(SeoulTime.toOffsetDateTime(clock.instant())), "", List.of());
     }
 
     // 로그: 영어 한 줄, 외부 값 정리

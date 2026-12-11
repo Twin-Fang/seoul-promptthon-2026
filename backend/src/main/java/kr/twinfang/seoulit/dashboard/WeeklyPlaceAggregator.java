@@ -115,7 +115,8 @@ public class WeeklyPlaceAggregator {
                 videoCount,
                 submittedCount,
                 toLanguageShare(videoCountByLanguage, videoCount),
-                PlaceKeyBuilder.isOfficialKey(placeKey),
+                // 이름 키로 남은 묶음도 공식 장소와 대조된 언급이 있으면 있는 곳
+                officialPlace != null || PlaceKeyBuilder.isOfficialKey(placeKey),
                 officialPlace == null ? List.of() : officialPlace.findMissingLanguageList(),
                 evidenceVideos);
     }

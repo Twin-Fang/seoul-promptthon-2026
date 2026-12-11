@@ -3,6 +3,7 @@ package kr.twinfang.seoulit.analysis;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
+import kr.twinfang.seoulit.video.VideoPlatform;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -28,10 +29,11 @@ public interface PlaceMentionRepository extends JpaRepository<PlaceMention, Long
     @Query("""
             select placeMention from PlaceMention placeMention
             join fetch placeMention.analysis analysis
-            join fetch analysis.video
+            join fetch analysis.video video
             left join fetch placeMention.officialPlace
             where analysis.createdAt >= :rangeStart and analysis.createdAt < :rangeEnd
               and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
+              and\s""" + VideoPlatform.LINKED_VIDEO_CONDITION + "\n" + """
             order by placeMention.id
             """)
     List<PlaceMention> findCompletedMentionsInRange(
@@ -48,6 +50,7 @@ public interface PlaceMentionRepository extends JpaRepository<PlaceMention, Long
             left join fetch placeMention.officialPlace
             where coalesce(video.publishedAt, analysis.createdAt) >= :since
               and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
+              and\s""" + VideoPlatform.LINKED_VIDEO_CONDITION + "\n" + """
             order by placeMention.id
             """)
     List<PlaceMention> findCompletedMentionsSince(@Param("since") Instant since);
@@ -62,7 +65,7 @@ public interface PlaceMentionRepository extends JpaRepository<PlaceMention, Long
     List<PlaceMention> findByPlaceKeyAndVideoId(@Param("placeKey") String placeKey, @Param("videoId") Long videoId);
 
     /**
-     * 장소 키의 다른 영상 언급 후보: 최신 분석순 (실패 분석, 오매칭 표시, SAMPLE 영상, 캡션 입력 제외)
+     * 장소 키의 다른 영상 언급 후보: 최신 분석순 (실패 분석, 오매칭 표시, 캡션 입력 제외)
      */
     @Query("""
             select placeMention from PlaceMention placeMention
@@ -72,8 +75,7 @@ public interface PlaceMentionRepository extends JpaRepository<PlaceMention, Long
               and placeMention.isMarkedMismatch = false
               and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
               and analysis.responseJson is not null
-              and video.source <> kr.twinfang.seoulit.video.VideoSource.SAMPLE
-              and video.platform = kr.twinfang.seoulit.video.VideoPlatform.YOUTUBE
+              and\s""" + VideoPlatform.LINKED_VIDEO_CONDITION + "\n" + """
               and video.externalVideoId <> :excludedExternalVideoId
             order by analysis.createdAt desc
             """)

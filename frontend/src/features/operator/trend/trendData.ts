@@ -15,7 +15,8 @@ const DAYS_PER_WEEK = 7;
 // 주간 추이에 그리는 주 수 (최근 3개월)
 export const TREND_WEEK_COUNT = 13;
 // 그래프의 언어 묶음: 그 밖의 언어는 "기타"
-const TREND_LANGUAGES = ["en", "ja", "zh"] as const;
+// 한국어도 따로 센다 (영상이 가장 많아 "기타"에 묶으면 뜻이 없음)
+export const TREND_LANGUAGES = ["en", "ja", "zh", "ko"] as const;
 export const OTHER_LANGUAGE = "other";
 
 /** 모든 목록의 장소 (같은 장소가 여러 목록에 있어도 한 번) */
