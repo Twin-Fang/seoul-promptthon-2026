@@ -239,6 +239,8 @@
   --container-prose: 44rem;
   --container-dialog: 32.5rem;
   --container-form: 51rem;
+  /* 장소 상세 창 (Figma 254:5153, 폭 744) */
+  --container-place: 46.5rem;
   --container-sheet: 36rem;
 
   /* 모서리: 작은 각 2, 언어 버튼 8, 예시 입력 12, 입력창 20, 판 24, 데이터 카드 60(타일), 큰 판 80, 알약 / 그림자는 위 2개만 */

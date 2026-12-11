@@ -15,7 +15,8 @@ interface ModalProps {
   closeLabel: string;
   placement?: ModalPlacement;
   // large: 선택지가 많은 입력 창 (가운데 배치, 폭 818)
-  size?: "default" | "large";
+  // place: 장소 상세 창 (폭 744, 머리 줄 없이 본문이 사진부터 시작, 행동 줄은 본문 위에 떠 있음)
+  size?: "default" | "large" | "place";
   // true: 다른 모달 위에 뜨는 층 (확인 대화상자, 가림막이 아래 모달까지 덮음)
   isRaised?: boolean;
   onCloseRequested: () => void;
@@ -34,6 +35,12 @@ const panelClassNameByPlacement: Record<ModalPlacement, string> = {
   center: "max-h-[92dvh] w-full rounded-t-sheet shadow-float sm:rounded-card",
   side: "max-h-[85dvh] w-full rounded-t-sheet shadow-float sm:h-full sm:max-h-none sm:max-w-sheet sm:rounded-none",
 };
+
+const centerMaxWidthClassNameBySize = {
+  default: "sm:max-w-dialog",
+  large: "sm:max-w-form",
+  place: "sm:max-w-place",
+} as const;
 
 /** 모달(크게 둥근 흰 판): 가림막 페이드, 패널 등장·퇴장 움직임, 초점 가두기, Esc·가림막 닫기, 바탕 스크롤 잠금 */
 export function Modal({
@@ -116,6 +123,8 @@ export function Modal({
     };
   }, [isOpen, onCloseRequested]);
 
+  const isPlaceSize = size === "place";
+
   if (!isRendered || typeof document === "undefined") {
     return null;
   }
@@ -153,9 +162,11 @@ export function Modal({
         className={joinClassNames(
           "seoulit-modal-panel relative flex flex-col bg-surface outline-none",
           panelClassNameByPlacement[placement],
-          placement === "center" && (size === "large" ? "sm:max-w-form" : "sm:max-w-dialog"),
+          placement === "center" && centerMaxWidthClassNameBySize[size],
+          isPlaceSize && "overflow-hidden",
         )}
       >
+        {!isPlaceSize && (
         <header className="mx-6 flex items-start justify-between gap-4 pt-8 pb-2 sm:mx-10">
           <div className="min-w-0">
             <h2
@@ -182,10 +193,13 @@ export function Modal({
             <Icon name="close" className="size-4" />
           </button>
         </header>
+        )}
         <div
           className={joinClassNames(
-            "min-h-0 flex-1 overflow-y-auto px-6 pt-5 sm:px-10",
-            size === "large" ? "pb-0" : "pb-6",
+            "min-h-0 flex-1 overflow-y-auto",
+            // place: 안쪽 여백은 본문이 정함
+            !isPlaceSize && "px-6 pt-5 sm:px-10",
+            size === "default" && "pb-6",
           )}
         >
           {children}
@@ -195,7 +209,10 @@ export function Modal({
           <footer
             className={joinClassNames(
               "flex flex-wrap justify-end gap-2 px-6 sm:px-10",
-              size === "large" ? "pt-4 pb-6 sm:pb-10" : "border-t border-border py-5",
+              size === "large" && "pt-4 pb-6 sm:pb-10",
+              size === "default" && "border-t border-border py-5",
+              // 본문이 아래로 비쳐 지나가도록 위로 옅어지는 면
+              isPlaceSize && "absolute inset-x-0 bottom-0 bg-linear-to-t from-surface via-surface to-transparent pt-8 pb-6 sm:pb-10",
             )}
           >
             {footer}
