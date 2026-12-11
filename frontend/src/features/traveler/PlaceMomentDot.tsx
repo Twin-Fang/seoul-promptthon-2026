@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatTimestampText } from "@/core/timelineMath";
 import { joinClassNames } from "@/design/joinClassNames";
+import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import { PlaceSceneEvidence } from "./PlaceSceneEvidence";
 import type { PlaceMoment } from "./toPlaceMoment";
 
 // 사유 카드 폭(w-72)과 화면 끝 여백
@@ -16,35 +18,32 @@ interface PlaceMomentDotProps {
   dotClassName: string;
   isSelected: boolean;
   isPending: boolean;
-  reasonTitle: string;
+  messages: TravelerMessages;
   onSelected: () => void;
 }
 
-/** 타임라인 점: 처음 나온 시각 + 올리면 장면과 찾은 사유 카드 */
+/** 타임라인 점: 처음 나온 시각 + 장면 근거 안내 (마우스 올리기, 누르기, 키보드 이동) */
 export function PlaceMomentDot({
   placeName,
   moment,
   dotClassName,
   isSelected,
   isPending,
-  reasonTitle,
+  messages,
   onSelected,
 }: PlaceMomentDotProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const cardId = useId();
   // 카드를 띄울 화면 좌표 (null 이면 닫힘)
   const [cardPosition, setCardPosition] = useState<{ top: number; left: number } | null>(null);
-  const hasReason = Boolean(moment.evidence || moment.seenSummary || moment.imageSource);
+  const isOpen = cardPosition !== null;
+  const hasReason = Boolean(
+    moment.evidence || moment.seenSummary || moment.speechText || moment.imageSource || moment.visibleTexts.length,
+  );
 
-  // 스크롤하면 위치가 어긋나므로 닫기 (카드 줄의 가로 스크롤 포함)
-  useEffect(() => {
-    if (cardPosition === null) return;
-    const closeCard = () => setCardPosition(null);
-    window.addEventListener("scroll", closeCard, true);
-    return () => window.removeEventListener("scroll", closeCard, true);
-  }, [cardPosition]);
-
-  const openCard = (anchor: HTMLElement) => {
-    if (!hasReason) return;
-    const anchorRect = anchor.getBoundingClientRect();
+  const openCard = () => {
+    const anchorRect = buttonRef.current?.getBoundingClientRect();
+    if (!hasReason || !anchorRect) return;
     const centeredLeft = anchorRect.left + anchorRect.width / 2 - CARD_WIDTH_PIXELS / 2;
     const maximumLeft = window.innerWidth - CARD_WIDTH_PIXELS - VIEWPORT_MARGIN_PIXELS;
     setCardPosition({
@@ -52,18 +51,57 @@ export function PlaceMomentDot({
       left: Math.max(VIEWPORT_MARGIN_PIXELS, Math.min(centeredLeft, maximumLeft)),
     });
   };
+  const closeCard = () => setCardPosition(null);
+
+  // 열린 동안: 스크롤(카드 줄 가로 스크롤 포함)하면 점을 따라감, 바깥 누르기·Esc 로 닫기
+  useEffect(() => {
+    if (!isOpen) return;
+    const followAnchor = () => {
+      const anchorRect = buttonRef.current?.getBoundingClientRect();
+      if (!anchorRect || anchorRect.bottom < 0 || anchorRect.top > window.innerHeight) {
+        setCardPosition(null);
+        return;
+      }
+      const centeredLeft = anchorRect.left + anchorRect.width / 2 - CARD_WIDTH_PIXELS / 2;
+      const maximumLeft = window.innerWidth - CARD_WIDTH_PIXELS - VIEWPORT_MARGIN_PIXELS;
+      setCardPosition({
+        top: anchorRect.bottom,
+        left: Math.max(VIEWPORT_MARGIN_PIXELS, Math.min(centeredLeft, maximumLeft)),
+      });
+    };
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      if (!buttonRef.current?.contains(event.target as Node)) setCardPosition(null);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCardPosition(null);
+    };
+    window.addEventListener("scroll", followAnchor, true);
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      window.removeEventListener("scroll", followAnchor, true);
+      document.removeEventListener("pointerdown", closeOnOutsidePress);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isOpen]);
 
   const timeText = moment.startSeconds === null ? null : formatTimestampText(moment.startSeconds);
 
   return (
     <button
+      ref={buttonRef}
       type="button"
-      aria-label={[placeName, timeText, moment.evidence].filter(Boolean).join(", ")}
-      onClick={onSelected}
-      onMouseEnter={(event) => openCard(event.currentTarget)}
-      onMouseLeave={() => setCardPosition(null)}
-      onFocus={(event) => openCard(event.currentTarget)}
-      onBlur={() => setCardPosition(null)}
+      aria-label={[placeName, timeText].filter(Boolean).join(", ")}
+      aria-describedby={isOpen ? cardId : undefined}
+      onClick={() => {
+        onSelected();
+        openCard();
+      }}
+      // 터치는 click 에서 열기 (가짜 hover 제외)
+      onPointerEnter={(event) => event.pointerType === "mouse" && openCard()}
+      onPointerLeave={(event) => event.pointerType === "mouse" && closeCard()}
+      onFocus={openCard}
+      onBlur={closeCard}
       className="group relative flex h-16 w-full cursor-pointer flex-col items-center justify-end"
     >
       {timeText && (
@@ -95,37 +133,19 @@ export function PlaceMomentDot({
       </span>
       {cardPosition !== null &&
         createPortal(
-          <span
+          <div
+            id={cardId}
             role="tooltip"
             style={cardPosition}
             className="pointer-events-none fixed z-50 flex w-72 animate-rise flex-col gap-3 rounded-panel border border-border bg-surface p-4 text-left shadow-float"
           >
-            {moment.imageSource && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={moment.imageSource}
-                alt=""
-                className="aspect-video w-full rounded-field object-cover"
-              />
-            )}
-            <span className="flex items-center gap-2">
-              <span className={joinClassNames("size-2.5 shrink-0 rounded-full", dotClassName)} />
-              <span className="min-w-0 text-base font-semibold break-words text-text">{placeName}</span>
-              {timeText && (
-                <span className="ml-auto font-mono text-sm text-text-muted tabular-nums">{timeText}</span>
-              )}
-            </span>
-            <span className="label-caps">{reasonTitle}</span>
-            {moment.visibleTexts.length > 0 && (
-              <span className="line-clamp-2 text-sm font-semibold break-words text-text">
-                {moment.visibleTexts.join(" · ")}
-              </span>
-            )}
-            {moment.seenSummary && <span className="text-sm break-words text-text">{moment.seenSummary}</span>}
-            {moment.evidence && (
-              <span className="text-sm break-words text-text-muted">“{moment.evidence}”</span>
-            )}
-          </span>,
+            <PlaceSceneEvidence
+              placeName={placeName}
+              moment={moment}
+              dotClassName={dotClassName}
+              messages={messages}
+            />
+          </div>,
           document.body,
         )}
     </button>

@@ -11,22 +11,17 @@ import { SectionHeading } from "@/design/components/SectionHeading";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { InsightBlock } from "./InsightBlock";
-import { toPlaceMoment } from "./toPlaceMoment";
 import { orderPlacesByAppearance } from "./orderPlacesByAppearance";
 import { PlaceDetail } from "./PlaceDetail";
 import { PlaceTimelineRow } from "./PlaceTimelineRow";
 import { ResultMenu } from "./ResultMenu";
 import { ResultSections } from "./ResultSections";
-import { RouteSection } from "./RouteSection";
 import { toResultSectionContent } from "./toResultSectionContent";
 import { toSuspiciousSignalText } from "./toSuspiciousSignalText";
 import { usePlaceInfo } from "./usePlaceInfo";
 import { VideoHeader } from "./VideoHeader";
 import { VideoTimelineSection, type VideoPlayback } from "./VideoTimelineSection";
 import type { VideoTimelineStatus } from "./useVideoTimeline";
-
-// 코스에 필요한 최소 장소 수 (서버도 2곳 미만이면 INVALID_INPUT)
-const MINIMUM_ROUTE_PLACE_COUNT = 2;
 
 interface AnalysisResultCardsProps {
   analysis: AnalysisResponse;
@@ -39,13 +34,13 @@ interface AnalysisResultCardsProps {
   profileBox?: ReactNode;
   // 머리줄의 메뉴 자리 (없으면 결과 위에 붙임)
   menuSlot?: HTMLElement | null;
-  // 읽기 전용(공유 페이지)이면 코스 구역 생략
+  // 읽기 전용(공유 페이지)이면 입력 안내 생략
   isReadOnly?: boolean;
   // 타임라인 분석 중·실패 상태 (대상이 아니면 null)
   timelineStatus?: VideoTimelineStatus | null;
 }
 
-/** 분석 결과: 머리글 > 내 정보 > 타임라인·장소 줄 > 선택한 장소 > 영상 > 코스 > 요약·공유 (여행자·공유 화면 공용) */
+/** 분석 결과: 머리글 > 내 정보 > 타임라인·장소 줄 > 선택한 장소 > 영상 > 요약·공유 (여행자·공유 화면 공용, 경로는 만들지 않음) */
 export function AnalysisResultCards({
   analysis,
   hasSubmittedCaption,
@@ -74,26 +69,12 @@ export function AnalysisResultCards({
     messages.uiLanguage,
     selectedPlace !== undefined && selectedPlace.placeMentionId === chosenPlaceId,
   );
-  const hasRouteSection = !isReadOnly && analysis.places.length > 0;
   const sectionContent = selectedPlace ? toResultSectionContent(selectedPlace, placeInfo, messages) : null;
   const menu = (
     <ResultMenu
       availableIds={sectionContent?.availableSectionIds ?? []}
       uiLanguage={messages.uiLanguage}
     />
-  );
-  const placesWithCoordinatesCount = analysis.places.filter(
-    (place) =>
-      place.matchStatus === "MATCHED" &&
-      place.official !== null &&
-      place.official.latitude !== null &&
-      place.official.longitude !== null,
-  ).length;
-  const hasCrowdForecast = analysis.places.some(
-    (place) => (place.realtime?.forecasts.length ?? 0) > 0,
-  );
-  const isLiveCrowdDataConnected = !analysis.places.some(
-    (place) => place.realtimeUnavailableReason === "KEY_NOT_CONFIGURED",
   );
   const shouldShowMetadataHint =
     !isReadOnly && !analysis.video.hasFullMetadata && !hasSubmittedCaption;
@@ -138,7 +119,6 @@ export function AnalysisResultCards({
           shareId={analysis.shareId}
           retrievalMode={analysis.retrievalMode}
           messages={messages}
-          moment={toPlaceMoment(selectedPlace, analysis.timeline)}
           videoAppearance={analysis.timeline?.places.find(
             (item) => item.placeMentionId === selectedPlace.placeMentionId,
           )}
@@ -167,17 +147,6 @@ export function AnalysisResultCards({
           analysis={analysis}
           messages={messages}
           playbackRef={playbackRef}
-        />
-      )}
-
-      {hasRouteSection && (
-        <RouteSection
-          key={analysis.analysisId}
-          analysisId={analysis.analysisId}
-          canMakeRoute={placesWithCoordinatesCount >= MINIMUM_ROUTE_PLACE_COUNT}
-          hasCrowdForecast={hasCrowdForecast}
-          isLiveCrowdDataConnected={isLiveCrowdDataConnected}
-          messages={messages}
         />
       )}
 

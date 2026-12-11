@@ -37,9 +37,9 @@ class NearbyServiceTest {
         NearbyResponse response = nearbyService.findNearby(37.5742, 126.9895, "ko");
 
         assertThat(response.attractions())
-                .containsExactly(new NearbyResponse.NearbyPlace("창덕궁", "종로구", null, 5));
+                .containsExactly(new NearbyResponse.NearbyPlace("창덕궁", "종로구", null, 5, null, null));
         assertThat(response.programs())
-                .containsExactly(new NearbyResponse.NearbyPlace("한지 공예", null, "공예박물관", null));
+                .containsExactly(new NearbyResponse.NearbyPlace("한지 공예", null, "공예박물관", null, null, null));
         // 조회하지 못한 묶음은 빈 목록
         assertThat(response.restaurants()).isEmpty();
         assertThat(response.events()).isEmpty();

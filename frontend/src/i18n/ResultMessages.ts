@@ -18,6 +18,13 @@ export interface ResultMessages {
   nearestStationLabel: string;
   locatedPanelTitle: string;
   openMapButton: string;
+  officialPageButton: string;
+  operatingInfoLabel: string;
+  officialLanguagesLabel: string;
+  moreInfoTitle: string;
+  formatAsOf: (timeText: string) => string;
+  nearbyEventLabel: string;
+  freeText: string;
   noMapText: string;
   checkListTitle: string;
   visitSeoulCheck: string;
@@ -87,6 +94,13 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     nearestStationLabel: "가까운 역",
     locatedPanelTitle: "위치 확인 정보",
     openMapButton: "지도에서 열기",
+    officialPageButton: "공식 안내 페이지",
+    operatingInfoLabel: "운영 정보",
+    officialLanguagesLabel: "공식 외국어",
+    moreInfoTitle: "자세한 정보",
+    formatAsOf: (timeText) => `${timeText} 기준`,
+    nearbyEventLabel: "주변 행사",
+    freeText: "무료",
     noMapText: "이 장소는 위 지도 링크에서 확인해 주세요",
     checkListTitle: "공공데이터 교차 확인",
     visitSeoulCheck: "공식 관광 정보에 등록돼 있어요",
@@ -157,6 +171,13 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     nearestStationLabel: "Nearest station",
     locatedPanelTitle: "Location details",
     openMapButton: "Open in maps",
+    officialPageButton: "Official page",
+    operatingInfoLabel: "Hours",
+    officialLanguagesLabel: "Official languages",
+    moreInfoTitle: "More details",
+    formatAsOf: (timeText) => `As of ${timeText}`,
+    nearbyEventLabel: "Nearby events",
+    freeText: "Free",
     noMapText: "Check this place with the map links",
     checkListTitle: "Cross-checked with public data",
     visitSeoulCheck: "Listed in the official tourism information",

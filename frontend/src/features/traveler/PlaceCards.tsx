@@ -15,8 +15,16 @@ interface PlaceCardsProps {
   messages: TravelerMessages;
 }
 
-// 저장 하트: 사진 오른쪽 아래
-function SaveButton({ placeName, label }: { placeName: string; label: string }) {
+// 저장 하트: 카드는 사진 오른쪽 아래, 상세는 제목 오른쪽
+export function SaveButton({
+  placeName,
+  label,
+  className = "absolute right-3 bottom-3",
+}: {
+  placeName: string;
+  label: string;
+  className?: string;
+}) {
   const { isSavedPlace, toggleSavedPlace } = useSavedPlaces();
   const isSaved = isSavedPlace(placeName);
   return (
@@ -25,7 +33,10 @@ function SaveButton({ placeName, label }: { placeName: string; label: string }) 
       aria-pressed={isSaved}
       aria-label={`${label}: ${placeName}`}
       onClick={() => toggleSavedPlace(placeName)}
-      className="absolute right-3 bottom-3 flex size-11 cursor-pointer items-center justify-center rounded-full bg-surface text-brand shadow-float transition-transform duration-(--seoulit-duration-base) hover:scale-110"
+      className={joinClassNames(
+        "z-10 flex size-11 cursor-pointer items-center justify-center rounded-full bg-surface text-brand shadow-float transition-transform duration-(--seoulit-duration-base) hover:scale-110",
+        className,
+      )}
     >
       <Icon name="heart" isFilled={isSaved} className="size-5" />
     </button>
@@ -38,14 +49,14 @@ function MapLink({ placeName, messages }: { placeName: string; messages: Travele
       href={toMapSearchUrl(placeName, messages.uiLanguage)}
       target="_blank"
       rel="noopener noreferrer"
-      className="rounded-full bg-surface px-5 py-2.5 text-sm font-semibold text-text hover:text-brand"
+      className="rounded-button bg-surface px-5 py-2.5 text-sm font-semibold text-text hover:text-brand"
     >
       {getResultMessages(messages.uiLanguage).viewOnMapLabel}
     </a>
   );
 }
 
-// 사진 자리: 사진이 없어 순서 색 판 + 분류 아이콘, 위에 분류 칩
+// 사진 자리: 사진이 없어 순서 색 판 + 분류 아이콘
 function CardVisual({ card, cardIndex }: { card: ResultCard; cardIndex: number }) {
   return (
     <span
@@ -74,6 +85,8 @@ export function SpotCardRow({ cards, messages }: PlaceCardsProps) {
         >
           <div className="relative aspect-[3/2]">
             <CardVisual card={card} cardIndex={cardIndex} />
+            {/* 사진 아래쪽이 카드 바탕으로 스며듦 */}
+            <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-surface-muted to-transparent" />
             <span className={joinClassNames("absolute top-3 left-3", labelChipClassName)}>{card.label}</span>
             <SaveButton placeName={card.title} label={resultMessages.savePlaceLabel} />
           </div>
@@ -97,12 +110,12 @@ export function FoodCardList({ cards, messages }: PlaceCardsProps) {
     <ul className="grid gap-4 lg:grid-cols-2">
       {cards.map((card, cardIndex) => (
         <li key={`${card.title}-${cardIndex}`} className="flex overflow-hidden rounded-field bg-surface-muted">
-          <div className="relative w-32 shrink-0 sm:w-72">
+          <div className="relative m-1 w-32 shrink-0 overflow-hidden rounded-field sm:w-72">
             <CardVisual card={card} cardIndex={cardIndex} />
+            <span className={joinClassNames("absolute top-3 left-3", labelChipClassName)}>{card.label}</span>
             <SaveButton placeName={card.title} label={resultMessages.savePlaceLabel} />
           </div>
           <div className="flex min-h-44 min-w-0 flex-1 flex-col items-start gap-2 p-5">
-            <span className={labelChipClassName}>{card.label}</span>
             <p className="font-display text-lead font-semibold break-words text-text">{card.title}</p>
             <p className="text-sm break-words text-text-muted">{card.description}</p>
             <span className="mt-auto self-end">

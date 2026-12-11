@@ -87,7 +87,11 @@ public class NearbyService {
                                 place.path("title").asText(),
                                 place.hasNonNull("address") ? place.get("address").asText() : null,
                                 place.hasNonNull("venue") ? place.get("venue").asText() : null,
-                                place.hasNonNull("walkMinutes") ? place.get("walkMinutes").asInt() : null))
+                                place.hasNonNull("walkMinutes") ? place.get("walkMinutes").asInt() : null,
+                                place.hasNonNull("subcategory") ? place.get("subcategory").asText() : null,
+                                place.path("price").hasNonNull("isFree")
+                                        ? place.path("price").get("isFree").asBoolean()
+                                        : null))
                         .toList())
                 .orElse(List.of());
     }

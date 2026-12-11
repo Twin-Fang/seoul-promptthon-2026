@@ -23,7 +23,7 @@ export function toResultSectionContent(place: AnalyzedPlace, placeInfo: PlaceInf
   const cards = toResultCards(
     nearbyInfo,
     cityNow,
-    getResultMessages(messages.uiLanguage).sectionNames,
+    { ...getResultMessages(messages.uiLanguage).sectionNames, free: getResultMessages(messages.uiLanguage).freeText },
     messages,
     [place.displayName, place.nameOriginal, place.official?.title ?? ""],
   );

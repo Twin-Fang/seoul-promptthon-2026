@@ -17,6 +17,9 @@ export interface NearbyInfo {
 }
 
 export interface NearbyPlace {
+  // 원본 분류명(한국어)과 무료 여부 (없으면 null)
+  subcategory?: string | null;
+  isFree?: boolean | null;
   title: string;
   address: string | null;
   // 행사·프로그램이 열리는 곳 이름
