@@ -32,6 +32,8 @@ public class NearbyService {
     // 분류별 장소 수, 가볼 만한 곳은 가로 카드 줄이라 더 많이
     private static final int NEARBY_PLACE_COUNT = 3;
     private static final int NEARBY_ATTRACTION_COUNT = 6;
+    private static final String SECURE_URL_PREFIX = "https://";
+    private static final String INSECURE_URL_PREFIX = "http://";
     private static final String MESSAGE_COORDINATES_OUT_OF_RANGE = "Coordinates must be in Seoul.";
 
     private final VisitSeoulMcpClient visitSeoulMcpClient;
@@ -87,8 +89,17 @@ public class NearbyService {
                                 place.path("title").asText(),
                                 place.hasNonNull("address") ? place.get("address").asText() : null,
                                 place.hasNonNull("venue") ? place.get("venue").asText() : null,
-                                place.hasNonNull("walkMinutes") ? place.get("walkMinutes").asInt() : null))
+                                place.hasNonNull("walkMinutes") ? place.get("walkMinutes").asInt() : null,
+                                toSecureImageUrl(place.path("imageUrl").asText(""))))
                         .toList())
                 .orElse(List.of());
+    }
+
+    // 원본 사진 주소 > https 주소 (https 화면에서 http 사진은 차단됨, 그 외 형식은 null)
+    private static String toSecureImageUrl(String imageUrl) {
+        if (imageUrl.startsWith(INSECURE_URL_PREFIX)) {
+            return SECURE_URL_PREFIX + imageUrl.substring(INSECURE_URL_PREFIX.length());
+        }
+        return imageUrl.startsWith(SECURE_URL_PREFIX) ? imageUrl : null;
     }
 }
