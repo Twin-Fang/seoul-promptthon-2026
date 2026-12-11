@@ -104,7 +104,7 @@ public class VideoTextCollector {
         StringJoiner videoText = new StringJoiner("\n");
         appendLabeledLine(videoText, "Caption", captionText);
         return new CollectedVideo(
-                VideoPlatform.INSTAGRAM_CAPTION, CAPTION_VIDEO_ID_PREFIX + hashCaption(captionText), null, null, null,
+                VideoPlatform.INSTAGRAM_CAPTION, buildCaptionVideoId(captionText), null, null, null,
                 null, null, null, null, null, null, false, videoText.toString());
     }
 
@@ -114,7 +114,14 @@ public class VideoTextCollector {
         }
     }
 
-    private String hashCaption(String captionText) {
+    /**
+     * 본문 > caption-{해시} (앞뒤·연속 공백 차이는 같은 본문으로 봄)
+     */
+    public static String buildCaptionVideoId(String captionText) {
+        return CAPTION_VIDEO_ID_PREFIX + hashCaption(captionText.strip().replaceAll("\\s+", " "));
+    }
+
+    private static String hashCaption(String captionText) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(captionText.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest).substring(0, CAPTION_HASH_LENGTH);

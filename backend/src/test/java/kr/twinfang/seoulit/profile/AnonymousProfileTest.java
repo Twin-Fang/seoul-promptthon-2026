@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 class AnonymousProfileTest {
 
-    private final AnonymousProfileService anonymousProfileService = new AnonymousProfileService(null);
+    private final AnonymousProfileService anonymousProfileService = new AnonymousProfileService(null, null);
 
     @Test
     void rejectsMissingConsentUnknownValueAndEmptyProfile() {

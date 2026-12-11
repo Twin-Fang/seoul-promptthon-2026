@@ -1,6 +1,5 @@
 package kr.twinfang.seoulit.analysis;
 
-import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,21 +52,23 @@ public class AnalysisService {
     private final AnalysisResponseAssembler analysisResponseAssembler;
     private final SavedAnalysisResultService savedAnalysisResultService;
     private final SeoulitExpansionProperties expansionProperties;
+    private final AnalysisReuseService analysisReuseService;
 
     /**
-     * 여행자 제출 1건 분석: 요청 검증 > 엔진 실행
+     * 여행자 제출 1건 분석: 요청 검증 > 저장 결과 확인 > 엔진 실행 (clientKey 없음: MCP처럼 전체 상한만)
      */
     public AnalysisResponse analyzeTravelerSubmission(AnalysisRequest analysisRequest) {
-        return analyzeTravelerSubmission(analysisRequest, PipelineStepListener.NO_OPERATION);
+        return analyzeTravelerSubmission(analysisRequest, PipelineStepListener.NO_OPERATION, null);
     }
 
-    public AnalysisResponse analyzeTravelerSubmission(AnalysisRequest analysisRequest, PipelineStepListener stepListener) {
+    public AnalysisResponse analyzeTravelerSubmission(
+            AnalysisRequest analysisRequest, PipelineStepListener stepListener, String clientKey) {
         String uiLanguage = resolveUiLanguage(analysisRequest.uiLanguage());
         validateInputLength(analysisRequest);
-        return analyze(
-                AnalysisCommand.createForTravelerSubmission(
-                        analysisRequest.url(), analysisRequest.captionText(), uiLanguage),
-                stepListener);
+        AnalysisCommand analysisCommand = AnalysisCommand.createForTravelerSubmission(
+                analysisRequest.url(), analysisRequest.captionText(), uiLanguage);
+        return analysisReuseService.reuseOrRun(
+                analysisCommand, clientKey, () -> analyze(analysisCommand, stepListener));
     }
 
     public AnalysisResponse analyze(AnalysisCommand analysisCommand) {
@@ -126,7 +127,8 @@ public class AnalysisService {
         Optional<SavedResult> savedResult =
                 SavedResultPolicy.shouldUseSavedResultAfterFailure(exception, collectedVideo != null, hasExtractionResult)
                         ? savedAnalysisResultService.findLatestByInputKey(AnalysisInputKey.build(
-                                collectedVideo.externalVideoId(), analysisCommand.uiLanguage()))
+                                collectedVideo.externalVideoId(), analysisCommand.uiLanguage(),
+                                analysisCommand.collectRequest().captionText()))
                         : Optional.empty();
         savedResult.ifPresent(result -> recordSavedResultFallback(result, callTrace, "llm failed at S2"));
         analysisResultStore.saveFailedAnalysis(
@@ -134,7 +136,7 @@ public class AnalysisService {
         return savedResult.map(SavedResult::cachedResponse).orElseThrow(() -> exception);
     }
 
-    // 실호출 전에 저장 결과를 돌려주는 경우 2개: 시연 입력 우선 설정, 방금 끝난 같은 입력의 재요청
+    // 시연 입력 우선 설정이면 실호출 전에 저장 결과 (같은 입력의 재사용은 AnalysisReuseService)
     private Optional<AnalysisResponse> findReusableResult(
             AnalysisCommand analysisCommand, CollectedVideo collectedVideo, CallTrace callTrace) {
         SeoulitExpansionProperties.Fallback fallbackProperties = expansionProperties.fallback();
@@ -142,27 +144,14 @@ public class AnalysisService {
                 fallbackProperties.isSavedResultPreferredForDemoInputs(),
                 fallbackProperties.demoInputVideoIds(),
                 collectedVideo.externalVideoId());
-        boolean canReuseRecentResult =
-                analysisCommand.isSubmittedByTraveler() && fallbackProperties.recentResultReuseSeconds() > 0;
-        if (!isDemoInputPreferred && !canReuseRecentResult) {
+        if (!isDemoInputPreferred) {
             return Optional.empty();
         }
         Optional<SavedResult> savedResult = savedAnalysisResultService.findLatestByInputKey(
-                AnalysisInputKey.build(collectedVideo.externalVideoId(), analysisCommand.uiLanguage()));
-        if (savedResult.isEmpty()) {
-            return Optional.empty();
-        }
-        if (isDemoInputPreferred) {
-            recordSavedResultFallback(savedResult.get(), callTrace, "demo input preferred");
-            return savedResult.map(SavedResult::cachedResponse);
-        }
-        boolean isRecentResult = SavedResultPolicy.isRecentEnoughToReuse(
-                analysisCommand.isSubmittedByTraveler(), savedResult.get().analysis().getCreatedAt(), Instant.now(),
-                fallbackProperties.recentResultReuseSeconds());
-        if (isRecentResult) {
-            log.info("[analysis] reused : recent result id={}", savedResult.get().analysis().getId());
-        }
-        return isRecentResult ? savedResult.map(SavedResult::cachedResponse) : Optional.empty();
+                AnalysisInputKey.build(collectedVideo.externalVideoId(), analysisCommand.uiLanguage(),
+                        analysisCommand.collectRequest().captionText()));
+        savedResult.ifPresent(result -> recordSavedResultFallback(result, callTrace, "demo input preferred"));
+        return savedResult.map(SavedResult::cachedResponse);
     }
 
     private void recordSavedResultFallback(SavedResult savedResult, CallTrace callTrace, String reason) {

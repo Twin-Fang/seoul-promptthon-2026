@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.profile;
 
+import kr.twinfang.seoulit.common.ClientKeyResolver;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,7 +25,7 @@ public class AnonymousProfileController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void saveProfile(@RequestBody AnonymousProfileRequest profileRequest, HttpServletRequest request) {
         anonymousProfileRateLimiter.checkRequestAllowed(request);
-        anonymousProfileService.save(profileRequest);
+        anonymousProfileService.save(profileRequest, ClientKeyResolver.toClientKey(request));
     }
 
     @GetMapping("/api/admin/profile-statistics")
