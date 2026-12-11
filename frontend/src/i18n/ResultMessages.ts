@@ -5,6 +5,9 @@ import type { ResultSectionId } from "@/features/traveler/resultSectionIds";
 export interface ResultMessages {
   formatFoundTitle: (placeCount: number, isFromVideo: boolean) => string;
   placeRowLabel: string;
+  previousPlacesLabel: string;
+  nextPlacesLabel: string;
+  momentReasonTitle: string;
   // 카드의 확인 출처 라벨
   officialSourceText: string;
   publicDataSourceText: string;
@@ -31,6 +34,9 @@ export interface ResultMessages {
   editProfileButton: string;
   summarySectionTitle: string;
   menuLabel: string;
+  // 예시 값 칸의 작은 표시
+  exampleLabel: string;
+  nearbySpotsTitle: string;
   sectionNames: Record<ResultSectionId, string>;
   feedbackQuestion: string;
   feedbackYes: string;
@@ -54,6 +60,11 @@ export interface ResultMessages {
   bikeTitle: string;
   formatParked: (parkedCount: number, capacity: number) => string;
   formatBikes: (bikeCount: number) => string;
+  openStateText: Record<"open" | "break" | "closed", string>;
+  formatClosesAt: (timeText: string) => string;
+  formatOpensAt: (timeText: string) => string;
+  formatSunset: (timeText: string) => string;
+  verifiedSourceChecks: Record<"tourApi" | "businessLicense" | "mapSearch", { title: string; description: string }>;
 }
 
 const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
@@ -61,6 +72,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatFoundTitle: (placeCount, isFromVideo) =>
       `${isFromVideo ? "영상" : "글"}에서 장소 ${placeCount}곳을 찾았어요`,
     placeRowLabel: "찾은 장소",
+    previousPlacesLabel: "이전 장소 보기",
+    nextPlacesLabel: "다음 장소 보기",
+    momentReasonTitle: "이렇게 찾았어요",
     officialSourceText: "공식정보 일치",
     publicDataSourceText: "공공데이터로 확인",
     mapDataSourceText: "지도에서 위치 확인",
@@ -86,7 +100,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     editProfileButton: "수정",
     summarySectionTitle: "영상 요약과 공유",
     menuLabel: "결과 구역",
-    sectionNames: { now: "지금 이 곳", visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", directions: "가는 방법", safety: "편의와 안전" },
+    exampleLabel: "예시",
+    nearbySpotsTitle: "근처 가볼 만한 곳",
+    sectionNames: { now: "지금 이 곳", visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", directions: "가는 방법", safety: "편의와 안전", programs: "프로그램", shorts: "다른 쇼츠" },
     feedbackQuestion: "이 결과가 맞나요?",
     feedbackYes: "맞아요",
     feedbackNo: "달라요",
@@ -108,11 +124,23 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     bikeTitle: "따릉이",
     formatParked: (parkedCount, capacity) => `${capacity}면 중 ${parkedCount}대 주차`,
     formatBikes: (bikeCount) => `${bikeCount}대 있음`,
+    openStateText: { open: "영업 중", break: "브레이크타임", closed: "영업 종료" },
+    formatClosesAt: (timeText) => `${timeText}까지`,
+    formatOpensAt: (timeText) => `${timeText}에 열어요`,
+    formatSunset: (timeText) => `일몰 ${timeText}`,
+    verifiedSourceChecks: {
+      tourApi: { title: "한국관광공사", description: "관광정보에 등록돼 있어요" },
+      businessLicense: { title: "음식점·카페 인허가 데이터", description: "영업 신고 정보가 있어요" },
+      mapSearch: { title: "카카오 지도", description: "지도 검색에서도 확인했어요" },
+    },
   },
   en: {
     formatFoundTitle: (placeCount, isFromVideo) =>
       `We found ${placeCount} ${placeCount === 1 ? "place" : "places"} in this ${isFromVideo ? "video" : "text"}`,
     placeRowLabel: "Places found",
+    previousPlacesLabel: "Previous places",
+    nextPlacesLabel: "More places",
+    momentReasonTitle: "How we found it",
     officialSourceText: "Matches official info",
     publicDataSourceText: "Confirmed by public data",
     mapDataSourceText: "Located on a map",
@@ -138,7 +166,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     editProfileButton: "Edit",
     summarySectionTitle: "Video summary and sharing",
     menuLabel: "Result sections",
-    sectionNames: { now: "Right now", visit: "Places to visit", food: "Food and cafes", events: "Events and culture", directions: "Getting there", safety: "Comfort and safety" },
+    exampleLabel: "Example",
+    nearbySpotsTitle: "Nearby places to visit",
+    sectionNames: { now: "Right now", visit: "Places to visit", food: "Food and cafes", events: "Events and culture", directions: "Getting there", safety: "Comfort and safety", programs: "Programs", shorts: "More shorts" },
     feedbackQuestion: "Is this result right?",
     feedbackYes: "Yes",
     feedbackNo: "No",
@@ -160,6 +190,15 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     bikeTitle: "Public bikes",
     formatParked: (parkedCount, capacity) => `${parkedCount} of ${capacity} spaces taken`,
     formatBikes: (bikeCount) => `${bikeCount} available`,
+    openStateText: { open: "Open now", break: "On break", closed: "Closed" },
+    formatClosesAt: (timeText) => `until ${timeText}`,
+    formatOpensAt: (timeText) => `opens at ${timeText}`,
+    formatSunset: (timeText) => `Sunset ${timeText}`,
+    verifiedSourceChecks: {
+      tourApi: { title: "Korea Tourism Organization", description: "Listed in its tourism data" },
+      businessLicense: { title: "Restaurant and cafe licence data", description: "A business registration exists" },
+      mapSearch: { title: "Kakao Map", description: "Also found by map search" },
+    },
   },
 };
 

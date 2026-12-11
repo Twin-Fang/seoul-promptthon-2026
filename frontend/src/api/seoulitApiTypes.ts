@@ -5,6 +5,8 @@
  */
 import type { VideoTimeline } from "./seoulitTimelineApiTypes";
 
+export type { NearbyInfo, NearbyPlace } from "./seoulitNearbyApiTypes";
+
 export * from "./seoulitDashboardApiTypes";
 export * from "./seoulitEvaluationApiTypes";
 
@@ -128,24 +130,6 @@ export interface LocatedPlace {
   phone: string | null;
 }
 
-// 장소 주변 정보 (실패한 묶음은 빈 목록)
-export interface NearbyInfo {
-  facilities: Array<{
-    type: "subway" | "bus" | "bike" | "toilet";
-    name: string;
-    walkMinutes: number;
-    distanceMeters: number;
-  }>;
-  restaurants: NearbyPlace[];
-  events: NearbyPlace[];
-}
-
-export interface NearbyPlace {
-  title: string;
-  address: string | null;
-  walkMinutes: number | null;
-}
-
 export interface AnalyzedPlace {
   placeMentionId: number;
   nameOriginal: string;
@@ -162,6 +146,8 @@ export interface AnalyzedPlace {
   matchCandidates?: MatchCandidate[];
   mapLinks?: PlaceMapLinks | null;
   locatedPlace?: LocatedPlace | null;
+  // 장소를 확인해 준 출처 (예전 저장 결과는 없음)
+  verifiedSources?: Array<"tourApi" | "visitSeoul" | "businessLicense" | "mapSearch"> | null;
 }
 
 export interface PipelineStep {

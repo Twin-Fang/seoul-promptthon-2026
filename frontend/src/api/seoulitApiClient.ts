@@ -17,7 +17,7 @@ import type {
   UiLanguage,
   RouteResponse,
 } from "./seoulitApiTypes";
-import type { CityNow, Transit } from "./seoulitLiveInfoApiTypes";
+import type { CityNow, Transit, OpenStatusResponse } from "./seoulitLiveInfoApiTypes";
 import type { OfficialInfoResponse } from "./seoulitOfficialInfoApiTypes";
 import type {
   TimelineRequest,
@@ -132,6 +132,12 @@ export function fetchNearbyInfo(
     method: "GET",
     path: `/api/places/nearby?${query.toString()}`,
   });
+}
+
+/** 공식 장소의 지금 영업 상태 */
+export function fetchOpenStatus(contentId: string): Promise<OpenStatusResponse> {
+  const query = new URLSearchParams({ contentId });
+  return requestJson({ method: "GET", path: `/api/places/open-status?${query.toString()}` });
 }
 
 /** 좌표 근처의 지금 상황: 혼잡도, 날씨, 대기질, 행사 */

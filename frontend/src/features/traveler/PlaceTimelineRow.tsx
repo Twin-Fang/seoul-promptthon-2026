@@ -1,6 +1,7 @@
 import type { AnalysisResponse, AnalyzedPlace } from "@/api/seoulitApiTypes";
-import { formatClockText } from "@/core/timelineMath";
+import { formatTimestampText } from "@/core/timelineMath";
 import { Button } from "@/design/components/Button";
+import { HorizontalScroller } from "@/design/components/HorizontalScroller";
 import { Icon, type IconName } from "@/design/components/Icon";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { joinClassNames } from "@/design/joinClassNames";
@@ -8,6 +9,8 @@ import { getResultMessages } from "@/i18n/ResultMessages";
 import { getTimelineMessages } from "@/i18n/getTimelineMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { EstimatedTimelineProgress } from "./EstimatedTimelineProgress";
+import { PlaceMomentDot } from "./PlaceMomentDot";
+import { toPlaceMoment } from "./toPlaceMoment";
 import { toPlaceDotClassName, toPlaceSource } from "./toPlaceSource";
 import type { VideoTimelineStatus } from "./useVideoTimeline";
 
@@ -19,6 +22,9 @@ const ICON_NAME_BY_CATEGORY: Record<string, IconName> = {
   festival: "ticket",
 };
 
+// 넓은 화면에서 한 줄에 다 들어가는 장소 수
+const MAXIMUM_FITTING_PLACE_COUNT = 4;
+
 interface PlaceTimelineRowProps {
   analysis: AnalysisResponse;
   // 영상 등장 순
@@ -29,7 +35,7 @@ interface PlaceTimelineRowProps {
   messages: TravelerMessages;
 }
 
-/** 색 점 타임라인 + 장소 카드 가로 줄 (분석 대기 중에는 같은 자리에서 진행 표시) */
+/** 색 점 타임라인 + 장소 카드 가로 줄: 넓은 화면 4개, 넘치면 좌우 스크롤 (분석 대기 중에는 같은 자리에서 진행 표시) */
 export function PlaceTimelineRow({
   analysis,
   places,
@@ -62,62 +68,80 @@ export function PlaceTimelineRow({
         </InlineStatus>
       )}
       {durationSeconds !== undefined && (
-        <p className="text-right font-mono text-base text-text-muted tabular-nums">
-          {formatClockText(durationSeconds)}
+        <p className="text-right text-base font-medium text-text-muted tabular-nums">
+          {formatTimestampText(durationSeconds)}
         </p>
       )}
       {places.length > 0 && (
-        <ol className="flex snap-x gap-4 overflow-x-auto pb-4">
+        <HorizontalScroller
+          previousLabel={resultMessages.previousPlacesLabel}
+          nextLabel={resultMessages.nextPlacesLabel}
+          focusedIndex={places.findIndex((place) => place.placeMentionId === selectedPlaceId)}
+        >
           {places.map((place, placeIndex) => {
             const isSelected = place.placeMentionId === selectedPlaceId;
             const dotClassName = toPlaceDotClassName(placeIndex);
             const source = toPlaceSource(place, resultMessages);
+            const moment = toPlaceMoment(place, analysis.timeline);
+            const isFoundInVideo = analysis.timeline?.places.find(
+              (item) => item.placeMentionId === place.placeMentionId,
+            )?.isFoundInVideo;
             return (
-              <li key={place.placeMentionId} className="flex w-60 shrink-0 snap-start flex-col sm:w-80">
-                <div aria-hidden className="relative flex h-14 items-center justify-center">
-                  <span className="absolute -inset-x-2 h-0.5 bg-border" />
-                  {isSelected && (
-                    <span className={joinClassNames("absolute size-10 rounded-full blur-md", dotClassName)} />
-                  )}
-                  <span
-                    className={joinClassNames(
-                      "relative rounded-full transition-all duration-(--seoulit-duration-base)",
-                      isSelected ? "size-8" : "size-5",
-                      isPending && "animate-pulse-dot",
-                      dotClassName,
-                    )}
-                  />
-                </div>
+              <li
+                key={place.placeMentionId}
+                className={joinClassNames(
+                  "flex w-60 shrink-0 snap-start flex-col gap-1 sm:w-80",
+                  places.length > MAXIMUM_FITTING_PLACE_COUNT && "lg:w-[calc((100%-6rem)/4.3)]",
+                )}
+              >
+                <PlaceMomentDot
+                  placeName={place.displayName}
+                  moment={moment}
+                  dotClassName={dotClassName}
+                  isSelected={isSelected}
+                  isPending={isPending}
+                  reasonTitle={resultMessages.momentReasonTitle}
+                  onSelected={() => onPlaceSelected(place.placeMentionId)}
+                />
                 <button
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => onPlaceSelected(place.placeMentionId)}
                   className={joinClassNames(
-                    "flex flex-1 cursor-pointer flex-col items-start gap-3 rounded-field border-2 p-5 text-left transition-all duration-(--seoulit-duration-base)",
+                    "relative flex flex-1 cursor-pointer flex-col items-start rounded-field border-2 p-5.5 text-left transition-all duration-(--seoulit-duration-base)",
                     isSelected
                       ? "border-brand bg-surface shadow-float"
                       : "border-transparent bg-surface-muted hover:border-border",
                   )}
                 >
-                  <span className="flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-base font-semibold text-text">
-                    <Icon name={ICON_NAME_BY_CATEGORY[place.category ?? ""] ?? "mapPin"} className="size-5 text-brand" />
+                  {moment.startSeconds !== null && (
+                    <span className="absolute top-5.5 right-5.5 text-base font-medium text-text-muted tabular-nums">
+                      {formatTimestampText(moment.startSeconds)}
+                    </span>
+                  )}
+                  <span
+                    className={joinClassNames(
+                      "flex items-center gap-2 rounded-full px-5.5 py-3 text-base font-semibold text-text",
+                      isSelected ? "bg-surface-muted" : "bg-surface",
+                    )}
+                  >
+                    <Icon name={ICON_NAME_BY_CATEGORY[place.category ?? ""] ?? "mapPin"} className="size-4.5 text-brand" />
                     {place.category ? messages.toCategoryName(place.category) : resultMessages.placeRowLabel}
                   </span>
-                  <span className="mt-1 font-display text-lead font-semibold break-words text-text">
+                  <span className="mt-4 font-display text-lead font-semibold break-words text-text">
                     {place.displayName}
                   </span>
-                  <span className={joinClassNames("text-sm font-bold", source.textClassName)}>
+                  <span className={joinClassNames("mt-1 text-sm font-bold", source.textClassName)}>
                     {source.text}
+                    {isFoundInVideo && (
+                      <span className="font-normal text-text-muted"> · {messages.videoTimeline.foundInVideoBadge}</span>
+                    )}
                   </span>
-                  {analysis.timeline?.places.find((item) => item.placeMentionId === place.placeMentionId)
-                    ?.isFoundInVideo && (
-                    <span className="text-xs text-text-muted">{messages.videoTimeline.foundInVideoBadge}</span>
-                  )}
                 </button>
               </li>
             );
           })}
-        </ol>
+        </HorizontalScroller>
       )}
     </section>
   );

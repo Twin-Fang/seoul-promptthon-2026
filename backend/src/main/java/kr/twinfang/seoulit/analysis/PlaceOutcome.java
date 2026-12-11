@@ -16,7 +16,8 @@ public record PlaceOutcome(
         RealtimeAreaResult realtimeResult,
         List<MatchCandidate> matchCandidates,
         String chosenContentId,
-        LocatedPlace locatedPlace) {
+        LocatedPlace locatedPlace,
+        List<String> verifiedSources) {
 
     public boolean isMatched() {
         return resolvedOfficialPlace != null;

@@ -57,7 +57,7 @@ DB를 설정하지 않으면 `backend/data/` 아래 H2 파일로 뜹니다. 키�
 | `EMBEDDING_MODEL` | 선택 | `embeddinggemma:latest` | 768차원 임베딩 모델 | 기본 모델 사용 |
 | `LLM_INPUT_USD_PER_MTOK`, `LLM_OUTPUT_USD_PER_MTOK` | 선택 | `4.0`, `20.0` | 비용 계산 단가 (USD / 백만 토큰) | 기본 단가로 계산 |
 | `RETENTION_ENABLED` | 선택 | `true` | 보존 기간 정리 (매일 04:30) | 켜짐 |
-| `RETENTION_ANALYSIS_DAYS` | 선택 | `90` | 분석·장소 언급·호출 기록 보존 일수 | 90일 |
+| `RETENTION_ANALYSIS_DAYS` | 선택 | `90` | 분석·장소 언급·호출 기록·익명 프로필 보존 일수 | 90일 |
 | `RETENTION_ORPHAN_VIDEO_MONTHS` | 선택 | `12` | 분석이 남지 않은 영상 보존 개월 수 | 12개월 |
 | `YOUTUBE_VIDEO_COUNT_PER_LANGUAGE` | 선택 | `10` | YouTube 수집 언어별 영상 수 한도 | 10건 |
 
@@ -120,6 +120,6 @@ scripts/check-licenses.sh        # SBOM 재생성 + 라이선스 점검 (GPL·AG
 ---
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## 최신 버전 : v0.11.0 (2026-12-11)
+## 최신 버전 : v0.15.0 (2026-12-11)
 
 [전체 버전 기록 보기](CHANGELOG.md)

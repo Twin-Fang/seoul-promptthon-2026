@@ -109,6 +109,17 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
       elapsedMilliseconds: 84000,
     };
   }
+  if (pathWithoutQuery === "/api/admin/profile-statistics") {
+    return {
+      totalCount: 23,
+      minimumGroupSize: 5,
+      groups: [
+        { dimension: "countryCode", value: "JP", count: 11 },
+        { dimension: "ageGroup", value: "twenties", count: 14 },
+        { dimension: "interest", value: "cafe", count: 9 },
+      ],
+    };
+  }
   if (pathWithoutQuery === "/api/admin/engine-status") {
     return mockEngineStatus;
   }
