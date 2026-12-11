@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { TrendArea } from "@/api/seoulitOperatorApiTypes";
+import { toGrowthText } from "../areas/areaGrowth";
 import type { OperatorView } from "../operatorNavigation";
 import { ChartPanel } from "./TrendCharts";
 
@@ -10,9 +11,9 @@ interface RisingAreaRankingProps {
 
 /** 급상승 지역 순위: 이전 4주 대비 배수와 막대, 지도로 보기 */
 export function RisingAreaRanking({ rankedAreas, onViewSelected }: RisingAreaRankingProps) {
-  const highestMultiple = Math.max(...rankedAreas.map((area) => area.multiple), 1);
+  const highestMultiple = Math.max(...rankedAreas.map((area) => area.recentVideoCount - area.previousVideoCount), 1);
   return (
-    <ChartPanel title="급상승 지역" description="최근 4주 ÷ 이전 4주 · 영상 수 변화">
+    <ChartPanel title="급상승 지역" description="이전 4주 → 최근 4주 · 영상 수 변화">
       {rankedAreas.length === 0 ? (
         <p className="py-6 text-sm text-text-muted">지금은 급상승 지역이 없습니다</p>
       ) : (
@@ -24,11 +25,11 @@ export function RisingAreaRanking({ rankedAreas, onViewSelected }: RisingAreaRan
               <span className="h-2 overflow-hidden bg-border">
                 <span
                   aria-hidden
-                  style={{ width: `${(area.multiple / highestMultiple) * 100}%`, "--seoulit-stagger-order": index } as CSSProperties}
+                  style={{ width: `${((area.recentVideoCount - area.previousVideoCount) / highestMultiple) * 100}%`, "--seoulit-stagger-order": index } as CSSProperties}
                   className="seoulit-stagger block h-full origin-left animate-grow-x bg-accent"
                 />
               </span>
-              <span className="font-mono text-sm font-bold text-accent-text tabular-nums">{area.multiple.toFixed(1)}배</span>
+              <span className="font-mono text-sm font-bold whitespace-nowrap text-accent-text tabular-nums">{toGrowthText(area)}</span>
             </li>
           ))}
         </ol>
