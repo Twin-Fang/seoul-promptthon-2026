@@ -1,69 +1,132 @@
+"use client";
+
+import { useState } from "react";
 import { toCategoryName } from "@/core/categoryLabels";
-import { toKoreanLanguageName } from "@/core/languageLabels";
 import { Icon } from "@/design/components/Icon";
 import {
-  FilterChips,
-  FilterSegment,
-  FilterSelect,
-} from "./TodoFilterControls";
-import type { TodoFilter, TodoFilterOptions, TodoListKind } from "./todoFilter";
+  FilterChipGroup,
+  OperatorFilterBar,
+  type FilterOption,
+} from "../OperatorFilterBar";
+import {
+  pickVisibleFilterOptions,
+  type TodoFilter,
+  type TodoFilterOptions,
+  type TodoSortKey,
+} from "./todoFilter";
+import { toLanguageChipCode } from "./todoMetrics";
 
 interface TodoFilterBarProps {
-  kind: TodoListKind;
   filter: TodoFilter;
   options: TodoFilterOptions;
-  totalCount: number;
-  visibleCount: number;
-  isFiltered: boolean;
   onFilterChanged: (filter: TodoFilter) => void;
-  onFilterCleared: () => void;
 }
 
-// 목록마다 보여 줄 거르기 (시안 기준): 지역, 분류, 언어, 등록 여부
-const visibleFiltersByKind: Record<
-  TodoListKind,
-  { area: boolean; category: boolean; language: boolean; registered: boolean }
-> = {
-  newContent: { area: true, category: true, language: true, registered: true },
-  verify: { area: false, category: false, language: true, registered: false },
-  translate: { area: false, category: false, language: true, registered: false },
-  outdated: { area: true, category: false, language: false, registered: false },
-};
+// 전체 칩의 값 (필터 값 null 과 짝)
+const ALL_OPTION_VALUE = "all";
+const ALL_OPTION: FilterOption = { value: ALL_OPTION_VALUE, label: "전체" };
+// 접힌 칩 줄에 보이는 선택지 수 (전체 칩 제외)
+const COLLAPSED_OPTION_LIMIT = 4;
 
-const registeredOptions = [
-  { value: "all", text: "전체" },
-  { value: "no", text: "미등록" },
-  { value: "yes", text: "등록됨" },
-] as const;
+const sortOptions: readonly FilterOption[] = [
+  { value: "videoCount", label: "영상 많은 순" },
+  { value: "viewCount", label: "조회수" },
+  { value: "recent", label: "최근 영상" },
+];
 
-/** 할 일 목록 거르기 한 줄: 이름 검색, 지역·분류·영상 언어 선택, 등록 여부 토막, (번역 보강은 없는 언어 칩), 오른쪽에 건수 */
+interface ExpandableChipGroupProps {
+  groupLabel: string;
+  options: readonly FilterOption[];
+  selectedValue: string | null;
+  onValueSelected: (value: string | null) => void;
+}
+
+/** 전체 칩 + 선택지 칩, 많으면 "+N" 으로 펼침 */
+function ExpandableChipGroup({
+  groupLabel,
+  options,
+  selectedValue,
+  onValueSelected,
+}: ExpandableChipGroupProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const selectedOptionValue = selectedValue ?? ALL_OPTION_VALUE;
+  const visibleOptions = pickVisibleFilterOptions(
+    options,
+    selectedOptionValue,
+    COLLAPSED_OPTION_LIMIT,
+    isExpanded,
+  );
+  const hiddenCount = options.length - visibleOptions.length;
+  return (
+    <div className="flex items-center gap-1.5">
+      <FilterChipGroup
+        groupLabel={groupLabel}
+        options={[ALL_OPTION, ...visibleOptions]}
+        selectedValue={selectedOptionValue}
+        onValueSelected={(value) =>
+          onValueSelected(value === ALL_OPTION_VALUE ? null : value)
+        }
+      />
+      {(hiddenCount > 0 || isExpanded) && options.length > COLLAPSED_OPTION_LIMIT && (
+        <button
+          type="button"
+          aria-expanded={isExpanded}
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="h-7 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-text transition-colors duration-(--seoulit-duration-fast) hover:border-text"
+        >
+          {isExpanded ? "접기" : `+${hiddenCount}`}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** 할 일 필터 줄: 영상 언어, 지역, 분류, 정렬 칩 + 장소·지역 검색 */
 export function TodoFilterBar({
-  kind,
   filter,
   options,
-  totalCount,
-  visibleCount,
-  isFiltered,
   onFilterChanged,
-  onFilterCleared,
 }: TodoFilterBarProps) {
-  const visibleFilters = visibleFiltersByKind[kind];
-  const languageOptions = options.languages.map(
-    ({ languageCode, itemCount }) => ({
-      value: languageCode,
-      text: toKoreanLanguageName(languageCode),
-      itemCount,
-    }),
-  );
-
   return (
-    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-      <label className="flex h-9 w-50 items-center gap-2 rounded-notice border border-border px-2.75 text-text-muted transition-colors duration-(--seoulit-duration-fast) focus-within:border-accent">
+    <OperatorFilterBar>
+      <ExpandableChipGroup
+        groupLabel="영상 언어"
+        options={options.languages.map(({ languageCode }) => ({
+          value: languageCode,
+          label: toLanguageChipCode(languageCode),
+        }))}
+        selectedValue={filter.language}
+        onValueSelected={(language) => onFilterChanged({ ...filter, language })}
+      />
+      <ExpandableChipGroup
+        groupLabel="지역"
+        options={options.areas.map((area) => ({ value: area, label: area }))}
+        selectedValue={filter.area}
+        onValueSelected={(area) => onFilterChanged({ ...filter, area })}
+      />
+      <ExpandableChipGroup
+        groupLabel="분류"
+        options={options.categories.map((categoryCode) => ({
+          value: categoryCode,
+          label: toCategoryName(categoryCode, "ko"),
+        }))}
+        selectedValue={filter.category}
+        onValueSelected={(category) => onFilterChanged({ ...filter, category })}
+      />
+      <FilterChipGroup
+        groupLabel="정렬"
+        options={sortOptions}
+        selectedValue={filter.sortKey}
+        onValueSelected={(sortKey) =>
+          onFilterChanged({ ...filter, sortKey: sortKey as TodoSortKey })
+        }
+      />
+      <label className="ml-auto flex h-9 w-56 items-center gap-2 rounded-full border border-border bg-surface px-3.5 text-text-muted transition-colors duration-(--seoulit-duration-fast) focus-within:border-accent">
         <Icon name="search" className="size-3.75" />
         <input
           type="search"
-          aria-label="이름으로 찾기"
-          placeholder="이름으로 찾기"
+          aria-label="장소·지역 검색"
+          placeholder="장소·지역 검색"
           value={filter.searchText}
           onChange={(changeEvent) =>
             onFilterChanged({ ...filter, searchText: changeEvent.target.value })
@@ -71,71 +134,6 @@ export function TodoFilterBar({
           className="h-full w-full min-w-0 bg-transparent text-[0.8125rem] text-text outline-none placeholder:text-text-muted"
         />
       </label>
-      {visibleFilters.area && options.areas.length > 0 && (
-        <FilterSelect
-          label="지역"
-          value={filter.area}
-          options={options.areas.map((area) => ({ value: area, text: area }))}
-          onValueChanged={(area) => onFilterChanged({ ...filter, area })}
-        />
-      )}
-      {visibleFilters.category && options.categories.length > 0 && (
-        <FilterSelect
-          label="분류"
-          value={filter.category}
-          options={options.categories.map((categoryCode) => ({
-            value: categoryCode,
-            text: toCategoryName(categoryCode, "ko"),
-          }))}
-          onValueChanged={(category) => onFilterChanged({ ...filter, category })}
-        />
-      )}
-      {visibleFilters.language &&
-        languageOptions.length > 0 &&
-        (kind === "translate" ? (
-          <FilterChips
-            label="없는 언어"
-            value={filter.language}
-            totalCount={totalCount}
-            options={languageOptions}
-            onValueChanged={(language) => onFilterChanged({ ...filter, language })}
-          />
-        ) : (
-          <FilterSelect
-            label="영상 언어"
-            value={filter.language}
-            options={languageOptions}
-            onValueChanged={(language) => onFilterChanged({ ...filter, language })}
-          />
-        ))}
-      {visibleFilters.registered && (
-        <FilterSegment
-          label="등록 여부"
-          value={filter.registered}
-          options={registeredOptions}
-          onValueChanged={(registered) =>
-            onFilterChanged({ ...filter, registered })
-          }
-        />
-      )}
-      <p
-        aria-live="polite"
-        className="ml-auto flex items-center gap-2 text-[0.8125rem] whitespace-nowrap text-text-muted"
-      >
-        <span>
-          {totalCount}건 중{" "}
-          <b className="font-bold text-text">{visibleCount}건</b>
-        </span>
-        {isFiltered && (
-          <button
-            type="button"
-            onClick={onFilterCleared}
-            className="font-semibold text-accent-text hover:underline"
-          >
-            필터 초기화
-          </button>
-        )}
-      </p>
-    </div>
+    </OperatorFilterBar>
   );
 }

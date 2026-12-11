@@ -81,7 +81,7 @@ class OperatorPlaceCollectorTest {
         assertThat(place.videoCount()).isEqualTo(3);
         assertThat(place.videoCountByLanguage()).containsEntry("en", 2).containsEntry("ja", 1);
         assertThat(place.videos().get(1)).isEqualTo(new OperatorPlace.OperatorVideo(
-                "Title 2", "https://youtu.be/video-2", "channel", 500L, "ja", LocalDate.of(2026, 12, 1), "evidence"));
+                2L, "Title 2", "https://youtu.be/video-2", "channel", 500L, "ja", LocalDate.of(2026, 12, 1), "evidence"));
     }
 
     @Test

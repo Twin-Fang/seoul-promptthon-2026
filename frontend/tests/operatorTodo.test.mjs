@@ -7,8 +7,18 @@ import {
   filterTodoItems,
   isTodoFilterActive,
   paginate,
+  pickVisibleFilterOptions,
   sortTodoItems,
 } from "../src/features/operator/todo/todoFilter.ts";
+import {
+  buildTodoSummaryCards,
+  countDaysBetween,
+  countMonthsBetween,
+  findLatestPublishedOn,
+  toLanguageChipCode,
+  toLanguageVideoCounts,
+} from "../src/features/operator/todo/todoMetrics.ts";
+import { toTodoStatus } from "../src/features/operator/todo/todoStatus.ts";
 import {
   toTodoCsv,
   toTodoMarkdown,
@@ -19,7 +29,7 @@ const emptyFilter = {
   area: null,
   category: null,
   language: null,
-  registered: "all",
+  sortKey: "videoCount",
 };
 
 const item = {
@@ -69,119 +79,83 @@ const keysOf = (list) => list.map((todoItem) => todoItem.placeKey);
 test("old report links open the content analysis view", () => {
   assert.equal(readOperatorView("?weekStart=2026-12-07"), "analysis");
   assert.equal(readOperatorView("?view=legacy"), "analysis");
-  assert.equal(readOperatorView(""), "todo");
+  assert.equal(readOperatorView(""), "trend");
   assert.equal(readOperatorView("?view=areas"), "areas");
-  assert.equal(readOperatorView("?view=zzz"), "todo");
+  assert.equal(readOperatorView("?view=zzz"), "trend");
 });
 
-test("translate list filters by missing language", () => {
+test("language filter uses video languages in every list", () => {
   assert.deepEqual(
-    keysOf(
-      filterTodoItems(items, "translate", { ...emptyFilter, language: "es" }),
-    ),
-    ["b"],
-  );
-  assert.deepEqual(
-    keysOf(
-      filterTodoItems(items, "translate", { ...emptyFilter, language: "ru" }),
-    ),
-    ["a", "b"],
-  );
-});
-
-test("other lists filter by video language", () => {
-  assert.deepEqual(
-    keysOf(
-      filterTodoItems(items, "newContent", { ...emptyFilter, language: "en" }),
-    ),
+    keysOf(filterTodoItems(items, { ...emptyFilter, language: "en" })),
     ["a", "c"],
   );
   assert.deepEqual(
-    keysOf(
-      filterTodoItems(items, "verify", { ...emptyFilter, language: "ru" }),
-    ),
+    keysOf(filterTodoItems(items, { ...emptyFilter, language: "zh" })),
+    ["b"],
+  );
+  assert.deepEqual(
+    keysOf(filterTodoItems(items, { ...emptyFilter, language: "ru" })),
     [],
   );
 });
 
-test("filters combine search text, category and registration", () => {
+test("filters combine search text, area and category", () => {
   assert.deepEqual(
-    keysOf(
-      filterTodoItems(items, "newContent", {
-        ...emptyFilter,
-        searchText: " gamkko ",
-      }),
-    ),
+    keysOf(filterTodoItems(items, { ...emptyFilter, searchText: " gamkko " })),
     ["a"],
   );
   assert.deepEqual(
-    keysOf(
-      filterTodoItems(items, "newContent", {
-        ...emptyFilter,
-        searchText: "익선",
-      }),
-    ),
+    keysOf(filterTodoItems(items, { ...emptyFilter, searchText: "익선" })),
     ["a", "c"],
   );
   assert.deepEqual(
-    keysOf(
-      filterTodoItems(items, "newContent", {
-        ...emptyFilter,
-        category: "market",
-      }),
-    ),
+    keysOf(filterTodoItems(items, { ...emptyFilter, category: "market" })),
     ["c"],
   );
   assert.deepEqual(
-    keysOf(
-      filterTodoItems(items, "newContent", {
-        ...emptyFilter,
-        registered: "yes",
-      }),
-    ),
-    ["b"],
-  );
-  assert.deepEqual(
-    keysOf(
-      filterTodoItems(items, "newContent", {
-        ...emptyFilter,
-        registered: "no",
-      }),
-    ),
-    ["a", "c"],
-  );
-});
-
-test("area filter keeps only items from the chosen area", () => {
-  assert.deepEqual(
-    keysOf(
-      filterTodoItems(items, "newContent", { ...emptyFilter, area: "익선동" }),
-    ),
+    keysOf(filterTodoItems(items, { ...emptyFilter, area: "익선동" })),
     ["a", "c"],
   );
   assert.deepEqual(
-    keysOf(
-      filterTodoItems(items, "newContent", { ...emptyFilter, area: "성수" }),
-    ),
+    keysOf(filterTodoItems(items, { ...emptyFilter, area: "성수" })),
     [],
   );
   assert.equal(isTodoFilterActive({ ...emptyFilter, area: "익선동" }), true);
   assert.equal(isTodoFilterActive(emptyFilter), false);
+  // 정렬만 바꾼 것은 거르기가 아님
+  assert.equal(isTodoFilterActive({ ...emptyFilter, sortKey: "recent" }), false);
 });
 
-test("area options come from the items' area hints without blanks", () => {
-  const options = buildTodoFilterOptions(
-    [...items, { ...item, placeKey: "d", areaHint: "성수" }],
-    "newContent",
-  );
+test("filter options come from the items, most frequent first, without blanks", () => {
+  const options = buildTodoFilterOptions([
+    ...items,
+    { ...item, placeKey: "d", areaHint: "성수" },
+    { ...item, placeKey: "e", areaHint: "성수" },
+  ]);
   assert.deepEqual(options.areas, ["성수", "익선동"]);
+  assert.deepEqual(options.languages[0], { languageCode: "en", itemCount: 4 });
+  assert.equal(options.categories[0], "cafe");
 });
 
-test("lists sort by views, and the outdated list by oldest edit first", () => {
-  assert.deepEqual(keysOf(sortTodoItems(items, "newContent")), ["b", "a", "c"]);
-  assert.deepEqual(keysOf(sortTodoItems(items, "outdated")), ["c", "a", "b"]);
+test("sort keys order by videos, views or latest video, ties by views", () => {
+  const withVideos = [
+    { ...item, placeKey: "a", videoCount: 3, viewCount: 100, videos: [{ publishedOn: "2026-12-01" }] },
+    { ...item, placeKey: "b", videoCount: 3, viewCount: 900, videos: [{ publishedOn: "2026-12-05" }, { publishedOn: "2026-11-01" }] },
+    { ...item, placeKey: "c", videoCount: 7, viewCount: 50, videos: [] },
+  ];
+  assert.deepEqual(keysOf(sortTodoItems(withVideos, "videoCount")), ["c", "b", "a"]);
+  assert.deepEqual(keysOf(sortTodoItems(withVideos, "viewCount")), ["b", "a", "c"]);
+  assert.deepEqual(keysOf(sortTodoItems(withVideos, "recent")), ["b", "a", "c"]);
   // 원본 순서는 바뀌지 않음
-  assert.deepEqual(keysOf(items), ["a", "b", "c"]);
+  assert.deepEqual(keysOf(withVideos), ["a", "b", "c"]);
+});
+
+test("collapsed chip rows keep the selected option visible", () => {
+  const options = ["a", "b", "c", "d", "e", "f"].map((value) => ({ value }));
+  const values = (list) => list.map((option) => option.value);
+  assert.deepEqual(values(pickVisibleFilterOptions(options, "all", 4, false)), ["a", "b", "c", "d"]);
+  assert.deepEqual(values(pickVisibleFilterOptions(options, "f", 4, false)), ["a", "b", "c", "d", "f"]);
+  assert.equal(pickVisibleFilterOptions(options, "all", 4, true).length, 6);
 });
 
 test("page number is clamped to the last page", () => {
@@ -189,6 +163,66 @@ test("page number is clamped to the last page", () => {
   assert.equal(paginate(Array.from({ length: 25 }), 9, 20).pageItems.length, 5);
   assert.equal(paginate(Array.from({ length: 25 }), 0, 20).page, 1);
   assert.equal(paginate([], 1, 20).pageCount, 1);
+});
+
+const todoVideo = (publishedOn) => ({ publishedOn });
+const baseTodos = {
+  periodStart: "2026-09-12",
+  periodEnd: "2026-12-12",
+  totalVideoCount: 10,
+  isVisitSeoulCheckAvailable: true,
+  uncheckedPlaceCount: 0,
+  newContent: [
+    { ...item, placeKey: "n1", videoCount: 6, videos: [todoVideo("2026-12-10")] },
+    { ...item, placeKey: "n2", videoCount: 4, videos: [todoVideo("2026-11-01")] },
+  ],
+  verify: [{ ...item, placeKey: "v1", videos: [todoVideo("2026-12-06")] }],
+  translate: [
+    { ...item, placeKey: "t1", missingLanguages: ["ja", "ru"], videos: [] },
+    { ...item, placeKey: "t2", missingLanguages: ["ru"], videos: [] },
+  ],
+  outdated: [
+    { ...item, placeKey: "o1", lastUpdatedOn: "2025-12-01", videos: [] },
+    { ...item, placeKey: "o2", lastUpdatedOn: "2026-06-01", videos: [] },
+  ],
+};
+
+test("summary cards count this week, 5+ videos, Japanese gaps and year-old edits", () => {
+  const countOf = (todos) =>
+    Object.fromEntries(buildTodoSummaryCards(todos).map((card) => [card.summaryKey, card.count]));
+  assert.deepEqual(countOf(baseTodos), {
+    newThisWeek: 2,
+    manyVideosNotRegistered: 1,
+    japaneseEditionMissing: 1,
+    outdatedOverYear: 1,
+  });
+});
+
+test("summary cards that need the visit seoul comparison are dropped without it", () => {
+  const cards = buildTodoSummaryCards({ ...baseTodos, isVisitSeoulCheckAvailable: false });
+  assert.deepEqual(cards.map((card) => card.summaryKey), ["newThisWeek"]);
+});
+
+test("derived values: language chips, day and month gaps, latest video", () => {
+  assert.equal(toLanguageChipCode("zh-CN"), "ZH");
+  assert.equal(toLanguageChipCode("en"), "EN");
+  assert.deepEqual(toLanguageVideoCounts(item).map((entry) => entry.languageCode), ["en", "ja"]);
+  assert.equal(countDaysBetween("2026-12-05", "2026-12-12"), 7);
+  assert.equal(countMonthsBetween("2025-10-12", "2026-12-12"), 14);
+  assert.equal(findLatestPublishedOn({ videos: [todoVideo("2026-01-02"), todoVideo("2026-03-04")] }), "2026-03-04");
+  assert.equal(findLatestPublishedOn({ videos: [] }), null);
+});
+
+test("status chip follows the list kind, registration and candidate lookup", () => {
+  const ready = { phase: "ready", items: [] };
+  assert.equal(toTodoStatus("translate", item, null), "translate");
+  assert.equal(toTodoStatus("outdated", item, null), "outdated");
+  assert.equal(toTodoStatus("newContent", { ...item, isRegistered: true }, ready), "registered");
+  assert.equal(toTodoStatus("newContent", item, { phase: "loading" }), "checking");
+  assert.equal(toTodoStatus("newContent", item, ready), "candidate");
+  assert.equal(toTodoStatus("newContent", item, { phase: "empty" }), "none");
+  assert.equal(toTodoStatus("newContent", item, { phase: "hidden" }), "none");
+  assert.equal(toTodoStatus("verify", item, null), "none");
 });
 
 test("csv starts with a byte order mark and the agreed columns", () => {

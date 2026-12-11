@@ -39,7 +39,7 @@ class OperatorBriefingDigestBuilderTest {
     }
 
     static AreaResponse unavailableAreas() {
-        return new AreaResponse(false, "", "", 0, 0, 0, 0, 0, 0, List.of(), List.of());
+        return new AreaResponse(false, 0, 0, 0, 0, 0, List.of(), List.of());
     }
 
     static UpdateResponse noUpdates() {
@@ -83,10 +83,10 @@ class OperatorBriefingDigestBuilderTest {
                 List.of(todoItem("a", "가", 10, 3, List.of())), List.of(todoItem("b", "나", 5, 2, List.of())),
                 List.of(), List.of());
         AreaResponse areas = new AreaResponse(
-                true, "조사", "", 3000, 120, 3, 2.0, 0, 0,
+                true, 120, 3, 2.0, 0, 0,
                 List.of(
-                        new TrendArea("익선동", 0, 0, 5.2, 31, 14.5, 2.8, true, 0, List.of()),
-                        new TrendArea("홍대", 0, 0, 5.0, 9, 5.0, 1.0, false, 0, List.of())),
+                        new TrendArea("익선동", 0, 0, 31, List.of(), 23, 8, 2.9, true, Map.of(), List.of(), 0, List.of()),
+                        new TrendArea("홍대", 0, 0, 9, List.of(), 5, 4, 1.3, false, Map.of(), List.of(), 0, List.of())),
                 List.of());
         UpdateResponse updates = new UpdateResponse(
                 true, 1, 20, false, 1, List.of(new VisitSeoulUpdate("1", "UPDATE", "2026-12-01T09:30:00+09:00", "감꽃당", null)));
@@ -102,7 +102,10 @@ class OperatorBriefingDigestBuilderTest {
         assertThat(digest.get("videoCountByLanguage").get("영어").asInt()).isEqualTo(5);
         assertThat(digest.get("risingAreas")).hasSize(1);
         assertThat(digest.get("risingAreas").get(0).get("name").asText()).isEqualTo("익선동");
-        assertThat(digest.get("risingAreas").get(0).get("shortsRate").asDouble()).isEqualTo(14.5);
+        assertThat(digest.get("risingAreas").get(0).get("multiple").asDouble()).isEqualTo(2.9);
+        assertThat(digest.get("risingAreas").get(0).get("recentVideoCount").asInt()).isEqualTo(23);
+        assertThat(digest.get("risingAreas").get(0).get("previousVideoCount").asInt()).isEqualTo(8);
+        assertThat(digest.get("risingAreas").get(0).has("visitRate")).isFalse();
         assertThat(digest.get("updates").get(0).get("kind").asText()).isEqualTo("수정");
         assertThat(digest.get("updates").get(0).get("title").asText()).isEqualTo("감꽃당");
     }

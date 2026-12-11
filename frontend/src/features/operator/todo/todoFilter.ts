@@ -2,18 +2,21 @@
  * 할 일 목록 거르기·정렬·쪽 나누기 (순수 함수 파일: 불러오기는 타입만)
  */
 import type { TodoItem } from "../../../api/seoulitOperatorApiTypes";
+import { findLatestPublishedOn } from "./todoMetrics.ts";
 
 export type TodoListKind = "newContent" | "verify" | "translate" | "outdated";
+
+// videoCount 영상 많은 순, viewCount 조회수 순, recent 최근 영상 순
+export type TodoSortKey = "videoCount" | "viewCount" | "recent";
 
 export interface TodoFilter {
   searchText: string;
   // 동네 (항목의 areaHint)
   area: string | null;
   category: string | null;
-  // 번역 보강은 비짓서울에 빠진 언어, 그 밖의 목록은 영상 언어
+  // 영상 언어 코드
   language: string | null;
-  // 등록 여부: 비짓서울 새 소식에 같은 이름이 올라왔는지
-  registered: "all" | "yes" | "no";
+  sortKey: TodoSortKey;
 }
 
 export const emptyTodoFilter: TodoFilter = {
@@ -21,28 +24,17 @@ export const emptyTodoFilter: TodoFilter = {
   area: null,
   category: null,
   language: null,
-  registered: "all",
+  sortKey: "videoCount",
 };
 
-/** 걸러 둔 조건이 하나라도 있는지 */
+/** 걸러 둔 조건이 하나라도 있는지 (정렬은 거르기가 아님) */
 export function isTodoFilterActive(filter: TodoFilter): boolean {
   return (
     filter.searchText.trim() !== "" ||
     filter.area !== null ||
     filter.category !== null ||
-    filter.language !== null ||
-    filter.registered !== "all"
+    filter.language !== null
   );
-}
-
-function matchesLanguage(
-  item: TodoItem,
-  kind: TodoListKind,
-  languageCode: string,
-): boolean {
-  return kind === "translate"
-    ? item.missingLanguages.includes(languageCode)
-    : (item.videoCountByLanguage[languageCode] ?? 0) > 0;
 }
 
 function matchesSearchText(item: TodoItem, searchText: string): boolean {
@@ -56,33 +48,41 @@ function matchesSearchText(item: TodoItem, searchText: string): boolean {
 }
 
 export interface TodoFilterOptions {
+  // 많이 나온 순
   areas: string[];
   categories: string[];
-  // 언어 코드와 그 언어가 걸리는 항목 수 (많은 순)
+  // 언어 코드와 그 언어 영상이 있는 항목 수 (많은 순)
   languages: Array<{ languageCode: string; itemCount: number }>;
 }
 
-/** 거르기 선택지: 이 목록에 실제로 있는 동네, 분류와 언어만 */
-export function buildTodoFilterOptions(
-  items: TodoItem[],
-  kind: TodoListKind,
-): TodoFilterOptions {
-  const areas = new Set<string>();
-  const categories = new Set<string>();
+function toCodesByCount(itemCountByCode: Map<string, number>): string[] {
+  return [...itemCountByCode]
+    .sort(
+      ([firstCode, firstCount], [secondCode, secondCount]) =>
+        secondCount - firstCount || firstCode.localeCompare(secondCode, "ko"),
+    )
+    .map(([code]) => code);
+}
+
+/** 거르기 선택지: 이 목록에 실제로 있는 동네, 분류, 영상 언어만 */
+export function buildTodoFilterOptions(items: TodoItem[]): TodoFilterOptions {
+  const itemCountByArea = new Map<string, number>();
+  const itemCountByCategory = new Map<string, number>();
   const itemCountByLanguage = new Map<string, number>();
   for (const item of items) {
     if (item.areaHint !== null && item.areaHint.trim() !== "") {
-      areas.add(item.areaHint);
+      itemCountByArea.set(item.areaHint, (itemCountByArea.get(item.areaHint) ?? 0) + 1);
     }
     if (item.category !== null) {
-      categories.add(item.category);
+      itemCountByCategory.set(
+        item.category,
+        (itemCountByCategory.get(item.category) ?? 0) + 1,
+      );
     }
-    const languageCodes =
-      kind === "translate"
-        ? item.missingLanguages
-        : Object.keys(item.videoCountByLanguage);
-    for (const languageCode of languageCodes) {
-      if (matchesLanguage(item, kind, languageCode)) {
+    for (const [languageCode, videoCount] of Object.entries(
+      item.videoCountByLanguage,
+    )) {
+      if (videoCount > 0) {
         itemCountByLanguage.set(
           languageCode,
           (itemCountByLanguage.get(languageCode) ?? 0) + 1,
@@ -91,18 +91,18 @@ export function buildTodoFilterOptions(
     }
   }
   return {
-    areas: [...areas].sort((first, second) => first.localeCompare(second, "ko")),
-    categories: [...categories].sort(),
-    languages: [...itemCountByLanguage]
-      .map(([languageCode, itemCount]) => ({ languageCode, itemCount }))
-      .sort((first, second) => second.itemCount - first.itemCount),
+    areas: toCodesByCount(itemCountByArea),
+    categories: toCodesByCount(itemCountByCategory),
+    languages: toCodesByCount(itemCountByLanguage).map((languageCode) => ({
+      languageCode,
+      itemCount: itemCountByLanguage.get(languageCode) ?? 0,
+    })),
   };
 }
 
-/** 목록 종류에 맞춰 검색어, 동네, 분류, 언어, 등록 여부로 거름 (받은 순서 유지) */
+/** 검색어, 동네, 분류, 영상 언어로 거름 (받은 순서 유지) */
 export function filterTodoItems(
   items: TodoItem[],
-  kind: TodoListKind,
   filter: TodoFilter,
 ): TodoItem[] {
   return items.filter(
@@ -111,23 +111,49 @@ export function filterTodoItems(
       (filter.area === null || item.areaHint === filter.area) &&
       (filter.category === null || item.category === filter.category) &&
       (filter.language === null ||
-        matchesLanguage(item, kind, filter.language)) &&
-      (filter.registered === "all" ||
-        item.isRegistered === (filter.registered === "yes")),
+        (item.videoCountByLanguage[filter.language] ?? 0) > 0),
   );
 }
 
-/** 보여 줄 순서: 조회수 많은 순, 정보가 오래된 곳은 마지막 수정일이 오래된 순 (원본은 그대로) */
+/** 보여 줄 순서: 고른 기준 내림차순, 같으면 조회수 많은 순 (원본은 그대로) */
 export function sortTodoItems(
   items: TodoItem[],
-  kind: TodoListKind,
+  sortKey: TodoSortKey,
 ): TodoItem[] {
-  if (kind === "outdated") {
-    return [...items].sort((first, second) =>
-      (first.lastUpdatedOn ?? "").localeCompare(second.lastUpdatedOn ?? ""),
-    );
+  const toSortValue = (item: TodoItem): string | number => {
+    switch (sortKey) {
+      case "videoCount":
+        return item.videoCount;
+      case "viewCount":
+        return item.viewCount;
+      case "recent":
+        return findLatestPublishedOn(item) ?? "";
+    }
+  };
+  return [...items].sort((first, second) => {
+    const firstValue = toSortValue(first);
+    const secondValue = toSortValue(second);
+    const difference =
+      typeof firstValue === "number" && typeof secondValue === "number"
+        ? secondValue - firstValue
+        : String(secondValue).localeCompare(String(firstValue));
+    return difference || second.viewCount - first.viewCount;
+  });
+}
+
+/** 칩 줄에 보일 선택지: 접힌 상태면 앞쪽 limit 개 (고른 값이 접혀 있으면 함께 보임) */
+export function pickVisibleFilterOptions<Option extends { value: string }>(
+  options: readonly Option[],
+  selectedValue: string,
+  limit: number,
+  isExpanded: boolean,
+): Option[] {
+  if (isExpanded || options.length <= limit) {
+    return [...options];
   }
-  return [...items].sort((first, second) => second.viewCount - first.viewCount);
+  return options.filter(
+    (option, optionIndex) => optionIndex < limit || option.value === selectedValue,
+  );
 }
 
 export interface Page<Item> {
