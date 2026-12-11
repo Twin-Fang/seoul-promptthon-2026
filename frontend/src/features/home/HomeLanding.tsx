@@ -13,7 +13,6 @@ import { toHeroSearchInput } from "./toHeroSearchInput";
 
 interface HomeLandingProps {
   messages: TravelerMessages;
-  onLanguageToggleRequested: () => void;
   // 없으면(서버 렌더) 검색 버튼이 꺼진 틀만
   onSearchRequested?: (videoUrl: string | null, captionText: string | null) => void;
 }
@@ -21,7 +20,6 @@ interface HomeLandingProps {
 /** 홈 화면: 히어로 검색 > 찾는 방법 > 공공데이터 */
 export function HomeLanding({
   messages,
-  onLanguageToggleRequested,
   onSearchRequested,
 }: HomeLandingProps) {
   const [query, setQuery] = useState("");
@@ -56,14 +54,9 @@ export function HomeLanding({
 
   return (
     <>
-      <HomeScrollHeader
-        languageButtonLabel={messages.languageToggleLabel}
-        onLanguageToggleRequested={onLanguageToggleRequested}
-      />
+      <HomeScrollHeader />
       <HomeHero
         messages={landingMessages}
-        languageButtonLabel={messages.languageToggleLabel}
-        onLanguageToggleRequested={onLanguageToggleRequested}
         onInspirationSelected={onSuggestionSelected}
         searchBar={
           <HeroSearchBar

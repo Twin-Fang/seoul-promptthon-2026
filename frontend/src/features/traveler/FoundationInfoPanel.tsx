@@ -1,19 +1,22 @@
 "use client";
 
+import { OpeningHoursText } from "./OpeningHoursText";
 import { useEffect, useRef, useState } from "react";
 import { fetchOfficialInfo } from "@/api/seoulitApiClient";
 import type { OfficialInfo } from "@/api/seoulitOfficialInfoApiTypes";
 import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
 import { ExternalLink } from "@/design/components/ExternalLink";
 import { InlineStatus } from "@/design/components/InlineStatus";
+import { getPlaceFactMessages } from "@/i18n/PlaceFactMessages";
+import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 
 interface FoundationInfoPanelProps {
   // 공식 장소의 데이터 서버 ID
   contentId: string;
   messages: TravelerMessages;
-  // 공식 안내 페이지 주소를 받았을 때 (상세의 버튼용)
-  onOfficialPageFound?: (officialPageUrl: string) => void;
+  // 조회에 성공했을 때 (상세의 버튼, 가까운 역·출구용)
+  onInfoFound?: (info: OfficialInfo) => void;
 }
 
 // 모든 카드가 함께 쓰는 대기 줄: 앞 조회가 끝난 뒤 다음 조회 (데이터 서버의 외부 호출 한도)
@@ -30,7 +33,7 @@ function runInTurn(request: () => Promise<void>): Promise<void> {
 export function FoundationInfoPanel({
   contentId,
   messages,
-  onOfficialPageFound,
+  onInfoFound,
 }: FoundationInfoPanelProps) {
   const { uiLanguage } = messages;
   const requestKey = `${contentId}:${uiLanguage}`;
@@ -65,16 +68,15 @@ export function FoundationInfoPanel({
     };
   }, [contentId, uiLanguage, requestKey]);
 
-  const foundPageUrl =
-    loaded?.requestKey === requestKey ? toSafeExternalUrl(loaded.info?.officialPageUrl ?? null) : null;
-  // 부모 콜백은 렌더마다 새로 만들어짐 > 주소가 바뀔 때만 알림
-  const onOfficialPageFoundRef = useRef(onOfficialPageFound);
+  const foundInfo = loaded?.requestKey === requestKey ? loaded.info : null;
+  // 부모 콜백은 렌더마다 새로 만들어짐 > 결과가 바뀔 때만 알림
+  const onInfoFoundRef = useRef(onInfoFound);
   useEffect(() => {
-    onOfficialPageFoundRef.current = onOfficialPageFound;
+    onInfoFoundRef.current = onInfoFound;
   });
   useEffect(() => {
-    if (foundPageUrl) onOfficialPageFoundRef.current?.(foundPageUrl);
-  }, [foundPageUrl]);
+    if (foundInfo) onInfoFoundRef.current?.(foundInfo);
+  }, [foundInfo]);
 
   if (loaded?.requestKey !== requestKey) {
     return startedRequestKey === requestKey ? (
@@ -88,11 +90,17 @@ export function FoundationInfoPanel({
     return null;
   }
 
+  const factMessages = getPlaceFactMessages(uiLanguage);
   const facts = [
-    { label: messages.operatingHoursLabel, factText: info.hours },
+    { label: messages.addressLabel, factText: info.address },
+    { label: getResultMessages(uiLanguage).nearestStationLabel, factText: info.subwayInfo },
+    { label: factMessages.categoryLabel, factText: info.categoryPath },
+    { label: factMessages.businessDaysLabel, factText: info.businessDays },
+    { label: messages.operatingHoursLabel, factText: info.hours && <OpeningHoursText openingHoursText={info.hours} /> },
     { label: messages.closedDaysLabel, factText: info.closedDays },
     { label: messages.usageFeeLabel, factText: info.usageFee },
     { label: messages.phoneLabel, factText: info.phone },
+    { label: factMessages.tagsLabel, factText: info.tags?.join(", ") },
   ].filter((fact) => fact.factText);
   const visibleImageUrls = info.images.filter((imageUrl) => !failedImageUrls.includes(imageUrl));
   const homepageUrl = toSafeExternalUrl(info.homepage);
@@ -124,6 +132,9 @@ export function FoundationInfoPanel({
         <p className="text-sm break-words whitespace-pre-line text-text-muted">
           {info.summary}
         </p>
+      )}
+      {info.description && (
+        <p className="text-sm break-words whitespace-pre-line text-text-muted">{info.description}</p>
       )}
       <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
         {facts.map((fact) => (

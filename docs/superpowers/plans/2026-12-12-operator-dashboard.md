@@ -1,7 +1,5 @@
 # 재단 운영자 화면 개편 Implementation Plan
 
-> ※ 이 문서의 `BASE`와 `/Users/chuseok22/...` 절대 경로는 작성자 컴퓨터 기준입니다. 같은 파일이 이 저장소의 같은 경로(`docs/superpowers/…`, `taste/admin-variations/…`)에 있습니다.
-
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** `/admin`을 열면 재단 담당자가 만들고 고쳐야 할 콘텐츠를 근거와 함께 보는 사이드바 관리자 화면을 만든다.

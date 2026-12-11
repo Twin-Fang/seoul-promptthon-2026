@@ -13,11 +13,13 @@ import {
 import type {
   AnalysisRequest,
   AnalysisResponse,
+  NearbyDetail,
   NearbyInfo,
   UiLanguage,
   RouteResponse,
 } from "./seoulitApiTypes";
-import type { CityNow, Transit, OpenStatusResponse } from "./seoulitLiveInfoApiTypes";
+import type { CityNow, NowGuide, Transit, OpenStatusResponse } from "./seoulitLiveInfoApiTypes";
+import type { SeoulCard } from "./seoulitSeoulCardApiTypes";
 import type { OfficialInfoResponse } from "./seoulitOfficialInfoApiTypes";
 import type { PlaceShort } from "./seoulitPlaceShortsApiTypes";
 import type {
@@ -144,6 +146,21 @@ export function fetchNearbyInfo(
   });
 }
 
+/** 분석 대기 중 보여줄 서울 소식 카드 (행사 먼저, 가볼 만한 곳 뒤) */
+export function fetchSeoulCards(uiLanguage: UiLanguage): Promise<SeoulCard[]> {
+  const query = new URLSearchParams({ language: uiLanguage });
+  return requestJson<SeoulCard[]>({
+    method: "GET",
+    path: `/api/seoul-cards?${query.toString()}`,
+  });
+}
+
+/** 주변 장소 1곳의 추가 정보 */
+export function fetchNearbyDetail(placeId: string, uiLanguage: UiLanguage): Promise<NearbyDetail> {
+  const query = new URLSearchParams({ placeId, language: uiLanguage });
+  return requestJson({ method: "GET", path: `/api/places/nearby-detail?${query.toString()}` });
+}
+
 /** 공식 장소의 지금 영업 상태 */
 export function fetchOpenStatus(contentId: string): Promise<OpenStatusResponse> {
   const query = new URLSearchParams({ contentId });
@@ -153,6 +170,11 @@ export function fetchOpenStatus(contentId: string): Promise<OpenStatusResponse> 
 /** 좌표 근처의 지금 상황: 혼잡도, 날씨, 대기질, 행사 */
 export function fetchCityNow(latitude: number, longitude: number): Promise<CityNow> {
   return requestJson({ method: "GET", path: `/api/places/city-now?${toPointQuery(latitude, longitude)}` });
+}
+
+/** 지금 상황 카드별 AI 안내 (모델이 느리거나 값이 없으면 모두 null) */
+export function fetchCityNowGuide(latitude: number, longitude: number, uiLanguage: UiLanguage): Promise<NowGuide> {
+  return requestJson({ method: "GET", path: `/api/places/city-now-guide?${toPointQuery(latitude, longitude)}&language=${uiLanguage}` });
 }
 
 /** 좌표 주변 교통: 지하철·버스 도착, 주차장, 따릉이 */

@@ -1,15 +1,300 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T16:55:24Z",
-    "currentVersion": "0.25.3",
+    "lastUpdated": "2026-12-11T19:02:21Z",
+    "currentVersion": "0.28.2",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 43
+    "totalReleases": 54
   },
   "releases": [
+    {
+      "version": "0.28.2",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 267,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **개선**\n  * 결과 화면 상단 바를 디자인 시안대로 정리했어요 (한 줄 알약, 회색 입력 칸, 얇은 선 지구본·하트)\n  * \"지금 가도 괜찮을까요\" 카드를 \"AI 요약\" 한 줄과 작은 출처로 짧게 정리했어요",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "결과 화면 상단 바를 디자인 시안대로 정리했어요 (한 줄 알약, 회색 입력 칸, 얇은 선 지구본·하트)",
+            "\"지금 가도 괜찮을까요\" 카드를 \"AI 요약\" 한 줄과 작은 출처로 짧게 정리했어요"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.28.1",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 261,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **개선**\n  * 가는 방법 카드를 한 줄에 정리하고 높이를 통일\n  * 좋아요 빈 화면에 하트 아이콘 추가\n  * 맛집 영업시간을 줄 단위로 읽기 쉽게 정리",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "가는 방법 카드를 한 줄에 정리하고 높이를 통일",
+            "좋아요 빈 화면에 하트 아이콘 추가",
+            "맛집 영업시간을 줄 단위로 읽기 쉽게 정리"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.28.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 256,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 대기 화면을 진행 막대·쉬운 말 3단계·찾은 곳·서울 소식 카드로 개편\n  * 카드 조회 API 연결과 대기 단계·진행·찾은 장소·연출 판단 함수 추가\n  * 서울 소식 카드 조회 API 추가 (고른 이름을 데이터 서버에서 조회해 언어별로 보관)\n\n* **개선**\n  * 대기 화면 개편으로 쓰지 않게 된 진행 방식 상태와 bloom 움직임 제거\n\n* **문서**\n  * 대기 화면 개편 설계 문서와 구현 계획 추가\n\n* **기타**\n  * 편의와 안전 아이콘 카드 : design : 시설 종류별 아이콘 알약 카드와 종류별 가까운 3곳 더 보기\n  * 대기 단계·진행 막대·찾은 장소·연출 시간·기간 문구 테스트 추가\n  * 서울 소식 카드 이름 고르기·보관·설정과 사진 주소 변환 테스트 추가",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "대기 화면을 진행 막대·쉬운 말 3단계·찾은 곳·서울 소식 카드로 개편",
+            "카드 조회 API 연결과 대기 단계·진행·찾은 장소·연출 판단 함수 추가",
+            "서울 소식 카드 조회 API 추가 (고른 이름을 데이터 서버에서 조회해 언어별로 보관)"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "대기 화면 개편으로 쓰지 않게 된 진행 방식 상태와 bloom 움직임 제거"
+          ]
+        },
+        "문서": {
+          "title": "문서",
+          "items": [
+            "대기 화면 개편 설계 문서와 구현 계획 추가"
+          ]
+        },
+        "기타": {
+          "title": "기타",
+          "items": [
+            "편의와 안전 아이콘 카드 : design : 시설 종류별 아이콘 알약 카드와 종류별 가까운 3곳 더 보기",
+            "대기 단계·진행 막대·찾은 장소·연출 시간·기간 문구 테스트 추가",
+            "서울 소식 카드 이름 고르기·보관·설정과 사진 주소 변환 테스트 추가"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.27.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 252,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 지금 가도 괜찮을까요: 혼잡도·날씨·대기질을 AI가 친절한 안내로 정리\n  * AI 판정 과정을 아이콘 4단계와 후보 점수로 표현\n\n* **개선**\n  * 주변 행사 카드를 기간·무료 여부가 보이게 정돈",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "지금 가도 괜찮을까요: 혼잡도·날씨·대기질을 AI가 친절한 안내로 정리",
+            "AI 판정 과정을 아이콘 4단계와 후보 점수로 표현"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "주변 행사 카드를 기간·무료 여부가 보이게 정돈"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.26.3",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 248,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **문서**\n  * taste 폴더에 관리자 화면 변형 시안과 로딩 화면 변형 시안 보관\n  * deck.html, 컨셉 시안, 결정 기록과 에셋\n  * 구현 계획서, 인계·설계 문서, 데이터 서버 요청서 3건(지역·목록·기본)\n\n* **기타**\n  * 운영 프로필 설정(비밀값은 서버 backend.env 에서 읽고 허용 origin 지정)\n  * AI 판정 과정 UI : design : 별 아이콘 접힌 줄, 4단계 줄, 점수 링 후보 목록 적용",
+      "parsed_changes": {
+        "문서": {
+          "title": "문서",
+          "items": [
+            "taste 폴더에 관리자 화면 변형 시안과 로딩 화면 변형 시안 보관",
+            "deck.html, 컨셉 시안, 결정 기록과 에셋",
+            "구현 계획서, 인계·설계 문서, 데이터 서버 요청서 3건(지역·목록·기본)"
+          ]
+        },
+        "기타": {
+          "title": "기타",
+          "items": [
+            "운영 프로필 설정(비밀값은 서버 backend.env 에서 읽고 허용 origin 지정)",
+            "AI 판정 과정 UI : design : 별 아이콘 접힌 줄, 4단계 줄, 점수 링 후보 목록 적용"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.26.2",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 243,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **버그 수정**\n  * 장소 카드 분류가 FD·EV 같은 코드로 보이던 문제 수정\n\n* **개선**\n  * 가는 방법 카드를 작고 간결하게 정리",
+      "parsed_changes": {
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "장소 카드 분류가 FD·EV 같은 코드로 보이던 문제 수정"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "가는 방법 카드를 작고 간결하게 정리"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.26.1",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 236,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 좋아요 페이지: 하트로 저장한 장소를 한곳에서 확인\n  * 머리줄의 지구본에서 언어를 드롭다운으로 선택\n\n* **개선**\n  * 머리줄, 장소 카드, 결과 화면 본문을 디자인 시안에 맞춤",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "좋아요 페이지: 하트로 저장한 장소를 한곳에서 확인",
+            "머리줄의 지구본에서 언어를 드롭다운으로 선택"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "머리줄, 장소 카드, 결과 화면 본문을 디자인 시안에 맞춤"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.26.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 231,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 주변 장소와 행사의 상세 창 보기\n  * 정보마다 데이터 출처 표시\n  * 장소·교통·시설의 전체 정보 표시\n\n* **버그 수정**\n  * 같은 장소가 두 번 보이는 문제 수정\n  * 지하철 출구 번호가 안 보이는 문제 수정",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "주변 장소와 행사의 상세 창 보기",
+            "정보마다 데이터 출처 표시",
+            "장소·교통·시설의 전체 정보 표시"
+          ]
+        },
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "같은 장소가 두 번 보이는 문제 수정",
+            "지하철 출구 번호가 안 보이는 문제 수정"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.25.6",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 225,
+      "raw_summary": "## Summary by CodeRabbit\n\n* **개선**\n  * 분석 대기 화면이 지금 하는 일을 쉬운 말로 알려줌\n  * 장면 근거 카드를 읽기 쉽게 정리하고 AI 표시 추가\n  * 공식 정보를 찾지 못한 장소의 안내를 간단하게 변경",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "분석 대기 화면이 지금 하는 일을 쉬운 말로 알려줌",
+            "장면 근거 카드를 읽기 쉽게 정리하고 AI 표시 추가",
+            "공식 정보를 찾지 못한 장소의 안내를 간단하게 변경"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.25.5",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 220,
+      "raw_summary": "## Summary by CodeRabbit\n\n* **개선**\n  * 화면 아래에 바로가기, 데이터 출처, 앱 버전을 보여주는 바닥글 추가",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "화면 아래에 바로가기, 데이터 출처, 앱 버전을 보여주는 바닥글 추가"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.25.4",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 216,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **개선**\n  * 데스크톱 결과 화면의 현재 정보와 근처 추천 사이 간격을 조정했습니다",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "데스크톱 결과 화면의 현재 정보와 근처 추천 사이 간격을 조정했습니다"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.25.3",
       "project_type": "spring",

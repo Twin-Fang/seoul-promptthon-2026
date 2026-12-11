@@ -65,7 +65,8 @@ public class PlaceMatchingPipeline {
                     searchResult.candidatesByPlaceIndex().get(placeIndex),
                     matchedCandidate == null ? null : matchedCandidate.contentId(),
                     searchResult.locatedPlaceByPlaceIndex().get(placeIndex),
-                    searchResult.verifiedSourcesByPlaceIndex().getOrDefault(placeIndex, List.of())));
+                    searchResult.verifiedSourcesByPlaceIndex().getOrDefault(placeIndex, List.of()),
+                    searchResult.matchResultByPlaceIndex().get(placeIndex)));
         }
         return new PlaceMatchingOutcome(
                 placeOutcomes, searchResult.retrievalMode(), judgementResult.validatedOutput());

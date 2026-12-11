@@ -2,6 +2,7 @@ package kr.twinfang.seoulit.visitseoul;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +56,8 @@ public class VisitSeoulMcpClient implements ToolCaller {
     private static final List<String> NEARBY_FACILITY_TYPES = List.of("subway", "bus", "bike", "toilet", "touristInformation");
     private static final int NEARBY_FACILITY_RADIUS_METERS = 500;
     private static final int NEARBY_PLACE_RADIUS_METERS = 800;
+    // 이름 검색 결과 수: 이름이 겹치는 항목 중에서 맞는 것을 고를 후보
+    private static final int NAME_SEARCH_PAGE_SIZE = 10;
     // match_place 동시 호출 상한 (데이터 서버 계약: 5개 이하)
     private static final int MAXIMUM_CONCURRENT_MATCH_COUNT = 5;
     // match_place 후보 수 (데이터 서버 계약 상한 10, 투어형 항목은 순위가 뒤라 5개면 누락) (#70)
@@ -141,6 +144,23 @@ public class VisitSeoulMcpClient implements ToolCaller {
         toolArguments.put("categories", categories);
         toolArguments.put("language", language);
         toolArguments.put("pageSize", placeCount);
+        return Optional.ofNullable(callTool(PipelineStep.S7, TOOL_SEARCH_PLACES, toolArguments, callTrace));
+    }
+
+    /**
+     * 이름으로 장소·행사 검색 (onDate가 있으면 그날 열리는 것만, 실패하면 빈 값)
+     */
+    public Optional<JsonNode> searchPlacesByName(
+            String name, List<String> categories, LocalDate onDate, String language, CallTrace callTrace) {
+        Map<String, Object> toolArguments = new LinkedHashMap<>();
+        toolArguments.put("query", name);
+        toolArguments.put("categories", categories);
+        toolArguments.put("language", language);
+        toolArguments.put("pageSize", NAME_SEARCH_PAGE_SIZE);
+        if (onDate != null) {
+            toolArguments.put("startDate", onDate.toString());
+            toolArguments.put("endDate", onDate.toString());
+        }
         return Optional.ofNullable(callTool(PipelineStep.S7, TOOL_SEARCH_PLACES, toolArguments, callTrace));
     }
 

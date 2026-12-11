@@ -52,12 +52,18 @@ export type IconName =
   | "play"
   | "barChart"
   | "activity"
-  | "sliders";
+  | "sliders"
+  | "globe"
+  | "star"
+  | "scale"
+  | "toilet";
 
 interface IconProps {
   name: IconName;
   // 안을 채움 (선택된 하트)
   isFilled?: boolean;
+  // 선 두께 (기본 2, 머리줄 아이콘은 1.5)
+  strokeWidth?: number;
   // 크기 클래스 (기본 size-4)
   className?: string;
 }
@@ -106,7 +112,8 @@ const pathByIconName: Record<IconName, string> = {
   frame: "M4 5h16v14H4zM7 16l4-5 3 3 2-2 2 4",
   tree: "M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4",
   moon: "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.500z",
-  heart: "M12 20s-8-4.8-8-11a4.5 4.5 0 018-2.800A4.500 4.500 0 0120 9c0 6.200-8 11-8 11z",
+  heart: "M12 21C7 17.6 2 13.600 2 8.600C2 5.500 4.400 3.200 7.300 3.200C9.300 3.200 11.100 4.300 12 6C12.900 4.300 14.700 3.200 16.700 3.200C19.600 3.200 22 5.500 22 8.600C22 13.600 17 17.600 12 21z",
+  globe: "M12 22a10 10 0 100-20 10 10 0 000 20zM12 2c-6 5-6 15 0 20M12 2c6 5 6 15 0 20M12 2v20M3.300 7h17.400M2 12h20M3.300 17h17.400",
   exclamation: "M12 6v8M12 18v.5",
   checkSquare: "M9 11l3 3 8-8M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h10",
   bell: "M6 9a6 6 0 0112 0c0 7 2 8 2 8H4s2-1 2-8M10 21h4",
@@ -117,18 +124,21 @@ const pathByIconName: Record<IconName, string> = {
   barChart: "M5 20V11M12 20V4M19 20v-6",
   activity: "M3 12h4l3-8 4 16 3-8h4",
   sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
+  star: "M12 3l2.100 6 6 2.100-6 2.100L12 19.200l-2.100-6-6-2.100 6-2.100z",
+  scale: "M12 4v16M6 20h12M5 8h14M5 8l-2.500 6a3 3 0 005 0zM19 8l-2.500 6a3 3 0 005 0z",
+  toilet: "M12 3v18M7.500 4a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM5.500 20v-6l-1-3h6l-1 3v6M16.500 4a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM14.500 20v-4H13l2-5h3l2 5h-1.500v4",
   bed: "M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6M7 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 };
 
 /** 선 아이콘: 글자색을 따르는 24x24 SVG (장식용, 보조 기술에는 숨김) */
-export function Icon({ name, isFilled = false, className = "size-4" }: IconProps) {
+export function Icon({ name, isFilled = false, strokeWidth = 2, className = "size-4" }: IconProps) {
   return (
     <svg
       aria-hidden
       viewBox="0 0 24 24"
       fill={isFilled ? "currentColor" : "none"}
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={`shrink-0 ${className}`}

@@ -1,4 +1,5 @@
 import type { LocatedPlace } from "@/api/seoulitApiTypes";
+import { getPlaceFactMessages } from "@/i18n/PlaceFactMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 
 interface LocatedPlaceFactsProps {
@@ -11,6 +12,7 @@ export function LocatedPlaceFacts({ locatedPlace, messages }: LocatedPlaceFactsP
   const facts = [
     { label: messages.addressLabel, value: locatedPlace.address },
     { label: messages.phoneLabel, value: locatedPlace.phone },
+    { label: getPlaceFactMessages(messages.uiLanguage).licensedOnLabel, value: locatedPlace.licensedOn },
   ].filter((fact) => fact.value);
   return (
     <div className="flex flex-col gap-2">

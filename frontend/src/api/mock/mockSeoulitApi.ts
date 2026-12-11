@@ -9,6 +9,7 @@ import {
   buildMockAnalysisResponse,
   mockRouteResponse,
 } from "./mockAnalysisFixture";
+import { mockSeoulCards } from "./mockSeoulCardFixture";
 import { mockEngineStatus, mockWeeklyReport } from "./mockDashboardFixture";
 import { buildMockTimelineResponse } from "./mockTimelineFixture";
 
@@ -54,9 +55,18 @@ export async function resolveMockJson<ResponseBody>(
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
     return mockNearbyInfo as ResponseBody;
   }
+  if (pathWithoutQuery === "/api/seoul-cards") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return mockSeoulCards as ResponseBody;
+  }
   if (pathWithoutQuery === "/api/places/city-now") {
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
     return mockCityNow as ResponseBody;
+  }
+  if (pathWithoutQuery === "/api/places/city-now-guide") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    // 목 모드는 모델을 쓰지 않음: 안내 없음 > 서울시 원문 문구 표시
+    return { crowd: null, weather: null, air: null } as ResponseBody;
   }
   if (pathWithoutQuery === "/api/places/transit") {
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);

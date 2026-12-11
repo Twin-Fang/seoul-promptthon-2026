@@ -105,23 +105,22 @@ export function PlaceMomentDot({
       onPointerLeave={(event) => event.pointerType === "mouse" && closeCard()}
       onFocus={openCard}
       onBlur={closeCard}
-      className="group relative flex h-16 w-full cursor-pointer flex-col items-center justify-end"
+      className="group relative flex h-13.5 w-full cursor-pointer flex-col items-center justify-end"
     >
       {timeText && (
         <span
           className={joinClassNames(
-            "text-base font-semibold tabular-nums",
-            isSelected ? "text-brand" : "text-text-muted",
+            "text-base leading-4 font-semibold tracking-compact tabular-nums",
+            isSelected ? "text-brand" : "text-text-subtitle",
           )}
         >
           {timeText}
         </span>
       )}
-      <span className="relative flex h-9 w-full items-center justify-center">
-        <span className="absolute -inset-x-3 h-1 bg-border" />
+      <span className="relative mt-2 flex h-7.5 w-full items-center justify-center">
         <span
           className={joinClassNames(
-            "absolute h-1 w-32 [mask-image:linear-gradient(to_right,transparent,black,transparent)]",
+            "absolute h-1 w-28 [mask-image:linear-gradient(to_right,transparent,black,transparent)]",
             dotClassName,
           )}
         />

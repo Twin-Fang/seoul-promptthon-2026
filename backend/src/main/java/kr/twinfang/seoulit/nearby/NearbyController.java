@@ -26,4 +26,12 @@ public class NearbyController {
         shareRequestRateLimiter.checkRequestAllowed(request);
         return nearbyService.findNearby(latitude, longitude, language);
     }
+
+    @GetMapping("/places/nearby-detail")
+    public NearbyDetailResponse findNearbyDetail(
+            @RequestParam String placeId,
+            @RequestParam(defaultValue = "en") String language, HttpServletRequest request) {
+        shareRequestRateLimiter.checkRequestAllowed(request);
+        return nearbyService.findNearbyDetail(placeId, language);
+    }
 }

@@ -4,7 +4,7 @@ import type { ResultMessages } from "@/i18n/ResultMessages";
 /** 장소 카드의 확인 출처 라벨과 색: 공식 > 인허가 데이터 > 지도 검색 > 없음 */
 export function toPlaceSource(place: AnalyzedPlace, messages: ResultMessages) {
   if (place.matchStatus === "MATCHED" && place.official !== null) {
-    return { text: messages.officialSourceText, textClassName: "text-verified" };
+    return { text: messages.officialSourceText, textClassName: "text-tag-teal" };
   }
   if (place.locatedPlace?.source === "publicData") {
     return { text: messages.publicDataSourceText, textClassName: "text-tag-purple" };

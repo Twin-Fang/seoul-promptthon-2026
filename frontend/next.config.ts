@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import packageManifest from "./package.json";
 
 // Spring 백엔드 주소 (기본 로컬 8080)
 const backendOrigin = process.env.BACKEND_ORIGIN ?? "http://localhost:8080";
@@ -47,6 +48,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // 서버 종류를 알리는 x-powered-by 헤더 끔
   poweredByHeader: false,
+  // 화면에 보이는 앱 버전: package.json 이 원본 (배포 때 자동 갱신)
+  env: { NEXT_PUBLIC_APP_VERSION: packageManifest.version },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

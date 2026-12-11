@@ -10,6 +10,7 @@ import kr.twinfang.seoulit.extraction.ExtractedPlace;
 /**
  * 한 영상 안에서 같은 곳을 다르게 읽은 이름 판정
  * 비교 전 일반어·지점명·동네 제거, 한글 4자 이상은 자모 1개 차이까지 같은 이름 (블란서 <-> 불란서)
+ * 로마자 표기와 "로마자 + 한글" 병기 표기는 한글 이름까지 같으면 같은 곳
  */
 final class SimilarPlaceNames {
 
@@ -31,7 +32,9 @@ final class SimilarPlaceNames {
     static boolean isSamePlace(ExtractedPlace first, ExtractedPlace second) {
         String firstOriginal = simplify(first.nameOriginal(), first.areaHintKo(), first.areaHint());
         String secondOriginal = simplify(second.nameOriginal(), second.areaHintKo(), second.areaHint());
-        if (isSameName(firstOriginal, secondOriginal)) {
+        if (isSameName(firstOriginal, secondOriginal)
+                || isBilingualFormOf(firstOriginal, secondOriginal, second)
+                || isBilingualFormOf(secondOriginal, firstOriginal, first)) {
             return true;
         }
         Set<String> secondNames = buildComparisonNames(second);
@@ -40,6 +43,17 @@ final class SimilarPlaceNames {
         return hasCommonName
                 && (findScript(firstOriginal) != findScript(secondOriginal)
                         || isOneLetterReplaced(firstOriginal, secondOriginal));
+    }
+
+    // 병기 간판: CHANGDEOGGUNG 창덕궁 <-> CHANGDEOGGUNG (한글 부분 = 상대의 한글 이름, 로마자는 한 글자 오탈자 허용)
+    private static boolean isBilingualFormOf(String bilingualOriginal, String latinOriginal, ExtractedPlace latinPlace) {
+        String koreanName = simplify(latinPlace.nameKo(), latinPlace.areaHintKo(), latinPlace.areaHint());
+        if (!isHangul(koreanName) || koreanName.isEmpty() || !isLatin(latinOriginal)
+                || !bilingualOriginal.contains(koreanName)) {
+            return false;
+        }
+        String latinPart = bilingualOriginal.replace(koreanName, "");
+        return latinPart.equals(latinOriginal) || isOneLetterReplaced(latinPart, latinOriginal);
     }
 
     // 원문, 한글, 영어 이름을 정리한 값 (빈 값 제외)
@@ -115,6 +129,12 @@ final class SimilarPlaceNames {
             return false;
         }
         return countDifferentLetters(firstLetters, secondLetters) == 1;
+    }
+
+    private static boolean isLatin(String text) {
+        return !text.isEmpty() && text.codePoints()
+                .allMatch(letter -> Character.isDigit(letter)
+                        || Character.UnicodeScript.of(letter) == Character.UnicodeScript.LATIN);
     }
 
     private static boolean isHangul(String text) {

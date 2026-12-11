@@ -1,5 +1,7 @@
 import type { AnalyzedPlace } from "@/api/seoulitApiTypes";
 import type { Transit } from "@/api/seoulitLiveInfoApiTypes";
+import { formatDistance } from "@/core/seoulitFormatters";
+import { getPlaceFactMessages } from "@/i18n/PlaceFactMessages";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { RESULT_SECTION_IDS, type ResultSectionId } from "./resultSectionIds";
@@ -19,13 +21,22 @@ const hasTransitLine = (transit: Transit) =>
   ].some((lines) => (lines?.length ?? 0) > 0);
 
 /** 상세 아래 구역에 그릴 실제 값과, 값이 있는 구역 목록 (메뉴와 본문이 함께 씀) */
-export function toResultSectionContent(place: AnalyzedPlace, placeInfo: PlaceInfo, messages: TravelerMessages) {
-  const { nearbyInfo, cityNow, transit, hasPoint, isTransitRequested } = placeInfo;
-  const nowModel = toNowModel(cityNow, place.realtime, nearbyInfo);
+export function toResultSectionContent(
+  place: AnalyzedPlace,
+  placeInfo: PlaceInfo,
+  messages: TravelerMessages,
+  // 재단 공식 정보의 지하철 안내 (출구 포함, 없으면 null)
+  foundationSubwayInfo: string | null = null,
+) {
+  const { nearbyInfo, cityNow, nowGuide, transit, hasPoint, isTransitRequested } = placeInfo;
+  const nowModel = toNowModel(cityNow, place.realtime, nearbyInfo, {
+    nowGuide,
+    todayText: getResultMessages(messages.uiLanguage).todayText,
+  });
   const cards = toResultCards(
     nearbyInfo,
     cityNow,
-    { ...getResultMessages(messages.uiLanguage).sectionNames, free: getResultMessages(messages.uiLanguage).freeText },
+    { ...getResultMessages(messages.uiLanguage).sectionNames, free: getResultMessages(messages.uiLanguage).freeText, paid: getPlaceFactMessages(messages.uiLanguage).paidLabel },
     messages,
     [place.displayName, place.nameOriginal, place.official?.title ?? ""],
   );
@@ -33,9 +44,10 @@ export function toResultSectionContent(place: AnalyzedPlace, placeInfo: PlaceInf
     nearbyInfo?.facilities ?? [],
     messages,
     getResultMessages(messages.uiLanguage).facilitySourceText,
+    { formatDistance, labels: getPlaceFactMessages(messages.uiLanguage) },
   );
   const liveTransit = isTransitRequested && transit?.status === "ok" && hasTransitLine(transit) ? transit : null;
-  const transitCards = toTransitCards(liveTransit, nearbyInfo?.facilities ?? [], place.official?.subwayInfo ?? null);
+  const transitCards = toTransitCards(liveTransit, nearbyInfo?.facilities ?? [], foundationSubwayInfo ?? place.official?.subwayInfo ?? null);
   const transitFetchedAt = liveTransit ? placeInfo.transitFetchedAt : null;
   // 장소를 아직 누르지 않음 > 누르면 교통이 나온다는 안내
   const hasTransitHint = hasPoint && !isTransitRequested;
@@ -48,7 +60,13 @@ export function toResultSectionContent(place: AnalyzedPlace, placeInfo: PlaceInf
     safety: safetyCards.length > 0,
     programs: cards.programs.length > 0,
   };
+  const rawData = {
+    cityNow,
+    transit,
+    facilities: nearbyInfo?.facilities.map((facility) => facility.raw ?? facility),
+  };
   return {
+    rawData,
     nowModel,
     cards,
     safetyCards,

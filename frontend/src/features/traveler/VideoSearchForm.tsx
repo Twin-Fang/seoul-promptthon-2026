@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/design/components/Button";
 import { Chip } from "@/design/components/Chip";
+import { Icon } from "@/design/components/Icon";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { TextArea } from "@/design/components/TextArea";
 import { TextInput } from "@/design/components/TextInput";
@@ -117,39 +118,69 @@ export function VideoSearchForm({
         className={
           isHero
             ? "contents"
-            : "flex flex-wrap items-center gap-3 rounded-panel border border-border bg-surface px-4 py-3 lg:px-6"
+            : "flex min-h-12 flex-wrap items-center gap-3"
         }
       >
         {leading}
-        <div
-          className={
-            isHero
-              ? "flex flex-col gap-3 sm:flex-row sm:items-center"
-              : "order-last flex w-full items-center gap-2 md:order-none md:ml-auto md:max-w-md md:flex-1"
-          }
-        >
-          <div className="min-w-0 flex-1">
-            <TextInput
+        {isHero ? (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <TextInput
+                id={`video-url-${appearance}`}
+                type="text"
+                inputMode="url"
+                appearance="hero"
+                aria-invalid={inputErrorKind === "invalidLink"}
+                autoComplete="off"
+                label={messages.urlInputLabel}
+                isLabelHidden
+                placeholder={messages.urlInputPlaceholder}
+                value={formValues.videoUrl}
+                disabled={isSubmitting}
+                onChange={(changeEvent) =>
+                  changeFormValues({ videoUrl: changeEvent.target.value })
+                }
+              />
+            </div>
+            <Button type="submit" size="large" isLoading={isSubmitting}>
+              {messages.findButton}
+            </Button>
+          </div>
+        ) : (
+          // 결과 머리줄 입력 칸(시안): 높이 48, 회색 면, 모서리 8, 선 없음, 돋보기 + 안내 문구 + 안쪽 오른쪽 80x40 버튼
+          <label
+            htmlFor={`video-url-${appearance}`}
+            className="order-last flex h-12 w-full min-w-0 items-center gap-3 rounded-control bg-surface-muted pl-3 pr-1 md:order-none md:ml-auto md:max-w-120 md:flex-1 2xl:ml-0 2xl:w-120 2xl:flex-none"
+          >
+            <span className="sr-only">{messages.urlInputLabel}</span>
+            <Icon name="search" className="size-5 text-text-muted" />
+            <input
               id={`video-url-${appearance}`}
               type="text"
               inputMode="url"
-              appearance={isHero ? "hero" : "outlined"}
               aria-invalid={inputErrorKind === "invalidLink"}
               autoComplete="off"
-              label={messages.urlInputLabel}
-              isLabelHidden
-              placeholder={messages.urlInputPlaceholder}
+              placeholder={messages.compactInputPlaceholder}
               value={formValues.videoUrl}
               disabled={isSubmitting}
               onChange={(changeEvent) =>
                 changeFormValues({ videoUrl: changeEvent.target.value })
               }
+              className="h-full min-w-0 flex-1 bg-transparent text-base font-medium text-text placeholder:text-text-muted disabled:opacity-60"
             />
-          </div>
-          <Button type="submit" size={isHero ? "large" : "medium"} isLoading={isSubmitting}>
-            {messages.findButton}
-          </Button>
-        </div>
+            {/* 입력 전 연한 분홍, 입력하면 진한 분홍 */}
+            <button
+              type="submit"
+              aria-busy={isSubmitting}
+              disabled={isSubmitting}
+              className={`h-10 w-20 shrink-0 rounded-tag text-sm font-semibold text-on-accent transition-colors duration-(--seoulit-duration-fast) ${
+                formValues.videoUrl.trim() === "" ? "bg-accent-soft" : "bg-accent hover:bg-accent-hover"
+              }`}
+            >
+              {messages.compactAnalyzeButton}
+            </button>
+          </label>
+        )}
         {trailing}
       </div>
 

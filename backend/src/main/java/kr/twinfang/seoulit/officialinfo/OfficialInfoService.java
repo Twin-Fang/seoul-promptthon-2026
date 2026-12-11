@@ -34,7 +34,7 @@ public class OfficialInfoService {
             Set.of("attraction", "restaurant", "shopping", "accommodation", "event");
     // get_official_info가 지원하는 언어 (그 밖은 영어로)
     private static final Set<String> SUPPORTED_LANGUAGES = Set.of("ko", "en", "ja", "zh-CN", "zh-TW", "ru", "ms");
-    private static final int MAXIMUM_IMAGE_COUNT = 3;
+    private static final int MAXIMUM_IMAGE_COUNT = 12;
     // 화면의 콘텐츠 보안 정책이 허용하는 재단 이미지 주소
     private static final String IMAGE_URL_PREFIX = "https://api.visitseoul.net/";
     private static final String STATUS_OK = "ok";
@@ -152,7 +152,12 @@ public class OfficialInfoService {
                 readText(info, "homepage"),
                 readText(info, "officialPageUrl"),
                 readText(info, "subwayInfo"),
-                images));
+                images,
+                readText(info, "description"),
+                readText(info, "categoryPath"),
+                readText(info, "businessDays"),
+                StreamSupport.stream(info.path("tags").spliterator(), false).map(JsonNode::asText).toList(),
+                content));
     }
 
     // 응답의 null·누락 값은 Java null

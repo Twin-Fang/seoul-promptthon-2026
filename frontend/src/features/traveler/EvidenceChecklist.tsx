@@ -75,13 +75,13 @@ function toCheckItems(
 /** 공공데이터 교차 확인 목록 */
 export function EvidenceChecklist({ place, messages }: EvidenceChecklistProps) {
   return (
-    <section className="flex flex-col gap-4 rounded-field bg-surface-muted p-6">
-      <h3 className="text-lg font-semibold text-text-muted">
+    <section className="flex flex-col gap-6 rounded-field bg-surface-muted p-6">
+      <h3 className="text-lg leading-none font-semibold tracking-compact text-text-muted">
         {getResultMessages(messages.uiLanguage).checkListTitle}
       </h3>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-5">
         {toCheckItems(place, messages).map((item) => (
-          <li key={item.title} className="flex items-center gap-4">
+          <li key={item.title} className="flex items-center gap-3">
             <span
               className={joinClassNames(
                 "flex size-7 shrink-0 items-center justify-center rounded-full text-on-photo",
@@ -91,8 +91,8 @@ export function EvidenceChecklist({ place, messages }: EvidenceChecklistProps) {
               <Icon name={item.isConfirmed ? "check" : "info"} className="size-4" />
             </span>
             <span className="min-w-0">
-              <span className="block text-base font-semibold break-words text-text">{item.title}</span>
-              <span className="block text-sm break-words text-text-muted">{item.description}</span>
+              <span className="block text-lg leading-none font-medium break-words text-text">{item.title}</span>
+              <span className="mt-1 block text-base leading-4 font-medium tracking-compact break-words text-text-subtitle">{item.description}</span>
             </span>
           </li>
         ))}

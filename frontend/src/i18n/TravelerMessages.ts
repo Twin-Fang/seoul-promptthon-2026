@@ -1,3 +1,4 @@
+import type { JudgeStepMessages } from "./JudgeStepMessages";
 import type {
   EvidenceSource,
   MatchCandidateSource,
@@ -8,6 +9,7 @@ import type {
 import type { LandingMessages } from "./LandingMessages";
 import type { StepDetailMessages } from "./StepDetailMessages";
 import type { VideoTimelineMessages } from "./VideoTimelineMessages";
+import type { WaitingMessages } from "./WaitingMessages";
 
 /**
  * 여행자 화면 문구 형태 (en, ko 가 같은 키를 채움)
@@ -19,12 +21,14 @@ export interface TravelerMessages {
   // 첫 화면 구역 문구 (별도 파일)
   landing: LandingMessages;
 
-  // 영상 타임라인·대기 화면 문구 (별도 파일)
+  // 영상 타임라인 문구 (별도 파일)
   videoTimeline: VideoTimelineMessages;
+
+  // 분석 대기 화면 문구 (별도 파일)
+  waiting: WaitingMessages;
 
   // 상단 바
   travelerScreenLinkLabel: string;
-  languageToggleLabel: string;
   themeToggleLabel: string;
 
   // 위치만 확인한 가게
@@ -59,6 +63,8 @@ export interface TravelerMessages {
   captionLabel: string;
   captionPlaceholder: string;
   eitherInputHint: string;
+  compactInputPlaceholder: string;
+  compactAnalyzeButton: string;
   findButton: string;
   emptyInputMessage: string;
   invalidLinkMessage: string;
@@ -70,11 +76,6 @@ export interface TravelerMessages {
   captionToggleLabel: string;
 
   // 진행 표시
-  progressTitle: string;
-  // 진행 방식 3종 안내: 실제 이벤트, 추정, 마무리 중
-  liveProgressHint: string;
-  estimatedProgressHint: string;
-  finishingProgressHint: string;
   formatStepResultCount: (resultCount: number) => string;
   formatStepTokens: (inputTokenText: string, outputTokenText: string) => string;
   stepFailedText: string;
@@ -93,7 +94,6 @@ export interface TravelerMessages {
   formatElapsed: (elapsedText: string) => string;
   pastedCaptionTitle: string;
   untitledVideoTitle: string;
-  openVideoLabel: string;
   metadataHint: string;
   noPlaceTitle: string;
   noPlaceDescription: string;
@@ -148,6 +148,7 @@ export interface TravelerMessages {
   retrievalModeText: Record<RetrievalMode, string>;
   candidateSourceText: Record<MatchCandidateSource, string>;
   candidateChosenBadge: string;
+  judgeSteps: JudgeStepMessages;
   similarityLabel: string;
   noSimilarityText: string;
   noCandidateChosenText: string;
@@ -235,4 +236,12 @@ export interface TravelerMessages {
 
   // 바닥글
   footerText: string;
+  footerTagline: string;
+  footerServiceHeading: string;
+  footerHomeLabel: string;
+  footerPrivacyLabel: string;
+  footerSourcesHeading: string;
+  footerSourceVisitSeoul: string;
+  footerSourceKoreaTourism: string;
+  footerSourceSeoulOpenData: string;
 }

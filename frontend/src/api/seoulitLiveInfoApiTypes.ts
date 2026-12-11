@@ -12,21 +12,35 @@ export interface CityNow {
     level: string;
     message: string | null;
     measuredAt: string | null;
-    forecasts: Array<{ time: string; level: string }>;
+    forecasts: Array<{ time: string; level: string; populationMinimum?: string | null; populationMaximum?: string | null }>;
+    populationMinimum?: string | null;
+    populationMaximum?: string | null;
   } | null;
   weather?: {
     observedAt: string | null;
     temperature: string | null;
     precipitationMessage: string | null;
     sunset?: string | null;
+    sunrise?: string | null;
+    minimumTemperature?: string | null;
+    maximumTemperature?: string | null;
   } | null;
   air?: {
     grade: string | null;
     pm25: string | null;
     measuredAt: string | null;
     station: string | null;
+    message?: string | null;
+    pm10?: string | null;
   } | null;
-  events?: Array<{ name: string; period: string | null; place: string | null; url: string | null }>;
+  events?: Array<{ name: string; period: string | null; place: string | null; url: string | null; isPaid?: string | null; thumbnailUrl?: string | null }>;
+}
+
+/** 지금 상황 카드별 AI 안내 (GET /api/places/city-now-guide): 없는 카드는 null */
+export interface NowGuide {
+  crowd: string | null;
+  weather: string | null;
+  air: string | null;
 }
 
 export interface Transit {
@@ -35,7 +49,14 @@ export interface Transit {
   busStops?: Array<{
     name: string;
     distanceMeters: number;
-    arrivals: Array<{ route: string; firstArrival: string | null; routeType?: string | null }>;
+    stopNumber?: string | null;
+    arrivals: Array<{
+      route: string;
+      firstArrival: string | null;
+      secondArrival?: string | null;
+      direction?: string | null;
+      routeType?: string | null;
+    }>;
   }>;
   parkingLots?: Array<{
     name: string;
@@ -44,6 +65,7 @@ export interface Transit {
     distanceMeters?: number | null;
     walkMinutes?: number | null;
     feeText?: string | null;
+    address?: string | null;
   }>;
   bikeStations?: Array<{ name: string; distanceMeters: number; availableBikes: number | null; totalRacks?: number | null }>;
 }

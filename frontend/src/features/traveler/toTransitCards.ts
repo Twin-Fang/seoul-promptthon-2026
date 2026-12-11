@@ -13,7 +13,13 @@ export interface TransitCard {
   walkMinutes: number | null;
   distanceMeters: number | null;
   // 실시간 도착·잔여 (왼쪽 설명, 오른쪽 값)
-  rows: Array<{ label: string; valueText: string; routeType?: string }>;
+  rows: Array<{ label: string; valueText: string; routeType?: string; directionText?: string }>;
+  // 숫자가 아닌 노선 이름 (예: 경의중앙선)
+  lineNames?: string[];
+  stopNumber?: string;
+  address?: string;
+  // 재단 안내의 출구까지 거리
+  exitDistanceMeters?: number;
   // 실시간 값이 있는 카드 (출처: 서울시 실시간 정보)
   isLive: boolean;
   // 재단 공식 정보(주변 시설, 지하철 안내)에서 온 카드 (출처: 재단 공식 정보)
@@ -27,9 +33,6 @@ export interface TransitCard {
 }
 
 type Facility = NearbyInfo["facilities"][number];
-
-// 한 카드에 보여 줄 도착 정보 수
-const MAXIMUM_ARRIVAL_ROWS = 2;
 
 const emptyCard = (kind: TransitKind, name: string): TransitCard => ({
   kind,
@@ -57,94 +60,137 @@ export function parseSubwayInfo(subwayInfo: string) {
   if (trailing) {
     return { lineNumbers: trailing[2].match(/[1-9]/g) ?? [], name: trailing[1], exitNumber: null, distanceMeters: Number(trailing[3]) };
   }
+  // "지하철 1호선 종로5가역 8번 출구,  62m" 모양: 머리말 "지하철", 거리는 쉼표 뒤
   const matched =
-    text.match(/^((?:[1-9]호선[,·/ ]*)+)\s*(\S+?역)(?:\s*(\d+)번\s*출구)?/) ??
+    text.match(/^(?:지하철 )?((?:[1-9](?:호선)?[,·/ ]*)+)\s*([^\d\s]\S*?역)(?:\s*(\d+)번\s*출구)?/) ??
     text.match(/^(?:Subway )?Lines? ([1-9](?:\s*[,/]\s*[1-9])*)\s+(.+? Station)(?:\s*,?\s*Exit (\d+))?/i);
   if (!matched) {
     return { lineNumbers: [], name: text, exitNumber: null, distanceMeters: null };
   }
-  return { lineNumbers: matched[1].match(/[1-9]/g) ?? [], name: matched[2], exitNumber: matched[3] ?? null, distanceMeters: null };
+  const distance = text.match(/,\s*(\d+)\s*m$/);
+  return {
+    lineNumbers: matched[1].match(/[1-9]/g) ?? [],
+    name: matched[2],
+    exitNumber: matched[3] ?? null,
+    distanceMeters: distance ? Number(distance[1]) : null,
+  };
 }
 
 /** 따릉이 대여소 이름 앞 번호("453. ") 제거 */
 const toBikeStationDisplayName = (name: string) => name.replace(/^\d+\.\s*/, "");
 
-/** 실시간 교통 + 주변 시설 + 재단 지하철 안내 > 카드 (지하철, 버스, 따릉이, 주차장 순) */
+/** 주변 시설 > 카드 값 (이름, 거리, 노선, 정류장 번호, 따릉이 대수) */
+function toFacilityValues(facility: Facility): Partial<TransitCard> {
+  const lines = facility.attributes?.lines ?? [];
+  return {
+    walkMinutes: facility.walkMinutes,
+    distanceMeters: facility.distanceMeters,
+    lineNumbers: lines.map(toLineNumber).filter((lineNumber) => lineNumber !== null),
+    lineNames: lines.filter((line) => toLineNumber(line) === null),
+    stopNumber: facility.attributes?.stopNumber ?? undefined,
+    address: facility.address ?? undefined,
+    availableBikes: facility.attributes?.availableBikes ?? undefined,
+    bikeCapacity: facility.attributes?.totalRacks ?? undefined,
+  };
+}
+
+// 정규화한 이름이 같을 때만 같은 역 (접두어 비교는 서울역·서울숲을 섞음)
+const isSameStation = (first: string, second: string) => toStationKey(first) === toStationKey(second);
+
+/** 재단 안내의 줄마다 출구·노선을 같은 역 카드에, 같은 역이 없으면 맨 앞에 추가 */
+function mergeOfficialSubways(subways: TransitCard[], subwayInfo: string | null): TransitCard[] {
+  const lines = (subwayInfo ?? "").split("\n").filter((line) => line.trim());
+  // 첫 줄이 맨 앞에 오도록 뒤에서부터
+  return lines.reverse().reduce((cards, line) => {
+    const official = parseSubwayInfo(line);
+    const exitDistanceMeters = official.exitNumber ? (official.distanceMeters ?? undefined) : undefined;
+    const matchedIndex = cards.findIndex((card) => isSameStation(card.name, official.name));
+    if (matchedIndex < 0) {
+      const distanceMeters = official.exitNumber ? null : official.distanceMeters;
+      return [{ ...emptyCard("subway", official.name), ...official, distanceMeters, exitDistanceMeters, isOfficialSource: true }, ...cards];
+    }
+    const card = cards[matchedIndex];
+    return [{
+      ...card,
+      exitNumber: official.exitNumber,
+      exitDistanceMeters,
+      distanceMeters: card.distanceMeters ?? official.distanceMeters,
+      lineNumbers: card.lineNumbers.length > 0 ? card.lineNumbers : official.lineNumbers,
+    }, ...cards.filter((_, index) => index !== matchedIndex)];
+  }, subways);
+}
+
+/** 실시간 교통 + 주변 시설 + 재단 지하철 안내 > 카드 전부 (수단별 첫 장: 지하철, 버스, 따릉이, 주차장 > 나머지) */
 export function toTransitCards(
   transit: Transit | null,
   facilities: Facility[],
   subwayInfo: string | null,
 ): TransitCard[] {
-  const parsedSubway = subwayInfo ? parseSubwayInfo(subwayInfo) : null;
-  const official = parsedSubway?.name ? parsedSubway : null;
   const facilitiesOfType = (type: Facility["type"]) => facilities.filter((facility) => facility.type === type);
-  // 실시간 카드에 같은 곳의 도보 시간 붙이기
-  const withFacility = (card: TransitCard, facility: Facility | undefined): TransitCard =>
-    facility ? { ...card, walkMinutes: facility.walkMinutes, distanceMeters: facility.distanceMeters } : card;
+  // 실시간 카드에 같은 곳의 시설 값 붙이기 (실시간 값이 우선)
+  const withFacility = (card: TransitCard, facility: Facility | undefined): TransitCard => {
+    if (!facility) return card;
+    const values = toFacilityValues(facility);
+    const lineNumbers = card.lineNumbers.length > 0 ? card.lineNumbers : (values.lineNumbers ?? []);
+    return { ...card, ...values, lineNumbers };
+  };
+  const toFacilityCard = (type: "subway" | "bus" | "bike", facility: Facility): TransitCard => ({
+    ...withFacility(emptyCard(type, type === "bike" ? toBikeStationDisplayName(facility.name) : facility.name), facility),
+    isOfficialSource: true,
+  });
 
-  // 지하철: 역마다 1장 (노선 모음, 도착 2건)
+  // 지하철: 역마다 1장 (노선 모음, 도착 전부)
   const subwayByStation = new Map<string, TransitCard>();
   for (const arrival of transit?.subwayArrivals ?? []) {
     const key = toStationKey(arrival.station);
     const card = subwayByStation.get(key) ?? { ...emptyCard("subway", arrival.station), isLive: true };
     const lineNumber = toLineNumber(arrival.line);
     if (lineNumber && !card.lineNumbers.includes(lineNumber)) card.lineNumbers.push(lineNumber);
-    if (arrival.message && card.rows.length < MAXIMUM_ARRIVAL_ROWS) {
+    if (arrival.message) {
       card.rows.push({ label: arrival.direction ?? "", valueText: arrival.message });
     }
     subwayByStation.set(key, card);
   }
   const subwayFacilities = facilitiesOfType("subway");
-  // 정규화한 이름이 같을 때만 같은 역 (접두어 비교는 서울역·서울숲을 섞음)
-  const isSameStation = (first: string, second: string) => toStationKey(first) === toStationKey(second);
   const liveSubways = [...subwayByStation.values()].map((card) =>
     withFacility(card, subwayFacilities.find((facility) => isSameStation(facility.name, card.name))),
   );
   const otherSubways = subwayFacilities
     .filter((facility) => !liveSubways.some((card) => isSameStation(facility.name, card.name)))
-    .map((facility) => ({ ...withFacility(emptyCard("subway", facility.name), facility), isOfficialSource: true }));
-  let subways = [...liveSubways, ...otherSubways];
-  // 재단 안내의 출구·노선은 같은 역 카드에, 같은 역이 없으면 맨 앞에 추가
-  if (official) {
-    const matchedIndex = subways.findIndex((card) => isSameStation(card.name, official.name));
-    if (matchedIndex >= 0) {
-      const card = subways[matchedIndex];
-      subways = [{
-        ...card,
-        exitNumber: official.exitNumber,
-        distanceMeters: card.distanceMeters ?? official.distanceMeters,
-        lineNumbers: card.lineNumbers.length > 0 ? card.lineNumbers : official.lineNumbers,
-      }, ...subways.filter((_, index) => index !== matchedIndex)];
-    } else {
-      subways = [{ ...emptyCard("subway", official.name), ...official, isOfficialSource: true }, ...subways];
-    }
-  }
+    .map((facility) => toFacilityCard("subway", facility));
+  const subways = mergeOfficialSubways([...liveSubways, ...otherSubways], subwayInfo);
 
-  const liveBuses = (transit?.busStops ?? []).map((stop) => ({
+  const busStops = transit?.busStops ?? [];
+  const liveBuses = busStops.map((stop) => ({
     ...withFacility(emptyCard("bus", stop.name), facilitiesOfType("bus").find(({ name }) => name === stop.name)),
     distanceMeters: stop.distanceMeters,
-    rows: stop.arrivals
-      .flatMap((arrival) => arrival.firstArrival ? [{
+    stopNumber: stop.stopNumber ?? undefined,
+    rows: stop.arrivals.flatMap((arrival) => {
+      const valueText = [arrival.firstArrival, arrival.secondArrival].filter(Boolean).join(" · ");
+      return valueText ? [{
         label: arrival.route,
-        valueText: arrival.firstArrival,
+        valueText,
         routeType: arrival.routeType?.trim() || undefined,
-      }] : [])
-      .slice(0, MAXIMUM_ARRIVAL_ROWS),
+        directionText: arrival.direction ?? undefined,
+      }] : [];
+    }),
     isLive: stop.arrivals.some((arrival) => Boolean(arrival.firstArrival)),
   }));
-  const liveBikes = (transit?.bikeStations ?? []).map((station) => ({
+  const bikeStations = transit?.bikeStations ?? [];
+  const liveBikes = bikeStations.map((station) => ({
     ...withFacility(emptyCard("bike", toBikeStationDisplayName(station.name)), facilitiesOfType("bike").find(({ name }) => name === station.name)),
     distanceMeters: station.distanceMeters,
     availableBikes: station.availableBikes ?? undefined,
     bikeCapacity: station.totalRacks ?? undefined,
     isLive: station.availableBikes != null,
   }));
-  // 실시간 목록이 없는 수단만 주변 시설로 채움
-  const toFacilityCards = (type: "bus" | "bike") =>
-    facilitiesOfType(type).map((facility) => ({
-      ...withFacility(emptyCard(type, type === "bike" ? toBikeStationDisplayName(facility.name) : facility.name), facility),
-      isOfficialSource: true,
-    }));
+  // 실시간 목록에 없는 주변 시설도 카드로
+  const toOtherCards = (type: "bus" | "bike", liveNames: string[]) =>
+    facilitiesOfType(type)
+      .filter((facility) => !liveNames.includes(facility.name))
+      .map((facility) => toFacilityCard(type, facility));
+  const buses = [...liveBuses, ...toOtherCards("bus", busStops.map(({ name }) => name))];
+  const bikes = [...liveBikes, ...toOtherCards("bike", bikeStations.map(({ name }) => name))];
   const parkings = (transit?.parkingLots ?? []).map((lot) => ({
     ...emptyCard("parking", lot.name),
     distanceMeters: lot.distanceMeters ?? null,
@@ -152,14 +198,31 @@ export function toTransitCards(
     parkedCount: lot.parkedCount ?? undefined,
     parkingCapacity: lot.capacity ?? undefined,
     parkingFee: lot.feeText?.trim() || undefined,
+    address: lot.address ?? undefined,
     isLive: lot.parkedCount != null,
   }));
 
-  // 시안의 한 행에서 교통 수단마다 가장 가까운 카드 한 장을 보여 준다.
-  return [
-    subways[0],
-    liveBuses[0] ?? toFacilityCards("bus")[0],
-    liveBikes[0] ?? toFacilityCards("bike")[0],
-    parkings[0],
-  ].filter((card): card is TransitCard => card !== undefined && Boolean(card.name.trim()));
+  const groups = [subways, buses, bikes, parkings];
+  return [...groups.flatMap((group) => group.slice(0, 1)), ...groups.flatMap((group) => group.slice(1))]
+    .filter((card) => Boolean(card.name.trim()));
+}
+
+// 첫 줄에 바로 보이는 수단별 최대 카드 수 (지하철 2, 버스 1, 따릉이 1: 데스크톱 4열 한 줄)
+const MAXIMUM_PRIMARY_CARD_COUNT_BY_KIND: Record<TransitKind, number> = { subway: 2, bus: 1, bike: 1, parking: 0 };
+
+/** 카드 전부 > 첫 줄 대표 카드 / "더 보기"로 접을 카드 (가까운 순 유지, 대표가 하나도 없으면 첫 카드를 대표로) */
+export function splitTransitCards(cards: TransitCard[]): { primaryCards: TransitCard[]; foldedCards: TransitCard[] } {
+  const shownCountByKind: Record<TransitKind, number> = { subway: 0, bus: 0, bike: 0, parking: 0 };
+  const isPrimary = cards.map((card) => {
+    if (shownCountByKind[card.kind] >= MAXIMUM_PRIMARY_CARD_COUNT_BY_KIND[card.kind]) return false;
+    shownCountByKind[card.kind] += 1;
+    return true;
+  });
+  // 대표가 없으면(주차장만 있는 경우) 첫 카드를 대표로
+  if (cards.length > 0 && !isPrimary.includes(true)) isPrimary[0] = true;
+  const kindOrder: TransitKind[] = ["subway", "bus", "bike", "parking"];
+  const primaryCards = cards
+    .filter((_, index) => isPrimary[index])
+    .sort((first, second) => kindOrder.indexOf(first.kind) - kindOrder.indexOf(second.kind));
+  return { primaryCards, foldedCards: cards.filter((_, index) => !isPrimary[index]) };
 }

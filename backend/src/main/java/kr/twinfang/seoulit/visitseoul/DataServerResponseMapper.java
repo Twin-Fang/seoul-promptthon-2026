@@ -47,6 +47,8 @@ public class DataServerResponseMapper {
         location.set("lng", placeDetail.path("location").path("longitude").deepCopy());
         location.put("subwayInfo", describeSubwayStations(placeDetail.path("subway")));
         detail.putObject("operating").put("hours", readText(placeDetail, "openingHours"));
+        // 화면 표시용 나머지 값 (get_place 원본)
+        detail.set("extras", placeDetail.deepCopy());
         // 언어판마다 ID가 같음
         ObjectNode contentIdByLanguage = detail.putObject("langCids");
         placeDetail.path("availableLanguages")
@@ -64,7 +66,7 @@ public class DataServerResponseMapper {
                 toOfficialCandidate(place), MATCH_TYPE_SEMANTIC.equals(place.path("matchType").asText()))));
         boolean isConfirmed = STATUS_OFFICIAL.equals(matchContent.path("status").asText()) && !hits.isEmpty();
         return new PlaceMatchAnswer(isConfirmed ? hits.get(0).candidate().contentId() : null, hits,
-                toLocatedPlace(matchContent), toVerifiedSources(matchContent));
+                toLocatedPlace(matchContent), toVerifiedSources(matchContent), matchContent);
     }
 
     // 확인된 출처만 (matched false는 "없음"이 아니라 "확인 못 함")
@@ -100,7 +102,8 @@ public class DataServerResponseMapper {
                 location.path("latitude").isNumber() ? location.path("latitude").asDouble() : null,
                 location.path("longitude").isNumber() ? location.path("longitude").asDouble() : null,
                 readText(place, "phone"),
-                readText(place, "url"));
+                readText(place, "url"),
+                readText(place, "licensedOn"));
     }
 
     /**

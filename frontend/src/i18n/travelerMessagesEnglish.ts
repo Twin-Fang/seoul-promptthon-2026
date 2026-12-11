@@ -1,18 +1,20 @@
+import { judgeStepMessagesEnglish } from "./judgeStepMessagesEnglish";
 import { toCategoryName } from "@/core/categoryLabels";
 import { toEnglishLanguageName } from "@/core/languageLabels";
 import { landingMessagesEnglish } from "./landingMessagesEnglish";
 import { stepDetailMessagesEnglish } from "./stepDetailMessagesEnglish";
 import type { TravelerMessages } from "./TravelerMessages";
 import { videoTimelineMessagesEnglish } from "./videoTimelineMessagesEnglish";
+import { waitingMessagesEnglish } from "./waitingMessagesEnglish";
 
 /** 여행자 화면 문구: 영어 (기본) */
 export const travelerMessagesEnglish: TravelerMessages = {
   uiLanguage: "en",
   landing: landingMessagesEnglish,
   videoTimeline: videoTimelineMessagesEnglish,
+  waiting: waitingMessagesEnglish,
 
   travelerScreenLinkLabel: "Find places",
-  languageToggleLabel: "한국어",
   themeToggleLabel: "Switch light / dark mode",
 
   urlInputLabel: "YouTube link",
@@ -21,6 +23,9 @@ export const travelerMessagesEnglish: TravelerMessages = {
   captionPlaceholder:
     "Instagram Reel? Paste its caption or description here. It is read once and not stored.",
   eitherInputHint: "A link or a caption alone is enough.",
+  // 결과 머리줄 입력 칸(시안): 안내 문구와 버튼
+  compactInputPlaceholder: "Enter a Shorts link or place description",
+  compactAnalyzeButton: "Analyze",
   findButton: "Find places",
   emptyInputMessage: "Paste a YouTube link or a caption first.",
   invalidLinkMessage:
@@ -31,11 +36,6 @@ export const travelerMessagesEnglish: TravelerMessages = {
   exampleLinkLabel: "YouTube Shorts link",
   captionToggleLabel: "Add or edit a caption",
 
-  progressTitle: "Reading the video",
-  liveProgressHint: "Each step lights up as the server finishes it.",
-  estimatedProgressHint:
-    "Step updates are unavailable. Waiting for the result.",
-  finishingProgressHint: "Almost there. Finishing the remaining steps.",
   formatStepResultCount: (resultCount) =>
     resultCount === 1 ? "1 result" : `${resultCount} results`,
   formatStepTokens: (inputTokenText, outputTokenText) =>
@@ -44,12 +44,12 @@ export const travelerMessagesEnglish: TravelerMessages = {
   stepSkippedText: "skipped",
   stepDetail: stepDetailMessagesEnglish,
   pipelineStepLabelByStepId: {
-    S1: "Collect video text",
-    S2: "Claude extracts places (no tools)",
-    S3: "Search official data",
-    S4: "Judge the match",
-    S5: "Fetch official details",
-    S6: "Attach live crowd",
+    S1: "Gathering what the video says",
+    S2: "AI is finding places in Seoul",
+    S3: "Checking official Visit Seoul information",
+    S4: "Making sure the places match",
+    S5: "Getting details from the Seoul tourism data MCP",
+    S6: "Checking Seoul open data",
   },
 
   newSearchButton: "New search",
@@ -62,7 +62,6 @@ export const travelerMessagesEnglish: TravelerMessages = {
   formatElapsed: (elapsedText) => `Done in ${elapsedText}`,
   pastedCaptionTitle: "Pasted caption",
   untitledVideoTitle: "Untitled video",
-  openVideoLabel: "Open video",
   metadataHint:
     "Only the title of this video could be read. Paste the caption or description as well for better results.",
   noPlaceTitle: "No Seoul places found",
@@ -109,7 +108,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
   verifiedBadge: "Official tourism data",
   unverifiedBadge: "Unverified",
   unverifiedBody:
-    "Not found in official data: shown as unverified. No address is shown, because we do not invent one.",
+    "We couldn't find official information for this place.",
   locatedStampText: "✓ Located",
   locatedBadgeText: {
     publicData: "Restaurant & cafe license data",
@@ -162,6 +161,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
     BOTH: "Meaning + keyword",
   },
   candidateChosenBadge: "Chosen",
+  judgeSteps: judgeStepMessagesEnglish,
   similarityLabel: "Similarity",
   noSimilarityText: "keyword match",
   noCandidateChosenText:
@@ -170,7 +170,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
   modelOutputButton: "View the JSON the model returned",
   modelOutputTitle: "What the model returned",
   modelOutputDescription:
-    "The validated structured output of the two Claude steps. Everything else on this page comes from official data, fetched by code.",
+    "The validated structured output of the two AI steps. Everything else on this page comes from official data, fetched by code.",
   extractionOutputLabel: "Step 2 · Place extraction",
   matchJudgementOutputLabel: "Step 4 · Match judgement",
   copyLabel: "Copy",
@@ -229,7 +229,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
 
   pipelineTitle: "Live pipeline",
   pipelineDescription:
-    "Measured on the server for this request. Claude only reads text; every search and API call is made by code.",
+    "Measured on the server for this request. AI only reads text; every search and API call is made by code.",
   formatTotalElapsed: (elapsedText) => `Total ${elapsedText}`,
 
   routeSectionTitle: "Route",
@@ -286,4 +286,12 @@ export const travelerMessagesEnglish: TravelerMessages = {
 
   footerText:
     "Official place data: Seoul Tourism Organization (Visit Seoul data and its MCP), Korea Tourism Organization and Seoul open data. Live crowd data: Seoul Real-Time City Data.",
+  footerTagline: "Turning the Seoul you see in videos into real places.",
+  footerServiceHeading: "Service",
+  footerHomeLabel: "Home",
+  footerPrivacyLabel: "Privacy policy",
+  footerSourcesHeading: "Data sources",
+  footerSourceVisitSeoul: "Visit Seoul",
+  footerSourceKoreaTourism: "Korea Tourism Organization",
+  footerSourceSeoulOpenData: "Seoul Open Data Plaza",
 };

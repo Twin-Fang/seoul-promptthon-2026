@@ -174,7 +174,8 @@ class OfficialInfoServiceTest {
         assertThat(response.info()).isEqualTo(new OfficialInfoResponse.Info(
                 "en", "Gyeongbokgung Palace", "Main royal palace", "09:00~18:00\r\nLast entry 17:00", "Tuesdays",
                 "Adults 3,000 won\r\nChildren free", "161, Sajik-ro", "02-3700-3900", "https://royal.khs.go.kr",
-                "https://english.visitseoul.net/p", "Line 3", List.of("https://api.visitseoul.net/1")));
+                "https://english.visitseoul.net/p", "Line 3", List.of("https://api.visitseoul.net/1"),
+                "long text", null, null, List.of("palace"), readJson(content)));
     }
 
     @Test
@@ -200,9 +201,9 @@ class OfficialInfoServiceTest {
         assertThat(response.info().images()).isEmpty();
     }
 
-    // 재단 주소가 아닌 이미지를 먼저 거른 뒤 3장
+    // 재단 주소가 아닌 이미지를 먼저 거른 뒤 전부 (최대 12장)
     @Test
-    void keepsUpToThreeImagesFromTheFoundationHostOnly() throws Exception {
+    void keepsImagesFromTheFoundationHostOnly() throws Exception {
         OfficialInfoResponse response = OfficialInfoService.toResponse(
                 readJson("""
                         {"status":"ok","info":{"images":[
@@ -216,7 +217,8 @@ class OfficialInfoServiceTest {
                           "https://api.visitseoul.net/4"]}}"""));
 
         assertThat(response.info().images()).containsExactly(
-                "https://api.visitseoul.net/1", "https://api.visitseoul.net/2", "https://api.visitseoul.net/3");
+                "https://api.visitseoul.net/1", "https://api.visitseoul.net/2", "https://api.visitseoul.net/3",
+                "https://api.visitseoul.net/4");
     }
 
     private void givenPlace(String placeJson) throws JsonProcessingException {

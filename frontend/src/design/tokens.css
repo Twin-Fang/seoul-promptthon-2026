@@ -62,10 +62,9 @@
   --seoulit-bus-circular: #ffc400;
   /* 보조 글자 (Figma sub_title): 카드 라벨, 출처, 기준 시각 */
   --seoulit-text-subtitle: light-dark(#848484, #a1a1a8);
-  /* 날씨 값 파랑 (Figma 137:6736), 주의 주황: 혼잡 약간 붐빔·상태 아이콘 (Figma 137:6725) */
-  --seoulit-weather: light-dark(#00a6ff, #3fb4ff);
-  --seoulit-caution: #ff9100;
-
+  --seoulit-weather: light-dark(#00a6ff, #3fb4ff); /* 날씨 값 (137:6736) */
+  --seoulit-caution: #ff9100; /* 주의 주황 (137:6725) */
+  --seoulit-youtube: #ff0000; /* 유튜브 로고 (137:6450) */
   /* 사진 위: 글자, 반투명 면, 사진을 가라앉히는 막, 흰 입력창 안 글자 */
   --seoulit-on-photo: #ffffff;
   --seoulit-on-photo-glass: rgb(255 255 255 / 0.3);
@@ -164,6 +163,7 @@
   --color-selected-text: var(--seoulit-selected-text);
   --color-verified: var(--seoulit-verified);
   --color-brand: var(--seoulit-brand);
+  --color-youtube: var(--seoulit-youtube);
   --color-accent-soft: var(--seoulit-accent-soft);
   --color-tag-teal: var(--seoulit-tag-teal);
   --color-tag-orange: var(--seoulit-tag-orange);
@@ -265,6 +265,7 @@
 
   /* 모서리: 작은 각 2, 언어 버튼 8, 예시 입력 12, 입력창 20, 판 24, 데이터 카드 60(타일), 큰 판 80, 알약 / 그림자는 위 2개만 */
   --radius-sm: 0.125rem;
+  --radius-tag: 0.25rem;
   --radius-control: 0.5rem;
   --radius-notice: 0.625rem;
   --radius-input: 0.75rem;
@@ -289,7 +290,6 @@
   --animate-ken-burns: seoulit-ken-burns 14s ease-out both;
   --animate-drift: seoulit-drift 28s linear infinite;
   --animate-spin-slow: seoulit-spin 6s linear infinite;
-  --animate-bloom: seoulit-bloom 2.4s ease-in-out infinite;
   --animate-ripple: seoulit-ripple 2.4s ease-out infinite;
   --animate-float: seoulit-float 4s ease-in-out infinite;
   --animate-shimmer: seoulit-shimmer 1.4s linear infinite;

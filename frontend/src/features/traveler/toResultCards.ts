@@ -10,19 +10,33 @@ export interface ResultCard {
   description: string;
   // 장소 사진 (없으면 색 판 + 아이콘)
   imageUrl?: string | null;
+  // 상세 창에 보일 주변 장소 원본 값 (없으면 상세 창 없음)
+  place?: NearbyPlace;
+  // 주변 장소가 아닌 카드(도시데이터 행사)의 홈페이지와 원본
+  linkUrl?: string | null;
+  rawData?: unknown;
 }
 
 const toWalkText = (walkMinutes: number | null, messages: TravelerMessages) =>
   walkMinutes === null ? "" : messages.formatWalkMinutes(walkMinutes);
 
-// 분류 칩에 넣을 수 있는 길이 (넘으면 구역 이름)
-const MAXIMUM_CHIP_LENGTH = 12;
+// 분류 칩에 넣을 수 있는 길이 (넘으면 숨김)
+const MAXIMUM_CATEGORY_NAME_LENGTH = 12;
+// 영문 대문자 2~3자 분류 코드 (FD, EV, VE 등)
+const CATEGORY_CODE_PATTERN = /^[A-Z]{2,3}$/;
 
-/** 칩 문구: 분류[, 무료] (분류명은 한국어 원문이라 한국어 화면만, 값이 없으면 구역 이름) */
-function toChipText(place: NearbyPlace, fallbackLabel: string, freeText: string, messages: TravelerMessages) {
-  // "축제-문화/예술" > "축제"
-  const kindName = messages.uiLanguage === "ko" ? place.subcategory?.split("-")[0].trim() : undefined;
-  const label = kindName && kindName.length <= MAXIMUM_CHIP_LENGTH ? kindName : fallbackLabel;
+/** 분류 > 표시 이름: "축제-문화/예술" > "축제", 코드·빈 값·긴 값은 undefined (변환의 원본은 백엔드, 여기는 방어용) */
+export function toDisplayCategoryName(subcategory: string | null | undefined) {
+  const name = subcategory?.split("-")[0].trim();
+  if (!name || name.length > MAXIMUM_CATEGORY_NAME_LENGTH || CATEGORY_CODE_PATTERN.test(name)) {
+    return undefined;
+  }
+  return name;
+}
+
+/** 칩 문구: 분류[, 무료] (분류명이 없거나 코드가 새면 구역 이름) */
+function toChipText(place: NearbyPlace, fallbackLabel: string, freeText: string) {
+  const label = toDisplayCategoryName(place.subcategory) ?? fallbackLabel;
   return place.isFree === true ? `${label}, ${freeText}` : label;
 }
 
@@ -31,9 +45,10 @@ const toPlaceCard =
   (iconName: IconName, label: string, freeText: string, messages: TravelerMessages) =>
   (place: NearbyPlace): ResultCard => ({
   iconName,
-  label: toChipText(place, label, freeText, messages),
+  label: toChipText(place, label, freeText),
   title: place.title,
   imageUrl: place.imageUrl,
+  place,
   description: [toWalkText(place.walkMinutes, messages), place.venue ?? place.address].filter(Boolean).join(" · "),
 });
 
@@ -41,7 +56,7 @@ const toPlaceCard =
 export function toResultCards(
   nearbyInfo: NearbyInfo | null,
   cityNow: CityNow | null,
-  labels: { visit: string; food: string; events: string; programs: string; free: string },
+  labels: { visit: string; food: string; events: string; programs: string; free: string; paid: string },
   messages: TravelerMessages,
   // 지금 보고 있는 장소의 이름들 (가볼 만한 곳에서 제외)
   currentPlaceNames: string[],
@@ -54,8 +69,16 @@ export function toResultCards(
     ...(nearbyInfo?.events ?? []).map(toPlaceCard("ticket", labels.events, labels.free, messages)),
     ...(cityNow?.events ?? []).map((event) => ({
       iconName: "ticket" as const,
-      label: labels.events,
+      label: [
+        labels.events,
+        event.isPaid === "N" && labels.free,
+        event.isPaid === "Y" && labels.paid,
+      ].filter(Boolean).join(", "),
       title: event.name,
+      // https 화면에서 http 사진은 차단됨
+      imageUrl: event.thumbnailUrl?.replace(/^http:/, "https:"),
+      linkUrl: event.url,
+      rawData: event,
       description: [event.period, event.place].filter(Boolean).join(" · "),
     })),
   ];
