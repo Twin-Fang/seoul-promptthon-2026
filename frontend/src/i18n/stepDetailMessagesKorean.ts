@@ -20,16 +20,8 @@ export const stepDetailMessagesKorean: StepDetailMessages = {
     `${placeCount}곳 중 ${matchedCount}곳 일치`,
   formatOfficialDetails: (officialDetailCount) =>
     `공식 상세 ${officialDetailCount}건`,
-  formatCrowd: (liveCount, sampleCount) => {
-    if (liveCount === 0 && sampleCount === 0) {
-      return "가까운 혼잡 정보 없음";
-    }
-    const crowdParts = [
-      ...(liveCount > 0 ? [`실측 ${liveCount}건`] : []),
-      ...(sampleCount > 0 ? [`예시 값 ${sampleCount}건`] : []),
-    ];
-    return `혼잡: ${crowdParts.join(", ")}`;
-  },
+  formatCrowd: (liveCount) =>
+    liveCount === 0 ? "가까운 혼잡 정보 없음" : `혼잡: 실측 ${liveCount}건`,
   fallbackTextByKind: {
     SAVED_RESULT: "저장된 결과 사용",
     SECONDARY_MODEL: "예비 모델이 답함",

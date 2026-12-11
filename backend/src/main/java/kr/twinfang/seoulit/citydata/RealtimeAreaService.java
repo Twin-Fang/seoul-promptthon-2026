@@ -1,87 +1,104 @@
 package kr.twinfang.seoulit.citydata;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.OffsetDateTime;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import kr.twinfang.seoulit.calllog.CallRecord;
 import kr.twinfang.seoulit.calllog.CallTrace;
-import kr.twinfang.seoulit.calllog.FallbackKind;
-import kr.twinfang.seoulit.calllog.PipelineStep;
 import kr.twinfang.seoulit.citydata.RealtimeSourceDecider.RealtimeFetchPlan;
-import kr.twinfang.seoulit.common.SeoulTime;
-import kr.twinfang.seoulit.config.SeoulitExpansionProperties;
+import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * S6 실시간 혼잡: 가장 가까운 지역 찾기 > 1km 안이면 채움 규칙대로 실제 호출 또는 예시 값 > 지역별 5분 메모리 캐시
- * 채움 규칙 3개: 키 있음 LIVE, 키 없고 "광화문·덕수궁"이면 샘플 키 LIVE, 그 외 DEMO (실제 호출 실패 시에도 DEMO)
+ * S6 실시간 혼잡: 서울시 직접 호출(1km 안 지역, 부를 키가 있을 때) > 안 되면 데이터 서버 get_city_now > 없는 이유
+ * 실제 측정값만 돌려줌 (예시 값 없음), 5분 메모리 캐시 (#134)
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RealtimeAreaService {
 
-    // 이 거리 안의 지역만 그 장소의 혼잡 정보로 인정
+    // 이 거리 안의 지역만 서울시 직접 호출 대상
     public static final int MAXIMUM_AREA_DISTANCE_METERS = 1000;
     private static final Duration CACHE_DURATION = Duration.ofMinutes(5);
+    // 좌표별 보관 상한
+    private static final int MAXIMUM_POINT_CACHE_COUNT = 500;
+    private static final String STATUS_OK = "ok";
+    // 데이터 서버: 서울이 아니거나 측정값 없음
+    private static final String STATUS_NOT_FOUND = "notFound";
 
     private final CityAreaCatalog cityAreaCatalog;
     private final CityDataClient cityDataClient;
-    private final DemoCongestionGenerator demoCongestionGenerator;
     private final RealtimeSourceDecider realtimeSourceDecider;
-    private final SeoulitExpansionProperties expansionProperties;
+    private final VisitSeoulMcpClient visitSeoulMcpClient;
     private final Map<String, CachedSnapshot> cachedSnapshotByAreaName = new ConcurrentHashMap<>();
+    private final Map<String, CachedResult> cachedResultByPoint = new ConcurrentHashMap<>();
 
     /**
-     * 좌표 1곳의 실시간 정보 (좌표가 없거나 1km 밖이면 OUT_OF_COVERAGE)
+     * 좌표 1곳의 실시간 정보 (좌표가 없거나 측정 지역 밖이면 OUT_OF_COVERAGE, 조회 실패면 FETCH_FAILED)
      */
     public RealtimeAreaResult findRealtimeArea(Double latitude, Double longitude, CallTrace callTrace) {
         if (latitude == null || longitude == null) {
             return RealtimeAreaResult.createUnavailable(RealtimeUnavailableReason.OUT_OF_COVERAGE);
         }
-        Optional<NearestCityArea> nearestCityArea = cityAreaCatalog.findNearestArea(latitude, longitude);
-        if (nearestCityArea.isEmpty() || nearestCityArea.get().distanceMeters() > MAXIMUM_AREA_DISTANCE_METERS) {
-            return RealtimeAreaResult.createUnavailable(RealtimeUnavailableReason.OUT_OF_COVERAGE);
-        }
-        String areaName = nearestCityArea.get().cityArea().areaName();
-        boolean isDemoFillEnabled = expansionProperties.citydata().isDemoFillEnabled();
-        RealtimeFetchPlan fetchPlan =
-                realtimeSourceDecider.decideFetchPlan(cityDataClient.isConfigured(), areaName, isDemoFillEnabled);
-        if (fetchPlan == RealtimeFetchPlan.UNAVAILABLE) {
-            return RealtimeAreaResult.createUnavailable(RealtimeUnavailableReason.KEY_NOT_CONFIGURED);
-        }
-        if (fetchPlan == RealtimeFetchPlan.DEMO) {
-            return createDemoResult(nearestCityArea.get(), callTrace, "live source not connected for this area");
-        }
-        Optional<RealtimeAreaSnapshot> liveSnapshot =
-                findLiveSnapshot(areaName, fetchPlan == RealtimeFetchPlan.LIVE_WITH_SAMPLE_KEY, callTrace);
-        if (liveSnapshot.isPresent()) {
-            return RealtimeAreaResult.createAvailable(
-                    RealtimeAreaInfo.from(nearestCityArea.get(), liveSnapshot.get(), RealtimeDataSource.LIVE));
-        }
-        return realtimeSourceDecider.shouldFillDemoAfterLiveFailure(isDemoFillEnabled)
-                ? createDemoResult(nearestCityArea.get(), callTrace, "live fetch failed")
-                : RealtimeAreaResult.createUnavailable(RealtimeUnavailableReason.FETCH_FAILED);
+        return findFromSeoulOpenApi(latitude, longitude, callTrace)
+                .map(RealtimeAreaResult::createAvailable)
+                .orElseGet(() -> findFromDataServer(latitude, longitude, callTrace));
     }
 
-    // 예시 값 채움 (대체 동작 기록 포함)
-    private RealtimeAreaResult createDemoResult(NearestCityArea nearestCityArea, CallTrace callTrace, String reason) {
-        RealtimeAreaSnapshot demoSnapshot = demoCongestionGenerator.generateSnapshot(
-                nearestCityArea.cityArea().areaName(), OffsetDateTime.now(SeoulTime.ZONE_ID));
-        callTrace.add(CallRecord.createFallback(PipelineStep.S6, FallbackKind.DEMO_CROWD, reason));
-        log.info("[fallback] demo crowd data used : {}", reason);
-        return RealtimeAreaResult.createAvailable(
-                RealtimeAreaInfo.from(nearestCityArea, demoSnapshot, RealtimeDataSource.DEMO));
+    // 서울시 직접 호출 (대상이 아니거나 실패하면 빈 값)
+    private Optional<RealtimeAreaInfo> findFromSeoulOpenApi(double latitude, double longitude, CallTrace callTrace) {
+        Optional<NearestCityArea> nearestCityArea = cityAreaCatalog.findNearestArea(latitude, longitude)
+                .filter(area -> area.distanceMeters() <= MAXIMUM_AREA_DISTANCE_METERS);
+        if (nearestCityArea.isEmpty()) {
+            return Optional.empty();
+        }
+        String areaName = nearestCityArea.get().cityArea().areaName();
+        RealtimeFetchPlan fetchPlan =
+                realtimeSourceDecider.decideFetchPlan(cityDataClient.isConfigured(), areaName);
+        if (fetchPlan == RealtimeFetchPlan.DATA_SERVER) {
+            return Optional.empty();
+        }
+        return findLiveSnapshot(areaName, fetchPlan == RealtimeFetchPlan.LIVE_WITH_SAMPLE_KEY, callTrace)
+                .map(snapshot -> RealtimeAreaInfo.from(nearestCityArea.get(), snapshot, RealtimeDataSource.LIVE));
+    }
+
+    // 데이터 서버 조회: 보관 값 > get_city_now > 변환 (조회 실패는 보관하지 않음)
+    private RealtimeAreaResult findFromDataServer(double latitude, double longitude, CallTrace callTrace) {
+        // 같은 지점은 약 10m 단위
+        String pointKey = String.format(Locale.ROOT, "%.4f,%.4f", latitude, longitude);
+        CachedResult cachedResult = cachedResultByPoint.get(pointKey);
+        if (cachedResult != null && isFresh(cachedResult.cachedAt())) {
+            return cachedResult.result();
+        }
+        Optional<JsonNode> cityNow = visitSeoulMcpClient.fetchCityNow(latitude, longitude, callTrace)
+                .filter(RealtimeAreaService::isAnswered);
+        if (cityNow.isEmpty()) {
+            return RealtimeAreaResult.createUnavailable(RealtimeUnavailableReason.FETCH_FAILED);
+        }
+        RealtimeAreaResult result = CityNowMapper.toRealtimeAreaInfo(cityNow.get())
+                .map(RealtimeAreaResult::createAvailable)
+                .orElseGet(() -> RealtimeAreaResult.createUnavailable(RealtimeUnavailableReason.OUT_OF_COVERAGE));
+        // 한도 초과: 전체 비우기 (수명이 짧아 손실 작음)
+        if (cachedResultByPoint.size() >= MAXIMUM_POINT_CACHE_COUNT) {
+            cachedResultByPoint.clear();
+        }
+        cachedResultByPoint.put(pointKey, new CachedResult(result, Instant.now()));
+        return result;
+    }
+
+    // unavailable 은 지금 조회 불가
+    private static boolean isAnswered(JsonNode cityNow) {
+        String status = cityNow.path("status").asText();
+        return STATUS_OK.equals(status) || STATUS_NOT_FOUND.equals(status);
     }
 
     private Optional<RealtimeAreaSnapshot> findLiveSnapshot(String areaName, boolean isSampleKeyCall, CallTrace callTrace) {
         CachedSnapshot cachedSnapshot = cachedSnapshotByAreaName.get(areaName);
-        if (cachedSnapshot != null && cachedSnapshot.cachedAt().plus(CACHE_DURATION).isAfter(Instant.now())) {
+        if (cachedSnapshot != null && isFresh(cachedSnapshot.cachedAt())) {
             return Optional.of(cachedSnapshot.snapshot());
         }
         Optional<RealtimeAreaSnapshot> fetchedSnapshot = isSampleKeyCall
@@ -92,6 +109,13 @@ public class RealtimeAreaService {
         return fetchedSnapshot;
     }
 
+    private static boolean isFresh(Instant cachedAt) {
+        return cachedAt.plus(CACHE_DURATION).isAfter(Instant.now());
+    }
+
     private record CachedSnapshot(RealtimeAreaSnapshot snapshot, Instant cachedAt) {
+    }
+
+    private record CachedResult(RealtimeAreaResult result, Instant cachedAt) {
     }
 }

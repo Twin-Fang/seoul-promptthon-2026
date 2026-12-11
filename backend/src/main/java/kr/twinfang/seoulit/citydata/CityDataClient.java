@@ -118,7 +118,8 @@ public class CityDataClient {
                 forecasts);
     }
 
-    private OffsetDateTime parseResponseTime(String responseTimeText) {
+    // 서울 시간 "yyyy-MM-dd HH:mm" (형식이 다르면 null)
+    static OffsetDateTime parseResponseTime(String responseTimeText) {
         try {
             return responseTimeText.isBlank()
                     ? null
@@ -130,7 +131,7 @@ public class CityDataClient {
         }
     }
 
-    private Double parseTemperature(String temperatureText) {
+    static Double parseTemperature(String temperatureText) {
         try {
             return temperatureText.isBlank() ? null : Double.valueOf(temperatureText.strip());
         } catch (NumberFormatException exception) {

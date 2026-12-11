@@ -2,7 +2,13 @@ import type { NearbyInfo, NearbyPlace } from "@/api/seoulitApiTypes";
 import type { CityNow } from "@/api/seoulitLiveInfoApiTypes";
 import type { IconName } from "@/design/components/Icon";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
-import type { ExampleCard } from "./resultExamples";
+
+export interface ResultCard {
+  iconName: IconName;
+  label: string;
+  title: string;
+  description: string;
+}
 
 // 편의 구역에 두는 시설 (나머지는 이동 수단)
 const COMFORT_FACILITY_TYPES = ["toilet", "touristInformation"];
@@ -10,22 +16,28 @@ const COMFORT_FACILITY_TYPES = ["toilet", "touristInformation"];
 const toWalkText = (walkMinutes: number | null, messages: TravelerMessages) =>
   walkMinutes === null ? "" : messages.formatWalkMinutes(walkMinutes);
 
-const toPlaceCard = (iconName: IconName, label: string, messages: TravelerMessages) => (place: NearbyPlace) => ({
+// 설명 줄: 도보 시간 · 열리는 곳 이름(없으면 주소)
+const toPlaceCard = (iconName: IconName, label: string, messages: TravelerMessages) => (place: NearbyPlace): ResultCard => ({
   iconName,
   label,
   title: place.title,
-  description: [toWalkText(place.walkMinutes, messages), place.address].filter(Boolean).join(" · "),
+  description: [toWalkText(place.walkMinutes, messages), place.venue ?? place.address].filter(Boolean).join(" · "),
 });
 
-/** 실제 응답 > 맛집, 행사, 편의, 이동 시설 카드 (없으면 빈 목록 > 호출부에서 예시) */
+/** 실제 응답 > 가볼 만한 곳, 맛집, 행사, 편의, 이동 시설, 프로그램 카드 (없으면 빈 목록 > 구역 숨김) */
 export function toResultCards(
   nearbyInfo: NearbyInfo | null,
   cityNow: CityNow | null,
-  labels: { food: string; events: string },
+  labels: { visit: string; food: string; events: string; programs: string },
   messages: TravelerMessages,
+  // 지금 보고 있는 장소의 이름들 (가볼 만한 곳에서 제외)
+  currentPlaceNames: string[],
 ) {
-  const restaurants: ExampleCard[] = (nearbyInfo?.restaurants ?? []).map(toPlaceCard("cutlery", labels.food, messages));
-  const events: ExampleCard[] = [
+  const spots = (nearbyInfo?.attractions ?? [])
+    .filter((attraction) => !currentPlaceNames.includes(attraction.title))
+    .map(toPlaceCard("landmark", labels.visit, messages));
+  const restaurants = (nearbyInfo?.restaurants ?? []).map(toPlaceCard("cutlery", labels.food, messages));
+  const events: ResultCard[] = [
     ...(nearbyInfo?.events ?? []).map(toPlaceCard("ticket", labels.events, messages)),
     ...(cityNow?.events ?? []).map((event) => ({
       iconName: "ticket" as const,
@@ -34,7 +46,8 @@ export function toResultCards(
       description: [event.period, event.place].filter(Boolean).join(" · "),
     })),
   ];
-  const toFacilityCard = (facility: NearbyInfo["facilities"][number]): ExampleCard => ({
+  const programs = (nearbyInfo?.programs ?? []).map(toPlaceCard("sparkles", labels.programs, messages));
+  const toFacilityCard = (facility: NearbyInfo["facilities"][number]): ResultCard => ({
     iconName: COMFORT_FACILITY_TYPES.includes(facility.type) ? "info" : "signpost",
     label: messages.nearbyFacilityTypeText[facility.type],
     title: facility.name,
@@ -44,5 +57,5 @@ export function toResultCards(
   // 편의 구역(화장실·관광안내소)과 이동 수단(지하철·버스·자전거)으로 나눔
   const safety = facilities.filter((facility) => COMFORT_FACILITY_TYPES.includes(facility.type)).map(toFacilityCard);
   const moves = facilities.filter((facility) => !COMFORT_FACILITY_TYPES.includes(facility.type)).map(toFacilityCard);
-  return { restaurants, events, safety, moves };
+  return { spots, restaurants, events, safety, moves, programs };
 }

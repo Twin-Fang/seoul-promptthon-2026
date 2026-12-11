@@ -39,12 +39,15 @@ test("step detail is written in the screen language from language-neutral facts"
     "3 of 3 matched",
   );
   assert.equal(
-    toStepDetailText({ liveCount: 0, sampleCount: 3, fallbacks: ["DEMO_CROWD"] }, "0 live, 3 demo; fallback: sample crowd data", stepDetailMessagesEnglish),
-    "crowd: 3 sample values",
+    toStepDetailText({ liveCount: 2, sampleCount: 0 }, "2 live, 0 demo", stepDetailMessagesEnglish),
+    "crowd: 2 live",
   );
+});
+
+test("sample crowd counts from an older saved result are never shown", () => {
   assert.equal(
-    toStepDetailText({ liveCount: 0, sampleCount: 3, fallbacks: ["DEMO_CROWD"] }, null, stepDetailMessagesKorean),
-    "혼잡: 예시 값 3건",
+    toStepDetailText({ liveCount: 0, sampleCount: 3, fallbacks: ["DEMO_CROWD"] }, "0 live, 3 demo; fallback: sample crowd data", stepDetailMessagesKorean),
+    undefined,
   );
 });
 
