@@ -38,6 +38,8 @@ export type IconName =
   | "tree"
   | "moon"
   | "bed"
+  | "train"
+  | "bus"
   | "heart";
 
 interface IconProps {
@@ -51,6 +53,8 @@ interface IconProps {
 // 아이콘 이름 > 24x24 선 경로 (직접 그린 단순 도형)
 const pathByIconName: Record<IconName, string> = {
   check: "M5 12.5l4.5 4.5L19 7.5",
+  train: "M7 3h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM5 10h14M9 14h.01M15 14h.01M9 17l-2 4M15 17l2 4",
+  bus: "M6 4h12a2 2 0 012 2v11H4V6a2 2 0 012-2zM4 11h16M8 14h.01M16 14h.01M7 17v3M17 17v3",
   checkCircle: "M12 21a9 9 0 100-18 9 9 0 000 18zM8 12.3l2.8 2.8L16.2 9.6",
   chevronRight: "M9 5l7 7-7 7",
   chevronDown: "M5 9l7 7 7-7",

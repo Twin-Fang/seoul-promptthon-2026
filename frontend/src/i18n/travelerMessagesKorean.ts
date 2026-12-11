@@ -34,7 +34,7 @@ export const travelerMessagesKorean: TravelerMessages = {
   progressTitle: "영상 글을 읽는 중",
   liveProgressHint: "서버가 단계를 끝낼 때마다 불이 켜집니다.",
   estimatedProgressHint:
-    "보통 10초쯤 걸립니다. 측정값이 오기 전까지는 예상 진행입니다.",
+    "단계별 진행을 받지 못해 결과를 기다리는 중입니다.",
   finishingProgressHint: "거의 끝났습니다. 남은 단계를 마무리하는 중입니다.",
   formatStepResultCount: (resultCount) => `결과 ${resultCount}건`,
   formatStepTokens: (inputTokenText, outputTokenText) =>
@@ -248,7 +248,7 @@ export const travelerMessagesKorean: TravelerMessages = {
     SAMPLE_CROWD_FORECAST_ONLY:
       "실측이 아닌 예시 혼잡 값만 반영한 시각입니다. 장소별 운영시간을 확인하세요.",
   },
-  mapLabel: "코스 지도",
+  mapLabel: "장소 지도",
 
   notFoundTitle: "없는 페이지입니다",
   notFoundDescription: "주소가 잘못됐거나 페이지가 옮겨졌을 수 있습니다.",
@@ -272,5 +272,5 @@ export const travelerMessagesKorean: TravelerMessages = {
   unknownErrorText: "예상하지 못한 문제가 생겼습니다.",
 
   footerText:
-    "공식 장소 데이터: 서울관광재단(비짓서울 데이터, 재단 MCP)·한국관광공사·서울시 공공데이터. 실시간 혼잡: 서울 실시간 도시데이터. 지도: © OpenStreetMap contributors.",
+    "공식 장소 데이터: 서울관광재단(비짓서울 데이터, 재단 MCP)·한국관광공사·서울시 공공데이터. 실시간 혼잡: 서울 실시간 도시데이터.",
 };

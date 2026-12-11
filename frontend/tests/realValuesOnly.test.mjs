@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { toNowModel } from "../src/features/traveler/toNowModel.ts";
 import { toResultCards } from "../src/features/traveler/toResultCards.ts";
 
-const labels = { visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", programs: "프로그램" };
+const labels = { visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", programs: "프로그램", free: "무료" };
 const messages = { formatWalkMinutes: (minutes) => `걸어서 ${minutes}분`, nearbyFacilityTypeText: {} };
 
 const realtime = (dataSource) => ({
@@ -45,4 +45,14 @@ test("nearby attractions and programs become cards, without the place being view
   const cards = toResultCards(nearbyInfo, null, labels, messages, ["경복궁"]);
   assert.deepEqual(cards.spots.map((card) => [card.title, card.description]), [["창덕궁", "걸어서 5분 · 종로구"]]);
   assert.equal(cards.programs[0].description, "걸어서 7분 · 공예박물관");
+});
+
+test("event chip shows the kind and free only when the data has them", () => {
+  const event = (extra) => ({ title: "빛축제", address: null, venue: null, walkMinutes: 5, ...extra });
+  const nearbyInfo = {
+    facilities: [], restaurants: [], attractions: [], programs: [],
+    events: [event({ subcategory: "축제-문화/예술", isFree: true }), event({ subcategory: null, isFree: null })],
+  };
+  const cards = toResultCards(nearbyInfo, null, labels, { ...messages, uiLanguage: "ko" }, []);
+  assert.deepEqual(cards.events.map((card) => card.label), ["축제, 무료", "행사·문화"]);
 });

@@ -18,10 +18,23 @@ const COMFORT_FACILITY_TYPES = ["toilet", "touristInformation"];
 const toWalkText = (walkMinutes: number | null, messages: TravelerMessages) =>
   walkMinutes === null ? "" : messages.formatWalkMinutes(walkMinutes);
 
+// 분류 칩에 넣을 수 있는 길이 (넘으면 구역 이름)
+const MAXIMUM_CHIP_LENGTH = 12;
+
+/** 칩 문구: 분류[, 무료] (분류명은 한국어 원문이라 한국어 화면만, 값이 없으면 구역 이름) */
+function toChipText(place: NearbyPlace, fallbackLabel: string, freeText: string, messages: TravelerMessages) {
+  // "축제-문화/예술" > "축제"
+  const kindName = messages.uiLanguage === "ko" ? place.subcategory?.split("-")[0].trim() : undefined;
+  const label = kindName && kindName.length <= MAXIMUM_CHIP_LENGTH ? kindName : fallbackLabel;
+  return place.isFree === true ? `${label}, ${freeText}` : label;
+}
+
 // 설명 줄: 도보 시간 · 열리는 곳 이름(없으면 주소)
-const toPlaceCard = (iconName: IconName, label: string, messages: TravelerMessages) => (place: NearbyPlace): ResultCard => ({
+const toPlaceCard =
+  (iconName: IconName, label: string, freeText: string, messages: TravelerMessages) =>
+  (place: NearbyPlace): ResultCard => ({
   iconName,
-  label,
+  label: toChipText(place, label, freeText, messages),
   title: place.title,
   imageUrl: place.imageUrl,
   description: [toWalkText(place.walkMinutes, messages), place.venue ?? place.address].filter(Boolean).join(" · "),
@@ -31,17 +44,17 @@ const toPlaceCard = (iconName: IconName, label: string, messages: TravelerMessag
 export function toResultCards(
   nearbyInfo: NearbyInfo | null,
   cityNow: CityNow | null,
-  labels: { visit: string; food: string; events: string; programs: string },
+  labels: { visit: string; food: string; events: string; programs: string; free: string },
   messages: TravelerMessages,
   // 지금 보고 있는 장소의 이름들 (가볼 만한 곳에서 제외)
   currentPlaceNames: string[],
 ) {
   const spots = (nearbyInfo?.attractions ?? [])
     .filter((attraction) => !currentPlaceNames.includes(attraction.title))
-    .map(toPlaceCard("landmark", labels.visit, messages));
-  const restaurants = (nearbyInfo?.restaurants ?? []).map(toPlaceCard("cutlery", labels.food, messages));
+    .map(toPlaceCard("landmark", labels.visit, labels.free, messages));
+  const restaurants = (nearbyInfo?.restaurants ?? []).map(toPlaceCard("cutlery", labels.food, labels.free, messages));
   const events: ResultCard[] = [
-    ...(nearbyInfo?.events ?? []).map(toPlaceCard("ticket", labels.events, messages)),
+    ...(nearbyInfo?.events ?? []).map(toPlaceCard("ticket", labels.events, labels.free, messages)),
     ...(cityNow?.events ?? []).map((event) => ({
       iconName: "ticket" as const,
       label: labels.events,
@@ -49,7 +62,7 @@ export function toResultCards(
       description: [event.period, event.place].filter(Boolean).join(" · "),
     })),
   ];
-  const programs = (nearbyInfo?.programs ?? []).map(toPlaceCard("sparkles", labels.programs, messages));
+  const programs = (nearbyInfo?.programs ?? []).map(toPlaceCard("sparkles", labels.programs, labels.free, messages));
   const toFacilityCard = (facility: NearbyInfo["facilities"][number]): ResultCard => ({
     iconName: COMFORT_FACILITY_TYPES.includes(facility.type) ? "info" : "signpost",
     label: messages.nearbyFacilityTypeText[facility.type],

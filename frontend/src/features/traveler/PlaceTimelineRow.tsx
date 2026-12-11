@@ -60,8 +60,15 @@ export function PlaceTimelineRow({
           </span>
         </InlineStatus>
       )}
+      {/* 영상 길이: 넓은 화면에서 4곳까지는 점 시각과 같은 줄, 그 밖에는 윗줄 */}
+      <div className="relative flex flex-col gap-4">
       {durationSeconds !== undefined && (
-        <p className="text-right text-base font-medium text-text-muted tabular-nums">
+        <p
+          className={joinClassNames(
+            "text-right text-base font-medium text-text-muted tabular-nums",
+            places.length <= MAXIMUM_FITTING_PLACE_COUNT && "lg:absolute lg:top-0.5 lg:right-0",
+          )}
+        >
           {formatTimestampText(durationSeconds)}
         </p>
       )}
@@ -96,7 +103,7 @@ export function PlaceTimelineRow({
                   dotClassName={dotClassName}
                   isSelected={isSelected}
                   isPending={isPending}
-                  reasonTitle={resultMessages.momentReasonTitle}
+                  messages={messages}
                   onSelected={() => onPlaceSelected(place.placeMentionId)}
                 />
                 <button
@@ -139,6 +146,7 @@ export function PlaceTimelineRow({
           })}
         </HorizontalScroller>
       )}
+      </div>
     </section>
   );
 }

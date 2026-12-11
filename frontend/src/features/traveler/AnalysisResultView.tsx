@@ -11,6 +11,8 @@ import { ModelOutputModal } from "./ModelOutputModal";
 import { PipelineStepper } from "./PipelineStepper";
 import { SeoulFactsCarousel } from "./SeoulFactsCarousel";
 import { ShareActions } from "./ShareActions";
+import { isYouTubeLink } from "./isYouTubeLink";
+import { toCleanVideoTitle } from "./toCleanVideoTitle";
 import { toTravelerErrorText } from "./toTravelerErrorText";
 import type {
   AnalysisRunnerState,
@@ -29,7 +31,7 @@ interface AnalysisResultViewProps {
   onTimelineArrived: (shareId: string, response: AnalysisResponse) => void;
 }
 
-/** 결과 화면: 한 줄 상태 > 대기 화면 | 결과 > 처리 단계 (실패해도 이전 결과 유지, 장소 0곳이면 공유 없음) */
+/** 결과 화면: 한 줄 상태 > 대기 화면 | 결과 > 처리 단계 (장면 판독이 끝나거나 실패한 뒤에 결과 표시, 장소 0곳이면 공유 없음) */
 export function AnalysisResultView({
   runnerState,
   uiLanguage,
@@ -43,6 +45,15 @@ export function AnalysisResultView({
     isRunning ? null : (completed?.analysis ?? null),
     onTimelineArrived,
   );
+  // 장면 판독이 끝날 때까지 결과를 숨김 (실패·시간 초과면 찾은 결과를 보여 줌)
+  const isReadingScenes = timelineStatus?.isPending === true;
+  const isWaiting = isRunning || isReadingScenes;
+  const waitingVideo = isRunning ? null : (completed?.analysis.video ?? null);
+  const waitingVideoUrl = isRunning
+    ? (runnerState.runningInput?.videoUrl ?? null)
+    : (waitingVideo?.url ?? null);
+  const hasSceneStep =
+    isReadingScenes || (isRunning && isYouTubeLink(waitingVideoUrl ?? ""));
   const hintByProgressMode: Record<ProgressMode, string> = {
     live: messages.liveProgressHint,
     estimated: messages.estimatedProgressHint,
@@ -50,7 +61,7 @@ export function AnalysisResultView({
   };
   // 결과가 다른 언어로 만들어졌으면 다시 찾기 안내 (비용 때문에 자동 재실행 안 함)
   const hasResultInOtherLanguage =
-    !isRunning &&
+    !isWaiting &&
     completed !== null &&
     completed.submittedInput.uiLanguage !== uiLanguage;
   const stepViews = isRunning
@@ -82,7 +93,7 @@ export function AnalysisResultView({
             </span>
           </InlineStatus>
         )}
-        {!isRunning && completed !== null && runnerState.isRestoredFromSession && (
+        {!isWaiting && completed !== null && runnerState.isRestoredFromSession && (
           <InlineStatus tone="info" isMuted>
             {messages.restoredFromSessionNotice}
           </InlineStatus>
@@ -107,16 +118,28 @@ export function AnalysisResultView({
           </InlineStatus>
         )}
 
-        {isRunning && (
-          <AnalysisLoading
-            stepViews={stepViews}
-            hint={hintByProgressMode[runnerState.progressMode]}
-            messages={messages}
-          />
+        {isWaiting && (
+          // 화면 가운데 배치, 글 분석 > 장면 판독 동안 같은 자리 유지 (지난 시간 이어짐)
+          <div className="mx-auto flex min-h-[75dvh] w-full max-w-sheet flex-col justify-center gap-5">
+            <AnalysisLoading
+              stepViews={stepViews}
+              sceneStepStatus={
+                hasSceneStep ? (isReadingScenes ? "active" : "pending") : null
+              }
+              videoTitle={toCleanVideoTitle(waitingVideo?.title ?? null) ?? waitingVideoUrl}
+              videoUrl={waitingVideoUrl}
+              hint={
+                hasSceneStep
+                  ? messages.videoTimeline.pendingHint
+                  : hintByProgressMode[runnerState.progressMode]
+              }
+              messages={messages}
+            />
+            <SeoulFactsCarousel messages={messages.videoTimeline} />
+          </div>
         )}
 
-        {isRunning && <SeoulFactsCarousel messages={messages.videoTimeline} />}
-        {!isRunning && completed !== null && (
+        {!isWaiting && completed !== null && (
           <AnalysisResultCards
             analysis={completed.analysis}
             hasSubmittedCaption={completed.submittedInput.captionText !== null}
@@ -145,7 +168,7 @@ export function AnalysisResultView({
             }
           />
         )}
-        {!isRunning && stepViews.length > 0 && (
+        {!isWaiting && stepViews.length > 0 && (
           <section className="flex flex-col gap-4 pt-3">
             <SectionHeading
               title={messages.pipelineTitle}

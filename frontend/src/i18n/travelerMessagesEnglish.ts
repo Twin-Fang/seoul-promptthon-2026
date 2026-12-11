@@ -34,7 +34,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
   progressTitle: "Reading the video",
   liveProgressHint: "Each step lights up as the server finishes it.",
   estimatedProgressHint:
-    "Usually about 10 seconds. Steps are estimated until the measured result arrives.",
+    "Step updates are unavailable. Waiting for the result.",
   finishingProgressHint: "Almost there. Finishing the remaining steps.",
   formatStepResultCount: (resultCount) =>
     resultCount === 1 ? "1 result" : `${resultCount} results`,
@@ -259,7 +259,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
     SAMPLE_CROWD_FORECAST_ONLY:
       "Based on sample crowd values only, not live measurements. Check each place's opening hours.",
   },
-  mapLabel: "Route map",
+  mapLabel: "Places map",
 
   notFoundTitle: "This page does not exist",
   notFoundDescription:
@@ -285,5 +285,5 @@ export const travelerMessagesEnglish: TravelerMessages = {
   unknownErrorText: "Something unexpected happened.",
 
   footerText:
-    "Official place data: Seoul Tourism Organization (Visit Seoul data and its MCP), Korea Tourism Organization and Seoul open data. Live crowd data: Seoul Real-Time City Data. Map: © OpenStreetMap contributors.",
+    "Official place data: Seoul Tourism Organization (Visit Seoul data and its MCP), Korea Tourism Organization and Seoul open data. Live crowd data: Seoul Real-Time City Data.",
 };

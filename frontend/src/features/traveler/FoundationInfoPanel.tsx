@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchOfficialInfo } from "@/api/seoulitApiClient";
 import type { OfficialInfo } from "@/api/seoulitOfficialInfoApiTypes";
 import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
@@ -12,6 +12,8 @@ interface FoundationInfoPanelProps {
   // 공식 장소의 데이터 서버 ID
   contentId: string;
   messages: TravelerMessages;
+  // 공식 안내 페이지 주소를 받았을 때 (상세의 버튼용)
+  onOfficialPageFound?: (officialPageUrl: string) => void;
 }
 
 // 모든 카드가 함께 쓰는 대기 줄: 앞 조회가 끝난 뒤 다음 조회 (데이터 서버의 외부 호출 한도)
@@ -28,6 +30,7 @@ function runInTurn(request: () => Promise<void>): Promise<void> {
 export function FoundationInfoPanel({
   contentId,
   messages,
+  onOfficialPageFound,
 }: FoundationInfoPanelProps) {
   const { uiLanguage } = messages;
   const requestKey = `${contentId}:${uiLanguage}`;
@@ -61,6 +64,17 @@ export function FoundationInfoPanel({
       isCancelled = true;
     };
   }, [contentId, uiLanguage, requestKey]);
+
+  const foundPageUrl =
+    loaded?.requestKey === requestKey ? toSafeExternalUrl(loaded.info?.officialPageUrl ?? null) : null;
+  // 부모 콜백은 렌더마다 새로 만들어짐 > 주소가 바뀔 때만 알림
+  const onOfficialPageFoundRef = useRef(onOfficialPageFound);
+  useEffect(() => {
+    onOfficialPageFoundRef.current = onOfficialPageFound;
+  });
+  useEffect(() => {
+    if (foundPageUrl) onOfficialPageFoundRef.current?.(foundPageUrl);
+  }, [foundPageUrl]);
 
   if (loaded?.requestKey !== requestKey) {
     return startedRequestKey === requestKey ? (
