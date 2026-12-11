@@ -8,6 +8,7 @@ import kr.twinfang.seoulit.analysis.PlaceMatchingPipeline;
 import kr.twinfang.seoulit.analysis.AnalysisResultStore;
 import kr.twinfang.seoulit.analysis.PlaceOutcome;
 import kr.twinfang.seoulit.calllog.CallTrace;
+import kr.twinfang.seoulit.calllog.PipelineStep;
 import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.common.Stopwatch;
@@ -49,18 +50,19 @@ public class TimelineService {
         String canonicalUrl = videoUrlParser.buildCanonicalUrl(timelineRequest.url(), videoId);
         Stopwatch stopwatch = Stopwatch.start();
         CallTrace callTrace = new CallTrace();
+        PipelineStepRecorder stepRecorder = new PipelineStepRecorder(callTrace);
         try {
-            TimelineReading timelineReading = readTimeline(canonicalUrl, uiLanguage, callTrace);
+            TimelineReading timelineReading = readTimeline(canonicalUrl, uiLanguage, callTrace, stepRecorder);
             AnalyzerResult analyzerResult = timelineReading.analyzerResult();
             MergedTimeline mergedTimeline = timelineReading.timeline();
-            List<PlaceOutcome> placeOutcomes = matchPlaces(mergedTimeline, uiLanguage, callTrace);
+            List<PlaceOutcome> placeOutcomes = matchPlaces(mergedTimeline, uiLanguage, callTrace, stepRecorder);
             long elapsedMilliseconds = stopwatch.measureElapsedMilliseconds();
             log.info("[timeline] succeeded : video={} segments={} places={} {}ms", videoId,
                     mergedTimeline.segments().size(), mergedTimeline.places().size(), elapsedMilliseconds);
             return timelineResponseBuilder.build(
                     mergedTimeline, toOfficialViews(placeOutcomes),
                     placeOutcomes.stream().map(PlaceOutcome::locatedPlace).toList(), videoId, canonicalUrl, analyzerResult.title(),
-                    analyzerResult.durationSeconds(), elapsedMilliseconds);
+                    analyzerResult.durationSeconds(), elapsedMilliseconds, stepRecorder.buildSummaries());
         } finally {
             // 호출 기록 저장 (성공·실패 공통)
             analysisResultStore.saveCallsWithoutAnalysis(callTrace);
@@ -71,9 +73,19 @@ public class TimelineService {
      * 분석 서버(구간·화면·음성) > 구간별 판독 > 장소 합치기 (uiLanguage: 장면 설명 언어)
      */
     TimelineReading readTimeline(String canonicalUrl, String uiLanguage, CallTrace callTrace) {
-        AnalyzerResult analyzerResult = timelineAnalyzerClient.analyze(canonicalUrl);
-        List<SegmentReading> readings =
-                timelineSegmentReader.readAll(analyzerResult.segments(), uiLanguage, callTrace);
+        return readTimeline(canonicalUrl, uiLanguage, callTrace, new PipelineStepRecorder(callTrace));
+    }
+
+    // 단계별 시간 기록: S1 분석 서버, S2 구간별 판독
+    private TimelineReading readTimeline(
+            String canonicalUrl, String uiLanguage, CallTrace callTrace, PipelineStepRecorder stepRecorder) {
+        AnalyzerResult analyzerResult = stepRecorder.runStep(
+                PipelineStep.S1, () -> timelineAnalyzerClient.analyze(canonicalUrl),
+                result -> result.segments().size(), result -> result.segments().size() + " segments");
+        List<SegmentReading> readings = stepRecorder.runStep(
+                PipelineStep.S2,
+                () -> timelineSegmentReader.readAll(analyzerResult.segments(), uiLanguage, callTrace),
+                List::size, result -> result.size() + " segment readings");
         return new TimelineReading(
                 analyzerResult, timelineAssembler.mergeReadings(analyzerResult.segments(), readings));
     }
@@ -86,11 +98,12 @@ public class TimelineService {
     }
 
     // 합친 장소 > 대조 결과 (merged.places()와 같은 순서)
-    private List<PlaceOutcome> matchPlaces(MergedTimeline mergedTimeline, String uiLanguage, CallTrace callTrace) {
+    private List<PlaceOutcome> matchPlaces(
+            MergedTimeline mergedTimeline, String uiLanguage, CallTrace callTrace, PipelineStepRecorder stepRecorder) {
         TimeBudget timeBudget = TimeBudget.startWithSeconds(expansionProperties.fallback().analysisDeadlineSeconds());
         PlaceMatchingOutcome matchingOutcome = placeMatchingPipeline.matchAndEnrichPlaces(
                 mergedTimeline.places().stream().map(MergedTimeline.MergedPlace::extractedPlace).toList(),
-                uiLanguage, new PipelineStepRecorder(callTrace), callTrace, timeBudget);
+                uiLanguage, stepRecorder, callTrace, timeBudget);
         return matchingOutcome.placeOutcomes();
     }
 
