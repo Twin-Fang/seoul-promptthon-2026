@@ -30,8 +30,6 @@ export function NotFoundPage({ kind = "general" }: NotFoundPageProps) {
         currentScreen="traveler"
         themeToggleLabel={messages.themeToggleLabel}
         travelerScreenLinkLabel={messages.travelerScreenLinkLabel}
-        dashboardScreenLinkLabel={messages.dashboardScreenLinkLabel}
-        dashboardScreenShortLabel={messages.dashboardScreenShortLabel}
         trailingContent={
           <Button
             variant="outline"

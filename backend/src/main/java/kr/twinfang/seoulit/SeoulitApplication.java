@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 /**
- * 서울릿 백엔드 진입점: 엔진 S1~S7, 여행자 API, 재단 대시보드 API
+ * 서울릿 백엔드 진입점: 엔진 S1~S7, 여행자 API, 재단 관리자 API
  */
 @SpringBootApplication
 @ConfigurationPropertiesScan

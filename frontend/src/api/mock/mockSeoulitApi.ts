@@ -44,10 +44,13 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
   if (pathWithoutQuery === "/api/places/official-info") {
     return { status: "notFound", info: null };
   }
-  if (pathWithoutQuery === "/api/dashboard/weekly-report") {
+  if (pathWithoutQuery === "/api/admin/login") {
+    return { token: "mock-session-token", expiresAtEpochSeconds: 4102444800 };
+  }
+  if (pathWithoutQuery === "/api/admin/weekly-report") {
     return mockWeeklyReport;
   }
-  if (pathWithoutQuery === "/api/dashboard/weekly-report/summary") {
+  if (pathWithoutQuery === "/api/admin/weekly-report/summary") {
     return {
       summaryLines: [
         "이번 주 영상 14건에서 장소 30곳이 추출되었습니다.",
@@ -55,7 +58,7 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
       ],
     };
   }
-  if (pathWithoutQuery === "/api/dashboard/collections") {
+  if (pathWithoutQuery === "/api/admin/collections") {
     return {
       requestedVideoCount: 12,
       analyzedVideoCount: 12,
@@ -64,10 +67,10 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
       elapsedMilliseconds: 84000,
     };
   }
-  if (pathWithoutQuery === "/api/dashboard/engine-status") {
+  if (pathWithoutQuery === "/api/admin/engine-status") {
     return mockEngineStatus;
   }
-  if (pathWithoutQuery === "/api/dashboard/place-index/status") {
+  if (pathWithoutQuery === "/api/admin/place-index/status") {
     return {
       isEnabled: true,
       isRunning: false,
@@ -79,10 +82,10 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
       lastErrorMessage: null,
     };
   }
-  if (pathWithoutQuery === "/api/dashboard/place-index/rebuild") {
+  if (pathWithoutQuery === "/api/admin/place-index/rebuild") {
     return { isStarted: true };
   }
-  if (pathWithoutQuery === "/api/dashboard/mcp-info") {
+  if (pathWithoutQuery === "/api/admin/mcp-info") {
     return {
       endpointPath: "/mcp",
       tools: [
@@ -94,7 +97,7 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
       ],
     };
   }
-  if (pathWithoutQuery === "/api/dashboard/evaluation") {
+  if (pathWithoutQuery === "/api/admin/evaluation") {
     return {
       isRunning: false,
       runningKind: null,
@@ -105,7 +108,7 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
       injection: null,
     };
   }
-  if (pathWithoutQuery.startsWith("/api/dashboard/evaluation/")) {
+  if (pathWithoutQuery.startsWith("/api/admin/evaluation/")) {
     return { isStarted: false };
   }
   if (pathWithoutQuery.endsWith("/mismatch")) {
