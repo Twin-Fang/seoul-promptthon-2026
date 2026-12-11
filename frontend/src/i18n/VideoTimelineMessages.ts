@@ -3,6 +3,9 @@ export interface VideoTimelineMessages {
   sectionTitle: string;
   pendingTitle: string;
   pendingHint: string;
+  // 대기 화면 단계 목록의 장면 판독 줄, 지난 시간 앞말
+  sceneStepLabel: string;
+  elapsedLabel: string;
   // 추정 진행 단계 이름 (순서대로)
   pendingStepLabels: string[];
   failedTitle: string;
