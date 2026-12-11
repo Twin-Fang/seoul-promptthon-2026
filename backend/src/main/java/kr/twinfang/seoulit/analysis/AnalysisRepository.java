@@ -26,6 +26,17 @@ public interface AnalysisRepository extends JpaRepository<Analysis, Long> {
             """)
     List<Analysis> findCompletedInRange(@Param("rangeStart") Instant rangeStart, @Param("rangeEnd") Instant rangeEnd);
 
+    /**
+     * 영상 게시일(없으면 분석일)이 기준 시각 이후인 완료된 분석의 서로 다른 영상 수
+     */
+    @Query("""
+            select count(distinct video.id) from Analysis analysis
+            join analysis.video video
+            where coalesce(video.publishedAt, analysis.createdAt) >= :since
+              and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
+            """)
+    long countDistinctVideosSince(@Param("since") Instant since);
+
     long countByStatusNot(AnalysisStatus status);
 
     long countByStatusNotAndRetrievalMode(AnalysisStatus status, RetrievalMode retrievalMode);

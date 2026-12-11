@@ -4,7 +4,6 @@ import { useCallback, useState } from "react";
 import { fetchEngineStatus, fetchWeeklyReport } from "@/api/seoulitAdminApiClient";
 import type { WeeklyReport } from "@/api/seoulitApiTypes";
 import { useRemoteResource } from "@/core/useRemoteResource";
-import { Button } from "@/design/components/Button";
 import { CopyButton } from "@/design/components/CopyButton";
 import { EmptyState } from "@/design/components/EmptyState";
 import { SubNavigation } from "@/design/components/SubNavigation";
@@ -26,7 +25,6 @@ import {
 import { McpInfoSection } from "./McpInfoSection";
 import { MismatchMarkedPlaces } from "./MismatchMarkedPlaces";
 import { PlaceIndexSection } from "./PlaceIndexSection";
-import { PlaceTodoLists } from "./PlaceTodoLists";
 import { ProcessingCostBody } from "./ProcessingCostBody";
 import { ProfileStatisticsSection } from "./ProfileStatisticsSection";
 import { ReportTools } from "./ReportTools";
@@ -155,7 +153,7 @@ export function DashboardContent() {
 
         <DashboardSection
           title="수집과 내보내기"
-          description="수집은 영상을 모아 여행자 화면과 같은 엔진으로 처리합니다. 샘플 수집은 YouTube 연동 없이도 실행됩니다."
+          description="수집은 영상을 모아 여행자 화면과 같은 엔진으로 처리합니다."
           resource={reportResource}
         >
           {(loadedReport) => (
@@ -186,19 +184,7 @@ export function DashboardContent() {
             hasNoVideo ? (
               <EmptyState
                 title="이 주에는 아직 분석한 영상이 없습니다"
-                description="샘플 수집을 실행하면 예시 캡션을 실제 엔진으로 처리해 순위표를 채웁니다. 여행자 화면에서 링크를 넣어도 여기에 반영됩니다."
-                action={
-                  <Button
-                    isLoading={collectionState.runningSource === "SAMPLE"}
-                    disabled={
-                      collectionState.runningSource !== null ||
-                      integrationKeys?.isLlmConfigured !== true
-                    }
-                    onClick={() => requestCollection("SAMPLE")}
-                  >
-                    샘플 수집 실행
-                  </Button>
-                }
+                description="YouTube 수집을 실행하거나, 여행자 화면에서 링크를 넣으면 순위표가 채워집니다."
               />
             ) : (
               <div className="flex flex-col gap-6">
@@ -221,21 +207,6 @@ export function DashboardContent() {
               </div>
             )
           }
-        </DashboardSection>
-
-        <DashboardSection
-          sectionId="todo"
-          eyebrow={weekLabel}
-          title="할 일"
-          description="순위에서 바로 이어지는 콘텐츠 작업 두 가지입니다."
-          resource={reportResource}
-        >
-          {(loadedReport) => (
-            <PlaceTodoLists
-              missingFromVisitSeoul={loadedReport.missingFromVisitSeoul}
-              languageGaps={loadedReport.languageGaps}
-            />
-          )}
         </DashboardSection>
 
         <DashboardSection

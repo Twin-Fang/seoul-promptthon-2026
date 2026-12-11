@@ -38,7 +38,7 @@ export function WeeklySummaryBody({ report }: WeeklySummaryBodyProps) {
       </p>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_22rem]">
-        <div className="grid grid-cols-2 items-start gap-2.5 lg:grid-cols-4">
+        <div className="grid grid-cols-2 items-start gap-2.5 lg:grid-cols-3">
           <MetricCard
             label="전체 영상"
             value={videoCounts.total}
@@ -48,11 +48,6 @@ export function WeeklySummaryBody({ report }: WeeklySummaryBodyProps) {
             label="수집"
             value={videoCounts.collected}
             hint="YouTube 주간 수집"
-          />
-          <MetricCard
-            label="샘플"
-            value={videoCounts.sample}
-            hint="예시 캡션, 실제 엔진 처리"
           />
           <MetricCard
             label="여행자 제출"

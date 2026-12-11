@@ -92,7 +92,7 @@ public class ReportExportService {
         markdown.append("# 서울릿 주간 리포트 (").append(weeklyReport.weekStart()).append(" ~ ")
                 .append(weeklyReport.weekEnd()).append(")\n\n");
         markdown.append("- 분석 영상: ").append(videoCounts.total()).append("개 (수집 ")
-                .append(videoCounts.collected()).append(", 샘플 ").append(videoCounts.sample())
+                .append(videoCounts.collected())
                 .append(", 여행자 제출 ").append(videoCounts.submitted()).append(")\n");
         markdown.append("- 언어별: ").append(formatCountByLanguage(videoCounts.byLanguage())).append("\n");
         if (weeklyReport.foundationDataStatus() != null) {
