@@ -81,9 +81,10 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
                 {card.name}
               </p>
               {(count !== undefined || capacity !== undefined) && (
-                <p className="flex shrink-0 items-baseline gap-1.5 text-right tracking-heading whitespace-nowrap text-text">
-                  {count !== undefined && <strong className="text-xl font-bold tabular-nums">{formatCount(count)}</strong>}
-                  {capacity !== undefined && <span className="text-sm font-light">{count !== undefined && "/ "}{formatCount(capacity)}</span>}
+                <p className="flex shrink-0 items-baseline gap-1.5 text-right tracking-heading whitespace-nowrap">
+                  {/* 시안: 큰 민트 숫자 + 작고 옅은 총량 */}
+                  {count !== undefined && <strong className="text-4xl leading-none font-bold text-tag-teal tabular-nums">{formatCount(count)}</strong>}
+                  {capacity !== undefined && <span className="text-lg font-light text-text-subtitle">{count !== undefined && "/ "}{formatCount(capacity)}</span>}
                 </p>
               )}
             </div>
