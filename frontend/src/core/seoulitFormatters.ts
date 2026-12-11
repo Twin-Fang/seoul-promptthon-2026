@@ -23,9 +23,9 @@ export function formatDistance(distanceMeters: number): string {
   return `${(distanceMeters / METERS_PER_KILOMETER).toFixed(1)} km`;
 }
 
-/** 정수 > 천 단위 구분 ("22,168"), null 이면 "-" */
-export function formatCount(count: number | null): string {
-  return count === null ? "-" : count.toLocaleString("en-US");
+/** 정수 > 천 단위 구분 ("22,168", 로캘을 주면 그 언어 표기), null 이면 "-" */
+export function formatCount(count: number | null, intlLocale = "en-US"): string {
+  return count === null ? "-" : count.toLocaleString(intlLocale);
 }
 
 /** 0~1 비율 > "67%" */

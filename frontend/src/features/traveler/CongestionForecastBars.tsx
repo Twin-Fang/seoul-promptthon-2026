@@ -1,3 +1,4 @@
+import { toIntlLocale } from "@/core/uiLanguages";
 import { joinClassNames } from "@/design/joinClassNames";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
@@ -59,6 +60,7 @@ export function CongestionForecastBars({
   const toHourText = (isoDateTime: string) => toClockTime(isoDateTime)?.slice(0, 2) ?? "";
 
   const resultMessages = getResultMessages(messages.uiLanguage);
+  const populationFormatter = new Intl.NumberFormat(toIntlLocale(messages.uiLanguage));
 
   return (
     // 판 높이는 내용 기준 시안 426 (왼쪽 카드에 맞춰 늘리지 않음)
@@ -76,7 +78,7 @@ export function CongestionForecastBars({
             messages.congestionLevelText[forecast.level] ?? forecast.level;
           // 마우스를 올리면 단계와 예상 인구 범위
           const barTitle = hasAllPopulations
-            ? `${levelText} · ${Number(forecast.populationMinimum).toLocaleString()}~${Number(forecast.populationMaximum).toLocaleString()}`
+            ? `${levelText} · ${populationFormatter.format(Number(forecast.populationMinimum))}~${populationFormatter.format(Number(forecast.populationMaximum))}`
             : levelText;
           const isCalmest = forecastIndex === calmestIndex;
           return (

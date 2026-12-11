@@ -1,15 +1,16 @@
-// 동향 그래프 데이터 계산 검사: 주 시작일, 주간 추이, 언어 비중, 인기 장소, 일별 새 소식
+// 동향 계산 검사: 주 시작일, 주간 추이, 언어 비중, 인기 장소, 핵심 숫자, 급상승 순위, 언어 비교, 이용자 막대
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   TREND_WEEK_COUNT,
   collectUniqueItems,
-  toDailyUpdateCounts,
   toLanguageShare,
   toTopPlacesByViews,
   toWeekStart,
   toWeeklyVideoSeries,
 } from "../src/features/operator/trend/trendData.ts";
+import { toLanguageComparison, toRisingAreaRanking, toTrendKeyNumbers } from "../src/features/operator/trend/trendSummary.ts";
+import { toUsageGroups } from "../src/features/operator/trend/usageGroups.ts";
 
 const video = (publishedOn, language) => ({ title: publishedOn, channelTitle: "c", publishedOn, language });
 const item = (placeKey, viewCount, videoCountByLanguage = {}, videos = []) => ({
@@ -52,15 +53,42 @@ test("top places are sorted by views", () => {
   assert.deepEqual(toTopPlacesByViews(todos, 2).map((entry) => entry.placeKey), ["b", "c"]);
 });
 
-test("updates are counted per day and type", () => {
-  const counts = toDailyUpdateCounts({ updates: [
-    { type: "PUBLISH", occurredAt: "2026-12-12T00:12:00+09:00" },
-    { type: "UPDATE", occurredAt: "2026-12-11T21:40:00+09:00" },
-    { type: "UPDATE", occurredAt: "2026-12-11T18:05:00+09:00" },
-    { type: "UNPUBLISH", occurredAt: "2026-12-11T10:22:00+09:00" },
-  ] });
-  assert.deepEqual(counts.dates, ["2026-12-11", "2026-12-12"]);
-  assert.deepEqual(counts.publishCounts, [0, 1]);
-  assert.deepEqual(counts.updateCounts, [2, 0]);
-  assert.deepEqual(counts.unpublishCounts, [1, 0]);
+const area = (name, multiple, isRising) => ({ name, multiple, isRising });
+const areas = { isAvailable: true, areas: [area("a", 2.0, true), area("b", 3.7, true), area("c", 1.1, false), area("d", 3.0, true)] };
+
+test("key numbers sum four lists and count rising areas", () => {
+  const keyNumbers = toTrendKeyNumbers({ ...todos, totalVideoCount: 9 }, areas);
+  assert.deepEqual(keyNumbers, { videoCount: 9, todoCount: 4, risingAreaCount: 3, missingFromVisitSeoulCount: 2 });
+  assert.equal(toTrendKeyNumbers({ ...todos, totalVideoCount: 9 }, null).risingAreaCount, null);
+});
+
+test("rising ranking keeps only rising areas by multiple and limit", () => {
+  assert.deepEqual(toRisingAreaRanking(areas, 2).map((entry) => entry.name), ["b", "d"]);
+  assert.deepEqual(toRisingAreaRanking({ isAvailable: false, areas: [] }), []);
+});
+
+test("language comparison pairs video ratio with translate-needed places", () => {
+  const comparison = toLanguageComparison({
+    newContent: [],
+    verify: [],
+    outdated: [],
+    translate: [
+      { ...item("c", 1, { en: 3, ja: 1 }), missingLanguages: ["ja", "zh"] },
+      { ...item("d", 1, { en: 0 }), missingLanguages: ["ja"] },
+    ],
+  });
+  assert.deepEqual(comparison.map((entry) => entry.language), ["en", "ja"]);
+  assert.equal(comparison[0].videoRatio, 0.75);
+  assert.equal(comparison[0].translateNeededPlaceCount, 0);
+  assert.equal(comparison[1].translateNeededPlaceCount, 2);
+});
+
+test("usage groups sort by count or keep given order and compute ratio", () => {
+  const statistics = { totalCount: 10, minimumGroupSize: 5, groups: [
+    { dimension: "gender", value: "male", count: 3 }, { dimension: "gender", value: "female", count: 7 },
+    { dimension: "ageGroup", value: "thirties", count: 5 }, { dimension: "ageGroup", value: "teens", count: 5 },
+  ] };
+  const gender = toUsageGroups(statistics, "gender", (value) => value.toUpperCase());
+  assert.deepEqual(gender.map((entry) => [entry.label, entry.ratio]), [["FEMALE", 0.7], ["MALE", 0.3]]);
+  assert.deepEqual(toUsageGroups(statistics, "ageGroup", (value) => value, ["teens", "twenties", "thirties"]).map((entry) => entry.value), ["teens", "thirties"]);
 });

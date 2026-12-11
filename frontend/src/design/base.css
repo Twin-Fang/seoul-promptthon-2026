@@ -18,6 +18,38 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* 언어별 글꼴: 같은 한자도 언어마다 자형이 달라 그 언어의 시스템 글꼴을 라틴 글꼴 바로 뒤에 둠 */
+html:lang(ja) {
+  --font-sans: var(--seoulit-font-latin), var(--seoulit-font-ja), var(--seoulit-font-system), sans-serif;
+}
+
+html:lang(zh-CN) {
+  --font-sans: var(--seoulit-font-latin), var(--seoulit-font-zh-cn), var(--seoulit-font-system), sans-serif;
+}
+
+html:lang(zh-TW) {
+  --font-sans: var(--seoulit-font-latin), var(--seoulit-font-zh-tw), var(--seoulit-font-system), sans-serif;
+}
+
+/* 일본어·중국어는 낱말 사이 공백이 없어 keep-all 이면 줄이 안 바뀜, 자간 줄임도 없음 */
+html:lang(ja),
+html:lang(zh-CN),
+html:lang(zh-TW) {
+  --tracking-body: 0em;
+}
+
+html:lang(ja) body,
+html:lang(zh-CN) body,
+html:lang(zh-TW) body {
+  word-break: normal;
+  line-break: strict;
+}
+
+/* 독일어 긴 합성어는 음절 단위로 줄바꿈 */
+html:lang(de) body {
+  hyphens: auto;
+}
+
 /* 첫 그리기 보류(prepaintScript.ts): 저장된 언어·결과를 읽기 전의 기본 화면이 잠깐 보이지 않게 숨김 */
 html[data-prepaint="pending"] [data-prepaint-hidden] {
   visibility: hidden;

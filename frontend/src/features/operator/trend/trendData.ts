@@ -1,10 +1,9 @@
 /**
- * 동향 그래프용 데이터 계산: 할 일·새 소식 응답 > 그래프에 그릴 값
+ * 동향 그래프용 데이터 계산: 할 일 응답 > 그래프에 그릴 값
  * 순수 함수 파일 (타입 외에 다른 파일을 불러오지 않음)
  */
 import type {
   OperatorTodos,
-  OperatorUpdates,
   TodoItem,
   TodoVideo,
 } from "@/api/seoulitOperatorApiTypes";
@@ -117,32 +116,4 @@ export function toTopPlacesByViews(
   return collectUniqueItems(todos)
     .sort((first, second) => second.viewCount - first.viewCount)
     .slice(0, limit);
-}
-
-export interface DailyUpdateCounts {
-  // yyyy-MM-dd, 오래된 날부터
-  dates: string[];
-  publishCounts: number[];
-  updateCounts: number[];
-  unpublishCounts: number[];
-}
-
-/** 새 소식 > 날짜별 등록·수정·삭제 건수 (날짜 = 발생 시각의 앞 10자리) */
-export function toDailyUpdateCounts(updates: OperatorUpdates): DailyUpdateCounts {
-  const countsByDate = new Map<string, [number, number, number]>();
-  for (const update of updates.updates) {
-    const date = update.occurredAt.slice(0, 10);
-    const counts = countsByDate.get(date) ?? [0, 0, 0];
-    if (update.type === "PUBLISH") counts[0] += 1;
-    else if (update.type === "UPDATE") counts[1] += 1;
-    else if (update.type === "UNPUBLISH") counts[2] += 1;
-    countsByDate.set(date, counts);
-  }
-  const dates = [...countsByDate.keys()].sort();
-  return {
-    dates,
-    publishCounts: dates.map((date) => countsByDate.get(date)![0]),
-    updateCounts: dates.map((date) => countsByDate.get(date)![1]),
-    unpublishCounts: dates.map((date) => countsByDate.get(date)![2]),
-  };
 }

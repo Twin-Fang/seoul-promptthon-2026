@@ -151,8 +151,8 @@ public class OperatorBriefingDigestBuilder {
     private Map<String, Object> toAreaRow(TrendArea area) {
         Map<String, Object> areaRow = new LinkedHashMap<>();
         areaRow.put("name", cleanExternalText(area.name()));
-        areaRow.put("shortsRate", roundToOneDecimal(area.shortsRate()));
-        areaRow.put("visitRate", roundToOneDecimal(area.visitRate()));
+        areaRow.put("recentVideoCount", area.recentVideoCount());
+        areaRow.put("previousVideoCount", area.previousVideoCount());
         areaRow.put("multiple", roundToOneDecimal(area.multiple()));
         areaRow.put("videoCount", area.videoCount());
         return areaRow;

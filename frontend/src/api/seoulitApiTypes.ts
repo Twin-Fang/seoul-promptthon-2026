@@ -3,6 +3,7 @@
  * 2차 확장 필드는 서버가 아직 안 줄 수 있어 모두 선택(?)
  * 대시보드 쪽은 seoulitDashboardApiTypes.ts (여기서 다시 내보냄)
  */
+import type { UiLanguage } from "@/core/uiLanguages";
 import type { OfficialPlaceExtras } from "./seoulitOfficialPlaceExtrasTypes";
 import type { VideoTimeline } from "./seoulitTimelineApiTypes";
 
@@ -29,7 +30,8 @@ export interface ApiErrorResponse {
 
 // ───── 6.1 영상 분석 ─────
 
-export type UiLanguage = "en" | "ko";
+// 화면 언어 목록·코드는 core/uiLanguages.ts 한 곳에서 정함
+export type { UiLanguage };
 
 export interface AnalysisRequest {
   url: string | null;

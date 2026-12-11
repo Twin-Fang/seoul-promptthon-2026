@@ -1,7 +1,6 @@
 package kr.twinfang.seoulit.timeline;
 
 import java.util.List;
-import java.util.Set;
 import kr.twinfang.seoulit.analysis.PipelineStepRecorder;
 import kr.twinfang.seoulit.analysis.PlaceMatchingOutcome;
 import kr.twinfang.seoulit.analysis.PlaceMatchingPipeline;
@@ -15,6 +14,7 @@ import kr.twinfang.seoulit.common.TimeBudget;
 import kr.twinfang.seoulit.config.SeoulitExpansionProperties;
 import kr.twinfang.seoulit.visitseoul.OfficialPlaceView;
 import kr.twinfang.seoulit.video.VideoUrlParser;
+import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -29,9 +29,8 @@ import org.springframework.stereotype.Service;
 public class TimelineService {
 
     private static final String DEFAULT_UI_LANGUAGE = "en";
-    private static final Set<String> SUPPORTED_UI_LANGUAGES = Set.of("en", "ko");
     private static final int MAXIMUM_URL_LENGTH = 500;
-    private static final String MESSAGE_UNSUPPORTED_UI_LANGUAGE = "uiLanguage must be en or ko.";
+    private static final String MESSAGE_UNSUPPORTED_UI_LANGUAGE = "uiLanguage must be one of " + String.join(", ", VisitSeoulLanguages.ALL_LANGUAGES) + ".";
     private static final String MESSAGE_YOUTUBE_LINK_REQUIRED = "Enter a YouTube video or Shorts link.";
 
     private final VideoUrlParser videoUrlParser;
@@ -114,10 +113,7 @@ public class TimelineService {
         if (requestedUiLanguage == null || requestedUiLanguage.isBlank()) {
             return DEFAULT_UI_LANGUAGE;
         }
-        String uiLanguage = requestedUiLanguage.strip().toLowerCase();
-        if (!SUPPORTED_UI_LANGUAGES.contains(uiLanguage)) {
-            throw new SeoulitException(ErrorCode.INVALID_INPUT, MESSAGE_UNSUPPORTED_UI_LANGUAGE);
-        }
-        return uiLanguage;
+        return VisitSeoulLanguages.findSupportedLanguage(requestedUiLanguage)
+                .orElseThrow(() -> new SeoulitException(ErrorCode.INVALID_INPUT, MESSAGE_UNSUPPORTED_UI_LANGUAGE));
     }
 }
