@@ -1,6 +1,7 @@
 "use client";
 
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
+import { useSavedPlaceSync } from "@/core/useSavedPlaceSync";
 import { useSavedPlaces } from "@/core/useSavedPlaces";
 import { HorizontalScroller } from "@/design/components/HorizontalScroller";
 import { Icon } from "@/design/components/Icon";
@@ -8,6 +9,7 @@ import { joinClassNames } from "@/design/joinClassNames";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { toPlaceDotClassName } from "./toPlaceSource";
+import { toSavedPlaceCategory } from "./toSavedPlaceCategory";
 import type { ResultCard } from "./toResultCards";
 
 interface PlaceCardsProps {
@@ -16,9 +18,11 @@ interface PlaceCardsProps {
 }
 
 // 저장 하트: 사진 오른쪽 아래
-function SaveButton({ placeName, label }: { placeName: string; label: string }) {
+function SaveButton({ card, label }: { card: ResultCard; label: string }) {
   const { isSavedPlace, toggleSavedPlace } = useSavedPlaces();
+  const placeName = card.title;
   const isSaved = isSavedPlace(placeName);
+  useSavedPlaceSync(placeName, toSavedPlaceCategory(card.iconName), isSaved);
   return (
     <button
       type="button"
@@ -75,7 +79,7 @@ export function SpotCardRow({ cards, messages }: PlaceCardsProps) {
           <div className="relative aspect-[3/2]">
             <CardVisual card={card} cardIndex={cardIndex} />
             <span className={joinClassNames("absolute top-3 left-3", labelChipClassName)}>{card.label}</span>
-            <SaveButton placeName={card.title} label={resultMessages.savePlaceLabel} />
+            <SaveButton card={card} label={resultMessages.savePlaceLabel} />
           </div>
           <div className="flex flex-1 flex-col items-start gap-2 p-5">
             <p className="font-display text-lead font-semibold break-words text-text">{card.title}</p>
@@ -99,7 +103,7 @@ export function FoodCardList({ cards, messages }: PlaceCardsProps) {
         <li key={`${card.title}-${cardIndex}`} className="flex overflow-hidden rounded-field bg-surface-muted">
           <div className="relative w-32 shrink-0 sm:w-72">
             <CardVisual card={card} cardIndex={cardIndex} />
-            <SaveButton placeName={card.title} label={resultMessages.savePlaceLabel} />
+            <SaveButton card={card} label={resultMessages.savePlaceLabel} />
           </div>
           <div className="flex min-h-44 min-w-0 flex-1 flex-col items-start gap-2 p-5">
             <span className={labelChipClassName}>{card.label}</span>
