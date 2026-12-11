@@ -11,10 +11,10 @@ const ICON_NAME_BY_TRANSIT_KIND: Record<TransitKind, IconName> = {
   parking: "parking",
 };
 
-// 머리 알약 아이콘 크기 (Figma SF Symbol 폭: 지하철 19, 버스 20, 따릉이 31, 주차 20 / 높이 19)
+// 머리 알약 아이콘 크기 (Figma SF Symbol 폭: 지하철 19, 버스 23, 따릉이 31, 주차 20 / 높이 19)
 const ICON_SIZE_CLASS_BY_TRANSIT_KIND: Record<TransitKind, string> = {
   subway: "h-4.75 w-4.75",
-  bus: "h-4.75 w-5",
+  bus: "h-4.75 w-5.75",
   bike: "h-4.75 w-7.75",
   parking: "h-4.75 w-5",
 };
@@ -92,9 +92,10 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
                 ))}
               </ul>
             )}
-            {card.isLive && (
-              <p className="mt-auto pt-8 text-base leading-none tracking-compact text-text-subtitle">{resultMessages.transitSourceText[card.kind]}</p>
-            )}
+            {/* 출처 줄: 모든 카드 맨 아래 같은 높이 (재단 공식 정보에서 온 카드는 공식 출처) */}
+            <p className="mt-auto pt-8 text-base leading-none tracking-compact text-text-subtitle">
+              {card.isOfficialSource ? resultMessages.officialTransitSourceText : resultMessages.transitSourceText[card.kind]}
+            </p>
           </li>
         );
       })}
