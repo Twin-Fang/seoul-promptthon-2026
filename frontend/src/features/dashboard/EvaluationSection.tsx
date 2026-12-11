@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { fetchEvaluationStatus, startEvaluation } from "@/api/seoulitApiClient";
+import { fetchEvaluationStatus, startEvaluation } from "@/api/seoulitAdminApiClient";
 import { toSeoulitApiError } from "@/api/SeoulitApiError";
 import type { EvaluationKind, EvaluationStatus } from "@/api/seoulitApiTypes";
 import { useRemoteResource } from "@/core/useRemoteResource";

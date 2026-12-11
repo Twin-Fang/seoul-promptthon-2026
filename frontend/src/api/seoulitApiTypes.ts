@@ -291,3 +291,9 @@ export interface RouteResponse {
   // 제안 시각 안내 코드 (CROWD_FORECAST_ONLY, SAMPLE_CROWD_FORECAST_ONLY), 제안이 없으면 null
   visitTimeNote?: string | null;
 }
+
+/** 관리자 로그인 응답 (expiresAtEpochSeconds: 만료 시각) */
+export interface AdminSession {
+  token: string;
+  expiresAtEpochSeconds: number;
+}

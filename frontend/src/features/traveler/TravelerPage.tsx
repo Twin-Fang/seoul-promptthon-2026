@@ -13,7 +13,6 @@ import {
 } from "@/core/sessionSnapshot";
 import { LAST_ANALYSIS_STORAGE_KEY } from "@/core/storageKeys";
 import { Button } from "@/design/components/Button";
-import { LinkButton } from "@/design/components/LinkButton";
 import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { ThemeToggle } from "@/design/components/ThemeToggle";
 import { HomeLanding } from "@/features/home/HomeLanding";
@@ -142,9 +141,6 @@ function TravelerScreen({
           }
           trailing={
             <div className="ml-auto flex items-center gap-2 md:ml-0">
-              <LinkButton href="/dashboard" variant="ghost" size="small">
-                {messages.dashboardScreenShortLabel}
-              </LinkButton>
               <ThemeToggle label={messages.themeToggleLabel} />
               <Button variant="outline" size="small" onClick={onLanguageToggleRequested}>
                 {messages.languageToggleLabel}

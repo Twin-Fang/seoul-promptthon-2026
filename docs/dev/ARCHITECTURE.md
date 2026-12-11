@@ -8,7 +8,7 @@
 flowchart LR
     subgraph Browser["브라우저"]
         T["여행자 화면 /"]
-        D["재단 대시보드 /dashboard"]
+        D["재단 대시보드 /admin"]
     end
 
     subgraph Frontend["frontend · Next.js :3000"]
@@ -167,7 +167,7 @@ flowchart TB
 | 과다 요청 | IP 해시당 분당 5회 |
 | 개인정보 | 로그인 없음, IP 미저장, 댓글 본문·작성자 미수집, 붙여 넣은 캡션 원문 미저장 |
 | XSS | 외부 텍스트는 React 텍스트로만 렌더링 |
-| 대시보드 접근 | 인증 없음. 주소를 아는 누구나 조회와 수집·평가·색인 실행이 가능 (받아들인 위험). `/mcp` 만 토큰(`MCP_SERVER_TOKEN`)으로 보호 |
+| 관리자 접근 | `/api/admin/**` 는 아이디·비밀번호 로그인 뒤 만료 토큰 필요 (비밀번호 미설정이면 거부). `/mcp` 는 별도 토큰(`MCP_SERVER_TOKEN`) |
 
 ## 8. 배포 형태
 

@@ -80,8 +80,6 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
         currentScreen="traveler"
         themeToggleLabel={messages.themeToggleLabel}
         travelerScreenLinkLabel={messages.travelerScreenLinkLabel}
-        dashboardScreenLinkLabel={messages.dashboardScreenLinkLabel}
-        dashboardScreenShortLabel={messages.dashboardScreenShortLabel}
         trailingContent={
           <Button
             variant="outline"

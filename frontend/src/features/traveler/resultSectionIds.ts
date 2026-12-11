@@ -1,6 +1,6 @@
-// 머리줄 메뉴 순서 (프로그램·다른 쇼츠는 데이터가 없어 항상 비활성)
+// 머리줄 메뉴 순서 (데이터가 없는 시안의 프로그램·다른 쇼츠는 넣지 않음)
 export const RESULT_SECTION_IDS = [
-  "now", "visit", "food", "events", "directions", "safety", "programs", "shorts",
+  "now", "visit", "food", "events", "directions", "safety",
 ] as const;
 
 export type ResultSectionId = (typeof RESULT_SECTION_IDS)[number];

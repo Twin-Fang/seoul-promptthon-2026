@@ -1,27 +1,42 @@
 "use client";
 
+import { saveAdminToken, useIsAdminSignedIn } from "@/core/adminSessionStore";
 import { useDocumentLanguage } from "@/core/useDocumentLanguage";
 import { useHasMounted } from "@/core/useHasMounted";
+import { Button } from "@/design/components/Button";
+import { AdminLoginForm } from "@/features/admin/AdminLoginForm";
 import { AppTopBar } from "@/features/shared/AppTopBar";
 import { DashboardContent } from "./DashboardContent";
 
-/** 재단 대시보드 화면(종이 바탕): 상단 바 > 본문 (인증 없이 바로 표시) */
+/** 재단 관리자 화면(종이 바탕): 상단 바 > 로그인 전에는 로그인 폼, 후에는 대시보드 본문 */
 export function DashboardPage() {
   // 본문은 브라우저에서만 그림 (주소 쿼리·sessionStorage 를 시작 때 읽음)
   const hasMounted = useHasMounted();
+  const isSignedIn = useIsAdminSignedIn();
   useDocumentLanguage("ko");
 
   return (
     <div lang="ko" className="flex min-h-full flex-1 flex-col">
       <AppTopBar
-        currentScreen="dashboard"
+        currentScreen="admin"
         themeToggleLabel="라이트 / 다크 모드 전환"
         travelerScreenLinkLabel="장소 찾기"
-        dashboardScreenLinkLabel="재단 대시보드"
-        dashboardScreenShortLabel="대시보드"
+        trailingContent={
+          isSignedIn && (
+            <Button
+              variant="outline"
+              size="small"
+              className="sm:h-10 sm:px-5"
+              onClick={() => saveAdminToken(null)}
+            >
+              로그아웃
+            </Button>
+          )
+        }
       />
       <main className="flex-1 bg-canvas">
-        {hasMounted && <DashboardContent />}
+        {hasMounted &&
+          (isSignedIn ? <DashboardContent /> : <AdminLoginForm />)}
       </main>
     </div>
   );

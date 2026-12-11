@@ -51,6 +51,10 @@ seoulit:
     like-weight: 0.5
     comment-weight: 0.5
     traveler-submitted-bonus: 3.0
+  # 관리자 로그인 (/api/admin/**). 비밀번호가 비면 전부 거부
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD:}
   web:
     allowed-origin: http://localhost:3000
   # 2차 확장 (DEV-SPEC 11절)

@@ -24,8 +24,6 @@ export interface TravelerMessages {
 
   // 상단 바
   travelerScreenLinkLabel: string;
-  dashboardScreenLinkLabel: string;
-  dashboardScreenShortLabel: string;
   languageToggleLabel: string;
   themeToggleLabel: string;
 
