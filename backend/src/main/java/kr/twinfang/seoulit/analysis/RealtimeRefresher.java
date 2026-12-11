@@ -36,7 +36,7 @@ public class RealtimeRefresher {
         return placeCard.withRealtime(result.realtime(), result.unavailableReason());
     }
 
-    // 실제 외부 호출만 기록 (조회마다 생기는 예시 값 대체 기록은 통계에 넣지 않음)
+    // 실제 외부 호출만 기록 (대체 동작 기록은 통계에 넣지 않음)
     private void saveExternalCalls(CallTrace callTrace) {
         CallTrace externalCallTrace = new CallTrace();
         callTrace.findAll().stream()

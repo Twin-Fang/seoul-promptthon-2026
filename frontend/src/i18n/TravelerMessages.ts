@@ -188,10 +188,7 @@ export interface TravelerMessages {
 
   // 실시간
   realtimeNowLabel: string;
-  sampleDataBadge: string;
   formatNearArea: (areaName: string, distanceText: string) => string;
-  // 예시 값일 때: 측정값처럼 읽히지 않게 가까운 측정 지역만 안내
-  formatNearestSampleArea: (areaName: string, distanceText: string) => string;
   formatMeasuredAt: (clockTimeText: string) => string;
   forecastLabel: string;
   noLiveDataTitle: string;

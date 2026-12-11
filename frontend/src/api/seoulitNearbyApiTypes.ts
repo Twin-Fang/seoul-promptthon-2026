@@ -12,10 +12,14 @@ export interface NearbyInfo {
   }>;
   restaurants: NearbyPlace[];
   events: NearbyPlace[];
+  attractions: NearbyPlace[];
+  programs: NearbyPlace[];
 }
 
 export interface NearbyPlace {
   title: string;
   address: string | null;
+  // 행사·프로그램이 열리는 곳 이름
+  venue: string | null;
   walkMinutes: number | null;
 }

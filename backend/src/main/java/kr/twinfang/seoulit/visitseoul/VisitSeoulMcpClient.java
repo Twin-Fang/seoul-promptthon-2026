@@ -50,11 +50,10 @@ public class VisitSeoulMcpClient {
     private static final String JSON_RPC_METHOD = "tools/call";
     // 두 형식 모두 허용 (MCP 규격)
     private static final String ACCEPT_HEADER_VALUE = "application/json, text/event-stream";
-    // 주변 정보: 시설 종류, 시설 반경, 장소 반경, 분류별 장소 수
+    // 주변 정보: 시설 종류, 시설 반경, 장소 반경
     private static final List<String> NEARBY_FACILITY_TYPES = List.of("subway", "bus", "bike", "toilet", "touristInformation");
     private static final int NEARBY_FACILITY_RADIUS_METERS = 500;
     private static final int NEARBY_PLACE_RADIUS_METERS = 800;
-    private static final int NEARBY_PLACE_COUNT = 3;
     // match_place 동시 호출 상한 (데이터 서버 계약: 5개 이하)
     private static final int MAXIMUM_CONCURRENT_MATCH_COUNT = 5;
     // match_place 후보 수 (데이터 서버 계약 상한 10, 투어형 항목은 순위가 뒤라 5개면 누락) (#70)
@@ -133,13 +132,14 @@ public class VisitSeoulMcpClient {
      * 좌표 주변 장소·행사, 가까운 순 (실패하면 빈 값)
      */
     public Optional<JsonNode> searchNearbyPlaces(
-            double latitude, double longitude, List<String> categories, String language, CallTrace callTrace) {
+            double latitude, double longitude, List<String> categories, int placeCount, String language,
+            CallTrace callTrace) {
         Map<String, Object> toolArguments = new LinkedHashMap<>();
         toolArguments.put("near", Map.of(
                 "latitude", latitude, "longitude", longitude, "radiusMeters", NEARBY_PLACE_RADIUS_METERS));
         toolArguments.put("categories", categories);
         toolArguments.put("language", language);
-        toolArguments.put("pageSize", NEARBY_PLACE_COUNT);
+        toolArguments.put("pageSize", placeCount);
         return Optional.ofNullable(callTool(PipelineStep.S7, TOOL_SEARCH_PLACES, toolArguments, callTrace));
     }
 

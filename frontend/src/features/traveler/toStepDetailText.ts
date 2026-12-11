@@ -70,14 +70,10 @@ export function toStepDetailText(
       stepDetailMessages.formatOfficialDetails(detailFacts.officialDetailCount),
     );
   }
-  // S6 혼잡
-  if (detailFacts.liveCount !== undefined || detailFacts.sampleCount !== undefined) {
-    detailParts.push(
-      stepDetailMessages.formatCrowd(
-        detailFacts.liveCount ?? 0,
-        detailFacts.sampleCount ?? 0,
-      ),
-    );
+  // S6 혼잡 (예시 값이 섞인 예전 저장 결과는 요약하지 않음)
+  const hasSampleCrowd = (detailFacts.sampleCount ?? 0) > 0;
+  if (detailFacts.liveCount !== undefined && !hasSampleCrowd) {
+    detailParts.push(stepDetailMessages.formatCrowd(detailFacts.liveCount));
   }
   // 대체 동작, 시간 한도 축소
   for (const fallbackKind of detailFacts.fallbacks ?? []) {
@@ -93,7 +89,8 @@ export function toStepDetailText(
     detailParts.push(stepDetailMessages.timeLimitedText);
   }
 
-  return detailParts.length === 0
-    ? (fallbackDetail ?? undefined)
-    : detailParts.join(DETAIL_PART_SEPARATOR);
+  if (detailParts.length > 0) {
+    return detailParts.join(DETAIL_PART_SEPARATOR);
+  }
+  return hasSampleCrowd ? undefined : (fallbackDetail ?? undefined);
 }

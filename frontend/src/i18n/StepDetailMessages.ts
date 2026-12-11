@@ -16,8 +16,8 @@ export interface StepDetailMessages {
   formatMatched: (matchedCount: number, placeCount: number) => string;
   // S5: 공식 상세를 받은 곳
   formatOfficialDetails: (officialDetailCount: number) => string;
-  // S6: 실제 측정 수, 예시 값 수
-  formatCrowd: (liveCount: number, sampleCount: number) => string;
+  // S6: 실제 측정 수
+  formatCrowd: (liveCount: number) => string;
   // 대체 동작 코드(FallbackKind 이름) > 문구 (목록에 없는 코드는 표시하지 않음)
   fallbackTextByKind: Record<string, string>;
   timeLimitedText: string;

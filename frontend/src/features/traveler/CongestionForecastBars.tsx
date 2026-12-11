@@ -4,26 +4,58 @@ import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { MAXIMUM_CONGESTION_BAR_LEVEL, toCongestionBarLevel } from "./congestionLevels";
 import { toClockTime } from "./toNowModel";
 
-// 혼잡 단계(1~4)별 막대: 높이, 색 (여유·보통 청록, 약간 붐빔 주황, 붐빔 분홍)
-const BAR_CLASS_NAME_BY_LEVEL = [
-  "h-2/5 bg-verified",
-  "h-2/5 bg-verified",
-  "h-7/10 bg-tag-orange",
-  "h-full bg-brand",
+// 시안의 막대 3단계 (한산 청록, 보통 주황, 붐빔 분홍): 상한 = 12시간 최대 인구 대비 비율
+const CROWD_TIERS = [
+  { upperRatio: 0.5, heightPercent: 38, colorClassName: "bg-tag-teal" },
+  { upperRatio: 0.8, heightPercent: 68, colorClassName: "bg-tag-orange" },
+  { upperRatio: 1, heightPercent: 100, colorClassName: "bg-tag-pink" },
 ];
+// 서울시 혼잡 단계(1 여유, 2 보통, 3 약간 붐빔, 4 붐빔) > 막대 단계
+const CROWD_TIER_INDEX_BY_LEVEL = [0, 0, 1, 2];
 
-/** 시간대별 혼잡 막대: 가장 덜 붐비는 첫 시간을 강조 */
+interface HourlyForecast {
+  time: string;
+  level: string;
+  populationMinimum?: string | null;
+  populationMaximum?: string | null;
+}
+
+/** 예상 인구 범위 > 가운데 값 (값이 없으면 null) */
+function toExpectedPopulation(forecast: HourlyForecast): number | null {
+  const middle = (Number(forecast.populationMinimum) + Number(forecast.populationMaximum)) / 2;
+  return Number.isFinite(middle) && middle > 0 ? middle : null;
+}
+
+/** 최대 대비 인구 비율 > 상한을 넘지 않는 첫 단계 */
+function toCrowdTierIndex(populationRatio: number): number {
+  return CROWD_TIERS.findIndex((tier) => populationRatio <= tier.upperRatio);
+}
+
+/** 시간대별 혼잡 막대: 인구·혼잡 단계 > 3단계 색과 높이, 가장 한산한 시간 강조 */
 export function CongestionForecastBars({
   forecasts,
   messages,
 }: {
-  forecasts: Array<{ time: string; level: string }>;
+  forecasts: HourlyForecast[];
   messages: TravelerMessages;
 }) {
   const levels = forecasts.map((forecast) =>
     Math.min(MAXIMUM_CONGESTION_BAR_LEVEL, toCongestionBarLevel(forecast.level)),
   );
-  const calmestIndex = levels.indexOf(Math.min(...levels));
+  // 밤에는 전부 같은 단계라, 인구 값이 모두 있으면 인구로 비교
+  const populations = forecasts.map(toExpectedPopulation);
+  const hasAllPopulations = populations.every((population) => population !== null);
+  const crowdValues = hasAllPopulations ? (populations as number[]) : levels;
+  const calmestIndex = crowdValues.indexOf(Math.min(...crowdValues));
+  const busiestValue = Math.max(...crowdValues);
+  // 서울시 단계가 더 높으면 그쪽을 따름 (실제 "붐빔"이 청록으로 보이지 않게)
+  const barTiers = forecasts.map((_, forecastIndex) => {
+    const officialTierIndex = CROWD_TIER_INDEX_BY_LEVEL[levels[forecastIndex] - 1];
+    const populationTierIndex = hasAllPopulations
+      ? toCrowdTierIndex(crowdValues[forecastIndex] / busiestValue)
+      : 0;
+    return CROWD_TIERS[Math.max(officialTierIndex, populationTierIndex)];
+  });
   const toHourText = (isoDateTime: string) => toClockTime(isoDateTime)?.slice(0, 2) ?? "";
 
   return (
@@ -38,21 +70,27 @@ export function CongestionForecastBars({
         {forecasts.map((forecast, forecastIndex) => {
           const levelText =
             messages.congestionLevelText[forecast.level] ?? forecast.level;
+          // 마우스를 올리면 단계와 예상 인구 범위
+          const barTitle = hasAllPopulations
+            ? `${levelText} · ${Number(forecast.populationMinimum).toLocaleString()}~${Number(forecast.populationMaximum).toLocaleString()}`
+            : levelText;
           const isCalmest = forecastIndex === calmestIndex;
           return (
-            <li key={forecast.time} title={levelText} className="flex h-full min-w-0 flex-1 flex-col items-center gap-1.5">
-              <span className="flex min-h-32 w-full flex-1 items-end">
+            <li key={forecast.time} title={barTitle} className="flex h-full min-w-0 flex-1 flex-col items-center gap-1.5">
+              {/* 부모 높이가 min-height 뿐이어도 % 높이가 먹도록 막대는 absolute */}
+              <span className="relative min-h-32 w-full flex-1">
                 <span
                   className={joinClassNames(
-                    "w-full origin-bottom animate-grow-y rounded-notice",
-                    BAR_CLASS_NAME_BY_LEVEL[levels[forecastIndex] - 1],
+                    "absolute inset-x-0 bottom-0 origin-bottom animate-grow-y rounded-notice",
+                    barTiers[forecastIndex].colorClassName,
                   )}
+                  style={{ height: `${barTiers[forecastIndex].heightPercent}%` }}
                 />
               </span>
               <span
                 className={joinClassNames(
                   "rounded-full px-1.5 py-0.5 font-mono text-xs tabular-nums",
-                  isCalmest ? "bg-verified font-bold text-on-photo" : "text-text-muted",
+                  isCalmest ? "bg-tag-teal font-bold text-on-photo" : "text-text-muted",
                 )}
               >
                 {getResultMessages(messages.uiLanguage).formatHourTick(toHourText(forecast.time))}

@@ -208,11 +208,8 @@ export const travelerMessagesEnglish: TravelerMessages = {
     `Official data as of ${dateTimeText} KST`,
 
   realtimeNowLabel: "Right now",
-  sampleDataBadge: "Sample data",
   formatNearArea: (areaName, distanceText) =>
     `Measured at ${areaName}, ${distanceText} away`,
-  formatNearestSampleArea: (areaName, distanceText) =>
-    `Nearest monitored area: ${areaName}, ${distanceText} away (sample values)`,
   formatMeasuredAt: (clockTimeText) => `as of ${clockTimeText} KST`,
   forecastLabel: "Next hours",
   noLiveDataTitle: "No live crowd data",
@@ -288,5 +285,5 @@ export const travelerMessagesEnglish: TravelerMessages = {
   unknownErrorText: "Something unexpected happened.",
 
   footerText:
-    "Official place data: Korea Tourism Organization and Seoul open data. Live crowd data: Seoul Real-Time City Data. Map: © OpenStreetMap contributors.",
+    "Official place data: Seoul Tourism Organization (Visit Seoul data and its MCP), Korea Tourism Organization and Seoul open data. Live crowd data: Seoul Real-Time City Data. Map: © OpenStreetMap contributors.",
 };

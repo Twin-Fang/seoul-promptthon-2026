@@ -201,11 +201,8 @@ export const travelerMessagesKorean: TravelerMessages = {
   formatSourceFetchedAt: (dateTimeText) => `공식 데이터 기준 ${dateTimeText}`,
 
   realtimeNowLabel: "지금",
-  sampleDataBadge: "예시 데이터",
   formatNearArea: (areaName, distanceText) =>
     `${areaName} 측정값 (${distanceText} 거리)`,
-  formatNearestSampleArea: (areaName, distanceText) =>
-    `가까운 측정 지역: ${areaName} (${distanceText} 거리, 예시 값)`,
   formatMeasuredAt: (clockTimeText) => `${clockTimeText} 기준`,
   forecastLabel: "앞으로",
   noLiveDataTitle: "실시간 혼잡 정보 없음",
@@ -275,5 +272,5 @@ export const travelerMessagesKorean: TravelerMessages = {
   unknownErrorText: "예상하지 못한 문제가 생겼습니다.",
 
   footerText:
-    "공식 장소 데이터: 한국관광공사·서울시 공공데이터. 실시간 혼잡: 서울 실시간 도시데이터. 지도: © OpenStreetMap contributors.",
+    "공식 장소 데이터: 서울관광재단(비짓서울 데이터, 재단 MCP)·한국관광공사·서울시 공공데이터. 실시간 혼잡: 서울 실시간 도시데이터. 지도: © OpenStreetMap contributors.",
 };
