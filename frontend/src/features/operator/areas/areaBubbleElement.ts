@@ -8,6 +8,8 @@ export interface BubbleState {
   count: number;
   radiusRem: number;
   isRising: boolean;
+  // 급상승 기준에는 못 미치지만 이전 4주보다 늘어난 지역
+  isGrowing: boolean;
   isSelected: boolean;
   // 이름을 항상 보일지 (아니면 원에 올릴 때만)
   isLabelVisible: boolean;
@@ -27,6 +29,7 @@ const ROOT_CLASS_NAME =
 const CIRCLE_BASE_CLASS_NAME =
   "absolute inset-0 flex cursor-pointer items-center justify-center rounded-full border text-xs font-extrabold text-text tabular-nums transition-colors duration-(--seoulit-duration-base)";
 const RISING_CLASS_NAME = "border-accent bg-accent/35";
+const GROWING_CLASS_NAME = "border-accent/50 bg-accent/15";
 const REGULAR_CLASS_NAME = "border-text-subtle bg-text-muted/25";
 const SELECTED_CLASS_NAME = "border-2 border-inverse";
 const RING_CLASS_NAME =
@@ -63,7 +66,7 @@ export function createBubbleElement(
 
   return {
     root,
-    update: ({ count, radiusRem, isRising, isSelected, isLabelVisible, deltaText, changeText }) => {
+    update: ({ count, radiusRem, isRising, isGrowing, isSelected, isLabelVisible, deltaText, changeText }) => {
       const diameterRem = `${radiusRem * 2}rem`;
       root.style.width = diameterRem;
       root.style.height = diameterRem;
@@ -73,7 +76,7 @@ export function createBubbleElement(
       name.className = [NAME_CLASS_NAME, isLabelVisible || isSelected ? NAME_VISIBLE_CLASS_NAME : NAME_HIDDEN_CLASS_NAME].join(" ");
       circle.className = [
         CIRCLE_BASE_CLASS_NAME,
-        isRising ? RISING_CLASS_NAME : REGULAR_CLASS_NAME,
+        isRising ? RISING_CLASS_NAME : isGrowing ? GROWING_CLASS_NAME : REGULAR_CLASS_NAME,
         isSelected ? SELECTED_CLASS_NAME : "",
       ].join(" ");
       // 선택된 급상승 원만 번져 나가는 고리 (움직임 줄이기에서는 고정 고리)
