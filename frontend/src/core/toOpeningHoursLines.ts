@@ -19,3 +19,8 @@ export function toOpeningHoursLines(openingHoursText: string | null | undefined)
     .map((line) => line.trim().replace(/^-\s*/, ""))
     .filter((line) => line.length > 0);
 }
+
+/** 영업시간 한 줄 > 표시용: 요일 머리글 대괄호 제거 ("[평일] 11:00-21:00" > "평일 11:00-21:00") */
+export function toOpeningHoursDisplayLine(openingHoursLine: string): string {
+  return openingHoursLine.replace(/\[([^\]]+)\]\s*/g, "$1 ").trim();
+}

@@ -5,6 +5,8 @@ import type { AnalyzedPlace } from "@/api/seoulitApiTypes";
 import { PlaceDotMap, type PlaceDot } from "@/design/components/PlaceDotMap";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import type { UiLanguage } from "@/core/uiLanguages";
+import { toLocalizedPlaceName } from "./toLocalizedPlaceName";
 import { toPlaceDotClassName } from "./toPlaceSource";
 
 interface PlaceDetailMapProps {
@@ -16,7 +18,7 @@ interface PlaceDetailMapProps {
 }
 
 /** 지도에 찍을 좌표: 공식·인허가 데이터만 (카카오 검색 좌표는 다른 지도에 찍지 않음) */
-function toPlaceDot(place: AnalyzedPlace, placeIndex: number): PlaceDot[] {
+function toPlaceDot(place: AnalyzedPlace, placeIndex: number, uiLanguage?: UiLanguage): PlaceDot[] {
   const source =
     place.official ?? (place.locatedPlace?.source === "publicData" ? place.locatedPlace : null);
   if (!source || source.latitude === null || source.longitude === null) {
@@ -27,19 +29,19 @@ function toPlaceDot(place: AnalyzedPlace, placeIndex: number): PlaceDot[] {
       id: place.placeMentionId,
       latitude: source.latitude,
       longitude: source.longitude,
-      label: place.displayName,
+      label: uiLanguage ? toLocalizedPlaceName(place, uiLanguage) : place.displayName,
       colorClassName: toPlaceDotClassName(placeIndex),
     },
   ];
 }
 
 /** 지도에 찍을 좌표가 하나라도 있는지 (없으면 지도 칸 자체를 숨김) */
-export const hasPlaceDots = (places: AnalyzedPlace[]) => places.flatMap(toPlaceDot).length > 0;
+export const hasPlaceDots = (places: AnalyzedPlace[]) => places.flatMap((place, placeIndex) => toPlaceDot(place, placeIndex)).length > 0;
 
 /** 장소 지도: 타임라인과 같은 색 점, 선택 연동 */
 export function PlaceDetailMap({ places, selectedPlaceId, onPlaceSelected, messages }: PlaceDetailMapProps) {
   const [isMapUnavailable, setIsMapUnavailable] = useState(false);
-  const dots = useMemo(() => places.flatMap(toPlaceDot), [places]);
+  const dots = useMemo(() => places.flatMap((place, placeIndex) => toPlaceDot(place, placeIndex, messages.uiLanguage)), [places, messages.uiLanguage]);
   const hasSelectedDot = dots.some((dot) => dot.id === selectedPlaceId);
 
   if (isMapUnavailable) {

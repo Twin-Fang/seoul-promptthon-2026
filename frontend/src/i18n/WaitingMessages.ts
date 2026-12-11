@@ -7,6 +7,8 @@ export interface WaitingMessages {
   sceneStepLabel: string;
   checklistLabel: string;
   viewVideoLabel: string;
+  // 대기가 길어질 때 체크리스트 아래 한 줄
+  longWaitNotice: string;
   // 찾은 장소 수 (S2 줄 끝에 붙임)
   formatFoundPlaceCount: (placeCount: number) => string;
   cardKindLabels: Record<SeoulCardType, string>;

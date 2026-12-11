@@ -26,7 +26,7 @@ export function ProgramCardGrid({ cards, messages }: { cards: ResultCard[]; mess
             {null}
           </PlaceCardPhoto>
           <div className="flex flex-1 flex-col items-start gap-2 p-6">
-            <p className="font-display text-input leading-6! font-semibold tracking-heading break-words text-text">{card.title}</p>
+            <p className="font-display text-input leading-6! font-semibold tracking-heading break-words text-text line-clamp-2">{card.title}</p>
             {card.place?.isFree === true && <p className="text-lead leading-5.5! font-bold tracking-heading text-text">{freeText}</p>}
             <p className="mt-1 text-base break-words tracking-compact text-text-subtitle">{card.description}</p>
             <SourceTag source={card.place?.source} messages={messages} />

@@ -99,7 +99,7 @@ export function CardActions({
 }
 
 // 시안 줄 높이: 제목 24, 본문 16
-const cardTitleClassName = "font-display text-subhead leading-none font-semibold tracking-heading break-words text-text";
+const cardTitleClassName = "font-display text-subhead leading-none font-semibold tracking-heading break-words text-text line-clamp-2";
 // 카드에 보일 영업시간 최대 줄 수 (전체는 상세 창)
 const MAXIMUM_OPENING_HOURS_CARD_LINES = 2;
 const cardTextClassName = "text-base leading-none break-words text-text-subtle";

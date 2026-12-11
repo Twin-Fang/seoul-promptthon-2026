@@ -1,4 +1,5 @@
 import type { AnalysisResponse, AnalyzedPlace } from "@/api/seoulitApiTypes";
+import { toLocalizedPlaceName } from "./toLocalizedPlaceName";
 import { formatTimestampText } from "@/core/timelineMath";
 import { Button } from "@/design/components/Button";
 import { HorizontalScroller } from "@/design/components/HorizontalScroller";
@@ -85,6 +86,7 @@ export function PlaceTimelineRow({
             const isSelected = place.placeMentionId === selectedPlaceId;
             const dotClassName = toPlaceDotClassName(placeIndex);
             const placeKind = toAnalyzedPlaceKind(place);
+            const placeName = toLocalizedPlaceName(place, messages.uiLanguage);
             const source = toPlaceSource(place, resultMessages);
             const moment = toPlaceMoment(place, analysis.timeline);
             const isFoundInVideo = analysis.timeline?.places.find(
@@ -97,7 +99,7 @@ export function PlaceTimelineRow({
                 className="flex w-60 shrink-0 snap-start flex-col gap-6 sm:w-80 lg:w-[clamp(15rem,calc((100%-6rem)/5),20rem)]"
               >
                 <PlaceMomentDot
-                  placeName={place.displayName}
+                  placeName={placeName}
                   moment={moment}
                   dotClassName={dotClassName}
                   isSelected={isSelected}
@@ -131,7 +133,7 @@ export function PlaceTimelineRow({
                     {messages.toCategoryName(placeKind)}
                   </span>
                   <span className="mt-4 font-display text-subhead leading-6! font-semibold tracking-heading break-words text-text">
-                    {place.displayName}
+                    {placeName}
                   </span>
                   <span className={joinClassNames("mt-2 text-sm leading-3.5 font-bold tracking-compact", source.textClassName)}>
                     {source.text}

@@ -40,13 +40,21 @@ function toChipText(place: NearbyPlace, fallbackLabel: string, freeText: string)
   return place.isFree === true ? `${label}, ${freeText}` : label;
 }
 
+// 제목 앞 상점 유형 대괄호 접두사 ("[사후면세점] ")
+const SHOP_TYPE_PREFIX_PATTERN = /^\[[^\]]+\]\s*/;
+
+/** 카드 제목 > 앞 대괄호 접두사 제거 (제거하면 빈 값이 되면 원문 유지) */
+export function toCardTitle(rawTitle: string): string {
+  return rawTitle.replace(SHOP_TYPE_PREFIX_PATTERN, "").trim() || rawTitle;
+}
+
 // 설명 줄: 도보 시간 · 열리는 곳 이름(없으면 주소)
 const toPlaceCard =
   (iconName: IconName, label: string, freeText: string, messages: TravelerMessages) =>
   (place: NearbyPlace): ResultCard => ({
   iconName,
   label: toChipText(place, label, freeText),
-  title: place.title,
+  title: toCardTitle(place.title),
   imageUrl: place.imageUrl,
   place,
   description: [toWalkText(place.walkMinutes, messages), place.venue ?? place.address].filter(Boolean).join(" · "),

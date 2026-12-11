@@ -5,6 +5,7 @@ export const waitingMessagesChineseTraditional: WaitingMessages = {
   sceneStepLabel: "AI 正在查看影片場景",
   checklistLabel: "尋找地點的進度步驟",
   viewVideoLabel: "觀看影片",
+  longWaitNotice: "正在努力尋找，請稍等片刻",
   formatFoundPlaceCount: (placeCount) => `${placeCount} 處`,
   cardKindLabels: {
     EVENT: "此刻的首爾",

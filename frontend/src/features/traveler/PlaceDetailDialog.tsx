@@ -1,5 +1,7 @@
 "use client";
 
+import { toPlaceDotClassName } from "./toPlaceSource";
+import { PlaceCardPhoto } from "@/features/shared/PlaceCardPhoto";
 import { OpeningHoursText } from "./OpeningHoursText";
 import { useEffect, useState } from "react";
 import { fetchNearbyDetail } from "@/api/seoulitApiClient";
@@ -100,8 +102,16 @@ export function PlaceDetailDialog({ card, place, isOpen, messages, onCloseReques
       <div className="flex flex-col pb-28">
         <div className="relative mx-6">
           {card.imageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- 외부 공공데이터 사진은 원본 주소 그대로 표시
-            <img src={card.imageUrl} alt="" referrerPolicy="no-referrer" className="h-74 w-full rounded-card bg-surface-muted object-cover" />
+            // 사진이 안 열리면 카드와 같은 색 판 + 아이콘
+            <PlaceCardPhoto
+              imageUrl={card.imageUrl}
+              iconName={card.iconName}
+              fallbackClassName={toPlaceDotClassName(0)}
+              chipText={null}
+              className="h-74 w-full rounded-card"
+            >
+              {null}
+            </PlaceCardPhoto>
           )}
           <button
             type="button"

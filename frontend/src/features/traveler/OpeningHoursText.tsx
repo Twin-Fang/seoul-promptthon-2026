@@ -1,4 +1,4 @@
-import { toOpeningHoursLines } from "@/core/toOpeningHoursLines";
+import { toOpeningHoursDisplayLine, toOpeningHoursLines } from "@/core/toOpeningHoursLines";
 
 interface OpeningHoursTextProps {
   openingHoursText: string | null | undefined;
@@ -19,7 +19,7 @@ export function OpeningHoursText({ openingHoursText, maximumLineCount, className
     <div className={className}>
       {visibleLines.map((line, lineIndex) => (
         <p key={`${line}-${lineIndex}`}>
-          {line}
+          {toOpeningHoursDisplayLine(line)}
           {isTruncated && lineIndex === visibleLines.length - 1 ? " …" : ""}
         </p>
       ))}

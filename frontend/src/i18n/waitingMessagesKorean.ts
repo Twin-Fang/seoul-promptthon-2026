@@ -5,6 +5,7 @@ export const waitingMessagesKorean: WaitingMessages = {
   sceneStepLabel: "AI가 영상 장면을 살펴보고 있어요",
   checklistLabel: "장소 찾기 진행 단계",
   viewVideoLabel: "영상 보기",
+  longWaitNotice: "열심히 찾고 있어요, 조금만 기다려 주세요",
   formatFoundPlaceCount: (placeCount) => `${placeCount}곳`,
   cardKindLabels: {
     EVENT: "지금 서울에서",
