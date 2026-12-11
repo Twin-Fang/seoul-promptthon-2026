@@ -102,6 +102,13 @@
   --seoulit-stagger-step: 60ms;
   /* 도장 누름 (크기 1.15 > 1 + 기울기 자리잡기) */
   --seoulit-duration-stamp: 200ms;
+
+  /* 글꼴 묶음: Pretendard 에 없는 가나·한자는 시스템 글꼴로 (내려받기 없음), 언어별 순서는 base.css */
+  --seoulit-font-latin: "Pretendard Variable", "Pretendard", "Inter Variable";
+  --seoulit-font-system: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Noto Sans KR";
+  --seoulit-font-ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP";
+  --seoulit-font-zh-cn: "PingFang SC", "Microsoft YaHei", "Noto Sans SC";
+  --seoulit-font-zh-tw: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC";
 }
 
 :root[data-theme="light"] {
@@ -170,9 +177,9 @@
 
   /* 글꼴: 본문·제목 Pretendard 하나, 숫자 JetBrains Mono (npm 자체 호스팅, OFL) */
   --font-sans:
-    "Pretendard Variable", "Pretendard", "Inter Variable", -apple-system,
-    BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Noto Sans KR",
-    sans-serif;
+    var(--seoulit-font-latin), var(--seoulit-font-system),
+    var(--seoulit-font-ja), var(--seoulit-font-zh-cn),
+    var(--seoulit-font-zh-tw), sans-serif;
   /* 제목·장소 이름 (지금은 본문과 같은 글꼴, 바꿀 때 이 한 줄) */
   --font-display: var(--font-sans);
   /* 숫자·좌표·ID */

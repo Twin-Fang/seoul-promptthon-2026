@@ -52,9 +52,7 @@ public class NearbyService {
                 && longitude >= MINIMUM_LONGITUDE && longitude <= MAXIMUM_LONGITUDE)) {
             throw new SeoulitException(ErrorCode.INVALID_INPUT, MESSAGE_COORDINATES_OUT_OF_RANGE);
         }
-        String language = VisitSeoulLanguages.KOREAN.equals(uiLanguage)
-                ? VisitSeoulLanguages.KOREAN
-                : VisitSeoulLanguages.ENGLISH;
+        String language = VisitSeoulLanguages.toDataServerLanguage(uiLanguage);
         CallTrace callTrace = new CallTrace();
         try {
             NearbyQuery query = new NearbyQuery(latitude, longitude, language, callTrace);
@@ -75,9 +73,7 @@ public class NearbyService {
         if (!PLACE_ID_PATTERN.matcher(placeId).matches()) {
             throw new SeoulitException(ErrorCode.INVALID_INPUT, MESSAGE_INVALID_PLACE_ID);
         }
-        String language = VisitSeoulLanguages.KOREAN.equals(uiLanguage)
-                ? VisitSeoulLanguages.KOREAN
-                : VisitSeoulLanguages.ENGLISH;
+        String language = VisitSeoulLanguages.toDataServerLanguage(uiLanguage);
         CallTrace callTrace = new CallTrace();
         try {
             return toDetail(visitSeoulMcpClient.fetchPlace(placeId, language, callTrace));

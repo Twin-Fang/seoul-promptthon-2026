@@ -2,6 +2,7 @@
  * 장소 분류 코드 표시 이름 단일 지점 (재단 category_group 5종 + 화면 세분류)
  */
 import type { UiLanguage } from "@/api/seoulitApiTypes";
+import { categoryNameByCodeByTranslatedLanguage } from "@/i18n/featureCategoryMessages";
 
 // 분류 코드 > 한국어 이름 (재단 5종은 백엔드 KoreanCodeLabels 와 같은 값, 나머지는 화면 세분류)
 const koreanCategoryNameByCode: Record<string, string> = {
@@ -41,10 +42,11 @@ const englishCategoryNameByCode: Record<string, string> = {
   place: "Place",
 };
 
-const categoryNameByCodeByLanguage: Record<
-  UiLanguage,
-  Record<string, string>
+// 번역이 없는 화면 언어는 영어 이름
+const categoryNameByCodeByLanguage: Partial<
+  Record<UiLanguage, Record<string, string>>
 > = {
+  ...categoryNameByCodeByTranslatedLanguage,
   ko: koreanCategoryNameByCode,
   en: englishCategoryNameByCode,
 };
@@ -55,7 +57,9 @@ export function toCategoryName(
   uiLanguage: UiLanguage,
 ): string {
   return (
-    categoryNameByCodeByLanguage[uiLanguage][categoryCode.toLowerCase()] ??
+    (categoryNameByCodeByLanguage[uiLanguage] ?? englishCategoryNameByCode)[
+      categoryCode.toLowerCase()
+    ] ??
     categoryCode
   );
 }

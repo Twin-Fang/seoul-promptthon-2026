@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.Locale;
+import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 
 /**
  * 지금 상황 안내 입력: get_city_now 응답 > 모델에 보낼 측정값(JSON)과 보관 키
@@ -13,8 +14,6 @@ final class NowGuideInputBuilder {
 
     private static final String CITY_NOW_OPENING_TAG = "<city_now>";
     private static final String CITY_NOW_CLOSING_TAG = "</city_now>";
-    private static final String KOREAN = "ko";
-    private static final String ENGLISH = "en";
     private static final String MISSING_TIME = "-";
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
@@ -23,10 +22,10 @@ final class NowGuideInputBuilder {
     }
 
     /**
-     * 화면 언어 정리: en 이외는 ko
+     * 화면 언어 정리: 지원하는 9개 언어 이외는 ko
      */
     static String toGuideLanguage(String requestedLanguage) {
-        return ENGLISH.equalsIgnoreCase(requestedLanguage == null ? "" : requestedLanguage.strip()) ? ENGLISH : KOREAN;
+        return VisitSeoulLanguages.findSupportedLanguage(requestedLanguage).orElse(VisitSeoulLanguages.KOREAN);
     }
 
     /**
@@ -57,6 +56,7 @@ final class NowGuideInputBuilder {
     static String buildUserMessage(JsonNode cityNow, String language) {
         ObjectNode input = OBJECT_MAPPER.createObjectNode();
         input.put("language", language);
+        input.put("languageName", VisitSeoulLanguages.toEnglishName(language));
         copyText(input, "area", cityNow.path("areaName"));
         JsonNode crowd = cityNow.path("crowd");
         ObjectNode crowdInput = OBJECT_MAPPER.createObjectNode();

@@ -4,7 +4,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import kr.twinfang.seoulit.analysis.SavedAnalysisResultService.SavedResult;
 import kr.twinfang.seoulit.calllog.CallRecord;
 import kr.twinfang.seoulit.calllog.CallTrace;
@@ -22,6 +21,7 @@ import kr.twinfang.seoulit.extraction.PlaceExtractionService;
 import kr.twinfang.seoulit.extraction.SuspiciousInstructionSignal;
 import kr.twinfang.seoulit.video.CollectedVideo;
 import kr.twinfang.seoulit.video.VideoTextCollector;
+import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,11 +36,11 @@ import org.springframework.stereotype.Service;
 public class AnalysisService {
 
     private static final String DEFAULT_UI_LANGUAGE = "en";
-    private static final Set<String> SUPPORTED_UI_LANGUAGES = Set.of("en", "ko");
     private static final int MAXIMUM_URL_LENGTH = 500;
     // 붙여 넣는 캡션 길이 한도 (추출에는 앞 4,000자만 사용)
     private static final int MAXIMUM_CAPTION_LENGTH = 20_000;
-    private static final String MESSAGE_UNSUPPORTED_UI_LANGUAGE = "uiLanguage must be en or ko.";
+    private static final String MESSAGE_UNSUPPORTED_UI_LANGUAGE =
+            "uiLanguage must be one of " + String.join(", ", VisitSeoulLanguages.ALL_LANGUAGES) + ".";
     private static final String MESSAGE_INPUT_TOO_LONG = "The link or caption is too long.";
     // S2 요약에 넣는 장소 이름 개수
     private static final int MAXIMUM_DETAIL_NAME_COUNT = 5;
@@ -222,11 +222,8 @@ public class AnalysisService {
         if (requestedUiLanguage == null || requestedUiLanguage.isBlank()) {
             return DEFAULT_UI_LANGUAGE;
         }
-        String uiLanguage = requestedUiLanguage.strip().toLowerCase();
-        if (!SUPPORTED_UI_LANGUAGES.contains(uiLanguage)) {
-            throw new SeoulitException(ErrorCode.INVALID_INPUT, MESSAGE_UNSUPPORTED_UI_LANGUAGE);
-        }
-        return uiLanguage;
+        return VisitSeoulLanguages.findSupportedLanguage(requestedUiLanguage)
+                .orElseThrow(() -> new SeoulitException(ErrorCode.INVALID_INPUT, MESSAGE_UNSUPPORTED_UI_LANGUAGE));
     }
 
     private void validateInputLength(AnalysisRequest analysisRequest) {

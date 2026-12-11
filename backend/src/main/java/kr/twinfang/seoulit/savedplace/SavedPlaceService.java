@@ -2,12 +2,12 @@ package kr.twinfang.seoulit.savedplace;
 
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.Set;
 import java.util.regex.Pattern;
 import kr.twinfang.seoulit.analysis.AnalysisRepository;
 import kr.twinfang.seoulit.common.ClientKeyResolver;
 import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.SeoulitException;
+import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,6 @@ public class SavedPlaceService {
     private static final Pattern CLIENT_TOKEN = Pattern.compile("[A-Za-z0-9-]{16,64}");
     private static final Pattern SHARE_ID = Pattern.compile("[A-Za-z0-9_-]{1,32}");
     private static final Pattern CONTROL_CHARACTER = Pattern.compile("\\p{Cntrl}");
-    private static final Set<String> UI_LANGUAGES = Set.of("en", "ko");
     // 브라우저 1개가 눌러 둘 수 있는 하트 수
     static final int MAXIMUM_SAVED_PLACE_COUNT_PER_CLIENT = 200;
 
@@ -51,9 +50,7 @@ public class SavedPlaceService {
         if (savedPlaceRepository.countByClientHash(clientHash) >= MAXIMUM_SAVED_PLACE_COUNT_PER_CLIENT) {
             throw new SeoulitException(ErrorCode.INVALID_INPUT, "Too many saved places.");
         }
-        String uiLanguage = request.uiLanguage() != null && UI_LANGUAGES.contains(request.uiLanguage())
-                ? request.uiLanguage()
-                : null;
+        String uiLanguage = VisitSeoulLanguages.findSupportedLanguage(request.uiLanguage()).orElse(null);
         try {
             savedPlaceRepository.save(SavedPlace.create(
                     clientHash, placeName, category, findShareId(request.shareId()), uiLanguage, Instant.now()));
