@@ -53,3 +53,16 @@ test("one card per mode preserves zero inventory and uses reported capacities", 
   assert.deepEqual([cards[2].availableBikes, cards[2].bikeCapacity], [0, 15]);
   assert.deepEqual([cards[3].parkedCount, cards[3].parkingCapacity, cards[3].parkingFee], [23, 120, undefined]);
 });
+
+test("station names are matched exactly, so Seoul Forest never takes Seoul Station's exit", () => {
+  const cards = toTransitCards(
+    null,
+    [{ type: "subway", name: "서울숲역", walkMinutes: 4, distanceMeters: 300 }],
+    "1호선 서울역 2번 출구",
+  );
+  const forest = cards.find((card) => card.name === "서울숲역");
+  assert.equal(forest?.exitNumber ?? null, null);
+  assert.deepEqual(forest?.lineNumbers ?? [], []);
+  // 재단 안내 역은 별도 카드로 맨 앞에 남음
+  assert.equal(cards[0].name, "서울역");
+});
