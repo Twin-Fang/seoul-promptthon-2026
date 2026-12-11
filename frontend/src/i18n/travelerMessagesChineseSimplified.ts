@@ -64,8 +64,8 @@ export const travelerMessagesChineseSimplified: TravelerMessages = {
   noPlaceDescription:
     "这段文字中没有提到首尔的地点。请试着粘贴完整的文案或简介。",
 
-  resultLanguageNotice:
-    "这些结果是用韩语找到的，所以地点名称和地址仍为韩语。",
+  formatResultLanguageNotice: (resultLanguageName) =>
+    `这些结果是用${resultLanguageName}找到的，所以地点名称和地址仍为${resultLanguageName}。`,
   searchAgainInThisLanguageButton: "用简体中文重新搜索",
 
   suspiciousInstructionBadge: "已忽略指令",

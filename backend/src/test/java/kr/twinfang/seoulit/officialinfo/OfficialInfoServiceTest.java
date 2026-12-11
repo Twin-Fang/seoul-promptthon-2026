@@ -66,7 +66,7 @@ class OfficialInfoServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"ko", "en", "ja", "zh-CN", "zh-TW", "ru", "ms"})
+    @ValueSource(strings = {"ko", "en", "ja", "zh-CN", "zh-TW", "ru"})
     void passesSupportedLanguage(String language) throws Exception {
         givenPlace(KOREAN_PLACE);
         givenSearchFails();
@@ -77,7 +77,7 @@ class OfficialInfoServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"es", "fr", "de", "zh", "EN", "", "xx"})
+    @ValueSource(strings = {"es", "fr", "de", "ms", "zh", "", "xx"})
     void replacesUnknownLanguageWithEnglish(String language) throws Exception {
         givenPlace(KOREAN_PLACE);
         givenSearchFails();
@@ -85,6 +85,19 @@ class OfficialInfoServiceTest {
         officialInfoService.findOfficialInfo(CONTENT_ID, language);
 
         verify(visitSeoulMcpClient).fetchOfficialInfo(any(), anyDouble(), anyDouble(), eq("en"), any(), any());
+    }
+
+    @Test
+    void normalizesLanguageCaseAndSpacesBeforeChoosingOfficialInfoLanguage() throws Exception {
+        givenPlace(KOREAN_PLACE);
+        givenSearchFails();
+
+        officialInfoService.findOfficialInfo(CONTENT_ID, " zh-cn ");
+        officialInfoService.findOfficialInfo(CONTENT_ID, "EN");
+        officialInfoService.findOfficialInfo(CONTENT_ID, "fr");
+
+        verify(visitSeoulMcpClient).fetchOfficialInfo(any(), anyDouble(), anyDouble(), eq("zh-CN"), any(), any());
+        verify(visitSeoulMcpClient, times(2)).fetchOfficialInfo(any(), anyDouble(), anyDouble(), eq("en"), any(), any());
     }
 
     @ParameterizedTest

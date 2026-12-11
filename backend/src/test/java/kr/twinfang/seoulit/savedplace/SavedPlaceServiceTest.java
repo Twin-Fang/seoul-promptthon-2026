@@ -47,6 +47,15 @@ class SavedPlaceServiceTest {
     }
 
     @Test
+    void 화면_언어는_정리해서_저장() {
+        savedPlaceService.apply(new SavedPlaceRequest(CLIENT_TOKEN, "경복궁", "ATTRACTION", null, " zh-tw ", true));
+
+        ArgumentCaptor<SavedPlace> saved = ArgumentCaptor.forClass(SavedPlace.class);
+        verify(savedPlaceRepository).save(saved.capture());
+        assertThat(saved.getValue().getUiLanguage()).isEqualTo("zh-TW");
+    }
+
+    @Test
     void 이미_누른_장소는_다시_저장하지_않음() {
         when(savedPlaceRepository.existsByClientHashAndPlaceName(anyString(), eq("경복궁"))).thenReturn(true);
 

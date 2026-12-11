@@ -67,8 +67,8 @@ export const travelerMessagesSpanish: TravelerMessages = {
   noPlaceDescription:
     "Este texto no menciona ningún lugar de Seúl. Prueba a pegar la descripción completa.",
 
-  resultLanguageNotice:
-    "Estos resultados se encontraron en coreano, así que los nombres y direcciones siguen en coreano.",
+  formatResultLanguageNotice: (resultLanguageName) =>
+    `Estos resultados se encontraron en ${resultLanguageName}, así que los nombres y direcciones siguen en ${resultLanguageName}.`,
   searchAgainInThisLanguageButton: "Buscar de nuevo en español",
 
   suspiciousInstructionBadge: "Instrucción ignorada",

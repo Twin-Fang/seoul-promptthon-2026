@@ -78,7 +78,7 @@ Spring 설정: `spring.config.import=optional:file:.env[.properties]`.
 | S2 추출 | Claude (도구 없음) | `PlaceExtractionService`: 텍스트를 4,000자로 자르고 `<video_text>`에 넣어 구조화 출력으로 호출. 결과 검증(이름 60자, 근거 구절 80자·넘으면 단어 경계에서 자르고 "…", URL·HTML 제거, 최대 8곳). 영상 언어(`contentLanguage`)도 함께 받는다 |
 | S3 검색 | 코드 | `PlaceSearchService`: 장소마다 ① ko 이름 ② en 이름 ③ 이름 없이 `region`=지역 힌트 ④ 다른 카테고리 순으로 최대 4회 `search_contents`. **이름이 닮은 후보가 나오면** 멈춘다(MCP가 제목순 20건을 주므로 첫 결과에서 멈추면 정답이 빠짐). 모은 후보는 이름 유사도로 정렬해 상위 5건만 S4에 넘긴다. 장소별로 병렬 실행 |
 | S4 판정 | Claude (도구 없음) + 코드 | `PlaceMatchJudgeService`: 모든 장소와 후보(최대 5건씩)를 한 번에 보내 장소마다 후보 ID 하나 또는 `NOT_FOUND`를 받는다. **코드가 받은 ID가 후보 목록 안에 있는지 다시 확인**하고 없으면 미확인 처리 |
-| S5 상세 | 코드 | `OfficialPlaceService`: `get_content_detail(id, language)`를 화면 언어판과 한국어판으로 2번 호출(대시보드 표시 이름이 한국어 우선). 요약·주소·지하철·운영시간은 `OfficialTextCleaner`로 서식 흔적(강조 별표, 반복 공백, 쉼표 앞 공백)만 정리하고 줄바꿈은 유지. 상세를 못 받으면 그 장소는 미확인 처리. `base_id` 기준 24시간 캐시. `langCids`로 `missing_languages` 계산 (전체 7개: ko, en, ja, zh-CN, zh-TW, ru, ms) |
+| S5 상세 | 코드 | `OfficialPlaceService`: `get_content_detail(id, language)`를 화면 언어판과 한국어판으로 2번 호출(대시보드 표시 이름이 한국어 우선). 요약·주소·지하철·운영시간은 `OfficialTextCleaner`로 서식 흔적(강조 별표, 반복 공백, 쉼표 앞 공백)만 정리하고 줄바꿈은 유지. 상세를 못 받으면 그 장소는 미확인 처리. `base_id` 기준 24시간 캐시. `langCids`로 `missing_languages` 계산 (전체 9개: ko, en, ja, zh-CN, zh-TW, es, fr, de, ru) |
 | S6 실시간 | 코드 | `RealtimeAreaService`: 좌표에서 가장 가까운 지역을 `CityAreaCatalog`에서 찾고 1km 안이면 `citydata` 호출. 지역별 5분 메모리 캐시 |
 | S7 요약 | Claude (도구 없음) | `ReportSummaryService`: 집계표(숫자와 장소명)만 넣고 한국어 3~5줄. 언어·분류는 한국어 이름으로 바꿔 넣는다(`KoreanCodeLabels`) |
 

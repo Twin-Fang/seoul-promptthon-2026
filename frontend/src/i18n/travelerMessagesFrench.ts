@@ -22,9 +22,9 @@ export const travelerMessagesFrench: TravelerMessages = {
 
   urlInputLabel: "Lien YouTube",
   urlInputPlaceholder: "https://www.youtube.com/shorts/...",
-  captionLabel: "Un Reel Instagram ? Collez sa légende",
+  captionLabel: "Un Reel Instagram ? Collez sa légende",
   captionPlaceholder:
-    "Un Reel Instagram ? Collez ici sa légende ou sa description. Elle est lue une seule fois et n’est pas conservée.",
+    "Un Reel Instagram ? Collez ici sa légende ou sa description. Elle est lue une seule fois et n’est pas conservée.",
   eitherInputHint: "Un lien ou une légende seule suffit.",
   compactInputPlaceholder: "Saisissez un lien Shorts ou la description d’un lieu",
   compactAnalyzeButton: "Analyser",
@@ -32,7 +32,7 @@ export const travelerMessagesFrench: TravelerMessages = {
   emptyInputMessage: "Collez d’abord un lien YouTube ou une légende.",
   invalidLinkMessage:
     "Ceci ne ressemble pas à un lien YouTube. Vérifiez le lien, ou effacez-le et collez une légende.",
-  examplesLabel: "Par exemple :",
+  examplesLabel: "Par exemple :",
   exampleNormalLabel: "Légende d’une excursion d’une journée à Séoul",
   exampleInjectionLabel: "Légende contenant une instruction cachée",
   exampleLinkLabel: "Lien YouTube Shorts",
@@ -70,8 +70,8 @@ export const travelerMessagesFrench: TravelerMessages = {
   noPlaceDescription:
     "Ce texte ne mentionne aucun lieu de Séoul. Essayez de coller la légende ou la description complète.",
 
-  resultLanguageNotice:
-    "Ces résultats ont été trouvés en coréen ; les noms de lieux et les adresses restent donc en coréen.",
+  formatResultLanguageNotice: (resultLanguageName) =>
+    `Ces résultats ont été trouvés en ${resultLanguageName} ; les noms de lieux et les adresses restent donc en ${resultLanguageName}.`,
   searchAgainInThisLanguageButton: "Relancer la recherche en français",
 
   suspiciousInstructionBadge: "Instruction ignorée",
@@ -116,7 +116,7 @@ export const travelerMessagesFrench: TravelerMessages = {
     mapData: "Trouvé sur Kakao Map",
   },
   locatedBody:
-    "Absent des données touristiques, mais son emplacement est confirmé. Cette information n’est pas enregistrée ; elle n’apparaît donc pas dans les résultats partagés.",
+    "Absent des données touristiques, mais son emplacement est confirmé. Cette information n’est pas enregistrée ; elle n’apparaît donc pas dans les résultats partagés.",
   phoneLabel: "Téléphone",
   nearbyButton: "Voir les alentours",
   nearbyLoadingText: "Recherche aux alentours",
@@ -230,7 +230,7 @@ export const travelerMessagesFrench: TravelerMessages = {
 
   pipelineTitle: "Traitement en direct",
   pipelineDescription:
-    "Mesuré sur le serveur pour cette requête. L’IA se contente de lire du texte ; chaque recherche et chaque appel d’API est fait par du code.",
+    "Mesuré sur le serveur pour cette requête. L’IA se contente de lire du texte ; chaque recherche et chaque appel d’API est fait par du code.",
   formatTotalElapsed: (elapsedText) => `Total ${elapsedText}`,
 
   routeSectionTitle: "Itinéraire",
@@ -242,7 +242,7 @@ export const travelerMessagesFrench: TravelerMessages = {
   routeDescriptionWithoutLiveData:
     "Lieux vérifiés classés par étape suivante la plus proche. Les heures de visite suggérées nécessitent des données d’affluence en direct, pas encore connectées.",
   routeDescriptionWithoutForecast:
-    "Lieux vérifiés classés par étape suivante la plus proche. Aucune prévision d’affluence n’est disponible pour ces lieux ; aucune heure de visite n’est donc suggérée.",
+    "Lieux vérifiés classés par étape suivante la plus proche. Aucune prévision d’affluence n’est disponible pour ces lieux ; aucune heure de visite n’est donc suggérée.",
   makeRouteButton: "Créer un itinéraire",
   routeNeedsTwoPlaces: "Un itinéraire nécessite au moins 2 lieux vérifiés.",
   formatRouteTotalDistance: (distanceText) => `${distanceText} au total`,
@@ -286,7 +286,7 @@ export const travelerMessagesFrench: TravelerMessages = {
   unknownErrorText: "Une erreur inattendue s’est produite.",
 
   footerText:
-    "Données officielles des lieux : Organisation du tourisme de Séoul (données Visit Seoul et son MCP), Organisation du tourisme de Corée et données ouvertes de Séoul. Affluence en direct : Données urbaines en temps réel de Séoul.",
+    "Données officielles des lieux : Organisation du tourisme de Séoul (données Visit Seoul et son MCP), Organisation du tourisme de Corée et données ouvertes de Séoul. Affluence en direct : Données urbaines en temps réel de Séoul.",
   footerTagline: "Transformer le Séoul des vidéos en lieux bien réels.",
   footerServiceHeading: "Service",
   footerHomeLabel: "Accueil",

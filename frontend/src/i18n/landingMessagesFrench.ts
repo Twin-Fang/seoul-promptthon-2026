@@ -1,22 +1,22 @@
 import type { LandingMessages } from "./LandingMessages";
 
-/** 홈 화면 문구: 프랑스어 (! ? : ; 앞 공백은 일반 공백) */
+/** 홈 화면 문구: 프랑스어 (! ? : ; 앞 공백은 일반 공백) */
 export const landingMessagesFrench: LandingMessages = {
-  heroTitleLines: ["Ce lieu de Séoul dans le short ?", "On le retrouve pour vous"],
+  heroTitleLines: ["Ce lieu de Séoul dans le short ?", "On le retrouve pour vous"],
   heroLead:
     "Collez un lien ou décrivez un lieu. SEOULIT cherche des lieux similaires à Séoul dans les shorts et les données officielles.",
-  heroSlideLabel: "Photo d'arrière-plan",
+  heroSlideLabel: "Photo d’arrière-plan",
 
-  searchLabel: "Lien d'un short ou description du lieu",
+  searchLabel: "Lien d’un short ou description du lieu",
   searchPlaceholder: "Collez un lien youtube.com/shorts/ ou décrivez un lieu",
   searchButton: "Analyser",
   unsupportedLinkError: "Seuls les liens YouTube sont lisibles. Vous pouvez aussi décrire le lieu avec des mots.",
 
-  inspirationTitle: "Besoin d'inspiration ?",
+  inspirationTitle: "Besoin d’inspiration ?",
   inspirations: [
     { label: "A Day in Jongno, 0:58", query: null },
     { label: "Marché Gwangjang", query: "Marché Gwangjang" },
-    { label: "Café hanok près d'Anguk", query: "Café hanok près de la station Anguk" },
+    { label: "Café hanok près d’Anguk", query: "Café hanok près de la station Anguk" },
   ],
 
   methodsTitle: { beforeLogo: "Trouvez des lieux vite avec", afterLogo: "" },
@@ -42,13 +42,13 @@ export const landingMessagesFrench: LandingMessages = {
   },
 
   publicDataTitle: (sourceCount) => `Vérifié avec ${sourceCount} jeux de données publiques`,
-  publicDataLead: "Voyez grâce aux données officielles si le lieu existe et si c'est le bon moment pour y aller",
+  publicDataLead: "Voyez grâce aux données officielles si le lieu existe et si c’est le bon moment pour y aller",
   publicDataItems: {
     seoulTransit: { name: "Données de transport de Séoul", description: "Métro, bus, vélos en libre-service et parkings" },
     tourApi: { name: "TourAPI de la KTO", description: "Infos multilingues, sites touristiques proches" },
-    cityData: { name: "Données urbaines de Séoul en temps réel", description: "Affluence, météo et qualité de l'air" },
+    cityData: { name: "Données urbaines de Séoul en temps réel", description: "Affluence, météo et qualité de l’air" },
     culturalEvents: { name: "Événements culturels de Séoul", description: "Festivals et spectacles à proximité" },
-    publicReservation: { name: "Réservations de Séoul", description: "Programmes d'expériences" },
+    publicReservation: { name: "Réservations de Séoul", description: "Programmes d’expériences" },
     visitSeoul: { name: "Visit Seoul", description: "Sites officiels de Séoul et détails des lieux" },
     publicToilets: { name: "Toilettes publiques de Séoul", description: "Emplacements des toilettes publiques proches" },
     restaurantLicense: { name: "Licences de restaurants", description: "Ouvert ou fermé" },

@@ -32,8 +32,6 @@ public class OfficialInfoService {
     // get_official_info가 받는 분류 (그 밖은 보내지 않음)
     private static final Set<String> SUPPORTED_CATEGORIES =
             Set.of("attraction", "restaurant", "shopping", "accommodation", "event");
-    // get_official_info가 지원하는 언어 (그 밖은 영어로)
-    private static final Set<String> SUPPORTED_LANGUAGES = Set.of("ko", "en", "ja", "zh-CN", "zh-TW", "ru", "ms");
     private static final int MAXIMUM_IMAGE_COUNT = 12;
     // 화면의 콘텐츠 보안 정책이 허용하는 재단 이미지 주소
     private static final String IMAGE_URL_PREFIX = "https://api.visitseoul.net/";
@@ -53,9 +51,7 @@ public class OfficialInfoService {
         if (!CONTENT_ID_PATTERN.matcher(contentId).matches()) {
             throw new SeoulitException(ErrorCode.INVALID_INPUT, MESSAGE_INVALID_CONTENT_ID);
         }
-        String language = SUPPORTED_LANGUAGES.contains(requestedLanguage)
-                ? requestedLanguage
-                : VisitSeoulLanguages.ENGLISH;
+        String language = VisitSeoulLanguages.toOfficialInfoLanguage(requestedLanguage);
         return officialInfoCache.find(contentId, language)
                 .orElseGet(() -> lookUpOfficialInfo(contentId, language));
     }

@@ -2,19 +2,11 @@ import { judgeStepMessagesRussian } from "./judgeStepMessagesRussian";
 import { toCategoryName } from "@/core/categoryLabels";
 import { toLanguageName } from "@/core/languageLabels";
 import { landingMessagesRussian } from "./landingMessagesRussian";
+import { pickRussianPlural } from "./russianPlural";
 import { stepDetailMessagesRussian } from "./stepDetailMessagesRussian";
 import type { TravelerMessages } from "./TravelerMessages";
 import { videoTimelineMessagesRussian } from "./videoTimelineMessagesRussian";
 import { waitingMessagesRussian } from "./waitingMessagesRussian";
-
-// 러시아어 복수형: 1(one) / 2~4(few) / 그 외(many), 11~14 는 many
-function pickRussianPlural(count: number, one: string, few: string, many: string): string {
-  const lastTwoDigits = count % 100;
-  const lastDigit = count % 10;
-  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) return many;
-  if (lastDigit === 1) return one;
-  return lastDigit >= 2 && lastDigit <= 4 ? few : many;
-}
 
 const formatRussianPlaceFound = (placeCount: number) =>
   `Найдено: ${placeCount} ${pickRussianPlural(placeCount, "место", "места", "мест")}`;
@@ -77,8 +69,8 @@ export const travelerMessagesRussian: TravelerMessages = {
   noPlaceDescription:
     "В этом тексте нет названий мест в Сеуле. Попробуйте вставить подпись или описание целиком.",
 
-  resultLanguageNotice:
-    "Эти результаты найдены на корейском, поэтому названия мест и адреса остаются на корейском.",
+  formatResultLanguageNotice: (resultLanguageName) =>
+    `Язык этих результатов: ${resultLanguageName}, поэтому названия мест и адреса остаются на этом языке.`,
   searchAgainInThisLanguageButton: "Искать снова на русском",
 
   suspiciousInstructionBadge: "Инструкция проигнорирована",

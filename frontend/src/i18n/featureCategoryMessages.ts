@@ -1,7 +1,10 @@
 import type { UiLanguage } from "@/api/seoulitApiTypes";
 
 /** 장소 분류 코드 > 이름, 한국어·영어를 뺀 화면 언어 (한국어·영어는 core/categoryLabels.ts) */
-export const categoryNameByCodeByTranslatedLanguage: Partial<Record<UiLanguage, Record<string, string>>> = {
+export const categoryNameByCodeByTranslatedLanguage: Record<
+  Exclude<UiLanguage, "ko" | "en">,
+  Record<string, string>
+> = {
   ja: {
     attraction: "名所",
     restaurant: "レストラン",
@@ -124,8 +127,9 @@ export const categoryNameByCodeByTranslatedLanguage: Partial<Record<UiLanguage, 
 };
 
 /** 언어 코드 > 이름, 한국어·영어를 뺀 화면 언어. other·unknown 은 Intl 이 이름을 모름 */
-export const unspecifiedLanguageNameByTranslatedLanguage: Partial<
-  Record<UiLanguage, { other: string; unknown: string }>
+export const unspecifiedLanguageNameByTranslatedLanguage: Record<
+  Exclude<UiLanguage, "ko" | "en">,
+  { other: string; unknown: string }
 > = {
   ja: { other: "その他", unknown: "言語不明" },
   "zh-CN": { other: "其他", unknown: "语言未知" },

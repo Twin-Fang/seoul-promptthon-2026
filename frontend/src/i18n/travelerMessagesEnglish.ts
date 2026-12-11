@@ -68,8 +68,8 @@ export const travelerMessagesEnglish: TravelerMessages = {
   noPlaceDescription:
     "This text does not name a place in Seoul. Try pasting the full caption or description.",
 
-  resultLanguageNotice:
-    "These results were found in Korean, so place names and addresses are still in Korean.",
+  formatResultLanguageNotice: (resultLanguageName) =>
+    `These results were found in ${resultLanguageName}, so place names and addresses stay in ${resultLanguageName}.`,
   searchAgainInThisLanguageButton: "Search again in English",
 
   suspiciousInstructionBadge: "Instruction ignored",

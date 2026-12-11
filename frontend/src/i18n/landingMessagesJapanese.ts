@@ -2,7 +2,7 @@ import type { LandingMessages } from "./LandingMessages";
 
 /** 홈 화면 문구: 일본어 */
 export const landingMessagesJapanese: LandingMessages = {
-  heroTitleLines: ["ショートで見たソウルの場所、", "どこか探します"],
+  heroTitleLines: ["ショートで見たソウルの場所、", "どこなのか探します"],
   heroLead:
     "リンクや説明を入力すると、SEOULITが集めたショートと公式データからソウルの似た場所を探します。",
   heroSlideLabel: "背景写真",
