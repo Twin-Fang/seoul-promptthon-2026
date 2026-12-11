@@ -20,6 +20,7 @@ import kr.twinfang.seoulit.operator.OperatorDataTypes.PlaceArea;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.PlaceQuery;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.SurveyArea;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitRates;
+import kr.twinfang.seoulit.operator.OperatorPlace.OperatorVideo;
 import kr.twinfang.seoulit.operator.OperatorResponses.AreaResponse;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -28,7 +29,7 @@ import org.mockito.ArgumentCaptor;
 class OperatorAreaServiceTest {
 
     private static final VisitRates VISIT_RATES = new VisitRates(
-            "2025 서울관광 실태조사", "https://example.org/survey", 3000,
+            "지역 목록", "https://example.org/survey", 3000,
             List.of(new SurveyArea("홍대", 5.0, 37.55, 126.92)));
 
     private final PlaceMentionRepository placeMentionRepository = mock(PlaceMentionRepository.class);
@@ -92,9 +93,6 @@ class OperatorAreaServiceTest {
         AreaResponse response = operatorAreaService.findAreas();
 
         assertThat(response.isAvailable()).isTrue();
-        assertThat(response.source()).isEqualTo("2025 서울관광 실태조사");
-        assertThat(response.sourceUrl()).isEqualTo("https://example.org/survey");
-        assertThat(response.sampleSize()).isEqualTo(3000);
         assertThat(response.totalVideoCount()).isEqualTo(10);
         assertThat(response.minimumVideoCount()).isEqualTo(3);
         assertThat(response.risingMultiple()).isEqualTo(2.0);
@@ -104,33 +102,33 @@ class OperatorAreaServiceTest {
             assertThat(area.name()).isEqualTo("홍대");
             assertThat(area.latitude()).isEqualTo(37.55);
             assertThat(area.longitude()).isEqualTo(126.92);
-            assertThat(area.visitRate()).isEqualTo(5.0);
             assertThat(area.videoCount()).isEqualTo(1);
-            assertThat(area.shortsRate()).isEqualTo(10.0);
-            assertThat(area.multiple()).isEqualTo(2.0);
+            assertThat(area.weeklyVideoCounts()).hasSize(8);
+            assertThat(area.recentVideoCount()).isEqualTo(1);
+            assertThat(area.previousVideoCount()).isZero();
+            assertThat(area.multiple()).isEqualTo(1.0);
             assertThat(area.isRising()).isFalse();
+            assertThat(area.categoryVideoCounts()).containsEntry("attraction", 1);
+            assertThat(area.places()).extracting(place -> place.placeKey()).containsExactly("name:a");
             assertThat(area.placeKeys()).containsExactly("name:a");
         });
         assertThat(response.outsideAreas()).isEmpty();
     }
 
     @Test
-    void coversLastThreeMonthsFromStartOfDayInSeoul() {
+    void coversLastEightWeeksFromMondayStartOfDayInSeoul() {
         when(operatorDataClient.fetchVisitRates()).thenReturn(Optional.of(VISIT_RATES));
         when(operatorDataClient.findPlaceAreas(anyList())).thenReturn(Optional.of(Map.of()));
 
         operatorAreaService.findAreas();
 
-        LocalDate periodStart = LocalDate.now(SeoulTime.ZONE_ID).minusMonths(3);
+        LocalDate periodStart = AreaTrendCalculator.findPeriodStart(LocalDate.now(SeoulTime.ZONE_ID));
         verify(placeMentionRepository).findCompletedMentionsSince(SeoulTime.toStartOfDayInstant(periodStart));
         verify(analysisRepository).countDistinctVideosSince(SeoulTime.toStartOfDayInstant(periodStart));
     }
 
     private void assertUnavailable(AreaResponse response) {
         assertThat(response.isAvailable()).isFalse();
-        assertThat(response.source()).isEmpty();
-        assertThat(response.sourceUrl()).isEmpty();
-        assertThat(response.sampleSize()).isZero();
         assertThat(response.totalVideoCount()).isZero();
         assertThat(response.minimumVideoCount()).isZero();
         assertThat(response.risingMultiple()).isZero();
@@ -143,6 +141,9 @@ class OperatorAreaServiceTest {
     private OperatorPlace createPlace(String placeKey, String officialContentId) {
         return new OperatorPlace(
                 placeKey, placeKey, List.of(placeKey), "attraction", null, "근거", officialContentId,
-                0L, 1, Map.of("en", 1), Set.of((long) placeKey.hashCode()), List.of());
+                0L, 1, Map.of("en", 1), Set.of((long) placeKey.hashCode()),
+                List.of(new OperatorVideo(
+                        (long) placeKey.hashCode(), "title", "url", "channel", 100L, "en",
+                        LocalDate.now(SeoulTime.ZONE_ID), "근거")));
     }
 }

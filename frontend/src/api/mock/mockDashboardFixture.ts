@@ -1,17 +1,72 @@
 /**
  * 모의 모드 전용 고정 응답: 주간 리포트, 엔진 상태 (실제 모드에서는 불러오지 않음)
  */
-import type { EngineStatus, WeeklyReport } from "../seoulitApiTypes";
+import type { EngineStatus, TopPlace, WeeklyReport } from "../seoulitApiTypes";
+
+// 모의 장소 1곳: 근거 영상은 (채널, 조회수, 출처) 목록에서 만듦
+type MockEvidenceSeed = [channelTitle: string, viewCount: number, source: "SUBMITTED" | "COLLECTED" | "SAMPLE"];
+
+function buildMockTopPlace(
+  rank: number,
+  displayName: string,
+  category: string,
+  interestScore: number,
+  videoCount: number,
+  submittedCount: number,
+  languageShare: Record<string, number>,
+  isInVisitSeoul: boolean,
+  missingLanguages: string[],
+  evidenceSeeds: MockEvidenceSeed[],
+): TopPlace {
+  return {
+    rank,
+    placeKey: `mock:analysis-${rank}`,
+    displayName,
+    category,
+    interestScore,
+    videoCount,
+    submittedCount,
+    languageShare,
+    isInVisitSeoul,
+    missingLanguages,
+    evidenceVideos: evidenceSeeds.map(([channelTitle, viewCount, source], seedOrder) => ({
+      placeMentionId: rank * 10 + seedOrder,
+      videoTitle: `${displayName} 방문기 ${seedOrder + 1}`,
+      videoUrl: null,
+      channelTitle,
+      evidence: `${displayName} 앞에서 촬영한 장면`,
+      source,
+      viewCount,
+      isMarkedMismatch: false,
+      analyzedAt: "2026-11-25T15:10:00+09:00",
+    })),
+  };
+}
+
+const mockTopPlaces: TopPlace[] = [
+  buildMockTopPlace(1, "익선동 한옥거리", "attraction", 27.4, 24, 5, { en: 0.5, ja: 0.33, zh: 0.17 }, true, ["ru"], [["tartsandtrains", 4100000, "SUBMITTED"], ["たびねこ韓国", 2600000, "SAMPLE"], ["서울여행자", 1400000, "COLLECTED"]]),
+  buildMockTopPlace(2, "감꽃당", "cafe", 25.8, 9, 2, { en: 0.45, ja: 0.33, zh: 0.22 }, true, ["ja", "es", "fr"], [["tartsandtrains", 3900000, "SUBMITTED"], ["Mina in Seoul", 2800000, "COLLECTED"], ["小雨の旅", 1200000, "SAMPLE"]]),
+  buildMockTopPlace(3, "달빛 소금빵 연구소", "cafe", 23.6, 7, 1, { en: 0.6, ja: 0.4 }, false, [], [["breadhunter", 4500000, "COLLECTED"], ["たびねこ韓国", 3100000, "SAMPLE"], ["서울여행자", 2200000, "COLLECTED"]]),
+  buildMockTopPlace(4, "명동 길거리 음식", "street", 21.7, 9, 2, { en: 0.55, ja: 0.45 }, true, [], [["Mina in Seoul", 3800000, "COLLECTED"], ["서울여행자", 3200000, "SAMPLE"], ["tartsandtrains", 1800000, "SUBMITTED"]]),
+  buildMockTopPlace(5, "북촌 한옥마을", "attraction", 20.4, 7, 1, { en: 0.6, ja: 0.3, zh: 0.1 }, true, ["ja", "zh", "ru"], [["たびねこ韓国", 3000000, "SAMPLE"], ["小雨の旅", 2500000, "COLLECTED"]]),
+  buildMockTopPlace(6, "광장시장 순희네 빈대떡", "restaurant", 19.6, 6, 1, { ja: 0.5, en: 0.33, zh: 0.17 }, true, ["ja", "zh"], [["서울여행자", 2900000, "COLLECTED"], ["たびねこ韓国", 2100000, "SAMPLE"], ["Mina in Seoul", 1100000, "COLLECTED"]]),
+  buildMockTopPlace(7, "망원 시장 호떡", "street", 17.9, 6, 0, { ja: 0.5, en: 0.5 }, false, [], [["小雨の旅", 2600000, "COLLECTED"], ["breadhunter", 2000000, "SAMPLE"]]),
+  buildMockTopPlace(8, "홍대 걷고싶은거리", "attraction", 16.5, 8, 2, { en: 0.5, ja: 0.38, ms: 0.12 }, true, [], [["tartsandtrains", 2300000, "SUBMITTED"], ["서울여행자", 1900000, "COLLECTED"], ["Mina in Seoul", 1300000, "SAMPLE"]]),
+  buildMockTopPlace(9, "성수 연방", "shopping", 15.1, 5, 1, { en: 0.6, zh: 0.4 }, true, ["ja", "zh", "ru"], [["breadhunter", 2000000, "COLLECTED"], ["小雨の旅", 1500000, "SAMPLE"]]),
+  buildMockTopPlace(10, "연남 책방 골목", "shopping", 13.8, 5, 0, { ja: 0.6, en: 0.4 }, false, [], [["たびねこ韓国", 1800000, "SAMPLE"], ["Mina in Seoul", 1200000, "COLLECTED"]]),
+  buildMockTopPlace(11, "경의선숲길", "nature", 12.2, 4, 1, { en: 1 }, true, ["ja", "zh", "ru"], [["서울여행자", 1600000, "COLLECTED"], ["tartsandtrains", 900000, "SUBMITTED"]]),
+  buildMockTopPlace(12, "대림창고", "cafe", 10.9, 6, 0, { en: 1 }, true, ["ja"], [["breadhunter", 1300000, "COLLECTED"], ["Mina in Seoul", 700000, "SAMPLE"]]),
+];
 
 export const mockWeeklyReport: WeeklyReport = {
   weekStart: "2026-11-23",
   weekEnd: "2026-11-29",
   videoCounts: {
-    total: 14,
-    collected: 0,
-    sample: 12,
-    submitted: 2,
-    byLanguage: { en: 8, ja: 4, zh: 2 },
+    total: 214,
+    collected: 128,
+    sample: 59,
+    submitted: 27,
+    byLanguage: { en: 98, ja: 64, zh: 30, ms: 12, ru: 10 },
   },
   foundationDataStatus: {
     lastSyncedAt: "2026-11-23T10:02:33+09:00",
@@ -21,46 +76,30 @@ export const mockWeeklyReport: WeeklyReport = {
   },
   interestScoreFormula:
     "ln(1+조회수) + 0.5·ln(1+좋아요) + 0.5·ln(1+댓글) + 3.0 (여행자 제출)",
-  topPlaces: [
-    {
-      rank: 1,
-      placeKey: "official:031927",
-      displayName: "감꽃당",
-      category: "restaurant",
-      interestScore: 27.4,
-      videoCount: 3,
-      submittedCount: 1,
-      languageShare: { en: 0.67, ja: 0.33 },
-      isInVisitSeoul: true,
-      missingLanguages: ["es", "fr", "de"],
-      evidenceVideos: [
-        { placeMentionId: 31, videoTitle: "Hidden hanok cafes", videoUrl: "https://www.youtube.com/shorts/abc123", channelTitle: "seoul.vibes", evidence: "익선동 감꽃당 에그타르트", source: "SUBMITTED", viewCount: 120000, isMarkedMismatch: false, analyzedAt: "2026-11-25T15:10:00+09:00" },
-        { placeMentionId: 41, videoTitle: "ソウル韓屋カフェ巡り", videoUrl: null, channelTitle: "seoul_trip_jp", evidence: "益善洞のカムコッタン", source: "SAMPLE", viewCount: 48000, isMarkedMismatch: false, analyzedAt: "2026-11-25T15:10:00+09:00" },
-      ],
-    },
-    {
-      rank: 2,
-      placeKey: "name:seoulsbestsaltbread",
-      displayName: "Seoul's best salt bread",
-      category: "restaurant",
-      interestScore: 11.2,
-      videoCount: 1,
-      submittedCount: 0,
-      languageShare: { en: 1 },
-      isInVisitSeoul: false,
-      missingLanguages: [],
-      evidenceVideos: [
-        { placeMentionId: 32, videoTitle: "Seongsu bakery run", videoUrl: null, channelTitle: "breadhunter", evidence: "best salt bread in Seongsu", source: "COLLECTED", viewCount: 9100, isMarkedMismatch: false, analyzedAt: "2026-11-25T15:10:00+09:00" },
-      ],
-    },
-  ],
-  missingFromVisitSeoul: [
-    { placeKey: "name:seoulsbestsaltbread", displayName: "Seoul's best salt bread", interestScore: 11.2, videoCount: 1 },
-  ],
-  languageGaps: [
-    { placeKey: "official:031927", displayName: "감꽃당", interestScore: 27.4, missingLanguages: ["es", "fr", "de"] },
-  ],
+  topPlaces: mockTopPlaces,
+  missingFromVisitSeoul: mockTopPlaces
+    .filter((place) => !place.isInVisitSeoul)
+    .map(({ placeKey, displayName, interestScore, videoCount }) => ({ placeKey, displayName, interestScore, videoCount })),
+  languageGaps: mockTopPlaces
+    .filter((place) => place.missingLanguages.length > 0)
+    .map(({ placeKey, displayName, interestScore, missingLanguages }) => ({ placeKey, displayName, interestScore, missingLanguages })),
   mismatchMarkedPlaces: [],
+  topThemes: [
+    { theme: "야시장·길거리 음식", videoCount: 38 },
+    { theme: "한옥·전통", videoCount: 31 },
+    { theme: "소금빵·베이커리", videoCount: 24 },
+    { theme: "호떡", videoCount: 19 },
+    { theme: "에그타르트", videoCount: 14 },
+    { theme: "책방·독립서점", videoCount: 11 },
+    { theme: "한강 라면", videoCount: 9 },
+  ],
+  topFoods: [
+    { name: "소금빵", videoCount: 24 },
+    { name: "호떡", videoCount: 19 },
+    { name: "빈대떡", videoCount: 15 },
+    { name: "에그타르트", videoCount: 14 },
+    { name: "떡볶이", videoCount: 12 },
+  ],
 };
 
 export const mockEngineStatus: EngineStatus = {

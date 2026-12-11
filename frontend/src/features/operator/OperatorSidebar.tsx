@@ -3,29 +3,21 @@ import { Icon, type IconName } from "@/design/components/Icon";
 import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { joinClassNames } from "@/design/joinClassNames";
 import { TravelerHomeLink } from "@/features/shared/TravelerHomeLink";
-import { toVisibleMenuEntries, type OperatorView } from "./operatorNavigation";
+import { operatorMenuEntries, type OperatorView } from "./operatorNavigation";
 
 // 메뉴 > 선 아이콘
-const iconNameByView: Partial<Record<OperatorView, IconName>> = {
+const iconNameByView: Record<OperatorView, IconName> = {
   trend: "trendingUp",
   todo: "checkSquare",
   areas: "mapPin",
-  festivals: "calendar",
-  news: "bell",
   analysis: "barChart",
-  operations: "activity",
-  settings: "sliders",
 };
 
 interface OperatorSidebarProps {
   currentView: OperatorView;
-  // 할 일 총 건수, 새 소식 건수 (불러오기 전이면 null)
+  // 할 일 총 건수 (불러오기 전이면 null)
   todoCount: number | null;
-  newsCount: number | null;
-  // 쓸 수 있을 때만 메뉴에 넣음 (새 소식, 뜨는 지역·축제)
-  isNewsAvailable: boolean;
-  isAreasAvailable: boolean;
-  // 뜨는 지역에서 떠오르는 곳 수 (불러오기 전이면 null)
+  // 뜨는 지역에서 급상승 지역 수 (불러오기 전이면 null)
   risingAreaCount: number | null;
   onViewSelected: (view: OperatorView) => void;
 }
@@ -58,17 +50,12 @@ function MenuCount({
 export function OperatorSidebar({
   currentView,
   todoCount,
-  newsCount,
-  isNewsAvailable,
-  isAreasAvailable,
   risingAreaCount,
   onViewSelected,
 }: OperatorSidebarProps) {
-  const menuEntries = toVisibleMenuEntries({ isNewsAvailable, isAreasAvailable });
   const countByView: Partial<Record<OperatorView, number | null>> = {
     todo: todoCount,
     areas: risingAreaCount,
-    news: newsCount,
   };
 
   return (
@@ -79,7 +66,7 @@ export function OperatorSidebar({
       </div>
       <nav aria-label="운영자 메뉴" className="flex flex-col">
         <ul className="flex flex-col gap-0.5">
-          {menuEntries.map(({ view, label }) => {
+          {operatorMenuEntries.map(({ view, label }) => {
             const isCurrent = view === currentView;
             const iconName = iconNameByView[view];
             const count = countByView[view] ?? null;

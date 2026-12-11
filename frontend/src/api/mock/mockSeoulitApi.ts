@@ -11,6 +11,12 @@ import {
 } from "./mockAnalysisFixture";
 import { mockSeoulCards } from "./mockSeoulCardFixture";
 import { mockEngineStatus, mockWeeklyReport } from "./mockDashboardFixture";
+import {
+  mockOperatorAreas,
+  mockOperatorBriefing,
+  mockOperatorTodos,
+  resolveMockRelatedContent,
+} from "./mockOperatorFixture";
 import { buildMockTimelineResponse } from "./mockTimelineFixture";
 
 // 분석 호출 대기 흉내 (진행 표시 확인용)
@@ -90,15 +96,28 @@ export async function resolveMockJson<ResponseBody>(
     return latestAnalysis as ResponseBody;
   }
   await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
-  return resolveMockDashboardJson(pathWithoutQuery) as ResponseBody;
+  return resolveMockDashboardJson(pathWithoutQuery, path) as ResponseBody;
 }
 
-function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
+function resolveMockDashboardJson(pathWithoutQuery: string, path: string): unknown {
   if (pathWithoutQuery === "/api/routes") {
     return mockRouteResponse;
   }
   if (pathWithoutQuery === "/api/places/official-info") {
     return { status: "notFound", info: null };
+  }
+  // 재단 운영자 화면 (할 일, 뜨는 지역, AI 브리핑, 관련 비짓서울 콘텐츠)
+  if (pathWithoutQuery === "/api/admin/operator/todos") {
+    return mockOperatorTodos;
+  }
+  if (pathWithoutQuery === "/api/admin/operator/areas") {
+    return mockOperatorAreas;
+  }
+  if (pathWithoutQuery === "/api/admin/operator/briefing") {
+    return mockOperatorBriefing;
+  }
+  if (pathWithoutQuery === "/api/admin/operator/related") {
+    return resolveMockRelatedContent(new URLSearchParams(path.split("?")[1] ?? "").get("name") ?? "");
   }
   if (pathWithoutQuery === "/api/admin/login") {
     return { token: "mock-session-token", expiresAtEpochSeconds: 4102444800 };
@@ -125,12 +144,25 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
   }
   if (pathWithoutQuery === "/api/admin/profile-statistics") {
     return {
-      totalCount: 23,
+      totalCount: 83,
       minimumGroupSize: 5,
       groups: [
-        { dimension: "countryCode", value: "JP", count: 11 },
-        { dimension: "ageGroup", value: "twenties", count: 14 },
-        { dimension: "interest", value: "cafe", count: 9 },
+        { dimension: "gender", value: "female", count: 48 },
+        { dimension: "gender", value: "male", count: 30 },
+        { dimension: "gender", value: "undisclosed", count: 5 },
+        { dimension: "ageGroup", value: "teens", count: 8 },
+        { dimension: "ageGroup", value: "twenties", count: 35 },
+        { dimension: "ageGroup", value: "thirties", count: 24 },
+        { dimension: "ageGroup", value: "forties", count: 11 },
+        { dimension: "ageGroup", value: "fifties", count: 5 },
+        { dimension: "countryCode", value: "JP", count: 26 },
+        { dimension: "countryCode", value: "US", count: 18 },
+        { dimension: "countryCode", value: "TW", count: 13 },
+        { dimension: "countryCode", value: "MY", count: 7 },
+        { dimension: "interest", value: "cafe", count: 29 },
+        { dimension: "interest", value: "food", count: 24 },
+        { dimension: "interest", value: "kCulture", count: 15 },
+        { dimension: "interest", value: "shopping", count: 9 },
       ],
     };
   }

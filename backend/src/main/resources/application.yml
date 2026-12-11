@@ -77,7 +77,7 @@ seoulit:
   admin:
     username: ${ADMIN_USERNAME:admin}
     password: ${ADMIN_PASSWORD:}
-  # 재단 운영자 화면 뜨는 지역: 영상 N개 이상이고 쇼츠 비율이 방문율의 N배 이상이면 떠오르는 곳
+  # 재단 운영자 화면 뜨는 지역: 최근 8주 영상 N개 이상이고 최근 4주가 그 앞 4주의 N배 이상이면 떠오르는 곳
   operator:
     rising-minimum-video-count: 3
     rising-multiple: 2.0

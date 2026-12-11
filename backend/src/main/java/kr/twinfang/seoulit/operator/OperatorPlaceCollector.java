@@ -123,6 +123,7 @@ public class OperatorPlaceCollector {
                 ? video.getPublishedAt()
                 : placeMention.getAnalysis().getCreatedAt();
         return new OperatorVideo(
+                video.getId(),
                 video.getTitle(),
                 video.getUrl(),
                 video.getChannelTitle(),

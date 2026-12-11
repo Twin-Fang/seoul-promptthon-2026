@@ -1,23 +1,23 @@
 /**
- * 뜨는 지역 지도의 원 크기: 영상 수 > 반지름(픽셀), 면적이 영상 수에 비례
+ * 뜨는 지역 지도의 원 크기: 쇼츠 수 > 반지름(rem), 면적이 쇼츠 수에 비례
  * 순수 함수 파일 (다른 파일을 불러오지 않음)
  */
 
-// 영상이 없거나 가장 적을 때, 가장 많을 때의 반지름 (픽셀)
-const MINIMUM_RADIUS_PIXELS = 8;
-const MAXIMUM_RADIUS_PIXELS = 28;
+// 쇼츠가 없거나 가장 적을 때, 가장 많을 때의 반지름 (rem)
+const MINIMUM_RADIUS_REM = 0.75;
+const MAXIMUM_RADIUS_REM = 2.5;
 
-/** 8 + 20 × √(영상 수 ÷ 최대 영상 수), 영상이 없거나 최대가 0이면 8 */
+/** 0.75 + 1.75 × √(쇼츠 수 ÷ 최대 쇼츠 수), 쇼츠가 없거나 최대가 0이면 0.75 */
 export function toBubbleRadius(
   videoCount: number,
   maximumVideoCount: number,
 ): number {
   if (videoCount <= 0 || maximumVideoCount <= 0) {
-    return MINIMUM_RADIUS_PIXELS;
+    return MINIMUM_RADIUS_REM;
   }
   const areaRatio = Math.min(videoCount / maximumVideoCount, 1);
   return (
-    MINIMUM_RADIUS_PIXELS +
-    (MAXIMUM_RADIUS_PIXELS - MINIMUM_RADIUS_PIXELS) * Math.sqrt(areaRatio)
+    MINIMUM_RADIUS_REM +
+    (MAXIMUM_RADIUS_REM - MINIMUM_RADIUS_REM) * Math.sqrt(areaRatio)
   );
 }
