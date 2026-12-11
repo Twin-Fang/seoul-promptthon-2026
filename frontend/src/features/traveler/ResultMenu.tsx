@@ -49,7 +49,7 @@ export function ResultMenu({ availableIds, uiLanguage }: ResultMenuProps) {
   }, [availableKey]);
 
   return (
-    <nav aria-label={menuLabel} className="flex gap-1 overflow-x-auto py-1">
+    <nav aria-label={menuLabel} className="flex overflow-x-auto py-1">
       {availableIds.map((sectionId) => {
         const isActive = sectionId === activeId;
         return (
