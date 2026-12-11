@@ -1,17 +1,13 @@
-// 공공데이터 카드 12종의 식별자 (순서와 아이콘은 features/home/publicDataSources.ts)
+// 홈에서 실제 제공하는 공공데이터 카드의 식별자 (순서와 아이콘은 features/home/publicDataSources.ts)
 export type PublicDataSourceId =
   | "seoulTransit"
   | "tourApi"
   | "cityData"
-  | "weather"
-  | "airKorea"
   | "culturalEvents"
   | "publicReservation"
-  | "smallBusiness"
   | "restaurantLicense"
-  | "heritage"
-  | "barrierFree"
-  | "touristInformation";
+  | "visitSeoul"
+  | "publicToilets";
 
 export type TagTone = "teal" | "orange" | "purple" | "pink";
 
@@ -51,7 +47,7 @@ export interface LandingMessages {
   };
 
   // 공공데이터 구역
-  publicDataTitle: string;
+  publicDataTitle: (sourceCount: number) => string;
   publicDataLead: string;
   publicDataItems: Record<PublicDataSourceId, { name: string; description: string }>;
 
