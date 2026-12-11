@@ -18,7 +18,9 @@ import kr.twinfang.seoulit.llm.ClaudeClient;
 import kr.twinfang.seoulit.llm.LlmRequest;
 import kr.twinfang.seoulit.llm.LlmTaskSettingsFixture;
 import kr.twinfang.seoulit.llm.PromptTemplateLoader;
+import kr.twinfang.seoulit.rag.RetrievalMode;
 import kr.twinfang.seoulit.rag.VectorSearchHit;
+import kr.twinfang.seoulit.visitseoul.LocatedPlace;
 import kr.twinfang.seoulit.visitseoul.OfficialCandidate;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -35,6 +37,25 @@ class RuleBasedMatchJudgeTest {
     private static final OfficialCandidate SEONGSU_CAFE = createCandidate("ENPc35r9m", "Cafe noci Seongsu");
 
     private final RuleBasedMatchJudge ruleBasedMatchJudge = new RuleBasedMatchJudge(new CandidateRanker());
+
+    // 지도에서만 찾은 장소도 판정 대상, 데이터 서버가 확정한 장소만 제외 (#322)
+    @Test
+    void sendsMapOnlyPlacesToJudgementButSkipsConfirmedOnes() {
+        OfficialCandidate palace = createCandidate("tour-127642", "창덕궁과 후원 [유네스코 세계유산]");
+        OfficialCandidate market = createCandidate("tour-132183", "광장시장");
+        List<List<MatchCandidate>> candidatesByPlaceIndex = List.of(
+                List.of(new MatchCandidate(palace, CandidateSource.KEYWORD, null)),
+                List.of(new MatchCandidate(market, CandidateSource.KEYWORD, null)));
+        LocatedPlace mapPlace = new LocatedPlace("mapData", "창덕궁", "고궁", "서울 종로구 율곡로 99", 37.58, 126.99, null, null, null);
+        PlaceSearchResult searchResult = new PlaceSearchResult(
+                candidatesByPlaceIndex, RetrievalMode.HYBRID, Map.of(1, "tour-132183"), Map.of(0, mapPlace), Map.of(),
+                Map.of());
+
+        List<List<OfficialCandidate>> needingJudgement = searchResult.toCandidateListsNeedingJudgement();
+
+        assertThat(needingJudgement.get(0)).containsExactly(palace);
+        assertThat(needingJudgement.get(1)).isEmpty();
+    }
 
     @Test
     void acceptsTopCandidateOnlyWhenNameIsNearExact() {
