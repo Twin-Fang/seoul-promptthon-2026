@@ -10,3 +10,7 @@ export const UI_LANGUAGE_STORAGE_KEY = "seoulit.uiLanguage";
 export const LAST_ANALYSIS_STORAGE_KEY = "seoulit.lastAnalysis";
 // localStorage: 사용자가 입력한 내 정보 (국적, 연령대, 성별, 관심사, 여행 조건)
 export const TRAVELER_PROFILE_STORAGE_KEY = "seoulit.travelerProfile";
+// localStorage: 내 정보 창에 답했는지 (저장하기·건너뛰기, 1)
+export const PROFILE_DIALOG_ANSWERED_STORAGE_KEY = "seoulit.travelerProfile.isAnswered";
+// localStorage: 서버로 마지막에 보낸 내 정보 (같은 값 중복 전송 방지)
+export const SENT_PROFILE_STORAGE_KEY = "seoulit.travelerProfile.lastSent";

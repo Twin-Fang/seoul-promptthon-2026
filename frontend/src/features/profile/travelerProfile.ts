@@ -74,3 +74,14 @@ export function toggleInList<Value>(selected: Value[], pressed: Value): Value[] 
     ? selected.filter((value) => value !== pressed)
     : [...selected, pressed];
 }
+
+/** 고른 항목이 하나라도 있는지 */
+export function hasAnyProfileValue(profile: TravelerProfile): boolean {
+  return (
+    profile.countryCode !== null ||
+    profile.ageGroup !== null ||
+    profile.gender !== null ||
+    profile.interests.length > 0 ||
+    profile.conditions.length > 0
+  );
+}
