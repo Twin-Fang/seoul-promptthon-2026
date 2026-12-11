@@ -28,7 +28,7 @@ interface TrendViewProps {
   onViewSelected: (view: OperatorView) => void;
 }
 
-/** 동향 화면(첫 화면): AI 브리핑 > 핵심 숫자 4개 > 추이·급상승 > 언어·인기 장소 > 이용자 */
+/** 동향 화면(첫 화면): 핵심 숫자 4개 > AI 브리핑 > 추이·급상승 > 언어·인기 장소 > 이용자 */
 export function TrendView({ todosResource, areasResource, briefing, onViewSelected }: TrendViewProps) {
   const { data: todos, error, reload } = todosResource;
   const areas = areasResource.data;
@@ -52,8 +52,8 @@ export function TrendView({ todosResource, areasResource, briefing, onViewSelect
         )}
         {todos !== null && (
           <>
-            {briefing !== null && <BriefingCard briefing={briefing} onViewSelected={onViewSelected} />}
             <KeyNumbers keyNumbers={toTrendKeyNumbers(todos, areas)} onViewSelected={onViewSelected} />
+            {briefing !== null && <BriefingCard briefing={briefing} onViewSelected={onViewSelected} />}
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
               <ChartPanel title="주간 쇼츠 영상 추이" description="목록에 있는 영상의 게시일 기준, 언어별 주간 영상 수">
                 <WeeklyVideoChart todos={todos} />

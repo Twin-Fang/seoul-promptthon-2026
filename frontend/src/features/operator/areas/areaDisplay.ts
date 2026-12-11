@@ -42,35 +42,30 @@ export function toMultipleDirection(multiple: number): MultipleDirection {
   return "flat";
 }
 
-/** 배수 > "▲ 3.7배" / "▼ 0.8배" / "- 1.0배" */
-export function toMultipleArrowText(multiple: number): string {
-  const arrowByDirection = { up: "▲", down: "▼", flat: "-" } as const;
-  return `${arrowByDirection[toMultipleDirection(multiple)]} ${toMultipleText(multiple)}`;
-}
-
 /** 지도에 그릴 지역: 영상이 1개 이상인 지역만 */
 export function toMapAreas(areas: readonly TrendArea[]): TrendArea[] {
   return areas.filter((area) => area.videoCount >= 1);
 }
 
-/** 급상승 지역 순위: 급상승만, 배수 높은 순(같으면 영상 많은 순), 최대 4곳 */
+/** 급상승 지역 순위: 급상승만, 배수 높은 순(같으면 영상 수·지역 이름 순), 최대 4곳 */
 export function toRisingRanking(areas: readonly TrendArea[]): TrendArea[] {
   return areas
     .filter((area) => area.isRising)
     .sort(
       (first, second) =>
-        second.multiple - first.multiple || second.videoCount - first.videoCount,
+        second.multiple - first.multiple || second.videoCount - first.videoCount || first.name.localeCompare(second.name, "ko"),
     )
     .slice(0, RANKING_AREA_COUNT);
 }
 
-/** 전체 지역 표 순서: 급상승이 먼저, 같은 무리에서는 배수 높은 순(같으면 영상 많은 순) */
+/** 전체 지역 표 순서: 급상승이 먼저, 같은 무리에서는 배수 높은 순(같으면 영상 수·지역 이름 순) */
 export function toOverviewOrder(areas: readonly TrendArea[]): TrendArea[] {
   return [...areas].sort(
     (first, second) =>
       Number(second.isRising) - Number(first.isRising) ||
       second.multiple - first.multiple ||
-      second.videoCount - first.videoCount,
+      second.videoCount - first.videoCount ||
+      first.name.localeCompare(second.name, "ko"),
   );
 }
 
@@ -105,18 +100,13 @@ export function toCategoryVideoCount(
     : (area.categoryVideoCounts[categoryName] ?? 0);
 }
 
-/** 지역에서 가장 영상이 많은 분류 > "카페 16", 분류 정보가 없으면 null */
-export function toTopCategoryText(
-  area: TrendArea,
-  // 분류 코드 > 표시 이름 (기본은 그대로)
-  toCategoryLabel: (categoryCode: string) => string = (categoryCode) => categoryCode,
-): string | null {
-  const [topEntry] = Object.entries(area.categoryVideoCounts).sort(
-    (first, second) => second[1] - first[1],
-  );
-  return topEntry === undefined || topEntry[1] === 0
-    ? null
-    : `${toCategoryLabel(topEntry[0])} ${topEntry[1]}`;
+/** 대표 분류는 양수인 분류만 뽑고 동률이면 이름으로 순서를 고정한다. */
+export function toTopAreaCategory(area: TrendArea): [string, number] | undefined {
+  return Object.entries(area.categoryVideoCounts)
+    .filter(([, count]) => count > 0)
+    .sort(([firstName, firstCount], [secondName, secondCount]) =>
+      secondCount - firstCount || firstName.localeCompare(secondName, "ko")
+    )[0];
 }
 
 /** 대표 장소를 분류로 거르기 (null 이면 전체, 분류가 없는 장소는 "기타") */

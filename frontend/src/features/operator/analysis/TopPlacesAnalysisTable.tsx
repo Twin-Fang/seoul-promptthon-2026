@@ -1,13 +1,12 @@
 import type { CSSProperties } from "react";
 import type { TopPlace } from "@/api/seoulitApiTypes";
-import { toCategoryName } from "@/core/categoryLabels";
+import { OperatorCategoryLabel } from "../OperatorCategoryLabel";
 import { formatCount } from "@/core/seoulitFormatters";
 import { Badge } from "@/design/components/Badge";
 import { DataTable, type DataTableColumn } from "@/design/components/DataTable";
 import { MeterBar } from "@/design/components/MeterBar";
 import {
-  formatViewCount,
-  sumPlaceViewCount,
+  sumPlaceEngagement,
   toInterestIndex,
   toTopLanguageCodes,
   toVisitSeoulStatus,
@@ -42,7 +41,7 @@ function StaggeredCell({ order, children }: { order: number; children: React.Rea
   );
 }
 
-/** TOP 장소 표: 관심 지수(최고 100)와 원본 숫자(영상·조회수·제출·언어·비짓서울), 행을 누르면 근거 영상 */
+/** TOP 장소 표: 관심 지수(최고 100)와 원본 숫자(영상·반응·제출·언어·비짓서울), 행을 누르면 근거 영상 */
 export function TopPlacesAnalysisTable({
   places,
   highestInterestScore,
@@ -54,7 +53,8 @@ export function TopPlacesAnalysisTable({
   const columns: Array<DataTableColumn<TopPlace>> = [
     {
       columnKey: "rank",
-      header: "#",
+      header: "순위",
+      isNumeric: true,
       renderCell: (place) => (
         <StaggeredCell order={readOrder(place)}>
           <span className="text-xs font-semibold text-text-muted tabular-nums">{readOrder(place) + 1}</span>
@@ -69,7 +69,7 @@ export function TopPlacesAnalysisTable({
           <div className="min-w-36">
             <p className="font-semibold break-words text-text">{place.displayName}</p>
             {place.category !== null && (
-              <p className="text-xs text-text-muted">{toCategoryName(place.category, "ko")}</p>
+              <p className="text-xs text-text-muted"><OperatorCategoryLabel category={place.category} /></p>
             )}
           </div>
         </StaggeredCell>
@@ -82,7 +82,7 @@ export function TopPlacesAnalysisTable({
         const interestIndex = toInterestIndex(place.interestScore, highestInterestScore);
         return (
           <div className="flex min-w-40 items-center gap-3">
-            <span className="w-9 shrink-0 text-lg font-extrabold text-text tabular-nums">{interestIndex}</span>
+            <span className="w-9 shrink-0 text-right text-lg font-extrabold text-text tabular-nums">{interestIndex}</span>
             <MeterBar fillRatio={interestIndex / 100} label={`관심 지수 ${interestIndex}`} />
           </div>
         );
@@ -98,7 +98,19 @@ export function TopPlacesAnalysisTable({
       columnKey: "viewCount",
       header: "조회수",
       isNumeric: true,
-      renderCell: (place) => formatViewCount(sumPlaceViewCount(place)),
+      renderCell: (place) => formatCount(sumPlaceEngagement(place, "viewCount")),
+    },
+    {
+      columnKey: "likeCount",
+      header: "좋아요",
+      isNumeric: true,
+      renderCell: (place) => formatCount(sumPlaceEngagement(place, "likeCount")),
+    },
+    {
+      columnKey: "commentCount",
+      header: "댓글",
+      isNumeric: true,
+      renderCell: (place) => formatCount(sumPlaceEngagement(place, "commentCount")),
     },
     {
       columnKey: "submittedCount",
