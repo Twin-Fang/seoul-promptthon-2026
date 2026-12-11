@@ -15,6 +15,7 @@ import { PlaceAppearances } from "./PlaceAppearances";
 import { PlaceDetailMap } from "./PlaceDetailMap";
 import { PlaceFeedback } from "./PlaceFeedback";
 import { PlaceMapLinkPills } from "./PlaceMapLinkPills";
+import { toAnalyzedPlaceKind } from "./toAnalyzedPlaceKind";
 
 interface PlaceDetailProps {
   place: AnalyzedPlace;
@@ -47,7 +48,7 @@ export function PlaceDetail({
   const matchCandidates = place.matchCandidates ?? [];
   const subtitles = [
     place.nameOriginal !== place.displayName ? place.nameOriginal : null,
-    place.category ? messages.toCategoryName(place.category) : null,
+    messages.toCategoryName(toAnalyzedPlaceKind(place)),
   ].filter(Boolean);
 
   return (

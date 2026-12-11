@@ -1,15 +1,41 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T13:17:02Z",
-    "currentVersion": "0.15.2",
+    "lastUpdated": "2026-12-11T13:22:21Z",
+    "currentVersion": "0.16.0",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 27
+    "totalReleases": 28
   },
   "releases": [
+    {
+      "version": "0.16.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 122,
+      "raw_summary": "## Summary by CodeRabbit\n\n* **새로운 기능**\n  * 장소 분류를 카페·전통시장·공원·궁궐 등으로 세분화\n* **버그 수정**\n  * 분류 칩에 영문 코드가 보이던 문제 수정",
+      "parsed_changes": {
+        "새로운_기능": {
+          "title": "새로운 기능",
+          "items": [
+            "장소 분류를 카페·전통시장·공원·궁궐 등으로 세분화"
+          ]
+        },
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "분류 칩에 영문 코드가 보이던 문제 수정"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.15.2",
       "project_type": "spring",
