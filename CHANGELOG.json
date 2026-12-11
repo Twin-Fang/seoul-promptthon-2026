@@ -1,15 +1,37 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T12:46:57Z",
-    "currentVersion": "0.12.0",
+    "lastUpdated": "2026-12-11T12:56:34Z",
+    "currentVersion": "0.13.0",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 21
+    "totalReleases": 22
   },
   "releases": [
+    {
+      "version": "0.13.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 99,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 내 정보 저장 전 개인정보 수집 동의 선택\n  * 개인정보처리방침 페이지 추가\n  * 동의한 정보만 익명 저장, 관리자 통계 제공",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "내 정보 저장 전 개인정보 수집 동의 선택",
+            "개인정보처리방침 페이지 추가",
+            "동의한 정보만 익명 저장, 관리자 통계 제공"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.12.0",
       "project_type": "spring",
