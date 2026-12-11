@@ -49,7 +49,7 @@ export function ResultMenu({ availableIds, uiLanguage }: ResultMenuProps) {
   }, [availableKey]);
 
   return (
-    <nav aria-label={menuLabel} className="flex overflow-x-auto py-1">
+    <nav aria-label={menuLabel} className="scrollbar-hidden flex overflow-x-auto py-1">
       {availableIds.map((sectionId) => {
         const isActive = sectionId === activeId;
         return (
@@ -60,7 +60,7 @@ export function ResultMenu({ availableIds, uiLanguage }: ResultMenuProps) {
             aria-current={isActive ? "location" : undefined}
             className={joinClassNames(
               // 선택은 분홍 알약(굵게), 나머지는 회색 중간 굵기
-              "rounded-full px-5 py-3.5 text-base leading-none whitespace-nowrap transition-colors",
+              "rounded-full px-4 py-3.5 text-base leading-none whitespace-nowrap transition-colors",
               isActive ? "bg-brand font-semibold text-on-photo" : "font-medium text-text-muted hover:bg-surface-muted",
             )}
           >

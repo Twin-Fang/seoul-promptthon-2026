@@ -119,3 +119,12 @@ h4 {
 @utility perforation-bottom {
   border-bottom: 1px dashed var(--color-border-strong);
 }
+
+/* 스크롤은 되지만 스크롤바는 숨김: 가로 탭 줄 */
+@utility scrollbar-hidden {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
