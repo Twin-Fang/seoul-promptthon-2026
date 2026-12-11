@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { formatClockText } from "@/core/timelineMath";
+import { formatTimestampText } from "@/core/timelineMath";
 import { joinClassNames } from "@/design/joinClassNames";
 import type { PlaceMoment } from "./toPlaceMoment";
 
@@ -53,7 +53,7 @@ export function PlaceMomentDot({
     });
   };
 
-  const timeText = moment.startSeconds === null ? null : formatClockText(moment.startSeconds);
+  const timeText = moment.startSeconds === null ? null : formatTimestampText(moment.startSeconds);
 
   return (
     <button
@@ -64,25 +64,30 @@ export function PlaceMomentDot({
       onMouseLeave={() => setCardPosition(null)}
       onFocus={(event) => openCard(event.currentTarget)}
       onBlur={() => setCardPosition(null)}
-      className="group relative flex h-20 w-full cursor-pointer flex-col items-center justify-end"
+      className="group relative flex h-16 w-full cursor-pointer flex-col items-center justify-end"
     >
       {timeText && (
         <span
           className={joinClassNames(
-            "font-mono text-sm font-semibold tabular-nums",
-            isSelected ? "text-text" : "text-text-muted",
+            "text-base font-semibold tabular-nums",
+            isSelected ? "text-brand" : "text-text-muted",
           )}
         >
           {timeText}
         </span>
       )}
-      <span className="relative flex h-12 w-full items-center justify-center">
-        <span className="absolute -inset-x-2 h-0.5 bg-border" />
-        {isSelected && <span className={joinClassNames("absolute size-10 rounded-full blur-md", dotClassName)} />}
+      <span className="relative flex h-9 w-full items-center justify-center">
+        <span className="absolute -inset-x-3 h-1 bg-border" />
         <span
           className={joinClassNames(
-            "relative rounded-full transition-all duration-(--seoulit-duration-base) group-hover:scale-125",
-            isSelected ? "size-8" : "size-5",
+            "absolute h-1 w-32 [mask-image:linear-gradient(to_right,transparent,black,transparent)]",
+            dotClassName,
+          )}
+        />
+        {isSelected && <span className={joinClassNames("absolute size-9.5 rounded-full blur-lg", dotClassName)} />}
+        <span
+          className={joinClassNames(
+            "relative size-7.5 rounded-full transition-transform duration-(--seoulit-duration-base) group-hover:scale-125",
             isPending && "animate-pulse-dot",
             dotClassName,
           )}
