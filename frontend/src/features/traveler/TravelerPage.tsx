@@ -131,6 +131,8 @@ function TravelerScreen({
 
   // 결과 구역 메뉴가 그려질 머리줄 자리
   const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null);
+  // 분석 대기 중이면 머리줄의 입력 칸을 숨김
+  const [isWaitingForAnalysis, setIsWaitingForAnalysis] = useState(false);
 
   const hasResultView =
     runnerState.isRunning ||
@@ -139,10 +141,17 @@ function TravelerScreen({
   return hasResultView ? (
     <>
       {/* 바깥: 내용 폭 기준 양옆 여백(내용보다 넓게), 안쪽: 알약 면 한 겹 */}
-      <div className="z-40 mx-auto w-full max-w-result px-4 py-3 sm:px-10 lg:sticky lg:top-3 lg:py-0">
+      <div
+        className={joinClassNames(
+          "z-40 mx-auto w-full max-w-result px-4 py-3 sm:px-10 lg:sticky lg:py-0",
+          // 대기 화면 시안: 위 32, 높이 72 (결과 화면은 위 12)
+          isWaitingForAnalysis ? "lg:top-8" : "lg:top-3",
+        )}
+      >
         <div
           className={joinClassNames(
             "w-full px-4 py-3 sm:px-8 lg:py-0",
+            isWaitingForAnalysis && "lg:flex lg:min-h-18 lg:items-center",
             // 흰 반투명 면 + 가는 선 + 흐림 한 겹의 알약 (스크롤과 무관하게 항상)
             toFloatingBarSurfaceClassName(true),
             "border border-border/60",
@@ -154,6 +163,7 @@ function TravelerScreen({
             formValues={formValues}
             onFormValuesChanged={setFormValues}
             isSubmitting={runnerState.isRunning}
+            isInputHidden={isWaitingForAnalysis}
             onAnalysisRequested={(videoUrl, captionText) =>
               onAnalysisRequested({ videoUrl, captionText, uiLanguage })
             }
@@ -172,7 +182,7 @@ function TravelerScreen({
               </>
             }
             trailing={
-              <div className="ml-auto flex items-center gap-2 md:ml-0">
+              <div className={joinClassNames("ml-auto flex items-center gap-2", !isWaitingForAnalysis && "md:ml-0")}>
                 <ThemeToggle label={messages.themeToggleLabel} />
                 <HeaderActions />
               </div>
@@ -187,6 +197,7 @@ function TravelerScreen({
         messages={messages}
         onAnalysisRequested={onAnalysisRequested}
         onTimelineArrived={mergeTimeline}
+        onWaitingChanged={setIsWaitingForAnalysis}
       />
       <TravelerFooter messages={messages} />
     </>

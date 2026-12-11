@@ -1,5 +1,5 @@
 /**
- * 분석 대기 화면의 단계·진행 막대: 글 분석 S1~S6 을 "영상 살펴보기·장소 확인하기·숨은 장소 찾기" 세 단계로 묶음
+ * 분석 대기 화면의 단계: 글 분석 S1~S6 을 "영상 살펴보기·장소 확인하기·숨은 장소 찾기" 세 단계로 묶음
  */
 import type { PipelineStepView } from "./pipelineStepViews";
 
@@ -18,14 +18,6 @@ interface WaitingStagesInput {
   hasSceneStage: boolean;
   isReadingScenes: boolean;
 }
-
-// 진행 중인 단계가 끝 값에 가까워지는 속도 (초), 응답 전에는 끝 값의 90% 까지만
-const PROGRESS_TIME_CONSTANT_SECONDS = 8;
-const ACTIVE_STAGE_MAXIMUM_SHARE = 0.9;
-const STAGE_END_VALUES_BY_COUNT: Record<number, number[]> = {
-  2: [0.5, 1],
-  3: [0.25, 0.5, 1],
-};
 
 const READING_STEP_IDS = ["S1", "S2"];
 
@@ -60,41 +52,4 @@ export function toWaitingStages(input: WaitingStagesInput): WaitingStage[] {
       ? "done"
       : "pending";
   return [...stages, { key: "scenes", status: scenesStatus }];
-}
-
-/** 진행 막대 값 (0~1): 끝난 단계는 끝 값, 진행 중인 단계는 응답 전까지 끝 값에 서서히 다가감 */
-export function toWaitingProgress(
-  stages: WaitingStage[],
-  activeSeconds: number,
-): number {
-  const stageEndValues = STAGE_END_VALUES_BY_COUNT[stages.length];
-  const firstUnfinishedIndex = stages.findIndex(
-    (stage) => stage.status !== "done",
-  );
-  if (stageEndValues === undefined || firstUnfinishedIndex === -1) {
-    return 1;
-  }
-  const startValue =
-    firstUnfinishedIndex === 0 ? 0 : stageEndValues[firstUnfinishedIndex - 1];
-  if (stages[firstUnfinishedIndex].status !== "active") {
-    return startValue;
-  }
-  const endValue = stageEndValues[firstUnfinishedIndex];
-  const approachShare =
-    ACTIVE_STAGE_MAXIMUM_SHARE *
-    (1 - Math.exp(-Math.max(0, activeSeconds) / PROGRESS_TIME_CONSTANT_SECONDS));
-  return startValue + (endValue - startValue) * approachShare;
-}
-
-/** 지금 진행 중인 단계 (모두 끝났으면 "done", 진행 중인 것이 없으면 첫 단계) */
-export function toActiveStageKey(
-  stages: WaitingStage[],
-): WaitingStageKey | "done" {
-  const activeStage = stages.find((stage) => stage.status === "active");
-  if (activeStage !== undefined) {
-    return activeStage.key;
-  }
-  return stages.every((stage) => stage.status === "done")
-    ? "done"
-    : stages[0].key;
 }

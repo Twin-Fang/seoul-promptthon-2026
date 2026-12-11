@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import type { AnalysisResponse, UiLanguage } from "@/api/seoulitApiTypes";
 import { MINIMUM_LOADING_MILLISECONDS } from "@/core/loadingPace";
 import { useMinimumDuration } from "@/core/useMinimumDuration";
@@ -8,6 +9,7 @@ import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { AnalysisLoading } from "./AnalysisLoading";
 import { AnalysisResultCards } from "./AnalysisResultCards";
 import { isYouTubeLink } from "./isYouTubeLink";
+import { toCleanVideoTitle } from "./toCleanVideoTitle";
 import { toFoundPlaceChips } from "./toFoundPlaceChips";
 import { toTravelerErrorText } from "./toTravelerErrorText";
 import type { AnalysisRunnerState, SubmittedInput } from "./useAnalysisRunner";
@@ -24,6 +26,8 @@ interface AnalysisResultViewProps {
   // 머리줄의 메뉴 자리
   menuSlot: HTMLElement | null;
   onTimelineArrived: (shareId: string, response: AnalysisResponse) => void;
+  // 대기 화면이 떴는지 알림 (대기 중 머리줄은 로고 + 아이콘만)
+  onWaitingChanged: (isWaiting: boolean) => void;
 }
 
 /** 장면 판독이 끝나거나 실패한 뒤에 결과 화면을 표시한다. */
@@ -33,6 +37,7 @@ export function AnalysisResultView({
   messages,
   onAnalysisRequested,
   onTimelineArrived,
+  onWaitingChanged,
   menuSlot,
 }: AnalysisResultViewProps) {
   const { completed, isRunning, lastError, failedInput } = runnerState;
@@ -49,6 +54,11 @@ export function AnalysisResultView({
   // 저장된 결과가 바로 와도 대기 화면은 최소 시간 유지 (실패는 바로 알림)
   const isHeld = useMinimumDuration(isProcessing, MINIMUM_LOADING_MILLISECONDS);
   const isWaiting = isProcessing || (isHeld && lastError === null);
+  // 머리줄이 입력 칸을 숨기도록 알림 (화면이 사라질 때는 해제)
+  useEffect(() => {
+    onWaitingChanged(isWaiting);
+    return () => onWaitingChanged(false);
+  }, [isWaiting, onWaitingChanged]);
   const seoulCards = useSeoulCards(uiLanguage, isWaiting);
   const waitingVideoUrl = isRunning
     ? (runnerState.runningInput?.videoUrl ?? "")
@@ -120,14 +130,19 @@ export function AnalysisResultView({
         )}
 
         {isWaiting && (
-          // 화면 가운데 배치, 글 분석 > 장면 판독 > 찾은 장소 연출 동안 같은 자리 유지
-          <div className="mx-auto flex min-h-[75dvh] w-full max-w-form flex-col justify-center">
+          // 글 분석 > 장면 판독 > 찾은 장소 연출 동안 같은 자리 유지
+          <div className="flex min-h-[75dvh] w-full flex-col justify-center">
             <AnalysisLoading
               stages={waitingStages}
-              chips={foundPlaceChips}
+              stepViews={stepViews}
+              foundPlaceCount={foundPlaceChips.length}
               cards={seoulCards}
               uiLanguage={uiLanguage}
-              messages={messages.waiting}
+              messages={messages}
+              videoTitle={
+                isRunning ? null : toCleanVideoTitle(completed?.analysis.video.title ?? null)
+              }
+              videoUrl={isYouTubeLink(waitingVideoUrl) ? waitingVideoUrl : null}
             />
           </div>
         )}

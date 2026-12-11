@@ -5,22 +5,26 @@ import { useEffect, useState } from "react";
 import type { UiLanguage } from "@/api/seoulitApiTypes";
 import type { SeoulCard } from "@/api/seoulitSeoulCardApiTypes";
 import { paceSteps } from "@/core/loadingPace";
-import type { WaitingMessages } from "@/i18n/WaitingMessages";
-import { FoundPlaceChips } from "./FoundPlaceChips";
+import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { SeoulCardCarousel } from "./SeoulCardCarousel";
-import type { FoundPlaceChip } from "./toFoundPlaceChips";
-import { WaitingProgress } from "./WaitingProgress";
-import { toActiveStageKey, type WaitingStage, type WaitingStageKey } from "./waitingStages";
+import type { PipelineStepView } from "./pipelineStepViews";
+import { WaitingChecklist } from "./WaitingChecklist";
+import { toWaitingChecklistRows } from "./toWaitingChecklistRows";
+import type { WaitingStage } from "./waitingStages";
 
 interface AnalysisLoadingProps {
   stages: WaitingStage[];
-  chips: FoundPlaceChip[];
+  stepViews: PipelineStepView[];
+  // 지금까지 찾은 장소 수 (S2 줄 끝에 표시)
+  foundPlaceCount: number;
   cards: SeoulCard[];
   uiLanguage: UiLanguage;
-  messages: WaitingMessages;
+  messages: TravelerMessages;
+  // 영상 제목 (분석 응답 전에는 null)
+  videoTitle: string | null;
+  // 유튜브 영상 주소 (캡션만 입력했으면 null)
+  videoUrl: string | null;
 }
-
-type ActiveStageKey = WaitingStageKey | "done";
 
 // 지난 시간을 다시 읽는 간격
 const ELAPSED_TICK_MILLISECONDS = 250;
@@ -38,69 +42,79 @@ function useElapsedMilliseconds(): number {
   return elapsedMilliseconds;
 }
 
-/** 지금 진행 중인 단계에 머문 초 (단계가 바뀐 렌더부터 0 으로 읽어 막대가 튀지 않음) */
-function useActiveStageSeconds(activeStageKey: ActiveStageKey): number {
-  const [stageSeconds, setStageSeconds] = useState<{ stageKey: ActiveStageKey; seconds: number }>({
-    stageKey: activeStageKey,
-    seconds: 0,
-  });
-  useEffect(() => {
-    const timerId = window.setInterval(() => {
-      setStageSeconds((current) => ({
-        stageKey: activeStageKey,
-        seconds: current.stageKey === activeStageKey ? current.seconds + 1 : 1,
-      }));
-    }, 1000);
-    return () => window.clearInterval(timerId);
-  }, [activeStageKey]);
-  return stageSeconds.stageKey === activeStageKey ? stageSeconds.seconds : 0;
-}
-
-/** 분석 대기 화면: 꽃과 제목 > 진행 막대와 단계 > 지금까지 찾은 곳 > 서울 소식 카드 */
+/** 분석 대기 화면(시안 236:978): 왼쪽 꽃·제목·영상 줄·체크리스트, 오른쪽 서울 소식 큰 카드 (좁은 화면은 위아래) */
 export function AnalysisLoading({
   stages,
-  chips,
+  stepViews,
+  foundPlaceCount,
   cards,
   uiLanguage,
   messages,
+  videoTitle,
+  videoUrl,
 }: AnalysisLoadingProps) {
-  // 저장된 결과처럼 일이 먼저 끝나도 단계는 최소 표시 시간에 걸쳐 차례로 켜짐
-  const pacedStages = paceSteps(stages, useElapsedMilliseconds());
-  const activeStageKey = toActiveStageKey(pacedStages);
-  const activeSeconds = useActiveStageSeconds(activeStageKey);
-  const headingText = messages.headings[activeStageKey];
-  const introText = cards.length === 0 ? messages.introTextWithoutCards : messages.introText;
+  const { waiting } = messages;
+  // 저장된 결과처럼 일이 먼저 끝나도 줄은 최소 표시 시간에 걸쳐 차례로 체크됨
+  const checklistRows = paceSteps(
+    toWaitingChecklistRows(stepViews, stages),
+    useElapsedMilliseconds(),
+  );
+  const labelByRowKey: Record<string, string> = {
+    ...messages.pipelineStepLabelByStepId,
+    scenes: waiting.sceneStepLabel,
+  };
+  // 찾은 장소 수는 장소를 찾는 줄(S2) 끝에 붙여 정보를 잃지 않음
+  if (foundPlaceCount > 0) {
+    labelByRowKey.S2 = `${labelByRowKey.S2} · ${waiting.formatFoundPlaceCount(foundPlaceCount)}`;
+  }
+  const hasVideoLine = videoTitle !== null || videoUrl !== null;
 
   return (
-    <section className="flex animate-fade flex-col gap-7">
-      <div className="flex items-center gap-3.5">
-        <Image
-          src="/home/flower-emblem.png"
-          alt=""
-          width={44}
-          height={44}
-          unoptimized
-          className="shrink-0 animate-spin-slow"
-        />
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2
-            role="status"
-            // 단계가 바뀔 때마다 새로 떠오름
-            key={headingText}
-            className="animate-rise text-title tracking-tight break-keep"
-          >
-            {headingText}
+    <section className="flex animate-fade flex-col gap-12 lg:flex-row lg:items-start lg:gap-30 lg:pl-10 lg:pt-2">
+      {/* 왼쪽 열은 큰 카드 높이(774) 안에서 세로 가운데 */}
+      <div className="flex w-full flex-col items-center justify-center gap-8 lg:h-193.5 lg:w-125 lg:shrink-0">
+        <div className="flex w-full flex-col items-center gap-2">
+          <Image
+            src="/home/flower-emblem.png"
+            alt=""
+            width={60}
+            height={60}
+            unoptimized
+            className="mb-6 shrink-0 animate-spin-slow"
+          />
+          <h2 role="status" className="text-center text-feature leading-8 font-bold tracking-heading break-keep">
+            {waiting.title}
           </h2>
-          <p className="text-sm text-text-muted break-keep">{introText}</p>
+          {hasVideoLine && (
+            <p className="flex max-w-full items-center justify-center gap-2 text-base leading-4">
+              {videoTitle !== null && <span className="min-w-0 truncate">{videoTitle}</span>}
+              {videoTitle !== null && videoUrl !== null && (
+                <span aria-hidden className="h-3 w-px shrink-0 bg-text-faint" />
+              )}
+              {videoUrl !== null && (
+                <a
+                  href={videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 text-text-subtle underline"
+                >
+                  {waiting.viewVideoLabel}
+                </a>
+              )}
+            </p>
+          )}
+        </div>
+        <div className="w-full">
+          <WaitingChecklist
+            rows={checklistRows}
+            labelByRowKey={labelByRowKey}
+            checklistLabel={waiting.checklistLabel}
+          />
         </div>
       </div>
-      <WaitingProgress stages={pacedStages} activeSeconds={activeSeconds} messages={messages} />
-      <FoundPlaceChips
-        chips={chips}
-        isWaitingForMore={pacedStages.some((stage) => stage.status !== "done")}
-        messages={messages}
-      />
-      <SeoulCardCarousel cards={cards} uiLanguage={uiLanguage} messages={messages} />
+      <div className="min-w-0 flex-1">
+        <SeoulCardCarousel cards={cards} uiLanguage={uiLanguage} messages={waiting} />
+      </div>
     </section>
   );
 }
