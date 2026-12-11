@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap, Marker } from "leaflet";
 import { GOOGLE_MAPS_API_KEY } from "../maps/loadGoogleMaps";
+import { createPlaceDotElement, setPlaceDotSelected, syncPlaceDotGlowPhase } from "../maps/placeDotElement";
 import { GooglePlaceDotMap } from "./GooglePlaceDotMap";
 
 export interface PlaceDot {
@@ -31,9 +32,7 @@ export interface PlaceDotMapProps {
 const TILE_URL_TEMPLATE = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-// 마커 지름과 지도 가장자리 여백 (픽셀), 점이 하나일 때의 확대 상한
-const DOT_SIZE_PIXELS = 30;
-const SELECTED_DOT_SIZE_PIXELS = 36;
+// 지도 가장자리 여백 (픽셀), 점이 하나일 때의 확대 상한
 const BOUNDS_PADDING_PIXELS = 56;
 const MAXIMUM_FIT_ZOOM_LEVEL = 16;
 const TILE_ERROR_COUNT_BEFORE_UNAVAILABLE = 4;
@@ -54,7 +53,7 @@ function LeafletPlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUn
   const [mapState, setMapState] = useState<{
     leaflet: typeof import("leaflet");
     map: LeafletMap;
-    markers: Map<number, Marker>;
+    markers: Map<number, { marker: Marker; element: HTMLElement }>;
   } | null>(null);
   const callbacksRef = useRef({ onDotSelected, onMapUnavailable });
   useEffect(() => {
@@ -83,19 +82,25 @@ function LeafletPlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUn
           }
         });
         tileLayer.addTo(map);
+        // 원 요소는 한 번만 만들고 선택은 속성만 바꿈 (크기 0 아이콘 + 원이 가운데 정렬)
         const markers = new Map(
-          dots.map((dot) => [
-            dot.id,
-            leaflet
-              .marker([dot.latitude, dot.longitude], { title: dot.label })
-              .on("click", () => callbacksRef.current.onDotSelected(dot.id))
-              .addTo(map as LeafletMap),
-          ]),
+          dots.map((dot) => {
+            const element = createPlaceDotElement({
+              colorClassName: dot.colorClassName,
+              label: dot.label,
+              onSelected: () => callbacksRef.current.onDotSelected(dot.id),
+            });
+            const icon = leaflet.divIcon({ className: "seoulit-place-dot-anchor", html: element, iconSize: [0, 0] });
+            // 키보드 접근은 원 button 이 맡음 (아이콘 칸은 탭 정지 없음)
+            const marker = leaflet.marker([dot.latitude, dot.longitude], { icon, keyboard: false }).addTo(map as LeafletMap);
+            return [dot.id, { marker, element }] as const;
+          }),
         );
         map.fitBounds(
           leaflet.latLngBounds(dots.map((dot) => [dot.latitude, dot.longitude] as [number, number])),
           { padding: [BOUNDS_PADDING_PIXELS, BOUNDS_PADDING_PIXELS], maxZoom: MAXIMUM_FIT_ZOOM_LEVEL },
         );
+        markers.forEach(({ element }) => syncPlaceDotGlowPhase(element));
         setMapState({ leaflet, map, markers });
       })
       .catch(() => callbacksRef.current.onMapUnavailable());
@@ -106,22 +111,18 @@ function LeafletPlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUn
     };
   }, [dots]);
 
-  // 선택 반영: 점 모양만 바꿈 (지도는 다시 만들지 않음)
+  // 선택 반영: 그림자 한 겹과 맨 위 순서만 바꿈 (지도는 다시 만들지 않음)
   useEffect(() => {
     if (mapState === null) {
       return;
     }
     for (const dot of dots) {
-      const marker = mapState.markers.get(dot.id);
+      const placeDot = mapState.markers.get(dot.id);
       const isSelected = dot.id === selectedId;
-      const sizePixels = isSelected ? SELECTED_DOT_SIZE_PIXELS : DOT_SIZE_PIXELS;
-      marker?.setIcon(
-        mapState.leaflet.divIcon({
-          className: `rounded-full border-2 border-on-photo shadow-float ${dot.colorClassName}`,
-          iconSize: [sizePixels, sizePixels],
-        }),
-      );
-      marker?.setZIndexOffset(isSelected ? 1000 : 0);
+      if (placeDot !== undefined) {
+        setPlaceDotSelected(placeDot.element, isSelected);
+        placeDot.marker.setZIndexOffset(isSelected ? 1000 : 0);
+      }
     }
   }, [mapState, dots, selectedId]);
 
