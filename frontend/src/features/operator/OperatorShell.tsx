@@ -1,21 +1,33 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   fetchOperatorTodos,
   fetchOperatorUpdates,
 } from "@/api/seoulitOperatorApiClient";
-import { useRemoteResource } from "@/core/useRemoteResource";
+import type { OperatorUpdates } from "@/api/seoulitOperatorApiTypes";
+import { useRemoteResource, type RemoteResource } from "@/core/useRemoteResource";
 import { DashboardContent } from "@/features/dashboard/DashboardContent";
 import { OperatorSidebar } from "./OperatorSidebar";
 import {
   readOperatorView,
-  toAvailableOperatorView,
+  resolveOperatorView,
   toOperatorViewSearch,
+  type NewsAvailability,
   type OperatorView,
 } from "./operatorNavigation";
 import { NewsView } from "./news/NewsView";
 import { TodoView } from "./todo/TodoView";
+
+/** 새 소식 불러오기 상태 > 쓸 수 있는지: 값이 있으면 그 값, 값 없이 실패했으면 쓸 수 없음, 아니면 아직 모름 */
+function toNewsAvailability(
+  updatesResource: RemoteResource<OperatorUpdates>,
+): NewsAvailability {
+  if (updatesResource.data !== null) {
+    return updatesResource.data.isAvailable ? "available" : "unavailable";
+  }
+  return updatesResource.error === null ? "pending" : "unavailable";
+}
 
 /**
  * 운영자 화면 틀: 왼쪽 사이드바 + 고른 화면
@@ -38,8 +50,9 @@ export function OperatorShell() {
     [hasTodosFinished, updatePage],
   );
   const updatesResource = useRemoteResource(fetchUpdates);
-  const isNewsAvailable = updatesResource.data?.isAvailable === true;
-  const currentView = toAvailableOperatorView(requestedView, isNewsAvailable);
+  const newsAvailability = toNewsAvailability(updatesResource);
+  const isNewsAvailable = newsAvailability === "available";
+  const currentView = resolveOperatorView(requestedView, newsAvailability);
   const todoCount =
     todos === null
       ? null
@@ -58,17 +71,28 @@ export function OperatorShell() {
     );
   };
 
+  // 새 소식 링크로 들어왔는데 쓸 수 없다고 하면 화면은 할 일로 바뀌므로 주소도 맞춤
+  useEffect(() => {
+    if (requestedView === "news" && newsAvailability === "unavailable") {
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${toOperatorViewSearch("todo")}`,
+      );
+    }
+  }, [requestedView, newsAvailability]);
+
   return (
     <div className="mx-auto flex w-full max-w-dashboard flex-col md:flex-row">
       <OperatorSidebar
-        currentView={currentView}
+        currentView={currentView === "newsLoading" ? "news" : currentView}
         todoCount={todoCount}
         isNewsAvailable={isNewsAvailable}
         onViewSelected={selectView}
       />
       <div className="min-w-0 flex-1">
         {currentView === "legacy" && <DashboardContent />}
-        {currentView === "news" && (
+        {(currentView === "news" || currentView === "newsLoading") && (
           <NewsView
             updatesResource={updatesResource}
             onPageChanged={setUpdatePage}

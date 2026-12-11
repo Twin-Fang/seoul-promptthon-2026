@@ -70,3 +70,23 @@ export function toAvailableOperatorView(
     ? view
     : "todo";
 }
+
+// 새 소식 답: pending 아직 모름, available 쓸 수 있음, unavailable 쓸 수 없음 또는 불러오기 실패
+export type NewsAvailability = "pending" | "available" | "unavailable";
+
+// newsLoading: 새 소식 링크로 들어왔는데 답을 기다리는 중
+export type ResolvedOperatorView = OperatorView | "newsLoading";
+
+/**
+ * 요청한 화면 > 지금 그릴 화면
+ * 새 소식은 답을 기다리는 동안 할 일로 대신하지 않고 기다림 화면, 쓸 수 없다고 하면 할 일
+ */
+export function resolveOperatorView(
+  requestedView: OperatorView,
+  newsAvailability: NewsAvailability,
+): ResolvedOperatorView {
+  if (requestedView === "news" && newsAvailability === "pending") {
+    return "newsLoading";
+  }
+  return toAvailableOperatorView(requestedView, newsAvailability === "available");
+}

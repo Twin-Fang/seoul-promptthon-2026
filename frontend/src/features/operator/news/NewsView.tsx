@@ -90,10 +90,16 @@ export function NewsView({ updatesResource, onPageChanged }: NewsViewProps) {
         )}
       </header>
       {data === null && error === null && (
-        <div role="status" aria-label="불러오는 중" className="flex flex-col gap-3">
-          {Array.from({ length: 8 }, (_, rowIndex) => (
-            <Skeleton key={rowIndex} className="h-8 w-full" />
-          ))}
+        <div role="status" className="flex flex-col gap-6">
+          <p className="text-base text-text">
+            새 소식을 불러오는 중입니다. 할 일을 먼저 불러온 뒤 이어서 불러오느라
+            최대 1분쯤 걸릴 수 있습니다.
+          </p>
+          <div aria-hidden className="flex flex-col gap-3">
+            {Array.from({ length: 8 }, (_, rowIndex) => (
+              <Skeleton key={rowIndex} className="h-8 w-full" />
+            ))}
+          </div>
         </div>
       )}
       {error !== null && (
