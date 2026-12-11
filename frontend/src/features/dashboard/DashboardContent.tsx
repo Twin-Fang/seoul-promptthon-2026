@@ -28,6 +28,7 @@ import { MismatchMarkedPlaces } from "./MismatchMarkedPlaces";
 import { PlaceIndexSection } from "./PlaceIndexSection";
 import { PlaceTodoLists } from "./PlaceTodoLists";
 import { ProcessingCostBody } from "./ProcessingCostBody";
+import { ProfileStatisticsSection } from "./ProfileStatisticsSection";
 import { ReportTools } from "./ReportTools";
 import { shiftWeekStart } from "./shiftWeekStart";
 import { ThemesAndFoodsBody } from "./ThemesAndFoodsBody";
@@ -264,6 +265,7 @@ export function DashboardContent() {
           )}
         </DashboardSection>
 
+        <ProfileStatisticsSection />
         <EvaluationSection
           isLlmConfigured={integrationKeys?.isLlmConfigured ?? null}
         />
