@@ -5,18 +5,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 import kr.twinfang.seoulit.rag.RetrievalMode;
+import kr.twinfang.seoulit.visitseoul.LocatedPlace;
 import kr.twinfang.seoulit.visitseoul.OfficialCandidate;
 
 /**
- * S3 결과: 장소별 후보 목록(입력과 같은 순서, 최대 5건씩), 검색 방식, 데이터 서버가 확정한 장소 번호 > 콘텐츠 ID
+ * S3 결과: 장소별 후보 목록(입력과 같은 순서, 최대 5건씩), 검색 방식, 데이터 서버가 확정한 장소 번호 > 콘텐츠 ID, 장소 번호 > 관광 데이터 밖 가게
  */
 public record PlaceSearchResult(
         List<List<MatchCandidate>> candidatesByPlaceIndex,
         RetrievalMode retrievalMode,
-        Map<Integer, String> confirmedContentIdByPlaceIndex) {
+        Map<Integer, String> confirmedContentIdByPlaceIndex,
+        Map<Integer, LocatedPlace> locatedPlaceByPlaceIndex) {
 
     public PlaceSearchResult(List<List<MatchCandidate>> candidatesByPlaceIndex, RetrievalMode retrievalMode) {
-        this(candidatesByPlaceIndex, retrievalMode, Map.of());
+        this(candidatesByPlaceIndex, retrievalMode, Map.of(), Map.of());
     }
 
     /**
@@ -25,6 +27,7 @@ public record PlaceSearchResult(
     public List<List<OfficialCandidate>> toCandidateListsNeedingJudgement() {
         return IntStream.range(0, candidatesByPlaceIndex.size())
                 .mapToObj(placeIndex -> confirmedContentIdByPlaceIndex.containsKey(placeIndex)
+                                || locatedPlaceByPlaceIndex.containsKey(placeIndex)
                         ? List.<OfficialCandidate>of()
                         : candidatesByPlaceIndex.get(placeIndex).stream().map(MatchCandidate::candidate).toList())
                 .toList();

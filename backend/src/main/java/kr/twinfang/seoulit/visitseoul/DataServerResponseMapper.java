@@ -20,6 +20,10 @@ public class DataServerResponseMapper {
 
     // match_place status: 관광 데이터로 확정 (places[0])
     private static final String STATUS_OFFICIAL = "official";
+    // match_place status: 음식점·카페 인허가로 확정 (businesses[0])
+    private static final String STATUS_PUBLIC_DATA = "publicData";
+    // match_place status: 카카오 지도에서만 확인 (mapPlaces[0])
+    private static final String STATUS_MAP_DATA = "mapData";
     // matchType: 의미 유사도 후보
     private static final String MATCH_TYPE_SEMANTIC = "semantic";
 
@@ -52,14 +56,42 @@ public class DataServerResponseMapper {
     }
 
     /**
-     * match_place 결과 > 확정 ID와 후보 목록
+     * match_place 결과 > 확정 ID, 후보 목록, 관광 데이터 밖에서 확인한 가게
      */
     public PlaceMatchAnswer toMatchAnswer(JsonNode matchContent) {
         List<PlaceMatchAnswer.Hit> hits = new ArrayList<>();
         matchContent.path("places").forEach(place -> hits.add(new PlaceMatchAnswer.Hit(
                 toOfficialCandidate(place), MATCH_TYPE_SEMANTIC.equals(place.path("matchType").asText()))));
         boolean isConfirmed = STATUS_OFFICIAL.equals(matchContent.path("status").asText()) && !hits.isEmpty();
-        return new PlaceMatchAnswer(isConfirmed ? hits.get(0).candidate().contentId() : null, hits);
+        return new PlaceMatchAnswer(isConfirmed ? hits.get(0).candidate().contentId() : null, hits, toLocatedPlace(matchContent));
+    }
+
+    // 확정 대상은 status가 가리키는 목록의 첫 번째 (official·unconfirmed는 null)
+    private LocatedPlace toLocatedPlace(JsonNode matchContent) {
+        String status = matchContent.path("status").asText();
+        if (STATUS_PUBLIC_DATA.equals(status)) {
+            return toLocatedPlace(status, matchContent.path("businesses").path(0), "businessType");
+        }
+        if (STATUS_MAP_DATA.equals(status)) {
+            return toLocatedPlace(status, matchContent.path("mapPlaces").path(0), "category");
+        }
+        return null;
+    }
+
+    private LocatedPlace toLocatedPlace(String source, JsonNode place, String businessTypeFieldName) {
+        if (!place.hasNonNull("name")) {
+            return null;
+        }
+        JsonNode location = place.path("location");
+        return new LocatedPlace(
+                source,
+                place.get("name").asText(),
+                readText(place, businessTypeFieldName),
+                readText(place, "address"),
+                location.path("latitude").isNumber() ? location.path("latitude").asDouble() : null,
+                location.path("longitude").isNumber() ? location.path("longitude").asDouble() : null,
+                readText(place, "phone"),
+                readText(place, "url"));
     }
 
     /**

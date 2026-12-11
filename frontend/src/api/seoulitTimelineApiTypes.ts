@@ -1,5 +1,6 @@
 /** 영상 타임라인 API 형태 (POST /api/timeline) */
-import type { OfficialPlace, UiLanguage } from "./seoulitApiTypes";
+import type {
+  LocatedPlace, OfficialPlace, UiLanguage } from "./seoulitApiTypes";
 
 export interface TimelineRequest {
   url: string;
@@ -32,6 +33,7 @@ export interface TimelinePlace {
   matchStatus: "MATCHED" | "UNVERIFIED";
   official: OfficialPlace | null;
   appearances: TimelineTimeRange[];
+  locatedPlace?: LocatedPlace | null;
 }
 
 export interface TimelineResponse {

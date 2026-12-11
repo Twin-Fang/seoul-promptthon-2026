@@ -110,6 +110,28 @@ export const travelerMessagesEnglish: TravelerMessages = {
   unverifiedBadge: "Unverified",
   unverifiedBody:
     "Not found in official data: shown as unverified. No address is shown, because we do not invent one.",
+  locatedStampText: "✓ Located",
+  locatedBadgeText: {
+    publicData: "Restaurant & cafe license data",
+    mapData: "Found on Kakao Map",
+  },
+  locatedBody:
+    "Not in the tourism data, but its location is confirmed. This detail is not saved, so shared results do not show it.",
+  phoneLabel: "Phone",
+  nearbyButton: "Show nearby",
+  nearbyLoadingText: "Looking around",
+  nearbyErrorText: "Could not load nearby information.",
+  nearbyEmptyText: "Nothing found close by.",
+  nearbyFacilitiesTitle: "Transit & facilities",
+  nearbyRestaurantsTitle: "Restaurants nearby",
+  nearbyEventsTitle: "Events & programs nearby",
+  nearbyFacilityTypeText: {
+    subway: "Subway",
+    bus: "Bus",
+    bike: "Public bike",
+    toilet: "Toilet",
+  },
+  formatWalkMinutes: (minutes) => `${minutes} min walk`,
   addressLabel: "Address",
   operatingHoursLabel: "Hours",
   subwayLabel: "Subway",

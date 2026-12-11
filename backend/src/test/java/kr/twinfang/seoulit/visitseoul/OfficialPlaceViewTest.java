@@ -25,7 +25,7 @@ class OfficialPlaceViewTest {
         assertThat(officialPlaceView.baseId()).isEqualTo("031927");
         assertThat(officialPlaceView.operatingHours()).isEqualTo("Daily 10:30 KST - 22:00 KST");
         assertThat(officialPlaceView.availableLanguages()).containsExactly("ko", "en", "ja", "zh-CN", "zh-TW", "ru");
-        assertThat(officialPlaceView.missingLanguages()).containsExactly("ms");
+        assertThat(officialPlaceView.missingLanguages()).containsExactly("es", "fr", "de");
         assertThat(officialPlaceView.sourceFetchedAt()).hasToString("2026-08-17T05:03:06+09:00");
         assertThat(officialPlaceView.hasCoordinates()).isTrue();
     }
@@ -38,6 +38,6 @@ class OfficialPlaceViewTest {
         assertThat(officialPlaceView.address()).isNull();
         assertThat(officialPlaceView.operatingHours()).isNull();
         assertThat(officialPlaceView.hasCoordinates()).isFalse();
-        assertThat(officialPlaceView.missingLanguages()).hasSize(7);
+        assertThat(officialPlaceView.missingLanguages()).hasSize(9);
     }
 }

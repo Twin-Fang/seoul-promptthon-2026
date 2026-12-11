@@ -38,7 +38,7 @@ class TimelineResponseBuilderTest {
                         new MergedPlace("name:b", place("창덕궁"), List.of(new TimeRange(1, 2)))));
         List<OfficialPlaceView> officialViews = List.of(officialView("B1", "창덕궁"), officialView("B1", "창덕궁"));
 
-        TimelineResponse response = responseBuilder.build(merged, officialViews, "vid", "https://u", "t", 2.0, 10);
+        TimelineResponse response = responseBuilder.build(merged, officialViews, java.util.Collections.nCopies(2, null), "vid", "https://u", "t", 2.0, 10);
 
         assertThat(response.places()).hasSize(1);
         TimelineResponse.Place mergedPlace = response.places().get(0);
@@ -56,7 +56,7 @@ class TimelineResponseBuilderTest {
                 List.of(new MergedPlace("name:x", place("Some Cafe"), List.of(new TimeRange(0, 1)))));
 
         TimelineResponse response = responseBuilder.build(
-                merged, java.util.Collections.singletonList(null), "vid", "https://u", "t", 1.0, 5);
+                merged, java.util.Collections.singletonList(null), java.util.Collections.singletonList(null), "vid", "https://u", "t", 1.0, 5);
 
         assertThat(response.places().get(0).matchStatus()).isEqualTo(MatchStatus.UNVERIFIED);
         assertThat(response.places().get(0).displayName()).isEqualTo("Some Cafe");

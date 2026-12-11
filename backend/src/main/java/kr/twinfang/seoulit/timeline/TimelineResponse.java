@@ -2,6 +2,7 @@ package kr.twinfang.seoulit.timeline;
 
 import java.util.List;
 import kr.twinfang.seoulit.analysis.MatchStatus;
+import kr.twinfang.seoulit.visitseoul.LocatedPlace;
 import kr.twinfang.seoulit.visitseoul.OfficialPlaceView;
 
 /**
@@ -18,10 +19,11 @@ public record TimelineResponse(Video video, List<Segment> segments, List<Place> 
     }
 
     /**
-     * 장소 1건 (미확인이면 official은 null): appearances는 이 장소가 나온 구간
+     * 장소 1건 (미확인이면 official은 null, locatedPlace는 위치만 확인한 가게): appearances는 이 장소가 나온 구간
      */
     public record Place(
             String placeKey, String nameOriginal, String displayName, String category, String evidence,
-            String confidence, MatchStatus matchStatus, OfficialPlaceView official, List<TimeRange> appearances) {
+            String confidence, MatchStatus matchStatus, OfficialPlaceView official, List<TimeRange> appearances,
+            LocatedPlace locatedPlace) {
     }
 }
