@@ -85,7 +85,9 @@ export function PlaceTimelineRow({
                 key={place.placeMentionId}
                 className={joinClassNames(
                   "flex w-60 shrink-0 snap-start flex-col gap-1 sm:w-80",
-                  places.length > MAXIMUM_FITTING_PLACE_COUNT && "lg:w-[calc((100%-6rem)/4.3)]",
+                  places.length > MAXIMUM_FITTING_PLACE_COUNT
+                    ? "lg:w-[calc((100%-6rem)/4.3)]"
+                    : "lg:w-[min(20rem,calc((100%-4.5rem)/4))]",
                 )}
               >
                 <PlaceMomentDot
