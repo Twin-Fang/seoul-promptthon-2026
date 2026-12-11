@@ -25,16 +25,6 @@
   }
 }
 
-@keyframes seoulit-bloom {
-  0%,
-  100% {
-    transform: scale(0.86);
-  }
-  50% {
-    transform: scale(1.06);
-  }
-}
-
 @keyframes seoulit-ripple {
   from {
     opacity: 0.55;
