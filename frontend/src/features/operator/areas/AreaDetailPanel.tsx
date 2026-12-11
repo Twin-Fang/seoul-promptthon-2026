@@ -27,7 +27,7 @@ function StatCell({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1 px-4 py-3 first:pl-0">
       <dt className="text-xs text-text-muted">{label}</dt>
-      <dd className="text-xl font-extrabold tabular-nums text-text">{value}</dd>
+      <dd className="text-lead font-extrabold tabular-nums text-text">{value}</dd>
     </div>
   );
 }

@@ -43,7 +43,7 @@ export function AdminLoginForm() {
     <div className="mx-auto w-full max-w-landing px-4 py-12 sm:px-6 sm:py-16">
       <Card className="mx-auto max-w-md">
         <form onSubmit={onSubmit} className="flex flex-col gap-5">
-          <h1 className="text-2xl font-semibold text-text">관리자 로그인</h1>
+          <h1 className="text-title font-semibold text-text">관리자 로그인</h1>
           <TextInput
             id="admin-username"
             name="username"

@@ -56,7 +56,7 @@ export function AreasView({ areasResource, todos }: AreasViewProps) {
         {data !== null && data.isAvailable && (
           <>
             <div className="flex flex-col gap-1">
-              <h2 className="text-xl font-extrabold text-text">
+              <h2 className="text-lead font-extrabold text-text">
                 {toRisingCriterionSentence(data.minimumVideoCount, data.risingMultiple)}
               </h2>
               <p className="text-xs text-text-muted">
