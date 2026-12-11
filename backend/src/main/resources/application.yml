@@ -61,6 +61,10 @@ seoulit:
   admin:
     username: ${ADMIN_USERNAME:admin}
     password: ${ADMIN_PASSWORD:}
+  # 재단 운영자 화면 뜨는 지역: 영상 N개 이상이고 쇼츠 비율이 방문율의 N배 이상이면 떠오르는 곳
+  operator:
+    rising-minimum-video-count: 3
+    rising-multiple: 2.0
   web:
     allowed-origin: http://localhost:3000
   # 호출 제한: 분당 요청 수, 새로 분석하는 건의 클라이언트별 1시간·전체 하루 상한, 반복 요청을 1번만 세는 시간

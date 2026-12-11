@@ -27,6 +27,7 @@ import kr.twinfang.seoulit.video.VideoPlatform;
 import kr.twinfang.seoulit.video.VideoRepository;
 import kr.twinfang.seoulit.video.VideoSource;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -59,12 +60,68 @@ class OperatorAccessTest {
     // 외부 데이터 서버는 부르지 않음 (설정 안 한 도구는 빈 값 = 사용 불가)
     @MockitoBean private VisitSeoulMcpClient visitSeoulMcpClient;
 
+    // 같은 컨텍스트(메모리 H2)를 쓰는 검사끼리 저장한 영상이 섞이지 않게 비움
+    @BeforeEach
+    void clearSavedAnalyses() {
+        placeMentionRepository.deleteAll();
+        analysisRepository.deleteAll();
+        videoRepository.deleteAll();
+    }
+
     @Test
     void rejectsTodoRequestWithoutAdminToken() throws Exception {
         mockMvc.perform(get("/api/admin/operator/todos")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/admin/operator/related").param("name", "감꽃당"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/admin/operator/updates")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/admin/operator/areas")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void reportsAreasUnavailableWhenToolsAreMissing() throws Exception {
+        mockMvc.perform(asAdmin(get("/api/admin/operator/areas")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isAvailable").value(false))
+                .andExpect(jsonPath("$.source").value(""))
+                .andExpect(jsonPath("$.areas").isEmpty())
+                .andExpect(jsonPath("$.outsideAreas").isEmpty());
+    }
+
+    @Test
+    void returnsAreasBuiltFromSavedMentionsWithShape() throws Exception {
+        PlaceMention placeMention = saveRecentMention();
+        when(visitSeoulMcpClient.callTool(eq("get_visit_rates"), any()))
+                .thenReturn(Optional.of(objectMapper.readTree("""
+                        {"source":"2025 서울관광 실태조사","sourceUrl":"https://example.org","sampleSize":3000,
+                         "places":[{"name":"홍대","visitRate":5.0,"latitude":37.55,"longitude":126.92}]}
+                        """)));
+        when(visitSeoulMcpClient.callTool(eq("find_place_area"), any()))
+                .thenReturn(Optional.of(objectMapper.valueToTree(Map.of(
+                        "results", List.of(Map.of(
+                                "key", placeMention.getPlaceKey(), "status", "ok", "areaName", "홍대",
+                                "basis", "ai"))))));
+
+        mockMvc.perform(asAdmin(get("/api/admin/operator/areas")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isAvailable").value(true))
+                .andExpect(jsonPath("$.source").value("2025 서울관광 실태조사"))
+                .andExpect(jsonPath("$.sourceUrl").value("https://example.org"))
+                .andExpect(jsonPath("$.sampleSize").value(3000))
+                .andExpect(jsonPath("$.totalVideoCount").value(1))
+                .andExpect(jsonPath("$.minimumVideoCount").value(3))
+                .andExpect(jsonPath("$.risingMultiple").value(2.0))
+                .andExpect(jsonPath("$.pendingPlaceCount").value(0))
+                .andExpect(jsonPath("$.aiEstimatedPlaceCount").value(1))
+                .andExpect(jsonPath("$.areas[0].name").value("홍대"))
+                .andExpect(jsonPath("$.areas[0].latitude").value(37.55))
+                .andExpect(jsonPath("$.areas[0].visitRate").value(5.0))
+                .andExpect(jsonPath("$.areas[0].videoCount").value(1))
+                .andExpect(jsonPath("$.areas[0].shortsRate").value(100.0))
+                .andExpect(jsonPath("$.areas[0].multiple").value(20.0))
+                .andExpect(jsonPath("$.areas[0].isRising").value(false))
+                .andExpect(jsonPath("$.areas[0].aiEstimatedPlaceCount").value(1))
+                .andExpect(jsonPath("$.areas[0].placeKeys[0]").value(placeMention.getPlaceKey()))
+                .andExpect(jsonPath("$.outsideAreas").isEmpty());
     }
 
     @Test

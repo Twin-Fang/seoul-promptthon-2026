@@ -3,6 +3,7 @@ package kr.twinfang.seoulit.operator;
 import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.RelatedContent;
+import kr.twinfang.seoulit.operator.OperatorResponses.AreaResponse;
 import kr.twinfang.seoulit.operator.OperatorResponses.TodoResponse;
 import kr.twinfang.seoulit.operator.OperatorResponses.UpdateResponse;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 재단 운영자 화면 API (관리자 로그인 필요): 할 일 목록, 관련 비짓서울 콘텐츠, 비짓서울 새 소식
+ * 재단 운영자 화면 API (관리자 로그인 필요): 할 일 목록, 관련 비짓서울 콘텐츠, 비짓서울 새 소식, 뜨는 지역
  */
 @RestController
 @RequestMapping("/api/admin/operator")
@@ -23,6 +24,7 @@ public class OperatorController {
 
     private final OperatorTodoService operatorTodoService;
     private final OperatorUpdateService operatorUpdateService;
+    private final OperatorAreaService operatorAreaService;
     private final OperatorDataClient operatorDataClient;
 
     @GetMapping("/todos")
@@ -44,5 +46,10 @@ public class OperatorController {
             throw new SeoulitException(ErrorCode.INVALID_INPUT, "page must be 1 or more.");
         }
         return operatorUpdateService.findUpdates(page);
+    }
+
+    @GetMapping("/areas")
+    public AreaResponse findAreas() {
+        return operatorAreaService.findAreas();
     }
 }

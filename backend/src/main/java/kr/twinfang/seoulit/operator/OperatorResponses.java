@@ -73,4 +73,56 @@ public final class OperatorResponses {
             int totalCount,
             List<VisitSeoulUpdate> updates) {
     }
+
+    /**
+     * 조사 지역 1곳의 뜨는 정도. visitRate와 shortsRate는 %, multiple = shortsRate ÷ visitRate (소수 1자리)
+     * placeKeys: 이 지역으로 판정된 장소, aiEstimatedPlaceCount: 그중 AI가 추정한 장소 수
+     */
+    public record TrendArea(
+            String name,
+            double latitude,
+            double longitude,
+            double visitRate,
+            int videoCount,
+            double shortsRate,
+            double multiple,
+            boolean isRising,
+            int aiEstimatedPlaceCount,
+            List<String> placeKeys) {
+    }
+
+    /**
+     * 실태조사에 없는 지역(동 이름 등) 1곳
+     */
+    public record OutsideArea(String name, int videoCount, List<String> placeKeys) {
+    }
+
+    /**
+     * 뜨는 지역 계산 결과. pendingPlaceCount는 지역 판정이 아직 안 된 장소 수,
+     * aiEstimatedPlaceCount는 조사 지역에 센 장소 중 AI 추정 수
+     */
+    public record AreaTrend(
+            List<TrendArea> areas,
+            List<OutsideArea> outsideAreas,
+            int pendingPlaceCount,
+            int aiEstimatedPlaceCount) {
+    }
+
+    /**
+     * 뜨는 지역 API 응답. isAvailable이 false면 방문율이나 지역 판정을 데이터 서버에서 받지 못한 것
+     * (숫자는 0, 문자열은 빈 값, 목록은 비어 있음)
+     */
+    public record AreaResponse(
+            boolean isAvailable,
+            String source,
+            String sourceUrl,
+            int sampleSize,
+            long totalVideoCount,
+            int minimumVideoCount,
+            double risingMultiple,
+            int pendingPlaceCount,
+            int aiEstimatedPlaceCount,
+            List<TrendArea> areas,
+            List<OutsideArea> outsideAreas) {
+    }
 }
