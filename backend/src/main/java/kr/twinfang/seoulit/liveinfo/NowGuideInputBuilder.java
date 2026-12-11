@@ -22,10 +22,10 @@ final class NowGuideInputBuilder {
     }
 
     /**
-     * 화면 언어 정리: 지원하는 9개 언어 이외는 ko
+     * 화면 언어 정리: 지원하는 9개 언어 이외는 en
      */
     static String toGuideLanguage(String requestedLanguage) {
-        return VisitSeoulLanguages.findSupportedLanguage(requestedLanguage).orElse(VisitSeoulLanguages.KOREAN);
+        return VisitSeoulLanguages.findSupportedLanguage(requestedLanguage).orElse(VisitSeoulLanguages.ENGLISH);
     }
 
     /**

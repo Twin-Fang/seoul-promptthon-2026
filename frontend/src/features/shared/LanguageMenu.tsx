@@ -87,7 +87,7 @@ export function LanguageMenu({ buttonClassName }: { buttonClassName: string }) {
         <ul
           role="menu"
           aria-label={languageLabel}
-          className="absolute top-full right-0 z-50 mt-2 min-w-36 max-h-[min(24rem,70dvh)] max-w-[calc(100vw-1.5rem)] animate-fade overflow-y-auto rounded-input border border-border bg-surface p-1 shadow-float"
+          className="absolute top-full right-0 z-50 mt-2 min-w-36 max-h-[min(28rem,70dvh)] max-w-[calc(100vw-1.5rem)] animate-fade overflow-y-auto rounded-input border border-border bg-surface p-1 shadow-float"
         >
           {UI_LANGUAGES.map((language) => {
             const isCurrent = language === uiLanguage;

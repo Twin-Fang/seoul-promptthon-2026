@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atMost;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -78,6 +79,24 @@ class SeoulCardServiceTest {
                 eq("행사둘"), eq(List.of("event")), eq(LocalDate.of(2026, 12, 12)), eq("ko"), any(CallTrace.class));
         verify(visitSeoulMcpClient).searchPlacesByName(
                 eq("Attraction"), eq(List.of("attraction")), eq(null), eq("en"), any(CallTrace.class));
+    }
+
+    @Test
+    void looksUpAttractionsInEnglishForEveryLanguageExceptKorean() throws JsonProcessingException {
+        answerSearchesFor(Set.of());
+
+        // 번역된 제목에는 영어 이름이 없으므로 일본어·러시아어 사용자도 영어판으로 찾아 카드가 나옴
+        assertThat(seoulCardService.findCards("ja")).extracting(SeoulCard::name)
+                .containsExactly("Event One", "Event Two", "Attraction");
+        assertThat(seoulCardService.findCards("ru")).extracting(SeoulCard::name)
+                .containsExactly("Event One", "Event Two", "Attraction");
+
+        verify(visitSeoulMcpClient, times(1)).searchPlacesByName(
+                eq("Attraction"), eq(List.of("attraction")), eq(null), eq("en"), any(CallTrace.class));
+        verify(visitSeoulMcpClient, never()).searchPlacesByName(
+                anyString(), anyList(), any(), eq("ja"), any(CallTrace.class));
+        verify(visitSeoulMcpClient, never()).searchPlacesByName(
+                anyString(), anyList(), any(), eq("ru"), any(CallTrace.class));
     }
 
     @Test

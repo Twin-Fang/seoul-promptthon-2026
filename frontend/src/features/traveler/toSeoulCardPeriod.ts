@@ -49,6 +49,6 @@ export function toSeoulCardPeriod(
   if (startsOn === endsOn) {
     return startText;
   }
-  const separator = uiLanguage === "ko" ? " ~ " : " – ";
+  const separator = uiLanguage === "ko" ? " ~ " : uiLanguage === "ja" ? "〜" : " – ";
   return `${startText}${separator}${toMonthDayText(endDate, uiLanguage)}`;
 }

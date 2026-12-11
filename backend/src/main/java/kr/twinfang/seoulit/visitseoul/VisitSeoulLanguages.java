@@ -19,6 +19,9 @@ public final class VisitSeoulLanguages {
             "ko", "Korean", "en", "English", "ja", "Japanese", "zh-CN", "Simplified Chinese",
             "zh-TW", "Traditional Chinese", "ru", "Russian", "es", "Spanish", "fr", "French", "de", "German");
 
+    // 공식 정보 조회(get_official_info)가 지원하는 언어 (es, fr, de는 없음)
+    private static final List<String> OFFICIAL_INFO_LANGUAGES = List.of("ko", "en", "ja", "zh-CN", "zh-TW", "ru");
+
     private VisitSeoulLanguages() {
     }
 
@@ -47,6 +50,14 @@ public final class VisitSeoulLanguages {
      */
     public static String toDataServerLanguage(String requestedLanguage) {
         return findSupportedLanguage(requestedLanguage).orElse(ENGLISH);
+    }
+
+    /**
+     * 요청 언어 > 공식 정보 조회에 보낼 언어 (조회가 지원하지 않는 언어와 모르는 값은 영어)
+     */
+    public static String toOfficialInfoLanguage(String requestedLanguage) {
+        String language = toDataServerLanguage(requestedLanguage);
+        return OFFICIAL_INFO_LANGUAGES.contains(language) ? language : ENGLISH;
     }
 
     /**

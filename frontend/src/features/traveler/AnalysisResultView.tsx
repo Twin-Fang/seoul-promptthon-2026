@@ -125,7 +125,9 @@ export function AnalysisResultView({
               </Button>
             }
           >
-            {messages.resultLanguageNotice}
+            {messages.formatResultLanguageNotice(
+              messages.toLanguageName(completed.submittedInput.uiLanguage),
+            )}
           </InlineStatus>
         )}
 

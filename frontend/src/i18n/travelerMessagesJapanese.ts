@@ -64,8 +64,8 @@ export const travelerMessagesJapanese: TravelerMessages = {
   noPlaceDescription:
     "このテキストにはソウルのスポット名がありません。キャプションや説明文の全文を貼り付けてみてください。",
 
-  resultLanguageNotice:
-    "この結果は韓国語で見つけたため、スポット名や住所は韓国語のままです。",
+  formatResultLanguageNotice: (resultLanguageName) =>
+    `この結果は${resultLanguageName}で見つけたため、スポット名や住所は${resultLanguageName}のままです。`,
   searchAgainInThisLanguageButton: "日本語で再検索",
 
   suspiciousInstructionBadge: "指示を無視しました",

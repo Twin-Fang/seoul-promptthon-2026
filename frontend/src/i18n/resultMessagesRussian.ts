@@ -1,14 +1,6 @@
 import type { ResultMessages } from "./ResultMessages";
+import { pickRussianPlural } from "./russianPlural";
 import { toIntlLocale } from "@/core/uiLanguages";
-
-// 러시아어 복수형: 1(one) / 2~4(few) / 그 외(many), 11~14 는 many
-function pickRussianPlural(count: number, one: string, few: string, many: string): string {
-  const lastTwoDigits = count % 100;
-  const lastDigit = count % 10;
-  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) return many;
-  if (lastDigit === 1) return one;
-  return lastDigit >= 2 && lastDigit <= 4 ? few : many;
-}
 
 /** 결과 화면 문구: 러시아어 */
 export const resultMessagesRussian: ResultMessages = {

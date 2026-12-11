@@ -176,7 +176,7 @@ export function VideoSearchForm({
               type="submit"
               aria-busy={isSubmitting}
               disabled={isSubmitting}
-              className={`h-10 w-20 shrink-0 rounded-tag text-sm font-semibold text-on-accent transition-colors duration-(--seoulit-duration-fast) ${
+              className={`h-10 min-w-20 shrink-0 whitespace-nowrap rounded-tag px-3 text-sm font-semibold text-on-accent transition-colors duration-(--seoulit-duration-fast) ${
                 formValues.videoUrl.trim() === "" ? "bg-accent-soft" : "bg-accent hover:bg-accent-hover"
               }`}
             >

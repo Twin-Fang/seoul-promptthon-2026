@@ -98,7 +98,7 @@ export interface TravelerMessages {
   noPlaceTitle: string;
   noPlaceDescription: string;
   // 결과를 찾은 언어와 화면 언어가 다를 때
-  resultLanguageNotice: string;
+  formatResultLanguageNotice: (resultLanguageName: string) => string;
   searchAgainInThisLanguageButton: string;
 
   // 인젝션 경고

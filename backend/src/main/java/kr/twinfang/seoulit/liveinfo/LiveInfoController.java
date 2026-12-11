@@ -38,7 +38,7 @@ public class LiveInfoController {
     public NowGuide findCityNowGuide(
             @RequestParam double latitude,
             @RequestParam double longitude,
-            @RequestParam(defaultValue = "ko") String language,
+            @RequestParam(defaultValue = "en") String language,
             HttpServletRequest request) {
         liveInfoRateLimiter.checkRequestAllowed(request);
         return nowGuideService.findGuide(latitude, longitude, language);

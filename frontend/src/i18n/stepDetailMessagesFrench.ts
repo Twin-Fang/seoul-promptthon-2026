@@ -7,7 +7,7 @@ export const stepDetailMessagesFrench: StepDetailMessages = {
     `${characterCount.toLocaleString("fr-FR")} caractères de texte vidéo lus${hasThumbnail ? " · miniature incluse" : ""}`,
   formatPlaceNames: (placeCount, placeNames) => {
     const hiddenPlaceCount = placeCount - placeNames.length;
-    return `${placeCount} ${placeCount <= 1 ? "lieu" : "lieux"} : ${placeNames.join(", ")}${hiddenPlaceCount > 0 ? ` +${hiddenPlaceCount} autres` : ""}`;
+    return `${placeCount} ${placeCount <= 1 ? "lieu" : "lieux"} : ${placeNames.join(", ")}${hiddenPlaceCount > 0 ? ` +${hiddenPlaceCount} autres` : ""}`;
   },
   noPlaceFoundText: "Aucun lieu de Séoul trouvé",
   ignoredInstructionText: "texte ressemblant à une consigne ignoré",
@@ -22,7 +22,7 @@ export const stepDetailMessagesFrench: StepDetailMessages = {
   formatOfficialDetails: (officialDetailCount) =>
     `${officialDetailCount} ${officialDetailCount <= 1 ? "détail officiel" : "détails officiels"}`,
   formatCrowd: (liveCount) =>
-    liveCount === 0 ? "aucune donnée d'affluence à proximité" : `affluence : ${liveCount} en direct`,
+    liveCount === 0 ? "aucune donnée d’affluence à proximité" : `affluence : ${liveCount} en direct`,
   fallbackTextByKind: {
     SAVED_RESULT: "résultat enregistré utilisé",
     SECONDARY_MODEL: "réponse du modèle de secours",

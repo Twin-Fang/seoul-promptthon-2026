@@ -1,10 +1,11 @@
 import type { StepDetailMessages } from "./StepDetailMessages";
 import { formatRussianCount } from "./russianPlural";
+import { toIntlLocale } from "@/core/uiLanguages";
 
 /** 처리 단계 요약 문구: 러시아어 */
 export const stepDetailMessagesRussian: StepDetailMessages = {
   formatVideoTextRead: (characterCount, hasThumbnail) =>
-    `Символов текста видео прочитано: ${characterCount.toLocaleString("ru-RU")}${hasThumbnail ? " · с превью" : ""}`,
+    `Символов текста видео прочитано: ${characterCount.toLocaleString(toIntlLocale("ru"))}${hasThumbnail ? " · с превью" : ""}`,
   formatPlaceNames: (placeCount, placeNames) => {
     const hiddenPlaceCount = placeCount - placeNames.length;
     return `${formatRussianCount(placeCount, "место", "места", "мест")}: ${placeNames.join(", ")}${hiddenPlaceCount > 0 ? ` и ещё ${hiddenPlaceCount}` : ""}`;

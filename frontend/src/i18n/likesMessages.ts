@@ -72,6 +72,6 @@ export const likesMessages: Record<UiLanguage, LikesMessages> = {
     emptyTitle: "Пока нет избранных мест",
     emptyDescription: "Нажмите на сердечко у места, и оно появится здесь.",
     findPlacesButton: "Найти места",
-    categoryNames: { ATTRACTION: "Место", RESTAURANT: "Ресторан", EVENT: "Событие" },
+    categoryNames: { ATTRACTION: "Достопримечательность", RESTAURANT: "Ресторан", EVENT: "Событие" },
   },
 };

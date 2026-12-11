@@ -227,4 +227,10 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* 분석 중 꽃 회전은 "기다리는 중" 신호라 끄지 않음 (느린 6초 회전만 유지) */
+  .animate-spin-slow {
+    animation-duration: 6s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
