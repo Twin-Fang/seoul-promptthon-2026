@@ -44,7 +44,7 @@ function KeyNumber({ label, value, hint }: KeyNumberProps) {
   return (
     <div className="flex flex-col gap-1 rounded-notice border border-border bg-surface px-5 py-4">
       <span className="text-xs font-semibold text-text-muted">{label}</span>
-      <span className="text-3xl font-extrabold tabular-nums text-text">{value}</span>
+      <span className="text-title font-extrabold tabular-nums text-text">{value}</span>
       <span className="text-xs text-text-muted">{hint}</span>
     </div>
   );

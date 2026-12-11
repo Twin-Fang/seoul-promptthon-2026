@@ -10,8 +10,8 @@ const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const scannedDirectories = ["src/app", "src/features", "src/i18n"];
 const scannedExtensions = [".ts", ".tsx", ".css"];
 
-// 금지 규칙 10개: 색 값 직접 쓰기(hex, rgb), HTML 직접 넣기, API 우회 호출, 임의 픽셀 값,
-// 색 띠·색 바탕 안내 상자, 브라우저 기본 대화상자, 개발자용 문구, 그림자·큰 반경, 예전 색 이름
+// 금지 규칙 11개: 색 값 직접 쓰기(hex, rgb), HTML 직접 넣기, API 우회 호출, 임의 픽셀 값,
+// 색 띠·색 바탕 안내 상자, 브라우저 기본 대화상자, 개발자용 문구, 그림자·큰 반경, 토큰에 없는 글자 크기, 예전 색 이름
 const forbiddenPatterns = [
   {
     ruleName: "raw hex colour (use tokens in src/design/tokens.css)",
@@ -53,6 +53,11 @@ const forbiddenPatterns = [
     ruleName:
       "untokened shadow or Tailwind default radius (use shadow-float/glow, rounded-field/panel/card/hero)",
     pattern: /\bshadow-(?!none\b|float\b|glow\b)[a-z0-9]|\brounded(?:-[trbl]{1,2})?-(?:xs|md|lg|xl|2xl|3xl)\b/,
+  },
+  {
+    ruleName:
+      "Tailwind text size missing from tokens.css (use text-xs/sm/base/lg/lead/title/heading/display/feature/banner/hero/numeral/metric)",
+    pattern: /\btext-(?:\d*xl)\b/,
   },
   {
     ruleName:
