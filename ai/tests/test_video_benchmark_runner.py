@@ -57,3 +57,37 @@ def test_runner_refuses_invalid_confirmed_videos_before_calling_the_server(tmp_p
 
     with pytest.raises(SystemExit):
         runner.main()
+
+
+def _raw_with_steps(durations_by_step, wall_seconds=10.0):
+    steps = [{"step": step, "label": f"label {step}", "durationMilliseconds": ms, "callCount": 2, "resultCount": 1,
+              "inputTokens": 100, "outputTokens": 10, "isSuccess": True}
+             for step, ms in durations_by_step.items()]
+    return {"response": {"places": [], "pipelineSteps": steps}, "wallSeconds": wall_seconds, "error": None}
+
+
+def test_summary_has_per_step_percentiles_from_pipeline_steps(tmp_path):
+    for index, (analyzer_ms, reading_ms) in enumerate([(1000, 4000), (2000, 6000), (9000, 8000)]):
+        (tmp_path / f"v{index}.json").write_text(json.dumps(_raw_with_steps({"S1": analyzer_ms, "S2": reading_ms})))
+
+    summary = runner.render_summary([], tmp_path)
+
+    assert "## 단계별 시간 (ms, 서버 기록)" in summary
+    assert "| S1 | label S1 | 2000 | 9000 | 9000 | 3 |" in summary
+    assert "| S2 | label S2 | 6000 | 8000 | 8000 | 3 |" in summary
+
+
+def test_summary_skips_raw_responses_without_pipeline_steps(tmp_path):
+    (tmp_path / "old.json").write_text(json.dumps({"response": {"places": []}, "wallSeconds": 2.0, "error": None}))
+    (tmp_path / "failed.json").write_text(json.dumps({"response": None, "wallSeconds": 1.0, "error": "timeout"}))
+    (tmp_path / "new.json").write_text(json.dumps(_raw_with_steps({"S1": 500})))
+
+    summary = runner.render_summary([], tmp_path)
+
+    assert "| S1 | label S1 | 500 | 500 | 500 | 1 |" in summary
+
+
+def test_summary_says_so_when_no_response_has_pipeline_steps(tmp_path):
+    (tmp_path / "old.json").write_text(json.dumps({"response": {"places": []}, "wallSeconds": 2.0, "error": None}))
+
+    assert "단계별 시간 기록 없음" in runner.render_summary([], tmp_path)

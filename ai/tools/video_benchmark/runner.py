@@ -85,7 +85,8 @@ def render_summary(scored: list[VideoScore], raw_directory: Path) -> str:
                 s = stages[stage]
                 lines.append(f"| {group} | {stage} | {s['tp']} | {s['fp']} | {s['fn']} | {s['precision']} | {s['recall']} |")
         lines.append("")
-    lines += ["## 호출 시간 (초, 클라이언트 기준)", "", _timing_line(raw_directory)]
+    lines += ["## 호출 시간 (초, 클라이언트 기준)", "", _timing_line(raw_directory), ""]
+    lines += ["## 단계별 시간 (ms, 서버 기록)", ""] + _step_timing_table(raw_directory)
     return "\n".join(lines) + "\n"
 
 
@@ -94,9 +95,30 @@ def _timing_line(raw_directory: Path) -> str:
         json.loads(path.read_text(encoding="utf-8"))["wallSeconds"] for path in raw_directory.glob("*.json"))
     if not seconds:
         return "기록 없음"
-    p50 = seconds[len(seconds) // 2]
-    p90 = seconds[min(len(seconds) - 1, int(len(seconds) * 0.9))]
-    return f"p50 {p50} / p90 {p90} / 최대 {seconds[-1]} (n={len(seconds)})"
+    return f"p50 {_percentile(seconds, 0.5)} / p90 {_percentile(seconds, 0.9)} / 최대 {seconds[-1]} (n={len(seconds)})"
+
+
+def _percentile(sorted_values: list[float], fraction: float) -> float:
+    return sorted_values[min(len(sorted_values) - 1, int(len(sorted_values) * fraction))]
+
+
+def _step_timing_table(raw_directory: Path) -> list[str]:
+    """응답의 pipelineSteps(S1~S6)를 단계별로 모아 p50, p90, 최대를 낸다. 예전 응답·실패 응답은 건너뛴다."""
+    durations_by_step: dict[str, list[float]] = {}
+    labels: dict[str, str] = {}
+    for path in raw_directory.glob("*.json"):
+        steps = ((json.loads(path.read_text(encoding="utf-8"))["response"] or {}).get("pipelineSteps")) or []
+        for step in steps:
+            durations_by_step.setdefault(step["step"], []).append(step["durationMilliseconds"])
+            labels[step["step"]] = step["label"]
+    if not durations_by_step:
+        return ["단계별 시간 기록 없음 (서버가 pipelineSteps를 주지 않는 응답)"]
+    rows = ["| 단계 | 이름 | p50 | p90 | 최대 | 영상 수 |", "|---|---|---|---|---|---|"]
+    for step in sorted(durations_by_step):
+        values = sorted(durations_by_step[step])
+        rows.append(f"| {step} | {labels[step]} | {_percentile(values, 0.5)} | {_percentile(values, 0.9)} "
+                    f"| {values[-1]} | {len(values)} |")
+    return rows
 
 
 def _to_json(video_score: VideoScore) -> dict[str, Any]:
