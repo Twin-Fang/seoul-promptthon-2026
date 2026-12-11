@@ -20,11 +20,10 @@ public final class AnalysisInputKey {
 
     public static String build(String externalVideoId, String uiLanguage, String captionText) {
         String key = build(externalVideoId, uiLanguage);
-        if (captionText == null || captionText.isBlank()) {
+        // 캡션만 넣은 입력은 영상 ID가 이미 본문 해시
+        if (captionText == null || captionText.isBlank() || VideoTextCollector.isCaptionVideoId(externalVideoId)) {
             return key;
         }
-        String captionVideoId = VideoTextCollector.buildCaptionVideoId(captionText);
-        // 캡션만 넣은 입력은 영상 ID가 이미 본문 해시
-        return captionVideoId.equals(externalVideoId) ? key : key + KEY_DELIMITER + captionVideoId;
+        return key + KEY_DELIMITER + VideoTextCollector.buildCaptionVideoId(captionText);
     }
 }

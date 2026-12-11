@@ -121,6 +121,10 @@ public class VideoTextCollector {
         return CAPTION_VIDEO_ID_PREFIX + hashCaption(captionText.strip().replaceAll("\\s+", " "));
     }
 
+    public static boolean isCaptionVideoId(String externalVideoId) {
+        return externalVideoId.startsWith(CAPTION_VIDEO_ID_PREFIX);
+    }
+
     private static String hashCaption(String captionText) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(captionText.getBytes(StandardCharsets.UTF_8));
