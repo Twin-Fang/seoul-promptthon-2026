@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import type { NearbyBasicPlace, NearbyDetail } from "@/api/seoulitApiTypes";
-import { Icon, type IconName } from "@/design/components/Icon";
+import type { IconName } from "@/design/components/Icon";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import { FactTerm } from "@/features/shared/FactTerm";
 import { OpeningHoursText } from "@/features/traveler/OpeningHoursText";
 import { SubwayStationLines } from "@/features/traveler/SubwayStationLines";
 import { toAccessibilityEntries } from "@/features/traveler/toAccessibilityText";
@@ -61,12 +62,7 @@ export function PlaceFactList({ place, detail, messages }: PlaceFactListProps) {
     <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-5 text-lg leading-snug font-medium">
       {rows.map((row) => (
         <div key={row.label} className="contents">
-          <dt className="flex items-start gap-2 tracking-heading text-text-subtitle">
-            <span className="flex h-[1lh] items-center text-text-faint">
-              <Icon name={row.iconName} className="size-5" />
-            </span>
-            {row.label}
-          </dt>
+          <FactTerm iconName={row.iconName} label={row.label} />
           <dd className="min-w-0 break-words whitespace-pre-line text-text">{row.content}</dd>
         </div>
       ))}

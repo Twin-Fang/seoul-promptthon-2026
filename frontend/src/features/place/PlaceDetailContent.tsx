@@ -18,8 +18,8 @@ import { PlaceFactList } from "./PlaceFactList";
 // 큰 분류 > 하트 저장 분류 (그 밖은 가볼 만한 곳)
 const SAVED_CATEGORY_BY_CODE: Readonly<Record<string, SavedPlaceCategory>> = { restaurant: "RESTAURANT", event: "EVENT", program: "EVENT" };
 
-// 버튼 높이 64, 모서리 20, 글자 20, 두 개가 폭을 나눠 가짐 (Figma 254:5795)
-const ACTION_BUTTON_CLASS_NAME = "h-16! min-w-38.5 flex-1 rounded-field! text-input! tracking-heading";
+// 버튼 높이 64, 모서리 20, 글자 20, 두 개가 폭을 나눠 가짐, 글자가 길면 한 줄씩 (Figma 254:5795)
+const ACTION_BUTTON_CLASS_NAME = "h-16! min-w-fit flex-1 rounded-field! text-input! tracking-heading";
 
 interface PlaceDetailContentProps {
   placeId: string;
