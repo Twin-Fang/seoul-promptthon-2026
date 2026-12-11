@@ -1,0 +1,62 @@
+"use client";
+
+import { useState } from "react";
+import { fetchOperatorTodos } from "@/api/seoulitOperatorApiClient";
+import { useRemoteResource } from "@/core/useRemoteResource";
+import { DashboardContent } from "@/features/dashboard/DashboardContent";
+import { OperatorSidebar } from "./OperatorSidebar";
+import {
+  readOperatorView,
+  toAvailableOperatorView,
+  toOperatorViewSearch,
+  type OperatorView,
+} from "./operatorNavigation";
+import { TodoView } from "./todo/TodoView";
+
+/**
+ * 운영자 화면 틀: 왼쪽 사이드바 + 고른 화면
+ * 할 일 목록은 여기서 한 번만 불러와 내려 줌 (메뉴를 바꿨다 돌아와도 다시 부르지 않음)
+ */
+export function OperatorShell() {
+  // 브라우저에서만 그려지므로 시작 때 주소를 읽어도 됨
+  const [currentView, setCurrentView] = useState<OperatorView>(() =>
+    toAvailableOperatorView(readOperatorView(window.location.search)),
+  );
+  // 데이터 서버 값이라 이 탭에도 따로 보관하지 않음 (snapshotKey 없음)
+  const todosResource = useRemoteResource(fetchOperatorTodos);
+  const { data: todos } = todosResource;
+  const todoCount =
+    todos === null
+      ? null
+      : todos.newContent.length +
+        todos.verify.length +
+        todos.translate.length +
+        todos.outdated.length;
+
+  const selectView = (view: OperatorView) => {
+    setCurrentView(view);
+    // 주소에도 반영 (새로고침해도 같은 화면)
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${toOperatorViewSearch(view)}`,
+    );
+  };
+
+  return (
+    <div className="mx-auto flex w-full max-w-dashboard flex-col md:flex-row">
+      <OperatorSidebar
+        currentView={currentView}
+        todoCount={todoCount}
+        onViewSelected={selectView}
+      />
+      <div className="min-w-0 flex-1">
+        {currentView === "legacy" ? (
+          <DashboardContent />
+        ) : (
+          <TodoView todosResource={todosResource} />
+        )}
+      </div>
+    </div>
+  );
+}

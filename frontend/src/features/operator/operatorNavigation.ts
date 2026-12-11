@@ -1,0 +1,50 @@
+/**
+ * 운영자 화면 이동 관련: 사이드바 화면 종류, 주소(?view=)에서 화면 읽기
+ * 순수 함수 파일 (다른 파일을 불러오지 않음)
+ */
+
+export type OperatorView = "todo" | "areas" | "festivals" | "news" | "legacy";
+
+const OPERATOR_VIEWS: readonly OperatorView[] = [
+  "todo",
+  "areas",
+  "festivals",
+  "news",
+  "legacy",
+];
+const VIEW_QUERY_NAME = "view";
+// 예전 리포트 링크(/admin?weekStart=yyyy-MM-dd)의 주 시작일 쿼리 이름
+const LEGACY_REPORT_QUERY_NAME = "weekStart";
+
+/** 주소 쿼리 > 화면: ?view= 가 있으면 그 화면(모르는 값은 할 일), ?weekStart= 만 있으면 기존 구역 */
+export function readOperatorView(search: string): OperatorView {
+  const queryParameters = new URLSearchParams(search);
+  const requestedView = queryParameters.get(VIEW_QUERY_NAME);
+  if (requestedView !== null) {
+    return OPERATOR_VIEWS.find((view) => view === requestedView) ?? "todo";
+  }
+  return queryParameters.has(LEGACY_REPORT_QUERY_NAME) ? "legacy" : "todo";
+}
+
+/** 화면 > 주소 쿼리 (할 일은 쿼리 없음) */
+export function toOperatorViewSearch(view: OperatorView): string {
+  return view === "todo" ? "" : `?${VIEW_QUERY_NAME}=${view}`;
+}
+
+export interface OperatorMenuEntry {
+  view: OperatorView;
+  label: string;
+}
+
+// 지금 열려 있는 메뉴 (뜨는 지역·축제·소식 화면은 만들어질 때 여기에 추가)
+export const operatorMenuEntries: readonly OperatorMenuEntry[] = [
+  { view: "todo", label: "할 일" },
+  { view: "legacy", label: "기존 구역" },
+];
+
+/** 열려 있지 않은 화면 주소로 들어오면 할 일 화면 */
+export function toAvailableOperatorView(view: OperatorView): OperatorView {
+  return operatorMenuEntries.some((entry) => entry.view === view)
+    ? view
+    : "todo";
+}

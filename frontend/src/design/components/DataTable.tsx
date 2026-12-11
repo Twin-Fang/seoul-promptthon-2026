@@ -18,15 +18,18 @@ interface DataTableProps<Row> {
   getRowKey: (row: Row, rowIndex: number) => string;
   // 있으면 행 전체가 눌림
   onRowSelected?: (row: Row) => void;
+  // 지금 열어 본 행 (옅은 면으로 표시)
+  isRowSelected?: (row: Row) => boolean;
 }
 
-/** 표: 줄무늬·외곽선 없음, 작은 대문자 머리 아래 잉크 1px 선, 행(49) 아래 옅은 1px 선, 행 선택 지원 */
+/** 표: 줄무늬·외곽선 없음, 작은 대문자 머리 아래 잉크 1px 선, 행(49) 아래 옅은 1px 선, 행 선택·열어 본 행 표시 지원 */
 export function DataTable<Row>({
   caption,
   columns,
   rows,
   getRowKey,
   onRowSelected,
+  isRowSelected,
 }: DataTableProps<Row>) {
   return (
     <div className="overflow-x-auto">
@@ -54,6 +57,7 @@ export function DataTable<Row>({
             <tr
               key={getRowKey(row, rowIndex)}
               tabIndex={onRowSelected ? 0 : undefined}
+              aria-current={isRowSelected?.(row) ? "true" : undefined}
               onClick={onRowSelected ? () => onRowSelected(row) : undefined}
               onKeyDown={
                 onRowSelected
@@ -67,6 +71,7 @@ export function DataTable<Row>({
               className={joinClassNames(
                 "h-12 border-b border-border transition-colors duration-(--seoulit-duration-fast)",
                 onRowSelected && "cursor-pointer hover:bg-surface-muted",
+                isRowSelected?.(row) && "bg-surface-muted",
               )}
             >
               {columns.map((column) => (

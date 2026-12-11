@@ -14,7 +14,7 @@ const errorTextByCode: Record<string, string> = {
   LLM_NOT_CONFIGURED: "Claude 연동 전이라 엔진을 실행할 수 없습니다.",
   LLM_FAILED: "Claude 호출이 실패했습니다. 잠시 뒤 다시 시도해 주세요.",
   EXTERNAL_KEY_REQUIRED:
-    "YouTube 연동 전이라 수집할 수 없습니다. 샘플 수집은 사용할 수 있습니다.",
+    "YouTube 연동 전이라 수집할 수 없습니다.",
   EXTERNAL_QUOTA_LIMIT:
     "YouTube 하루 사용 한도를 다 써서 새 영상을 모으지 못했습니다. 지금까지 모은 자료는 그대로 볼 수 있습니다.",
   INTERNAL_ERROR: "서버에서 예상하지 못한 오류가 났습니다.",
