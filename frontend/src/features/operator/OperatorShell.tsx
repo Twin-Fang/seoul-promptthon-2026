@@ -2,38 +2,53 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  fetchOperatorAreas,
   fetchOperatorTodos,
   fetchOperatorUpdates,
 } from "@/api/seoulitOperatorApiClient";
-import type { OperatorUpdates } from "@/api/seoulitOperatorApiTypes";
+import type { OperatorAreas, OperatorUpdates } from "@/api/seoulitOperatorApiTypes";
 import { useRemoteResource, type RemoteResource } from "@/core/useRemoteResource";
 import { DashboardContent } from "@/features/dashboard/DashboardContent";
+import { AreasView } from "./areas/AreasView";
+import { FestivalsView } from "./festivals/FestivalsView";
+import { OperatorOverview } from "./OperatorOverview";
 import { OperatorPageHeader } from "./OperatorPageHeader";
 import { OperatorSidebar } from "./OperatorSidebar";
 import {
   readOperatorView,
   resolveOperatorView,
   toOperatorViewSearch,
-  type NewsAvailability,
+  type ViewAvailability,
   type OperatorView,
 } from "./operatorNavigation";
 import { NewsView } from "./news/NewsView";
 import { TodoView } from "./todo/TodoView";
 
-/** 새 소식 불러오기 상태 > 쓸 수 있는지: 값이 있으면 그 값, 값 없이 실패했으면 쓸 수 없음, 아니면 아직 모름 */
-function toNewsAvailability(
-  updatesResource: RemoteResource<OperatorUpdates>,
-): NewsAvailability {
-  if (updatesResource.data !== null) {
-    return updatesResource.data.isAvailable ? "available" : "unavailable";
+/** 불러오기 상태 > 쓸 수 있는지: 값이 있으면 그 값, 값 없이 실패했으면 쓸 수 없음, 아니면 아직 모름 */
+function toAvailability(
+  resource: RemoteResource<OperatorUpdates | OperatorAreas>,
+): ViewAvailability {
+  if (resource.data !== null) {
+    return resource.data.isAvailable ? "available" : "unavailable";
   }
-  return updatesResource.error === null ? "pending" : "unavailable";
+  return resource.error === null ? "pending" : "unavailable";
+}
+
+/** 그리는 화면 > 사이드바에서 눌린 메뉴 (기다림 화면은 요청한 메뉴) */
+function toSidebarView(
+  currentView: ReturnType<typeof resolveOperatorView>,
+  requestedView: OperatorView,
+): OperatorView {
+  return currentView === "newsLoading" || currentView === "areasLoading"
+    ? requestedView
+    : currentView;
 }
 
 /**
  * 운영자 화면 틀: 왼쪽 사이드바 + 고른 화면
  * 할 일 목록은 여기서 한 번만 불러와 내려 줌 (메뉴를 바꿨다 돌아와도 다시 부르지 않음)
- * 비짓서울 새 소식은 할 일을 다 불러온 뒤(성공이든 실패든) 뒤에서 불러오고, 받아온 뒤에만 메뉴에 나타남
+ * 비짓서울 새 소식, 뜨는 지역은 할 일을 다 불러온 뒤(성공이든 실패든) 뒤에서 불러오고, 받아온 뒤에만 메뉴에 나타남
+ * 축제·행사 메뉴는 뜨는 지역과 함께 나타남 (지역 좌표를 쓰므로)
  */
 export function OperatorShell() {
   // 브라우저에서만 그려지므로 시작 때 주소를 읽어도 됨
@@ -56,9 +71,24 @@ export function OperatorShell() {
     [hasTodosFinished, updatePage],
   );
   const updatesResource = useRemoteResource(fetchUpdates);
-  const newsAvailability = toNewsAvailability(updatesResource);
+  const fetchAreas = useMemo(
+    () => (hasTodosFinished ? fetchOperatorAreas : null),
+    [hasTodosFinished],
+  );
+  const areasResource = useRemoteResource(fetchAreas);
+  const newsAvailability = toAvailability(updatesResource);
+  const areasAvailability = toAvailability(areasResource);
   const isNewsAvailable = newsAvailability === "available";
-  const currentView = resolveOperatorView(requestedView, newsAvailability);
+  const isAreasAvailable = areasAvailability === "available";
+  const risingAreaCount =
+    areasResource.data === null
+      ? null
+      : areasResource.data.areas.filter((area) => area.isRising).length;
+  const currentView = resolveOperatorView(
+    requestedView,
+    newsAvailability,
+    areasAvailability,
+  );
   const todoCount =
     todos === null
       ? null
@@ -99,25 +129,32 @@ export function OperatorShell() {
     return () => window.cancelAnimationFrame(frameId);
   }, [currentView, legacySectionRequest]);
 
-  // 새 소식 링크로 들어왔는데 쓸 수 없다고 하면 화면은 할 일로 바뀌므로 주소도 맞춤
+  // 새 소식·뜨는 지역·축제 링크로 들어왔는데 쓸 수 없다고 하면 화면은 할 일로 바뀌므로 주소도 맞춤
   useEffect(() => {
-    if (requestedView === "news" && newsAvailability === "unavailable") {
+    const isNewsUnavailable =
+      requestedView === "news" && newsAvailability === "unavailable";
+    const isAreasUnavailable =
+      (requestedView === "areas" || requestedView === "festivals") &&
+      areasAvailability === "unavailable";
+    if (isNewsUnavailable || isAreasUnavailable) {
       window.history.replaceState(
         null,
         "",
         `${window.location.pathname}${toOperatorViewSearch("todo")}`,
       );
     }
-  }, [requestedView, newsAvailability]);
+  }, [requestedView, newsAvailability, areasAvailability]);
 
   return (
     <div className="flex min-h-dvh flex-col md:block">
       <OperatorSidebar
-        currentView={currentView === "newsLoading" ? "news" : currentView}
+        currentView={toSidebarView(currentView, requestedView)}
         currentLegacySectionId={legacySectionRequest?.sectionId ?? null}
         todoCount={todoCount}
         newsCount={updatesResource.data?.totalCount ?? null}
         isNewsAvailable={isNewsAvailable}
+        isAreasAvailable={isAreasAvailable}
+        risingAreaCount={risingAreaCount}
         onViewSelected={selectView}
         onLegacySectionSelected={selectLegacySection}
       />
@@ -137,7 +174,32 @@ export function OperatorShell() {
             onPageChanged={setUpdatePage}
           />
         )}
-        {currentView === "todo" && <TodoView todosResource={todosResource} />}
+        {currentView === "areasLoading" && (
+          <>
+            <OperatorPageHeader title="뜨는 지역" />
+            <div role="status" className="px-4 pt-5.5 sm:px-7">
+              <p className="text-base text-text">
+                지역을 불러오는 중입니다. 할 일을 먼저 불러온 뒤 이어서 불러오느라 시간이 걸릴 수 있습니다.
+              </p>
+            </div>
+          </>
+        )}
+        {currentView === "areas" && (
+          <AreasView areasResource={areasResource} todos={todos} />
+        )}
+        {currentView === "festivals" && <FestivalsView />}
+        {currentView === "todo" && (
+          <TodoView
+            todosResource={todosResource}
+            overview={
+              <OperatorOverview
+                areas={areasResource.data}
+                updates={updatesResource.data}
+                onViewSelected={selectView}
+              />
+            }
+          />
+        )}
       </div>
     </div>
   );

@@ -1,9 +1,12 @@
 /**
- * 재단 운영자 API 호출 (/api/admin/operator/**): 할 일 목록, 관련 비짓서울 콘텐츠, 비짓서울 새 소식
+ * 재단 운영자 API 호출 (/api/admin/operator/**): 할 일 목록, 관련 비짓서울 콘텐츠, 비짓서울 새 소식, 뜨는 지역, 축제·행사
  * 토큰 붙이기·만료 처리는 seoulitApiClient 의 sendRequest
  */
 import { requestJson } from "./seoulitApiClient";
 import type {
+  FestivalSource,
+  OperatorAreas,
+  OperatorFestivals,
   OperatorTodos,
   OperatorUpdates,
   RelatedContent,
@@ -27,5 +30,25 @@ export function fetchOperatorUpdates(page: number): Promise<OperatorUpdates> {
   return requestJson({
     method: "GET",
     path: `/api/admin/operator/updates?page=${page}`,
+  });
+}
+
+/** 뜨는 지역: 실태조사 방문율 대비 쇼츠 비율 (지역 판정을 기다리느라 오래 걸릴 수 있음) */
+export function fetchOperatorAreas(): Promise<OperatorAreas> {
+  return requestJson({ method: "GET", path: "/api/admin/operator/areas" });
+}
+
+/** 축제·행사 한 쪽 (지역·출처는 고르지 않으면 보내지 않음, 쪽은 1부터) */
+export function fetchOperatorFestivals(options: {
+  areaName: string | null;
+  source: FestivalSource | null;
+  page: number;
+}): Promise<OperatorFestivals> {
+  const query = new URLSearchParams({ page: String(options.page) });
+  if (options.areaName !== null) query.set("areaName", options.areaName);
+  if (options.source !== null) query.set("source", options.source);
+  return requestJson({
+    method: "GET",
+    path: `/api/admin/operator/festivals?${query}`,
   });
 }

@@ -37,6 +37,12 @@ export interface OperatorMenuEntry {
 }
 
 const todoMenuEntry: OperatorMenuEntry = { view: "todo", label: "할 일" };
+// 뜨는 지역·축제·행사는 뜨는 지역 값(방문율·지역 판정)을 받아 온 뒤에만 나타남 (축제는 지역 좌표를 씀)
+const areasMenuEntry: OperatorMenuEntry = { view: "areas", label: "뜨는 지역" };
+const festivalsMenuEntry: OperatorMenuEntry = {
+  view: "festivals",
+  label: "축제·행사",
+};
 // 비짓서울 새 소식은 데이터 서버에 도구가 있을 때만 나타남
 const newsMenuEntry: OperatorMenuEntry = {
   view: "news",
@@ -44,51 +50,72 @@ const newsMenuEntry: OperatorMenuEntry = {
 };
 const legacyMenuEntry: OperatorMenuEntry = { view: "legacy", label: "기존 구역" };
 
-// 항상 열려 있는 메뉴 (뜨는 지역·축제 화면은 만들어질 때 여기에 추가)
+// 항상 열려 있는 메뉴
 export const operatorMenuEntries: readonly OperatorMenuEntry[] = [
   todoMenuEntry,
   legacyMenuEntry,
 ];
 
-/** 지금 보여 줄 메뉴: 새 소식을 쓸 수 있을 때만 할 일과 기존 구역 사이에 넣음 */
-export function toVisibleMenuEntries(
-  isNewsAvailable: boolean,
-): readonly OperatorMenuEntry[] {
-  return isNewsAvailable
-    ? [todoMenuEntry, newsMenuEntry, legacyMenuEntry]
-    : operatorMenuEntries;
+export interface MenuAvailability {
+  isNewsAvailable: boolean;
+  isAreasAvailable: boolean;
+}
+
+/** 지금 보여 줄 메뉴: 할 일 > 뜨는 지역 > 축제·행사 > 새 소식 > 기존 구역 (쓸 수 없는 것은 뺌) */
+export function toVisibleMenuEntries({
+  isNewsAvailable,
+  isAreasAvailable,
+}: MenuAvailability): readonly OperatorMenuEntry[] {
+  return [
+    todoMenuEntry,
+    ...(isAreasAvailable ? [areasMenuEntry, festivalsMenuEntry] : []),
+    ...(isNewsAvailable ? [newsMenuEntry] : []),
+    legacyMenuEntry,
+  ];
 }
 
 /** 열려 있지 않은 화면 주소로 들어오면 할 일 화면 */
 export function toAvailableOperatorView(
   view: OperatorView,
-  isNewsAvailable: boolean,
+  availability: MenuAvailability,
 ): OperatorView {
-  return toVisibleMenuEntries(isNewsAvailable).some(
-    (entry) => entry.view === view,
-  )
+  return toVisibleMenuEntries(availability).some((entry) => entry.view === view)
     ? view
     : "todo";
 }
 
-// 새 소식 답: pending 아직 모름, available 쓸 수 있음, unavailable 쓸 수 없음 또는 불러오기 실패
-export type NewsAvailability = "pending" | "available" | "unavailable";
+// 답: pending 아직 모름, available 쓸 수 있음, unavailable 쓸 수 없음 또는 불러오기 실패
+export type ViewAvailability = "pending" | "available" | "unavailable";
+export type NewsAvailability = ViewAvailability;
 
-// newsLoading: 새 소식 링크로 들어왔는데 답을 기다리는 중
-export type ResolvedOperatorView = OperatorView | "newsLoading";
+// newsLoading·areasLoading: 해당 화면 링크로 들어왔는데 답을 기다리는 중 (축제·행사는 뜨는 지역 답을 기다림)
+export type ResolvedOperatorView =
+  | OperatorView
+  | "newsLoading"
+  | "areasLoading";
 
 /**
  * 요청한 화면 > 지금 그릴 화면
- * 새 소식은 답을 기다리는 동안 할 일로 대신하지 않고 기다림 화면, 쓸 수 없다고 하면 할 일
+ * 새 소식·뜨는 지역·축제는 답을 기다리는 동안 할 일로 대신하지 않고 기다림 화면, 쓸 수 없다고 하면 할 일
  */
 export function resolveOperatorView(
   requestedView: OperatorView,
-  newsAvailability: NewsAvailability,
+  newsAvailability: ViewAvailability,
+  areasAvailability: ViewAvailability = "unavailable",
 ): ResolvedOperatorView {
   if (requestedView === "news" && newsAvailability === "pending") {
     return "newsLoading";
   }
-  return toAvailableOperatorView(requestedView, newsAvailability === "available");
+  if (
+    (requestedView === "areas" || requestedView === "festivals") &&
+    areasAvailability === "pending"
+  ) {
+    return "areasLoading";
+  }
+  return toAvailableOperatorView(requestedView, {
+    isNewsAvailable: newsAvailability === "available",
+    isAreasAvailable: areasAvailability === "available",
+  });
 }
 
 export interface LegacySectionLink {

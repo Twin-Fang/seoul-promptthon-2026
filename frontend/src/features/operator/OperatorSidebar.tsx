@@ -13,6 +13,8 @@ import {
 // 메뉴 > 선 아이콘
 const iconNameByView: Partial<Record<OperatorView, IconName>> = {
   todo: "checkSquare",
+  areas: "trendingUp",
+  festivals: "calendar",
   news: "bell",
 };
 
@@ -23,8 +25,11 @@ interface OperatorSidebarProps {
   // 할 일 총 건수, 새 소식 건수 (불러오기 전이면 null)
   todoCount: number | null;
   newsCount: number | null;
-  // 비짓서울 새 소식을 쓸 수 있을 때만 메뉴에 넣음
+  // 쓸 수 있을 때만 메뉴에 넣음 (새 소식, 뜨는 지역·축제)
   isNewsAvailable: boolean;
+  isAreasAvailable: boolean;
+  // 뜨는 지역에서 떠오르는 곳 수 (불러오기 전이면 null)
+  risingAreaCount: number | null;
   onViewSelected: (view: OperatorView) => void;
   onLegacySectionSelected: (sectionId: string) => void;
 }
@@ -60,14 +65,17 @@ export function OperatorSidebar({
   todoCount,
   newsCount,
   isNewsAvailable,
+  isAreasAvailable,
+  risingAreaCount,
   onViewSelected,
   onLegacySectionSelected,
 }: OperatorSidebarProps) {
-  const menuEntries = toVisibleMenuEntries(isNewsAvailable).filter(
+  const menuEntries = toVisibleMenuEntries({ isNewsAvailable, isAreasAvailable }).filter(
     (entry) => entry.view !== "legacy",
   );
   const countByView: Partial<Record<OperatorView, number | null>> = {
     todo: todoCount,
+    areas: risingAreaCount,
     news: newsCount,
   };
 
