@@ -31,6 +31,9 @@ export interface ResultMessages {
   editProfileButton: string;
   summarySectionTitle: string;
   menuLabel: string;
+  // 예시 값 칸의 작은 표시
+  exampleLabel: string;
+  nearbySpotsTitle: string;
   sectionNames: Record<ResultSectionId, string>;
   feedbackQuestion: string;
   feedbackYes: string;
@@ -91,7 +94,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     editProfileButton: "수정",
     summarySectionTitle: "영상 요약과 공유",
     menuLabel: "결과 구역",
-    sectionNames: { now: "지금 이 곳", visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", directions: "가는 방법", safety: "편의와 안전" },
+    exampleLabel: "예시",
+    nearbySpotsTitle: "근처 가볼 만한 곳",
+    sectionNames: { now: "지금 이 곳", visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", directions: "가는 방법", safety: "편의와 안전", programs: "프로그램", shorts: "다른 쇼츠" },
     feedbackQuestion: "이 결과가 맞나요?",
     feedbackYes: "맞아요",
     feedbackNo: "달라요",
@@ -152,7 +157,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     editProfileButton: "Edit",
     summarySectionTitle: "Video summary and sharing",
     menuLabel: "Result sections",
-    sectionNames: { now: "Right now", visit: "Places to visit", food: "Food and cafes", events: "Events and culture", directions: "Getting there", safety: "Comfort and safety" },
+    exampleLabel: "Example",
+    nearbySpotsTitle: "Nearby places to visit",
+    sectionNames: { now: "Right now", visit: "Places to visit", food: "Food and cafes", events: "Events and culture", directions: "Getting there", safety: "Comfort and safety", programs: "Programs", shorts: "More shorts" },
     feedbackQuestion: "Is this result right?",
     feedbackYes: "Yes",
     feedbackNo: "No",

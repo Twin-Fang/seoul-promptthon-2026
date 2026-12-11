@@ -6,6 +6,7 @@ import { exampleVideoUrl, normalExampleCaption } from "../traveler/exampleCaptio
 import { isYouTubeLink } from "../traveler/isYouTubeLink";
 import { HeroSearchBar } from "./HeroSearchBar";
 import { HomeHero } from "./HomeHero";
+import { HomeScrollHeader } from "./HomeScrollHeader";
 import { MethodSection } from "./MethodSection";
 import { PublicDataSection } from "./PublicDataSection";
 import { toHeroSearchInput } from "./toHeroSearchInput";
@@ -55,6 +56,10 @@ export function HomeLanding({
 
   return (
     <>
+      <HomeScrollHeader
+        languageButtonLabel={messages.languageToggleLabel}
+        onLanguageToggleRequested={onLanguageToggleRequested}
+      />
       <HomeHero
         messages={landingMessages}
         languageButtonLabel={messages.languageToggleLabel}
