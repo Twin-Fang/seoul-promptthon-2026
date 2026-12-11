@@ -1,0 +1,129 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { fetchOfficialInfo } from "@/api/seoulitApiClient";
+import type { OfficialInfo } from "@/api/seoulitOfficialInfoApiTypes";
+import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
+import { ExternalLink } from "@/design/components/ExternalLink";
+import { InlineStatus } from "@/design/components/InlineStatus";
+import type { TravelerMessages } from "@/i18n/TravelerMessages";
+
+interface FoundationInfoPanelProps {
+  // 공식 장소의 데이터 서버 ID
+  contentId: string;
+  messages: TravelerMessages;
+}
+
+// 모든 카드가 함께 쓰는 대기 줄: 앞 조회가 끝난 뒤 다음 조회 (데이터 서버의 외부 호출 한도)
+let lastQueuedRequest: Promise<unknown> = Promise.resolve();
+
+function runInTurn(request: () => Promise<void>): Promise<void> {
+  const result = lastQueuedRequest.then(request);
+  // 앞 조회가 실패해도 줄은 계속 진행
+  lastQueuedRequest = result.catch(() => undefined);
+  return result;
+}
+
+/** 서울관광재단 공식 정보: 자동으로 한 번 조회 > 사진, 소개, 운영시간, 휴무일, 요금, 전화, 홈페이지 (없으면 아무것도 안 그림) */
+export function FoundationInfoPanel({
+  contentId,
+  messages,
+}: FoundationInfoPanelProps) {
+  const { uiLanguage } = messages;
+  const requestKey = `${contentId}:${uiLanguage}`;
+  // 조회를 마친 요청과 결과 (보여 줄 것이 없으면 info 는 null)
+  const [loaded, setLoaded] = useState<{
+    requestKey: string;
+    info: OfficialInfo | null;
+  } | null>(null);
+  // 차례가 되어 조회를 시작한 요청 (대기 중인 카드는 아무것도 안 그림)
+  const [startedRequestKey, setStartedRequestKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    let isCancelled = false;
+    const finishLoading = (info: OfficialInfo | null) => {
+      if (!isCancelled) {
+        setLoaded({ requestKey, info });
+      }
+    };
+    runInTurn(async () => {
+      // 차례를 기다리는 동안 사라진 카드는 부르지 않음
+      if (isCancelled) {
+        return;
+      }
+      setStartedRequestKey(requestKey);
+      const response = await fetchOfficialInfo(contentId, uiLanguage);
+      finishLoading(response.status === "ok" ? response.info : null);
+    }).catch(() => finishLoading(null));
+    return () => {
+      isCancelled = true;
+    };
+  }, [contentId, uiLanguage, requestKey]);
+
+  if (loaded?.requestKey !== requestKey) {
+    return startedRequestKey === requestKey ? (
+      <InlineStatus tone="info" isMuted>
+        {messages.foundationInfoLoadingText}
+      </InlineStatus>
+    ) : null;
+  }
+  const { info } = loaded;
+  if (info === null) {
+    return null;
+  }
+
+  const facts = [
+    { label: messages.operatingHoursLabel, factText: info.hours },
+    { label: messages.closedDaysLabel, factText: info.closedDays },
+    { label: messages.usageFeeLabel, factText: info.usageFee },
+    { label: messages.phoneLabel, factText: info.phone },
+  ].filter((fact) => fact.factText);
+  const homepageUrl = toSafeExternalUrl(info.homepage);
+
+  return (
+    <section className="flex animate-fade flex-col gap-3">
+      <h4 className="label-caps">{messages.foundationInfoTitle}</h4>
+      {info.images.length > 0 && (
+        <ul className="grid grid-cols-3 gap-2">
+          {info.images.map((imageUrl) => (
+            <li key={imageUrl}>
+              {/* 재단 이미지를 그대로 보여 주므로 next/image 대신 img 사용 */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageUrl}
+                alt={info.title ?? messages.foundationInfoTitle}
+                width={320}
+                height={240}
+                loading="lazy"
+                className="aspect-4/3 w-full rounded-field object-cover"
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      {info.summary && (
+        <p className="text-sm break-words whitespace-pre-line text-text-muted">
+          {info.summary}
+        </p>
+      )}
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+        {facts.map((fact) => (
+          <div key={fact.label} className="contents">
+            <dt className="label-caps pt-0.5">{fact.label}</dt>
+            <dd className="min-w-0 break-words whitespace-pre-line text-text">
+              {fact.factText}
+            </dd>
+          </div>
+        ))}
+        {homepageUrl && (
+          <div className="contents">
+            <dt className="label-caps pt-0.5">{messages.homepageLabel}</dt>
+            <dd className="min-w-0 break-all">
+              <ExternalLink externalUrl={homepageUrl}>{homepageUrl}</ExternalLink>
+            </dd>
+          </div>
+        )}
+      </dl>
+    </section>
+  );
+}
