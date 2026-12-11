@@ -77,7 +77,8 @@ public class LiveInfoService {
         }
     }
 
-    private static OpenStatusResponse.OpenStatus toOpenStatus(JsonNode place) {
+    /** 장소 원본 > 영업 상태 (모르는 상태는 null) */
+    public static OpenStatusResponse.OpenStatus toOpenStatus(JsonNode place) {
         JsonNode openStatus = place.path("openStatus");
         String state = openStatus.path("state").asText();
         if (!OPEN_STATES.contains(state)) {

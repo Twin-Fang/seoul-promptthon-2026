@@ -2,6 +2,7 @@
  * 주소창 정리: 화면은 그대로 두고 주소만 바꾸기, 구역 이동 때 해시를 남기지 않기
  */
 import type { MouseEvent } from "react";
+import { parseSelectedPlaceMentionId, SELECTED_PLACE_QUERY_NAME } from "./routes";
 
 // history.state 표시: 화면 이동 없이 주소만 바꾼 기록
 export const REWRITTEN_ADDRESS_STATE_KEY = "seoulitRewrittenAddress";
@@ -38,4 +39,9 @@ export function scrollToSectionWithoutHash(
   }
   event.preventDefault();
   section.scrollIntoView({ block: "start" });
+}
+
+/** 주소의 ?place= 번호 (결과 안 장소를 가리키는 링크, 없거나 숫자가 아니면 null, 브라우저에서만) */
+export function readLinkedPlaceMentionId(): number | null {
+  return parseSelectedPlaceMentionId(new URLSearchParams(window.location.search).get(SELECTED_PLACE_QUERY_NAME));
 }
