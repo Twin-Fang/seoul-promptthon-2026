@@ -1,4 +1,5 @@
 import { formatClockText, toPercentOfDuration } from "@/core/timelineMath";
+import { toSceneImageSource } from "@/core/toSceneImageSource";
 import type { TimelineTrackData } from "@/core/videoTimelineData";
 import { PlaceFlower, toPlaceColorVariable } from "@/design/components/PlaceFlower";
 import { joinClassNames } from "@/design/joinClassNames";
@@ -84,13 +85,13 @@ export function TimelineTrack({
                 width: `${toPercentOfDuration(segment.endSeconds - segment.startSeconds, durationSeconds)}%`,
               }}
             >
-              {/* 저장된 결과에는 화면 이미지가 없어 번갈아 칠한 칸으로 */}
-              {segment.thumbnailBase64 ? (
-                // 서버가 보낸 base64 화면이라 최적화 대상이 아님
+              {/* 캡처가 없는 예전 결과는 번갈아 칠한 칸으로 */}
+              {toSceneImageSource(segment) !== null ? (
+                // 서버가 보낸 작은 장면 캡처라 최적화 대상이 아님
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   alt=""
-                  src={`data:image/jpeg;base64,${segment.thumbnailBase64}`}
+                  src={toSceneImageSource(segment) ?? undefined}
                   className="size-full object-cover"
                 />
               ) : (

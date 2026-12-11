@@ -175,5 +175,6 @@ curl -s http://localhost:3011/api/admin/auth-status         # 프론트 경유
 - `/api/admin/auth-status` 는 워크플로 성공 판정이 부르므로 인증 없이 열려 있다. 항상 `{"isPasswordRequired":true}` 를 돌려준다.
 - `/mcp` 는 운영에서 토큰이 필요하다(2026-11-25 설정). 토큰 없이는 401, `Authorization: Bearer <토큰>` 으로 호출한다. 값은 서버의 `backend.env` `MCP_SERVER_TOKEN` 에 있고 사본은 자격 저장소 `seoulit-mcp-token` 에 있다. `MCP_SERVER_TOKEN` 을 비우면 인증 없이 열리므로 비우지 않는다.
 - 공식 장소 데이터는 서울릿 데이터 서버 MCP 에서 받는다. 서버의 `backend.env` 에 `DATA_SERVER_TOKEN` 이 있어야 한다(없으면 모든 장소가 미확인). 주소를 바꿀 때만 `DATA_SERVER_URL` 을 넣는다. 사본은 자격 저장소 `seoulit-data-token`.
+- 장면 캡처는 시놀로지 MinIO(S3 호환)의 `seoulit` 버킷에 저장한다. `backend.env` 의 `IMAGE_STORAGE_ENDPOINT`, `IMAGE_STORAGE_ACCESS_KEY`, `IMAGE_STORAGE_SECRET_KEY`, `IMAGE_STORAGE_BUCKET` 을 읽고, 비어 있으면 저장하지 않는다. 보존 기간이 지난 분석의 캡처는 함께 삭제된다.
 - `SEOUL_OPENAPI_KEY` 가 비어 있으면 혼잡 정보가 나오지 않는다.
 - 백엔드 힙 상한은 `backend/Dockerfile` 의 `JAVA_OPTS` (`-Xmx768m`).

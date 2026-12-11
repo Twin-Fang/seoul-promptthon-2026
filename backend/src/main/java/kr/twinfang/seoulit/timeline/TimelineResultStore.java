@@ -45,7 +45,8 @@ public class TimelineResultStore {
     @Transactional
     public AnalysisResponse saveMergedTimeline(
             AnalysisResponse savedResponse, MergedTimeline timeline, NameMatch nameMatch,
-            List<PlaceOutcome> placeOutcomes, double durationSeconds, CallTrace callTrace) {
+            List<PlaceOutcome> placeOutcomes, double durationSeconds, List<String> sceneImageUrls,
+            CallTrace callTrace) {
         Analysis analysis = analysisRepository.findByShareId(savedResponse.shareId())
                 .orElseThrow(() -> new SeoulitException(ErrorCode.NOT_FOUND));
         Map<String, Long> idByKey = new HashMap<>(nameMatch.existingIdByKey());
@@ -80,7 +81,8 @@ public class TimelineResultStore {
         }
         AnalysisResponse mergedResponse = savedResponse.withTimeline(
                 analysis.getStatus(), placeCards,
-                timelinePlaceMerger.buildTimeline(timeline, idByKey, newIds, durationSeconds));
+                timelinePlaceMerger.buildTimeline(
+                        timeline, idByKey, newIds, durationSeconds, sceneImageUrls));
         analysis.attachResponseSnapshot(writeJson(mergedResponse.toStorableResponse()));
         callLogRecorder.saveTrace(callTrace, analysis.getId());
         return mergedResponse;
