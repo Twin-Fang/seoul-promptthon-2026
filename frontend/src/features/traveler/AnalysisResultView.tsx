@@ -1,4 +1,6 @@
 import type { AnalysisResponse, UiLanguage } from "@/api/seoulitApiTypes";
+import { MINIMUM_LOADING_MILLISECONDS } from "@/core/loadingPace";
+import { useMinimumDuration } from "@/core/useMinimumDuration";
 import { Button } from "@/design/components/Button";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { ProfileSummary } from "@/features/profile/ProfileSummary";
@@ -42,13 +44,18 @@ export function AnalysisResultView({
   );
   // 장면 판독이 끝날 때까지 결과를 숨김 (실패·시간 초과면 찾은 결과를 보여 줌)
   const isReadingScenes = timelineStatus?.isPending === true;
-  const isWaiting = isRunning || isReadingScenes;
+  const isProcessing = isRunning || isReadingScenes;
+  // 저장된 결과가 바로 와도 대기 화면은 최소 시간 유지 (실패는 바로 알림)
+  const isHeld = useMinimumDuration(isProcessing, MINIMUM_LOADING_MILLISECONDS);
+  const isWaiting = isProcessing || (isHeld && lastError === null);
   const waitingVideo = isRunning ? null : (completed?.analysis.video ?? null);
   const waitingVideoUrl = isRunning
     ? (runnerState.runningInput?.videoUrl ?? null)
     : (waitingVideo?.url ?? null);
   const hasSceneStep =
     isReadingScenes || (isRunning && isYouTubeLink(waitingVideoUrl ?? ""));
+  const heldSceneStatus =
+    isWaiting && !isProcessing && isYouTubeLink(waitingVideoUrl ?? "") ? "done" : null;
   const hintByProgressMode: Record<ProgressMode, string> = {
     live: messages.liveProgressHint,
     estimated: messages.estimatedProgressHint,
@@ -111,7 +118,7 @@ export function AnalysisResultView({
             <AnalysisLoading
               stepViews={stepViews}
               sceneStepStatus={
-                hasSceneStep ? (isReadingScenes ? "active" : "pending") : null
+                hasSceneStep ? (isReadingScenes ? "active" : "pending") : heldSceneStatus
               }
               videoTitle={toCleanVideoTitle(waitingVideo?.title ?? null) ?? waitingVideoUrl}
               videoUrl={waitingVideoUrl}

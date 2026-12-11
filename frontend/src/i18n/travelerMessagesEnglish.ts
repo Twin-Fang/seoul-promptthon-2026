@@ -31,11 +31,10 @@ export const travelerMessagesEnglish: TravelerMessages = {
   exampleLinkLabel: "YouTube Shorts link",
   captionToggleLabel: "Add or edit a caption",
 
-  progressTitle: "Reading the video",
-  liveProgressHint: "Each step lights up as the server finishes it.",
-  estimatedProgressHint:
-    "Step updates are unavailable. Waiting for the result.",
-  finishingProgressHint: "Almost there. Finishing the remaining steps.",
+  progressTitle: "Putting your Seoul guide together",
+  liveProgressHint: "Based on Visit Seoul and Seoul open data",
+  estimatedProgressHint: "Preparing your results. One moment",
+  finishingProgressHint: "Almost there. Finishing up",
   formatStepResultCount: (resultCount) =>
     resultCount === 1 ? "1 result" : `${resultCount} results`,
   formatStepTokens: (inputTokenText, outputTokenText) =>
@@ -44,12 +43,12 @@ export const travelerMessagesEnglish: TravelerMessages = {
   stepSkippedText: "skipped",
   stepDetail: stepDetailMessagesEnglish,
   pipelineStepLabelByStepId: {
-    S1: "Collect video text",
-    S2: "Claude extracts places (no tools)",
-    S3: "Search official data",
-    S4: "Judge the match",
-    S5: "Fetch official details",
-    S6: "Attach live crowd",
+    S1: "Gathering what the video says",
+    S2: "AI is finding places in Seoul",
+    S3: "Checking official Visit Seoul information",
+    S4: "Making sure the places match",
+    S5: "Getting details from the Seoul tourism data MCP",
+    S6: "Checking Seoul open data",
   },
 
   newSearchButton: "New search",
@@ -109,7 +108,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
   verifiedBadge: "Official tourism data",
   unverifiedBadge: "Unverified",
   unverifiedBody:
-    "Not found in official data: shown as unverified. No address is shown, because we do not invent one.",
+    "We couldn't find official information for this place.",
   locatedStampText: "✓ Located",
   locatedBadgeText: {
     publicData: "Restaurant & cafe license data",
@@ -170,7 +169,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
   modelOutputButton: "View the JSON the model returned",
   modelOutputTitle: "What the model returned",
   modelOutputDescription:
-    "The validated structured output of the two Claude steps. Everything else on this page comes from official data, fetched by code.",
+    "The validated structured output of the two AI steps. Everything else on this page comes from official data, fetched by code.",
   extractionOutputLabel: "Step 2 · Place extraction",
   matchJudgementOutputLabel: "Step 4 · Match judgement",
   copyLabel: "Copy",
@@ -229,7 +228,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
 
   pipelineTitle: "Live pipeline",
   pipelineDescription:
-    "Measured on the server for this request. Claude only reads text; every search and API call is made by code.",
+    "Measured on the server for this request. AI only reads text; every search and API call is made by code.",
   formatTotalElapsed: (elapsedText) => `Total ${elapsedText}`,
 
   routeSectionTitle: "Route",

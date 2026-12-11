@@ -31,11 +31,10 @@ export const travelerMessagesKorean: TravelerMessages = {
   exampleLinkLabel: "YouTube 쇼츠 링크",
   captionToggleLabel: "캡션 넣기 · 고치기",
 
-  progressTitle: "영상 글을 읽는 중",
-  liveProgressHint: "서버가 단계를 끝낼 때마다 불이 켜집니다.",
-  estimatedProgressHint:
-    "단계별 진행을 받지 못해 결과를 기다리는 중입니다.",
-  finishingProgressHint: "거의 끝났습니다. 남은 단계를 마무리하는 중입니다.",
+  progressTitle: "서울 여행 정보를 정리하고 있어요",
+  liveProgressHint: "비짓서울과 서울 공공데이터를 바탕으로 정리해요",
+  estimatedProgressHint: "결과를 정리하고 있어요. 잠시만 기다려 주세요",
+  finishingProgressHint: "거의 다 됐어요. 마지막으로 정리하고 있어요",
   formatStepResultCount: (resultCount) => `결과 ${resultCount}건`,
   formatStepTokens: (inputTokenText, outputTokenText) =>
     `토큰 입력 ${inputTokenText} / 출력 ${outputTokenText}`,
@@ -43,12 +42,12 @@ export const travelerMessagesKorean: TravelerMessages = {
   stepSkippedText: "건너뜀",
   stepDetail: stepDetailMessagesKorean,
   pipelineStepLabelByStepId: {
-    S1: "영상 글 수집",
-    S2: "Claude 장소 추출 (도구 없음)",
-    S3: "공식 데이터 검색",
-    S4: "대조 판정",
-    S5: "공식 상세 조회",
-    S6: "실시간 혼잡 붙이기",
+    S1: "영상 속 이야기를 모으고 있어요",
+    S2: "AI가 서울 장소를 찾고 있어요",
+    S3: "비짓서울 공식 관광정보를 조회하고 있어요",
+    S4: "찾은 장소가 맞는지 확인하고 있어요",
+    S5: "서울 관광데이터 MCP에서 상세 정보를 가져오고 있어요",
+    S6: "서울 공공데이터를 조회하고 있어요",
   },
 
   newSearchButton: "새로 찾기",
@@ -106,7 +105,7 @@ export const travelerMessagesKorean: TravelerMessages = {
   verifiedBadge: "공식 관광 데이터",
   unverifiedBadge: "미확인",
   unverifiedBody:
-    "공식 데이터에서 찾지 못해 미확인으로 표시합니다. 주소는 지어내지 않으므로 보여 주지 않습니다.",
+    "공식 관광정보를 찾을 수 없어요.",
   addressLabel: "주소",
   locatedStampText: "✓ 위치 확인",
   locatedBadgeText: {
@@ -166,7 +165,7 @@ export const travelerMessagesKorean: TravelerMessages = {
   modelOutputButton: "AI가 낸 JSON 보기",
   modelOutputTitle: "모델이 돌려준 값",
   modelOutputDescription:
-    "Claude 두 단계의 검증된 구조화 출력입니다. 이 화면의 나머지 정보는 코드가 공식 데이터에서 가져왔습니다.",
+    "AI 두 단계의 검증된 구조화 출력입니다. 이 화면의 나머지 정보는 코드가 공식 데이터에서 가져왔습니다.",
   extractionOutputLabel: "2단계 · 장소 추출",
   matchJudgementOutputLabel: "4단계 · 대조 판정",
   copyLabel: "복사",
@@ -221,7 +220,7 @@ export const travelerMessagesKorean: TravelerMessages = {
 
   pipelineTitle: "실시간 처리 과정",
   pipelineDescription:
-    "이 요청을 서버에서 실제로 잰 값입니다. Claude는 글만 읽고, 검색과 API 호출은 모두 코드가 합니다.",
+    "이 요청을 서버에서 실제로 잰 값입니다. AI는 글만 읽고, 검색과 API 호출은 모두 코드가 합니다.",
   formatTotalElapsed: (elapsedText) => `전체 ${elapsedText}`,
 
   routeSectionTitle: "코스",

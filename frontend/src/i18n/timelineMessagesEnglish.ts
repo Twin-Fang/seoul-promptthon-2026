@@ -28,6 +28,7 @@ export const timelineMessagesEnglish: TimelineMessages = {
   noPlaceInSegment: "No place in this moment",
   noPlacesFound: "No place found in this video",
   speechLabel: "Heard",
+  sceneSummaryLabel: "What the scene shows",
   onScreenTextLabel: "On screen",
   officialBadge: "Official data",
   locatedBadge: "Located",
