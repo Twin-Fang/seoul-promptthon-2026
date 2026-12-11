@@ -20,6 +20,7 @@ import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.TopPlace;
 import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.VideoCounts;
 import kr.twinfang.seoulit.llm.ClaudeClient;
 import kr.twinfang.seoulit.llm.LlmRequest;
+import kr.twinfang.seoulit.llm.LlmTask;
 import kr.twinfang.seoulit.llm.PromptTemplateLoader;
 import org.springframework.stereotype.Service;
 
@@ -76,7 +77,7 @@ public class ReportSummaryService {
         try {
             ReportSummary reportSummary = claudeClient.requestStructuredOutput(
                     new LlmRequest<>(
-                            PipelineStep.S7, OPERATION_NAME, systemPrompt, buildUserMessage(weeklyReport),
+                            LlmTask.REPORT_SUMMARY, PipelineStep.S7, OPERATION_NAME, systemPrompt, buildUserMessage(weeklyReport),
                             ReportSummary.class, MAXIMUM_OUTPUT_TOKENS),
                     callTrace);
             List<String> summaryLines = cleanSummaryLines(reportSummary);

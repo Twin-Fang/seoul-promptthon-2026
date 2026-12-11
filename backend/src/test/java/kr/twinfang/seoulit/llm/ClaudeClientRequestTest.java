@@ -16,25 +16,26 @@ import kr.twinfang.seoulit.config.ExpansionPropertiesFixture;
 import kr.twinfang.seoulit.config.SeoulitProperties;
 import kr.twinfang.seoulit.extraction.ExtractedPlaceList;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
 
 class ClaudeClientRequestTest {
 
     private final ClaudeClient claudeClient = new ClaudeClient(
             null,
             new SeoulitProperties(new SeoulitProperties.Llm("test-key", "", 60), null, null, null, null, null),
-            ExpansionPropertiesFixture.create());
+            LlmTaskSettingsFixture.create());
 
     // 네트워크 없이 요청 본문 구성만 확인
     @Test
     void buildsRequestWithLowEffortStructuredOutputAndFallbacks() {
         MessageCreateParams messageCreateParams = claudeClient
                 .buildMessageCreateParams(new LlmRequest<>(
-                        PipelineStep.S2, "extract_places", "system prompt", "<video_text>\nhi\n</video_text>",
+                        LlmTask.EXTRACTION, PipelineStep.S2, "extract_places", "system prompt", "<video_text>\nhi\n</video_text>",
                         ExtractedPlaceList.class, 4000))
                 .rawParams();
 
         OutputConfig outputConfig = messageCreateParams.outputConfig().orElseThrow();
-        assertThat(messageCreateParams.model().asString()).isEqualTo("claude-opus-5-5");
+        assertThat(messageCreateParams.model().asString()).isEqualTo(LlmModelIds.SONNET);
         assertThat(messageCreateParams.maxTokens()).isEqualTo(4000);
         assertThat(outputConfig.effort()).contains(OutputConfig.Effort.LOW);
         assertThat(outputConfig.format()).isPresent();
@@ -47,7 +48,7 @@ class ClaudeClientRequestTest {
     void doesNotSendThinkingToolsOrToolChoice() {
         MessageCreateParams messageCreateParams = claudeClient
                 .buildMessageCreateParams(new LlmRequest<>(
-                        PipelineStep.S2, "extract_places", "system prompt", "text", ExtractedPlaceList.class, 4000))
+                        LlmTask.EXTRACTION, PipelineStep.S2, "extract_places", "system prompt", "text", ExtractedPlaceList.class, 4000))
                 .rawParams();
 
         assertThat(messageCreateParams.thinking()).isEmpty();
@@ -56,10 +57,32 @@ class ClaudeClientRequestTest {
     }
 
     @Test
+    void replacesModelByTaskSettingAndSkipsServerFallbackForHaiku() {
+        MockEnvironment environment = new MockEnvironment().withProperty("LLM_MODEL_JUDGE", LlmModelIds.HAIKU);
+        LlmTaskSettings taskSettings = LlmTaskSettingsFixture.create(environment);
+        MessageCreateParams messageCreateParams = new ClaudeClient(null, null, taskSettings)
+                .buildMessageCreateParams(new LlmRequest<>(
+                        LlmTask.MATCH_JUDGE, PipelineStep.S4, "judge_matches", "system prompt", "text",
+                        ExtractedPlaceList.class, 4000))
+                .rawParams();
+
+        assertThat(messageCreateParams.model().asString()).isEqualTo(LlmModelIds.HAIKU);
+        assertThat(messageCreateParams._additionalBodyProperties()).doesNotContainKey("fallbacks");
+        assertThat(taskSettings.findModel(LlmTask.EXTRACTION)).isEqualTo(LlmModelIds.SONNET);
+    }
+
+    @Test
+    void picksDifferentFallbackModelWhenItEqualsPrimaryModel() {
+        LlmTaskSettings taskSettings = LlmTaskSettingsFixture.create();
+
+        assertThat(taskSettings.findFallbackModel(LlmTask.EXTRACTION)).isEqualTo(LlmModelIds.HAIKU);
+    }
+
+    @Test
     void sendsThumbnailAsImageBlockBeforeTheText() {
         MessageCreateParams messageCreateParams = claudeClient
                 .buildMessageCreateParams(new LlmRequest<>(
-                        PipelineStep.S2, "extract_places+thumbnail", "system prompt", "text", ExtractedPlaceList.class,
+                        LlmTask.EXTRACTION, PipelineStep.S2, "extract_places+thumbnail", "system prompt", "text", ExtractedPlaceList.class,
                         4000, LlmImage.createFromUrl("https://i.ytimg.com/vi/abc/hqdefault.jpg")))
                 .rawParams();
 
