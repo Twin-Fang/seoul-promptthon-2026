@@ -73,3 +73,19 @@
 - `/api/timeline` 응답은 총 소요 시간(`elapsedMilliseconds`)만 주고 단계별 시간은 주지 않는다. 실행기는 클라이언트 기준 호출 시간(p50, p90)만 기록한다. 분석 서버 단계별 시간은 `ai/tools/measure_analysis.py`로 따로 재고, 구간 판독·대조 단계별 시간은 서버가 응답이나 로그로 내보내야 하므로 후속 작업이다.
 - 호출이 실패한 영상은 장소 0개로 채점되어 놓침으로 센다. 분석 서버 실패와 모델 놓침을 가르려면 `raw/*.json`의 `error`를 함께 본다.
 - `claude -p` 파이프라인 모사, 프롬프트·모델 전후 비교, 3회 반복은 이 도구 위에서 이어서 한다.
+
+## 모델 설정 감사 (2026-12-12)
+
+이 서비스가 써도 되는 것은 **Sonnet effort low 이하와 Haiku 5.5뿐**이다. 코드와 문서를 훑은 결과:
+
+| 위치 | 상태 | 조치 |
+|---|---|---|
+| `llm/LlmTask.java` 단계 기본값 | 추출 Haiku medium, 판독 Sonnet low, 대조·요약·지금 안내 Haiku low | 정상 |
+| `llm/ClaudeClient.findEffort` | Sonnet(2차 모델 포함)은 항상 low, Haiku만 단계별 effort | 정상 |
+| `LLM_MODEL_EXTRACTION/_TIMELINE/_JUDGE/_REPORT`, `LLM_FALLBACK_MODEL` | 어떤 문자열이든 받는다. 허용 목록이 없어 운영 환경 변수에 Opus를 넣으면 그대로 호출된다 | 운영 변수 값은 비밀 저장소라 읽지 못함. 후속: 허용 목록 검사 또는 기동 시 경고 |
+| `application.yml`의 `seoulit.llm.model: ${LLM_MODEL:claude-sonnet-5-5}` | 코드에서 읽지 않는 죽은 키 (`LlmTaskSettings`는 `LLM_MODEL`을 읽지 않음) | 후속: 키 제거 |
+| `docs/dev/DEV-SPEC.md`(49, 97, 322, 669, 709행), `FUNCTIONAL-SPEC.md`(86행), `ONSITE-REBUILD-PLAN.md`(34, 37행) | `claude-opus-5-5`가 기본값이라고 적힌 옛 문서 | 후속: 현행 설정으로 고침 |
+| `frontend/src/api/mock/mockDashboardFixture.ts:72` | 목업 데이터의 모델명 | 화면 표시용이라 영향 없음 |
+| `backend/src/test/.../ClaudeClientRequestTest.java` | 1차 모델 실패 시 2차 대체를 확인하려고 Opus 문자열을 씀 | 테스트 전용 |
+
+런타임 코드에는 Opus 기본값이 없다. 위험은 (1) 운영 환경 변수가 허용 목록 없이 받아들여지는 점, (2) 옛 문서가 Opus를 기본이라고 적은 점이다.
