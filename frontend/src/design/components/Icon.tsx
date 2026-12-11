@@ -43,7 +43,11 @@ export type IconName =
   | "bicycle"
   | "parking"
   | "heart"
-  | "exclamation";
+  | "exclamation"
+  | "checkSquare"
+  | "bell"
+  | "download"
+  | "play";
 
 interface IconProps {
   name: IconName;
@@ -99,6 +103,10 @@ const pathByIconName: Record<IconName, string> = {
   moon: "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.500z",
   heart: "M12 20s-8-4.8-8-11a4.5 4.5 0 018-2.800A4.500 4.500 0 0120 9c0 6.200-8 11-8 11z",
   exclamation: "M12 6v8M12 18v.5",
+  checkSquare: "M9 11l3 3 8-8M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h10",
+  bell: "M6 9a6 6 0 0112 0c0 7 2 8 2 8H4s2-1 2-8M10 21h4",
+  download: "M12 4v11M7 11l5 5 5-5M5 20h14",
+  play: "M8 5l11 7-11 7z",
   bed: "M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6M7 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 };
 

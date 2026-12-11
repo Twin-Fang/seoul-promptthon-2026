@@ -14,6 +14,7 @@ import { ExternalLink } from "@/design/components/ExternalLink";
 import { Skeleton } from "@/design/components/Skeleton";
 import { joinClassNames } from "@/design/joinClassNames";
 import { toDashboardErrorText } from "@/features/dashboard/dashboardLabels";
+import { OperatorPageHeader } from "../OperatorPageHeader";
 import { TodoPagination } from "../todo/TodoPagination";
 import { toUpdateTitle, toUpdateTypeLabel } from "./newsLabels";
 
@@ -29,7 +30,7 @@ const columns: DataTableColumn<VisitSeoulUpdate>[] = [
     columnKey: "occurredAt",
     header: "시각",
     renderCell: (update) => (
-      <span className="font-mono whitespace-nowrap text-text-muted tabular-nums">
+      <span className="whitespace-nowrap text-text-muted tabular-nums">
         {formatSeoulDateTime(update.occurredAt)}
       </span>
     ),
@@ -47,7 +48,7 @@ const columns: DataTableColumn<VisitSeoulUpdate>[] = [
     columnKey: "content",
     header: "콘텐츠",
     renderCell: (update) => (
-      <span className="font-semibold break-words">
+      <span className="font-bold break-words">
         <ExternalLink externalUrl={update.url}>
           {toUpdateTitle(update)}
         </ExternalLink>
@@ -78,17 +79,16 @@ export function NewsView({ updatesResource, onPageChanged }: NewsViewProps) {
   };
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
-      <header>
-        <h1 className="font-display text-title text-text">비짓서울 새 소식</h1>
-        {data !== null && data.isAvailable && (
-          <p className="mt-1 text-sm text-text-muted">
-            최신순 · 전체{" "}
-            <span className="tabular-nums">{formatCount(data.totalCount)}</span>
-            건
-          </p>
-        )}
-      </header>
+    <>
+      <OperatorPageHeader
+        title="비짓서울 새 소식"
+        subtitle={
+          data !== null && data.isAvailable
+            ? `최신순 · 전체 ${formatCount(data.totalCount)}건`
+            : undefined
+        }
+      />
+      <div className="flex flex-col gap-6 px-4 pt-5.5 pb-14 sm:px-7">
       {data === null && error === null && (
         <div role="status" className="flex flex-col gap-6">
           <p className="text-base text-text">
@@ -134,6 +134,7 @@ export function NewsView({ updatesResource, onPageChanged }: NewsViewProps) {
           )}
         >
           <DataTable
+            appearance="card"
             caption="비짓서울 새 소식"
             columns={columns}
             rows={data.updates}
@@ -148,6 +149,7 @@ export function NewsView({ updatesResource, onPageChanged }: NewsViewProps) {
           />
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }

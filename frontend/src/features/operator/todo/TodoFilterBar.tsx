@@ -1,112 +1,141 @@
 import { toCategoryName } from "@/core/categoryLabels";
 import { toKoreanLanguageName } from "@/core/languageLabels";
-import { TextInput } from "@/design/components/TextInput";
+import { Icon } from "@/design/components/Icon";
+import {
+  FilterChips,
+  FilterSegment,
+  FilterSelect,
+} from "./TodoFilterControls";
 import type { TodoFilter, TodoFilterOptions, TodoListKind } from "./todoFilter";
 
 interface TodoFilterBarProps {
   kind: TodoListKind;
   filter: TodoFilter;
   options: TodoFilterOptions;
+  totalCount: number;
+  visibleCount: number;
+  isFiltered: boolean;
   onFilterChanged: (filter: TodoFilter) => void;
+  onFilterCleared: () => void;
 }
 
-const ALL_VALUE = "";
+// 목록마다 보여 줄 거르기 (시안 기준): 지역, 분류, 언어, 등록 여부
+const visibleFiltersByKind: Record<
+  TodoListKind,
+  { area: boolean; category: boolean; language: boolean; registered: boolean }
+> = {
+  newContent: { area: true, category: true, language: true, registered: true },
+  verify: { area: false, category: false, language: true, registered: false },
+  translate: { area: false, category: false, language: true, registered: false },
+  outdated: { area: true, category: false, language: false, registered: false },
+};
 
-interface FilterSelectProps {
-  label: string;
-  value: string;
-  options: Array<{ value: string; text: string }>;
-  onValueChanged: (value: string) => void;
-}
+const registeredOptions = [
+  { value: "all", text: "전체" },
+  { value: "no", text: "미등록" },
+  { value: "yes", text: "등록됨" },
+] as const;
 
-/** 거르기 선택 상자 1개: 라벨 + 알약 모양 선택 (맨 앞은 "전체") */
-function FilterSelect({
-  label,
-  value,
-  options,
-  onValueChanged,
-}: FilterSelectProps) {
-  return (
-    <label className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm text-text-muted transition-colors duration-(--seoulit-duration-fast) focus-within:border-text hover:border-border-strong">
-      {label}
-      <select
-        value={value}
-        onChange={(changeEvent) => onValueChanged(changeEvent.target.value)}
-        className="cursor-pointer bg-transparent font-semibold text-text"
-      >
-        <option value={ALL_VALUE}>전체</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.text}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-/** 할 일 목록 거르기 줄: 이름 검색, 분류, 언어(번역 보강은 빠진 언어, 그 밖은 영상 언어), 새로 만들 콘텐츠는 등록 여부 */
+/** 할 일 목록 거르기 한 줄: 이름 검색, 지역·분류·영상 언어 선택, 등록 여부 토막, (번역 보강은 없는 언어 칩), 오른쪽에 건수 */
 export function TodoFilterBar({
   kind,
   filter,
   options,
+  totalCount,
+  visibleCount,
+  isFiltered,
   onFilterChanged,
+  onFilterCleared,
 }: TodoFilterBarProps) {
+  const visibleFilters = visibleFiltersByKind[kind];
+  const languageOptions = options.languages.map(
+    ({ languageCode, itemCount }) => ({
+      value: languageCode,
+      text: toKoreanLanguageName(languageCode),
+      itemCount,
+    }),
+  );
+
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <TextInput
-        label="이름으로 찾기"
-        isLabelHidden
-        type="search"
-        placeholder="이름으로 찾기"
-        value={filter.searchText}
-        onChange={(changeEvent) =>
-          onFilterChanged({ ...filter, searchText: changeEvent.target.value })
-        }
-        className="w-56"
-      />
-      {options.categories.length > 0 && (
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+      <label className="flex h-9 w-50 items-center gap-2 rounded-notice border border-border px-2.75 text-text-muted transition-colors duration-(--seoulit-duration-fast) focus-within:border-accent">
+        <Icon name="search" className="size-3.75" />
+        <input
+          type="search"
+          aria-label="이름으로 찾기"
+          placeholder="이름으로 찾기"
+          value={filter.searchText}
+          onChange={(changeEvent) =>
+            onFilterChanged({ ...filter, searchText: changeEvent.target.value })
+          }
+          className="h-full w-full min-w-0 bg-transparent text-[0.8125rem] text-text outline-none placeholder:text-text-muted"
+        />
+      </label>
+      {visibleFilters.area && options.areas.length > 0 && (
+        <FilterSelect
+          label="지역"
+          value={filter.area}
+          options={options.areas.map((area) => ({ value: area, text: area }))}
+          onValueChanged={(area) => onFilterChanged({ ...filter, area })}
+        />
+      )}
+      {visibleFilters.category && options.categories.length > 0 && (
         <FilterSelect
           label="분류"
-          value={filter.category ?? ALL_VALUE}
+          value={filter.category}
           options={options.categories.map((categoryCode) => ({
             value: categoryCode,
             text: toCategoryName(categoryCode, "ko"),
           }))}
-          onValueChanged={(value) =>
-            onFilterChanged({ ...filter, category: value || null })
-          }
+          onValueChanged={(category) => onFilterChanged({ ...filter, category })}
         />
       )}
-      {options.languages.length > 0 && (
-        <FilterSelect
-          label={kind === "translate" ? "빠진 언어" : "영상 언어"}
-          value={filter.language ?? ALL_VALUE}
-          options={options.languages.map(({ languageCode, itemCount }) => ({
-            value: languageCode,
-            text: `${toKoreanLanguageName(languageCode)} (${itemCount})`,
-          }))}
-          onValueChanged={(value) =>
-            onFilterChanged({ ...filter, language: value || null })
-          }
-        />
-      )}
-      {kind === "newContent" && (
-        <FilterSelect
+      {visibleFilters.language &&
+        languageOptions.length > 0 &&
+        (kind === "translate" ? (
+          <FilterChips
+            label="없는 언어"
+            value={filter.language}
+            totalCount={totalCount}
+            options={languageOptions}
+            onValueChanged={(language) => onFilterChanged({ ...filter, language })}
+          />
+        ) : (
+          <FilterSelect
+            label="영상 언어"
+            value={filter.language}
+            options={languageOptions}
+            onValueChanged={(language) => onFilterChanged({ ...filter, language })}
+          />
+        ))}
+      {visibleFilters.registered && (
+        <FilterSegment
           label="등록 여부"
-          value={filter.registered === "all" ? ALL_VALUE : filter.registered}
-          options={[
-            { value: "no", text: "미등록" },
-            { value: "yes", text: "등록됨" },
-          ]}
-          onValueChanged={(value) =>
-            onFilterChanged({
-              ...filter,
-              registered: value === "yes" || value === "no" ? value : "all",
-            })
+          value={filter.registered}
+          options={registeredOptions}
+          onValueChanged={(registered) =>
+            onFilterChanged({ ...filter, registered })
           }
         />
       )}
+      <p
+        aria-live="polite"
+        className="ml-auto flex items-center gap-2 text-[0.8125rem] whitespace-nowrap text-text-muted"
+      >
+        <span>
+          {totalCount}건 중{" "}
+          <b className="font-bold text-text">{visibleCount}건</b>
+        </span>
+        {isFiltered && (
+          <button
+            type="button"
+            onClick={onFilterCleared}
+            className="font-semibold text-accent-text hover:underline"
+          >
+            필터 초기화
+          </button>
+        )}
+      </p>
     </div>
   );
 }

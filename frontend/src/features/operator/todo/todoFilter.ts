@@ -7,6 +7,8 @@ export type TodoListKind = "newContent" | "verify" | "translate" | "outdated";
 
 export interface TodoFilter {
   searchText: string;
+  // 동네 (항목의 areaHint)
+  area: string | null;
   category: string | null;
   // 번역 보강은 비짓서울에 빠진 언어, 그 밖의 목록은 영상 언어
   language: string | null;
@@ -16,6 +18,7 @@ export interface TodoFilter {
 
 export const emptyTodoFilter: TodoFilter = {
   searchText: "",
+  area: null,
   category: null,
   language: null,
   registered: "all",
@@ -25,6 +28,7 @@ export const emptyTodoFilter: TodoFilter = {
 export function isTodoFilterActive(filter: TodoFilter): boolean {
   return (
     filter.searchText.trim() !== "" ||
+    filter.area !== null ||
     filter.category !== null ||
     filter.language !== null ||
     filter.registered !== "all"
@@ -52,19 +56,24 @@ function matchesSearchText(item: TodoItem, searchText: string): boolean {
 }
 
 export interface TodoFilterOptions {
+  areas: string[];
   categories: string[];
   // 언어 코드와 그 언어가 걸리는 항목 수 (많은 순)
   languages: Array<{ languageCode: string; itemCount: number }>;
 }
 
-/** 거르기 선택지: 이 목록에 실제로 있는 분류와 언어만 */
+/** 거르기 선택지: 이 목록에 실제로 있는 동네, 분류와 언어만 */
 export function buildTodoFilterOptions(
   items: TodoItem[],
   kind: TodoListKind,
 ): TodoFilterOptions {
+  const areas = new Set<string>();
   const categories = new Set<string>();
   const itemCountByLanguage = new Map<string, number>();
   for (const item of items) {
+    if (item.areaHint !== null && item.areaHint.trim() !== "") {
+      areas.add(item.areaHint);
+    }
     if (item.category !== null) {
       categories.add(item.category);
     }
@@ -82,6 +91,7 @@ export function buildTodoFilterOptions(
     }
   }
   return {
+    areas: [...areas].sort((first, second) => first.localeCompare(second, "ko")),
     categories: [...categories].sort(),
     languages: [...itemCountByLanguage]
       .map(([languageCode, itemCount]) => ({ languageCode, itemCount }))
@@ -89,7 +99,7 @@ export function buildTodoFilterOptions(
   };
 }
 
-/** 목록 종류에 맞춰 검색어, 분류, 언어, 등록 여부로 거름 (받은 순서 유지) */
+/** 목록 종류에 맞춰 검색어, 동네, 분류, 언어, 등록 여부로 거름 (받은 순서 유지) */
 export function filterTodoItems(
   items: TodoItem[],
   kind: TodoListKind,
@@ -98,6 +108,7 @@ export function filterTodoItems(
   return items.filter(
     (item) =>
       matchesSearchText(item, filter.searchText) &&
+      (filter.area === null || item.areaHint === filter.area) &&
       (filter.category === null || item.category === filter.category) &&
       (filter.language === null ||
         matchesLanguage(item, kind, filter.language)) &&

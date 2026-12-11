@@ -8,6 +8,7 @@ import {
 import type { OperatorUpdates } from "@/api/seoulitOperatorApiTypes";
 import { useRemoteResource, type RemoteResource } from "@/core/useRemoteResource";
 import { DashboardContent } from "@/features/dashboard/DashboardContent";
+import { OperatorPageHeader } from "./OperatorPageHeader";
 import { OperatorSidebar } from "./OperatorSidebar";
 import {
   readOperatorView,
@@ -41,6 +42,11 @@ export function OperatorShell() {
     readOperatorView(window.location.search),
   );
   const [updatePage, setUpdatePage] = useState(1);
+  // 사이드바에서 고른 기존 구역 (고를 때마다 번호가 늘어 같은 구역을 다시 골라도 이동)
+  const [legacySectionRequest, setLegacySectionRequest] = useState<{
+    sectionId: string;
+    requestNumber: number;
+  } | null>(null);
   // 데이터 서버 값이라 이 탭에도 따로 보관하지 않음 (snapshotKey 없음)
   const todosResource = useRemoteResource(fetchOperatorTodos);
   const { data: todos } = todosResource;
@@ -63,6 +69,7 @@ export function OperatorShell() {
 
   const selectView = (view: OperatorView) => {
     setRequestedView(view);
+    setLegacySectionRequest(null);
     // 주소에도 반영 (새로고침해도 같은 화면)
     window.history.replaceState(
       null,
@@ -70,6 +77,27 @@ export function OperatorShell() {
       `${window.location.pathname}${toOperatorViewSearch(view)}`,
     );
   };
+
+  const selectLegacySection = (sectionId: string) => {
+    selectView("legacy");
+    setLegacySectionRequest((previousRequest) => ({
+      sectionId,
+      requestNumber: (previousRequest?.requestNumber ?? 0) + 1,
+    }));
+  };
+
+  // 기존 구역을 고르면 화면이 그려진 뒤 그 구역으로 이동 (구역 id 는 기존 구역 화면의 카드)
+  useEffect(() => {
+    if (currentView !== "legacy" || legacySectionRequest === null) {
+      return;
+    }
+    const frameId = window.requestAnimationFrame(() =>
+      document
+        .getElementById(legacySectionRequest.sectionId)
+        ?.scrollIntoView({ block: "start" }),
+    );
+    return () => window.cancelAnimationFrame(frameId);
+  }, [currentView, legacySectionRequest]);
 
   // 새 소식 링크로 들어왔는데 쓸 수 없다고 하면 화면은 할 일로 바뀌므로 주소도 맞춤
   useEffect(() => {
@@ -83,15 +111,26 @@ export function OperatorShell() {
   }, [requestedView, newsAvailability]);
 
   return (
-    <div className="mx-auto flex w-full max-w-dashboard flex-col md:flex-row">
+    <div className="flex min-h-dvh flex-col md:block">
       <OperatorSidebar
         currentView={currentView === "newsLoading" ? "news" : currentView}
+        currentLegacySectionId={legacySectionRequest?.sectionId ?? null}
         todoCount={todoCount}
+        newsCount={updatesResource.data?.totalCount ?? null}
         isNewsAvailable={isNewsAvailable}
         onViewSelected={selectView}
+        onLegacySectionSelected={selectLegacySection}
       />
-      <div className="min-w-0 flex-1">
-        {currentView === "legacy" && <DashboardContent />}
+      <div className="min-w-0 flex-1 md:ml-56">
+        {currentView === "legacy" && (
+          <>
+            <OperatorPageHeader
+              title="기존 구역"
+              subtitle="주간 리포트 · 인기 장소 · 처리 비용 · 평가 · 엔진 상태"
+            />
+            <DashboardContent />
+          </>
+        )}
         {(currentView === "news" || currentView === "newsLoading") && (
           <NewsView
             updatesResource={updatesResource}

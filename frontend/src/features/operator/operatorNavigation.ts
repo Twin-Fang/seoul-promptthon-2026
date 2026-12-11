@@ -90,3 +90,19 @@ export function resolveOperatorView(
   }
   return toAvailableOperatorView(requestedView, newsAvailability === "available");
 }
+
+export interface LegacySectionLink {
+  // 기존 구역 화면의 구역 id (features/dashboard/dashboardNavigation.ts 의 sectionLinks 와 같은 값)
+  sectionId: string;
+  label: string;
+}
+
+// 사이드바 "기존 구역" 아래 글자 링크: 기존 구역 화면을 열고 그 구역으로 이동
+export const legacySectionLinks: readonly LegacySectionLink[] = [
+  { sectionId: "places", label: "인기 장소 순위" },
+  { sectionId: "themes", label: "주제와 음식" },
+  { sectionId: "cost", label: "처리 비용" },
+  { sectionId: "saved", label: "하트" },
+  { sectionId: "evaluation", label: "평가" },
+  { sectionId: "engine", label: "엔진 상태" },
+];

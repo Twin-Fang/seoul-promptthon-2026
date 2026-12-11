@@ -1,60 +1,51 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import type { TodoItem } from "@/api/seoulitOperatorApiTypes";
 import { toCategoryName } from "@/core/categoryLabels";
 import {
   officialLanguageEditionCodes,
   toKoreanLanguageName,
 } from "@/core/languageLabels";
-import { formatCount } from "@/core/seoulitFormatters";
 import { Badge } from "@/design/components/Badge";
-import { BarList } from "@/design/components/BarList";
-import { Button } from "@/design/components/Button";
 import { ExternalLink } from "@/design/components/ExternalLink";
 import { Icon } from "@/design/components/Icon";
+import { DetailSection } from "./DetailSection";
+import type { RelatedContentView } from "./relatedContentQueue";
 import { RelatedContentList, SameContentNote } from "./RelatedContentSection";
+import { EvidenceVideos, LanguageBars } from "./TodoDetailLists";
 import type { TodoListKind } from "./todoFilter";
+import { formatCompactViewCount, toDottedDate } from "./todoFormatters";
 import { todoListLabelByKind } from "./todoLabels";
-import { useRelatedContent } from "./useRelatedContent";
 
 interface TodoDetailPanelProps {
   kind: TodoListKind;
   item: TodoItem;
+  // 새로 만들 콘텐츠만: 표와 같은 관련 콘텐츠 답 (다시 묻지 않음), 그 밖은 null
+  relatedContentView: RelatedContentView | null;
   onCloseRequested: () => void;
 }
 
-function DetailSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
+/** 글을 쓰는 중인 칸에서 누른 키인지 (검색칸에서 Esc 는 패널을 닫지 않음) */
+function isTypingTarget(target: EventTarget | null): boolean {
   return (
-    <section>
-      <h3 className="label-caps mb-2">{title}</h3>
-      {children}
-    </section>
+    target instanceof HTMLElement &&
+    target.closest("input, textarea, select, [contenteditable='true']") !== null
   );
 }
 
-/** 비짓서울 언어판 9개: 빠진 언어는 주홍 점선 배지, 있는 언어는 보조 글자 */
-function EditionLanguages({
-  missingLanguages,
-}: {
-  missingLanguages: string[];
-}) {
+/** 비짓서울 언어판 9개: 빠진 언어는 주홍 면 배지, 있는 언어는 보조 글자 */
+function EditionLanguages({ missingLanguages }: { missingLanguages: string[] }) {
   return (
     <ul className="flex flex-col">
       {officialLanguageEditionCodes.map((languageCode) => (
         <li
           key={languageCode}
-          className="flex items-center justify-between border-b border-border py-1.5 text-sm"
+          className="flex items-center justify-between border-b border-border py-1.75 text-sm"
         >
           {toKoreanLanguageName(languageCode)}
           {missingLanguages.includes(languageCode) ? (
-            <Badge tone="alert">없음</Badge>
+            <Badge tone="alertSolid">없음</Badge>
           ) : (
             <span className="text-text-muted">있음</span>
           )}
@@ -64,48 +55,33 @@ function EditionLanguages({
   );
 }
 
-/** 근거 영상 목록: 제목(링크)·채널, 조회수·언어·게시일, 근거 구절 */
-function EvidenceVideos({ item }: { item: TodoItem }) {
+/** 수치 한 칸: 작은 이름 + 큰 굵은 값 */
+function DetailFact({ label, value }: { label: string; value: string }) {
   return (
-    <ul className="flex flex-col">
-      {item.videos.map((video, videoIndex) => (
-        <li
-          key={`${video.url ?? video.title}-${videoIndex}`}
-          className="border-b border-border py-3"
-        >
-          <p className="font-semibold break-words text-text">
-            <ExternalLink externalUrl={video.url}>
-              {video.title ?? "제목 없음"}
-            </ExternalLink>
-          </p>
-          <p className="text-xs text-text-muted">
-            {video.channelTitle && `${video.channelTitle} · `}
-            {video.viewCount !== null &&
-              `조회수 ${formatCount(video.viewCount)} · `}
-            {video.language !== null &&
-              `${toKoreanLanguageName(video.language)} · `}
-            <span className="tabular-nums">{video.publishedOn}</span>
-          </p>
-          {video.evidence && (
-            <blockquote className="mt-2 text-sm break-words text-text">
-              “{video.evidence}”
-            </blockquote>
-          )}
-        </li>
-      ))}
-    </ul>
+    <div className="flex-1 py-2.5 not-first:border-l not-first:border-border not-first:pl-4">
+      <dt className="text-xs text-text-muted">{label}</dt>
+      <dd className="text-lg font-extrabold tabular-nums">{value}</dd>
+    </div>
   );
 }
 
-/** 할 일 상세 패널: 이유, 수치, 영상 언어, (번역 보강은 언어판), 근거 영상, (새로 만들 콘텐츠는 관련 콘텐츠). Esc 로 닫음 */
+/** 할 일 상세 패널(오른쪽에 붙음): 같은 콘텐츠 안내, 이유, 수치, 영상 언어, (번역 보강은 언어판), 근거 영상, 관련 콘텐츠. Esc 로 닫음 */
 export function TodoDetailPanel({
   kind,
   item,
+  relatedContentView,
   onCloseRequested,
 }: TodoDetailPanelProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // 열리면 닫기 단추로 초점 (키보드로 바로 닫거나 안을 읽을 수 있게)
+  useEffect(() => {
+    closeButtonRef.current?.focus({ preventScroll: true });
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (keyboardEvent: KeyboardEvent) => {
-      if (keyboardEvent.key === "Escape") {
+      if (keyboardEvent.key === "Escape" && !isTypingTarget(keyboardEvent.target)) {
         onCloseRequested();
       }
     };
@@ -113,37 +89,25 @@ export function TodoDetailPanel({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onCloseRequested]);
 
-  // 관련 콘텐츠는 새로 만들 콘텐츠 목록에서 연 항목만 조회
-  const relatedContentView = useRelatedContent(
-    kind === "newContent" ? item.displayName : null,
-  );
   const subText = [
     item.areaHint,
     item.category === null ? null : toCategoryName(item.category, "ko"),
   ]
     .filter(Boolean)
     .join(" · ");
-  const languageBarItems = Object.entries(item.videoCountByLanguage).map(
-    ([languageCode, videoCount]) => ({
-      itemKey: languageCode,
-      label: toKoreanLanguageName(languageCode),
-      value: videoCount,
-      valueText: `${videoCount}개`,
-    }),
-  );
 
   return (
     <aside
       aria-label={`${item.displayName} 상세`}
-      className="fixed inset-y-0 right-0 z-50 flex w-full max-w-sheet flex-col bg-surface shadow-float lg:sticky lg:inset-auto lg:top-20 lg:z-auto lg:max-h-[calc(100dvh-6rem)] lg:w-96 lg:max-w-none lg:shrink-0 lg:rounded-panel lg:border lg:border-border lg:shadow-none"
+      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-sheet flex-col border-l border-border bg-surface shadow-float lg:w-102 lg:max-w-none lg:shadow-none"
     >
-      <header className="flex items-start gap-3 border-b border-border p-5">
+      <header className="flex items-start gap-3 border-b border-border px-5.5 pt-4.5 pb-4">
         <div className="min-w-0 flex-1">
           <p className="text-xs text-text-muted">
             {todoListLabelByKind[kind]}
             {subText !== "" && ` · ${subText}`}
           </p>
-          <h2 className="mt-1 font-display text-lead font-semibold break-words text-text">
+          <h2 className="text-lead leading-snug font-black! break-words text-text">
             {item.displayName}
           </h2>
           {item.isRegistered && (
@@ -152,57 +116,45 @@ export function TodoDetailPanel({
             </div>
           )}
         </div>
-        <Button
-          variant="outline"
-          size="small"
+        <button
+          ref={closeButtonRef}
+          type="button"
           aria-label="상세 닫기"
           onClick={onCloseRequested}
+          className="grid size-8 shrink-0 place-items-center rounded-control border border-border text-text transition-colors duration-(--seoulit-duration-fast) hover:border-text"
         >
           <Icon name="close" />
-        </Button>
+        </button>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-5">
-        <SameContentNote relatedContentView={relatedContentView} />
+      <div className="min-h-0 flex-1 overflow-y-auto px-5.5 pb-8 text-sm">
+        {relatedContentView !== null && (
+          <SameContentNote relatedContentView={relatedContentView} />
+        )}
         <DetailSection title="왜 올라왔나요">
-          <p className="text-base leading-relaxed font-semibold break-words text-text">
+          <p className="text-[0.96875rem] leading-relaxed font-semibold break-words text-text">
             {item.why}
           </p>
         </DetailSection>
-        <dl className="grid grid-cols-3 border-y border-border">
-          <div className="py-2.5">
-            <dt className="text-xs text-text-muted">조회수</dt>
-            <dd className="font-mono font-semibold tabular-nums">
-              {formatCount(item.viewCount)}
-            </dd>
-          </div>
-          <div className="border-l border-border py-2.5 pl-3">
-            <dt className="text-xs text-text-muted">나온 영상</dt>
-            <dd className="font-mono font-semibold tabular-nums">
-              {item.videoCount}개
-            </dd>
-          </div>
+        <dl className="mt-4.5 flex border-y border-border">
+          <DetailFact label="조회수" value={formatCompactViewCount(item.viewCount)} />
+          <DetailFact label="나온 영상" value={`${item.videoCount}개`} />
           {item.lastUpdatedOn !== null && (
-            <div className="border-l border-border py-2.5 pl-3">
-              <dt className="text-xs text-text-muted">마지막 수정일</dt>
-              <dd className="font-mono font-semibold tabular-nums">
-                {item.lastUpdatedOn}
-              </dd>
-            </div>
+            <DetailFact
+              label="마지막 수정일"
+              value={toDottedDate(item.lastUpdatedOn)}
+            />
           )}
         </dl>
         {item.visitSeoulUrl !== null && (
-          <p className="text-sm">
+          <p className="mt-3 text-sm">
             <ExternalLink externalUrl={item.visitSeoulUrl}>
               비짓서울에서 보기
             </ExternalLink>
           </p>
         )}
-        {languageBarItems.length > 0 && (
+        {Object.keys(item.videoCountByLanguage).length > 0 && (
           <DetailSection title="영상 언어">
-            <BarList
-              items={languageBarItems}
-              chartLabel="영상 언어별 영상 수"
-            />
+            <LanguageBars videoCountByLanguage={item.videoCountByLanguage} />
           </DetailSection>
         )}
         {kind === "translate" && (
@@ -210,10 +162,14 @@ export function TodoDetailPanel({
             <EditionLanguages missingLanguages={item.missingLanguages} />
           </DetailSection>
         )}
-        <DetailSection title={`근거 영상 · ${item.videos.length}개`}>
-          <EvidenceVideos item={item} />
+        <DetailSection
+          title={`근거 영상 · 전체 ${item.videoCount}개 중 ${item.videos.length}개`}
+        >
+          <EvidenceVideos videos={item.videos} />
         </DetailSection>
-        <RelatedContentList relatedContentView={relatedContentView} />
+        {relatedContentView !== null && (
+          <RelatedContentList relatedContentView={relatedContentView} />
+        )}
       </div>
     </aside>
   );

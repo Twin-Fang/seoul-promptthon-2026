@@ -1,69 +1,160 @@
+import { saveAdminToken } from "@/core/adminSessionStore";
 import { Icon, type IconName } from "@/design/components/Icon";
+import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { joinClassNames } from "@/design/joinClassNames";
-import { toVisibleMenuEntries, type OperatorView } from "./operatorNavigation";
+import { TravelerHomeLink } from "@/features/shared/TravelerHomeLink";
+import {
+  legacySectionLinks,
+  toVisibleMenuEntries,
+  toOperatorViewSearch,
+  type OperatorView,
+} from "./operatorNavigation";
 
-// 메뉴 > 아이콘
+// 메뉴 > 선 아이콘
 const iconNameByView: Partial<Record<OperatorView, IconName>> = {
-  todo: "checkCircle",
-  news: "info",
-  legacy: "frame",
+  todo: "checkSquare",
+  news: "bell",
 };
 
 interface OperatorSidebarProps {
   currentView: OperatorView;
-  // 할 일 총 건수 (불러오기 전이면 null)
+  // 지금 보는 기존 구역의 구역 id (기존 구역이 아니거나 고른 구역이 없으면 null)
+  currentLegacySectionId: string | null;
+  // 할 일 총 건수, 새 소식 건수 (불러오기 전이면 null)
   todoCount: number | null;
+  newsCount: number | null;
   // 비짓서울 새 소식을 쓸 수 있을 때만 메뉴에 넣음
   isNewsAvailable: boolean;
   onViewSelected: (view: OperatorView) => void;
+  onLegacySectionSelected: (sectionId: string) => void;
 }
 
-/** 운영자 사이드바: 뒤집은 잉크 면 위의 메뉴 (고른 메뉴는 종이색 알약, 할 일 건수는 주홍 알약), 좁은 화면에서는 한 줄 */
+/** 메뉴 오른쪽 건수 알약: 할 일은 주홍, 그 밖은 어두운 회색 (고른 메뉴에서는 옅은 회색) */
+function MenuCount({
+  count,
+  isHot,
+  isCurrent,
+}: {
+  count: number;
+  isHot: boolean;
+  isCurrent: boolean;
+}) {
+  return (
+    <span
+      className={joinClassNames(
+        "ml-auto min-w-6 rounded-full px-1.75 text-center text-[0.71875rem] font-bold tabular-nums",
+        isHot && "bg-accent text-on-accent",
+        !isHot && isCurrent && "bg-surface-muted text-text",
+        !isHot && !isCurrent && "bg-on-inverse/15 text-on-inverse/85",
+      )}
+    >
+      {count}
+    </span>
+  );
+}
+
+/** 운영자 사이드바: 화면 높이 전체의 잉크 면 (로고, 메뉴, 기존 구역 링크, 아래 재단 이름·장소 찾기·로그아웃), 좁은 화면에서는 위에 한 덩어리 */
 export function OperatorSidebar({
   currentView,
+  currentLegacySectionId,
   todoCount,
+  newsCount,
   isNewsAvailable,
   onViewSelected,
+  onLegacySectionSelected,
 }: OperatorSidebarProps) {
+  const menuEntries = toVisibleMenuEntries(isNewsAvailable).filter(
+    (entry) => entry.view !== "legacy",
+  );
+  const countByView: Partial<Record<OperatorView, number | null>> = {
+    todo: todoCount,
+    news: newsCount,
+  };
+
   return (
-    <aside className="px-4 pt-4 sm:px-6 md:sticky md:top-20 md:w-64 md:shrink-0 md:self-start md:pt-6 md:pr-0">
-      <nav
-        aria-label="운영자 메뉴"
-        className="rounded-panel bg-inverse p-2 text-on-inverse md:p-3"
-      >
-        <p className="label-caps hidden px-3 pt-2 pb-3 text-on-inverse md:block">
-          콘텐츠 관리자
-        </p>
-        <ul className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
-          {toVisibleMenuEntries(isNewsAvailable).map(({ view, label }) => {
+    <aside className="flex flex-col bg-inverse px-3 pt-5 pb-4 text-on-inverse md:fixed md:inset-y-0 md:left-0 md:z-40 md:w-56 md:overflow-y-auto">
+      <div className="px-2.5 pb-6">
+        <SeoulitLogo className="h-4.5" />
+        <span className="mt-1 block text-xs text-on-inverse/65">콘텐츠 관리자</span>
+      </div>
+      <nav aria-label="운영자 메뉴" className="flex flex-col">
+        <ul className="flex flex-col gap-0.5">
+          {menuEntries.map(({ view, label }) => {
             const isCurrent = view === currentView;
             const iconName = iconNameByView[view];
+            const count = countByView[view] ?? null;
             return (
-              <li key={view} className="flex-1 md:flex-none">
+              <li key={view}>
                 <button
                   type="button"
                   aria-current={isCurrent ? "page" : undefined}
                   onClick={() => onViewSelected(view)}
                   className={joinClassNames(
-                    "flex h-11 w-full items-center gap-2.5 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-(--seoulit-duration-fast)",
+                    "flex w-full items-center gap-2.5 rounded-notice px-2.5 py-2.25 text-left text-sm whitespace-nowrap transition-colors duration-(--seoulit-duration-fast) focus-visible:outline-on-inverse",
                     isCurrent
-                      ? "bg-on-inverse text-inverse"
-                      : "text-on-inverse hover:bg-inverse-hover",
+                      ? "bg-on-inverse font-bold text-inverse"
+                      : "font-semibold text-on-inverse/80 hover:bg-on-inverse/10 hover:text-on-inverse",
                   )}
                 >
                   {iconName && <Icon name={iconName} />}
                   {label}
-                  {view === "todo" && todoCount !== null && todoCount > 0 && (
-                    <span className="ml-auto rounded-full bg-accent px-2 text-xs font-bold text-on-accent tabular-nums">
-                      {todoCount}
-                    </span>
+                  {count !== null && count > 0 && (
+                    <MenuCount count={count} isHot={view === "todo"} isCurrent={isCurrent} />
                   )}
                 </button>
               </li>
             );
           })}
         </ul>
+        <p className="px-2.5 pt-4.5 pb-1.5 text-[0.6875rem] font-bold text-on-inverse/55">
+          기존 구역
+        </p>
+        <ul className="flex flex-wrap md:flex-col">
+          {legacySectionLinks.map(({ sectionId, label }) => {
+            const isCurrent =
+              currentView === "legacy" && currentLegacySectionId === sectionId;
+            return (
+              <li key={sectionId}>
+                <a
+                  href={`${toOperatorViewSearch("legacy")}#${sectionId}`}
+                  aria-current={isCurrent ? "location" : undefined}
+                  onClick={(clickEvent) => {
+                    clickEvent.preventDefault();
+                    onLegacySectionSelected(sectionId);
+                  }}
+                  className={joinClassNames(
+                    "block rounded-notice px-2.5 py-1.5 text-[0.8125rem] whitespace-nowrap transition-colors duration-(--seoulit-duration-fast) focus-visible:outline-on-inverse",
+                    isCurrent
+                      ? "bg-on-inverse font-bold text-inverse"
+                      : "font-medium text-on-inverse/80 hover:bg-on-inverse/10 hover:text-on-inverse",
+                  )}
+                >
+                  {label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
+      <div className="mt-auto flex flex-col gap-3 px-2.5 pt-6 text-xs text-on-inverse/55">
+        <p>
+          서울관광재단
+          <br />
+          유튜브 쇼츠 속 서울과 비짓서울 비교
+        </p>
+        <div className="flex items-center justify-between gap-2">
+          <TravelerHomeLink className="font-semibold focus-visible:outline-on-inverse text-on-inverse/80 underline-offset-4 hover:text-on-inverse hover:underline">
+            장소 찾기
+          </TravelerHomeLink>
+          <button
+            type="button"
+            onClick={() => saveAdminToken(null)}
+            className="h-8 rounded-control border border-on-inverse/25 px-3 font-semibold text-on-inverse transition-colors duration-(--seoulit-duration-fast) focus-visible:outline-on-inverse hover:border-on-inverse"
+          >
+            로그아웃
+          </button>
+        </div>
+      </div>
     </aside>
   );
 }

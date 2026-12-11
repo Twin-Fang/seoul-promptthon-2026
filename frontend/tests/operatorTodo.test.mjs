@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readOperatorView } from "../src/features/operator/operatorNavigation.ts";
 import {
+  buildTodoFilterOptions,
   filterTodoItems,
+  isTodoFilterActive,
   paginate,
   sortTodoItems,
 } from "../src/features/operator/todo/todoFilter.ts";
@@ -14,6 +16,7 @@ import {
 
 const emptyFilter = {
   searchText: "",
+  area: null,
   category: null,
   language: null,
   registered: "all",
@@ -146,6 +149,31 @@ test("filters combine search text, category and registration", () => {
     ),
     ["a", "c"],
   );
+});
+
+test("area filter keeps only items from the chosen area", () => {
+  assert.deepEqual(
+    keysOf(
+      filterTodoItems(items, "newContent", { ...emptyFilter, area: "익선동" }),
+    ),
+    ["a", "c"],
+  );
+  assert.deepEqual(
+    keysOf(
+      filterTodoItems(items, "newContent", { ...emptyFilter, area: "성수" }),
+    ),
+    [],
+  );
+  assert.equal(isTodoFilterActive({ ...emptyFilter, area: "익선동" }), true);
+  assert.equal(isTodoFilterActive(emptyFilter), false);
+});
+
+test("area options come from the items' area hints without blanks", () => {
+  const options = buildTodoFilterOptions(
+    [...items, { ...item, placeKey: "d", areaHint: "성수" }],
+    "newContent",
+  );
+  assert.deepEqual(options.areas, ["성수", "익선동"]);
 });
 
 test("lists sort by views, and the outdated list by oldest edit first", () => {
