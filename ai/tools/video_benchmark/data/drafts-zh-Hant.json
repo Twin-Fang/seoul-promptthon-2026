@@ -10,10 +10,38 @@
    "viewCountBand": "<1k",
    "searchQuery": "首爾 夜景 shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "흥인지문",
+     "aliases": [
+      "興仁之門",
+      "동대문"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "韓國首爾東大門之興仁之門夜景",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "JW메리어트 서울",
+     "aliases": [
+      "JW萬豪酒店"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "從JW萬豪酒店房間內就可以拍攝到",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   },
   {
@@ -26,7 +54,7 @@
    "viewCountBand": "1k-10k",
    "searchQuery": "釜山旅遊 shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
@@ -42,7 +70,7 @@
    "viewCountBand": "<1k",
    "searchQuery": "釜山旅遊 shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
@@ -58,10 +86,25 @@
    "viewCountBand": "unknown",
    "searchQuery": "首爾 自由行 shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "신촌",
+     "aliases": [
+      "Sinchon",
+      "新村"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "首爾新村",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   },
   {
@@ -74,10 +117,51 @@
    "viewCountBand": "unknown",
    "searchQuery": "首爾 自由行 shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "홍대",
+     "aliases": [
+      "弘大",
+      "Hongdae"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "弘大 adidas DAS 107 by Kasina",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "아디다스 DAS 107 by Kasina",
+     "aliases": [
+      "adidas DAS 107 by Kasina"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "弘大 adidas DAS 107 by Kasina",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "서교동",
+     "aliases": [
+      "Seogyo-dong"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "地址： 361-16 Seogyo-dong, Mapo-gu, Seoul, 韓國",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   },
   {
@@ -90,7 +174,7 @@
    "viewCountBand": "<1k",
    "searchQuery": "明洞 小吃 shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
@@ -106,10 +190,26 @@
    "viewCountBand": "1k-10k",
    "searchQuery": "明洞 小吃 shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "이삭토스트 명동점",
+     "aliases": [
+      "明洞ISAAC",
+      "ISAAC",
+      "명동 이삭토스트"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "明洞ISAAC",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   },
   {
@@ -122,10 +222,61 @@
    "viewCountBand": "1k-10k",
    "searchQuery": "明洞 小吃 shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "명동역",
+     "aliases": [
+      "明洞站"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "明洞站6號出口",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "을지로입구역",
+     "aliases": [
+      "乙支路入口站"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "乙支路入口站5號出口",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "明洞명동 조개와貝類海鮮鐵盆鍋料理",
+     "aliases": [],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "明洞명동 조개와貝類海鮮鐵盆鍋料理",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "을지로2가",
+     "aliases": [
+      "乙支路2號"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "地址: 대한민국 서울특별시 중구 을지로2가 200",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   }
  ]

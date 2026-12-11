@@ -153,3 +153,69 @@ def test_draft_new_videos_saves_after_every_video_and_skips_done_but_retries_blo
 def test_drafts_path_is_derived_per_candidates_file():
     from pathlib import Path
     assert drafts_path_for(Path("data/candidates-ko.json")) == Path("data/drafts-ko.json")
+
+
+# --- YouTube Data API 로 설명란 조회 (봇 확인을 만나지 않는 정식 경로) ---
+from tools.video_benchmark.draft import extract_video_id, make_youtube_api_fetcher
+
+
+@pytest.mark.parametrize("url,expected", [
+    ("https://www.youtube.com/shorts/30Blp07ZBf8", "30Blp07ZBf8"),
+    ("https://www.youtube.com/watch?v=30Blp07ZBf8&t=3s", "30Blp07ZBf8"),
+    ("https://youtu.be/30Blp07ZBf8?si=abc", "30Blp07ZBf8"),
+    ("https://example.com/none", None),
+])
+def test_extract_video_id(url, expected):
+    assert extract_video_id(url) == expected
+
+
+def test_api_fetcher_returns_description_and_asks_only_for_the_snippet():
+    requested = []
+
+    def fake_get_json(url):
+        requested.append(url)
+        return {"items": [{"snippet": {"description": "경복궁에서 한복 체험"}}]}
+
+    fetch = make_youtube_api_fetcher("KEY123", fake_get_json)
+
+    assert fetch("https://www.youtube.com/shorts/30Blp07ZBf8") == "경복궁에서 한복 체험"
+    assert "id=30Blp07ZBf8" in requested[0] and "part=snippet" in requested[0]
+
+
+def test_api_fetcher_treats_an_empty_item_list_as_removed_or_private():
+    fetch = make_youtube_api_fetcher("KEY123", lambda url: {"items": []})
+
+    with pytest.raises(VideoUnavailable):
+        fetch("https://www.youtube.com/shorts/30Blp07ZBf8")
+
+
+def test_api_fetcher_without_a_video_id_is_unavailable():
+    fetch = make_youtube_api_fetcher("KEY123", lambda url: {"items": []})
+
+    with pytest.raises(VideoUnavailable):
+        fetch("https://example.com/none")
+
+
+def test_api_quota_or_access_error_is_a_retryable_block_and_never_shows_the_key():
+    from tools.video_benchmark.draft import fetch_json_blocking_on_quota
+    import io
+    import urllib.error
+
+    def raising_urlopen(request, timeout):
+        raise urllib.error.HTTPError(request.full_url, 403, "quota", {}, io.BytesIO(b"{}"))
+
+    with pytest.raises(FetchBlocked) as error:
+        fetch_json_blocking_on_quota("https://www.googleapis.com/youtube/v3/videos?id=x&key=SECRETKEY", raising_urlopen)
+
+    assert "SECRETKEY" not in str(error.value)
+
+
+def test_network_timeout_while_fetching_is_a_retryable_block_not_a_crash():
+    from tools.video_benchmark.draft import fetch_json_blocking_on_quota
+    import urllib.error
+
+    def timing_out_urlopen(request, timeout):
+        raise urllib.error.URLError("timed out")
+
+    with pytest.raises(FetchBlocked):
+        fetch_json_blocking_on_quota("https://www.googleapis.com/youtube/v3/videos?id=x&key=SECRETKEY", timing_out_urlopen)

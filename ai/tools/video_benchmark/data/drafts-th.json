@@ -10,10 +10,40 @@
    "viewCountBand": "<1k",
    "searchQuery": "ร้านอาหารโซล shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "BHC 치킨 명동점",
+     "aliases": [
+      "BHC chicken myeongdong",
+      "BHC chicken myeongdong"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "📍BHC chicken myeongdong 21 Myeongdong 7-gil, Jung-gu, Seoul.",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "명동",
+     "aliases": [
+      "เมียงดง",
+      "Myeongdong",
+      "Seoul Myeongdong"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "ร้านไก่ทอดเบียร์สดในย่านเมียงดง",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   },
   {
@@ -26,7 +56,7 @@
    "viewCountBand": "<1k",
    "searchQuery": "ร้านอาหารโซล shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
@@ -42,7 +72,7 @@
    "viewCountBand": "10k-100k",
    "searchQuery": "พระราชวังคย็อกบกกุง shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
@@ -58,10 +88,33 @@
    "viewCountBand": "<1k",
    "searchQuery": "พระราชวังคย็อกบกกุง shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "Hostel Korea - Changdeokgung",
+     "aliases": [],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "Hostel Korea - Changdeokgung",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "วัดภาวนาโซล",
+     "aliases": [],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "วัดภาวนาโซล",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   }
  ]
