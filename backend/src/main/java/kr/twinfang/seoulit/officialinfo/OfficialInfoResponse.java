@@ -1,0 +1,24 @@
+package kr.twinfang.seoulit.officialinfo;
+
+import java.util.List;
+
+/**
+ * 서울관광재단 공식 정보 (status가 ok가 아니면 info는 null)
+ */
+public record OfficialInfoResponse(String status, Info info) {
+
+    // 재단 원문 그대로, 없는 값은 null (images는 빈 목록)
+    public record Info(
+            String language,
+            String title,
+            String summary,
+            String hours,
+            String closedDays,
+            String usageFee,
+            String address,
+            String phone,
+            String homepage,
+            String subwayInfo,
+            List<String> images) {
+    }
+}

@@ -1,15 +1,36 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T10:55:38Z",
-    "currentVersion": "0.9.0",
+    "lastUpdated": "2026-12-11T12:09:22Z",
+    "currentVersion": "0.10.0",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 18
+    "totalReleases": 19
   },
   "releases": [
+    {
+      "version": "0.10.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 85,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 확인된 장소 카드에 재단 공식 정보 표시\n  * 데이터 서버의 재단 공식 정보를 주는 API 추가(캐시·전용 요청 제한)",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "확인된 장소 카드에 재단 공식 정보 표시",
+            "데이터 서버의 재단 공식 정보를 주는 API 추가(캐시·전용 요청 제한)"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.9.0",
       "project_type": "spring",
