@@ -150,7 +150,7 @@ export function VideoSearchForm({
           // 결과 머리줄 입력 칸(시안): 높이 48, 회색 면, 모서리 8, 선 없음, 돋보기 + 안내 문구 + 안쪽 오른쪽 80x40 버튼
           <label
             htmlFor={`video-url-${appearance}`}
-            className="order-last flex h-12 w-full min-w-0 items-center gap-3 rounded-control bg-surface-muted pl-3 pr-1 md:order-none md:ml-auto md:max-w-120 md:flex-1"
+            className="order-last flex h-12 w-full min-w-0 items-center gap-3 rounded-control bg-surface-muted pl-3 pr-1 md:order-none md:ml-auto md:max-w-120 md:flex-1 2xl:ml-0 2xl:w-120 2xl:flex-none"
           >
             <span className="sr-only">{messages.urlInputLabel}</span>
             <Icon name="search" className="size-5 text-text-muted" />

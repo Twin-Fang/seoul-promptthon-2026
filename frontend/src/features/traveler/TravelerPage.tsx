@@ -166,7 +166,7 @@ function TravelerScreen({
                 {/* 좁은 화면에서는 아래 줄, 넓은 화면에서는 가운데 */}
                 <div
                   ref={setMenuSlot}
-                  className="order-last w-full min-w-0 2xl:order-none 2xl:ml-34 2xl:w-auto 2xl:flex-1"
+                  className="order-last w-full min-w-0 2xl:order-none 2xl:flex 2xl:w-auto 2xl:flex-1 2xl:justify-center"
                 />
               </>
             }
