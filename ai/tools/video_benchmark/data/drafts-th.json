@@ -1,0 +1,68 @@
+{
+ "videos": [
+  {
+   "videoId": "nwiYVfsm3lQ",
+   "url": "https://www.youtube.com/shorts/nwiYVfsm3lQ",
+   "language": "th",
+   "title": "ไก่ทอดร้านดัง bhc chicken myeongdong || เกาหลีใต้, โซล ย่านเมียงดง Korea, Seoul Myeongdong.",
+   "channel": "นักสำรวจเอกเอ๋ย",
+   "durationSeconds": 45,
+   "viewCountBand": "<1k",
+   "searchQuery": "ร้านอาหารโซล shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  },
+  {
+   "videoId": "I3KVAwonIG8",
+   "url": "https://www.youtube.com/shorts/I3KVAwonIG8",
+   "language": "th",
+   "title": "ไก่ทอดเกาหลี @ Seoulmind udon โซลมายด์ อุดร",
+   "channel": "ThaiSMEsCenter",
+   "durationSeconds": 24,
+   "viewCountBand": "<1k",
+   "searchQuery": "ร้านอาหารโซล shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  },
+  {
+   "videoId": "HRD3CQ_zwYs",
+   "url": "https://www.youtube.com/shorts/HRD3CQ_zwYs",
+   "language": "th",
+   "title": "แต่งตั้งพระมเหสีมิน ( King Maker: The Change of Destiny )",
+   "channel": "WATCHARAPHONG Yoon",
+   "durationSeconds": 60,
+   "viewCountBand": "10k-100k",
+   "searchQuery": "พระราชวังคย็อกบกกุง shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  },
+  {
+   "videoId": "TDgwEdOis-A",
+   "url": "https://www.youtube.com/shorts/TDgwEdOis-A",
+   "language": "th",
+   "title": "👗เช่าชุดประจำชาติเกาหลี ฮันบก (Hanbok 🎉(Korean: 한복; Hanja: 韓服; RR: hanbok)",
+   "channel": "ลูกหลาน ตาทรวง ยายสุนีย์ วันชัยชนะ",
+   "durationSeconds": 58,
+   "viewCountBand": "<1k",
+   "searchQuery": "พระราชวังคย็อกบกกุง shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  }
+ ]
+}

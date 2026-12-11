@@ -1,0 +1,52 @@
+{
+ "videos": [
+  {
+   "videoId": "ldEPvuurnvc",
+   "url": "https://www.youtube.com/shorts/ldEPvuurnvc",
+   "language": "zh-Hant",
+   "title": "興仁之門夜景@韓國首爾東大門",
+   "channel": "藍色糖包",
+   "durationSeconds": 43,
+   "viewCountBand": "<1k",
+   "searchQuery": "首爾 夜景 shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  },
+  {
+   "videoId": "zPzVt4sDUX0",
+   "url": "https://www.youtube.com/shorts/zPzVt4sDUX0",
+   "language": "zh-Hant",
+   "title": "【吃吃喝喝。看世界】韓國🇰🇷釜山觀光露天巴士❤️",
+   "channel": "sinpeigoh.com吃吃喝喝看世界",
+   "durationSeconds": 30,
+   "viewCountBand": "1k-10k",
+   "searchQuery": "釜山旅遊 shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  },
+  {
+   "videoId": "yQ3Bs4_TU34",
+   "url": "https://www.youtube.com/shorts/yQ3Bs4_TU34",
+   "language": "zh-Hant",
+   "title": "釜山自由行 #Shorts  #我的韓國心發現 #韓國訪問年 #韓國旅遊  ##旅遊  #2023在韓國 #VISITKOREA  #韓國觀光 韓國觀光公社 台北支社（@ktotaipeivideo）",
+   "channel": "Man360Go",
+   "durationSeconds": 59,
+   "viewCountBand": "<1k",
+   "searchQuery": "釜山旅遊 shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  }
+ ]
+}
