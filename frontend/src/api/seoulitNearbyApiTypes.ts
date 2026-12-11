@@ -25,4 +25,6 @@ export interface NearbyPlace {
   // 행사·프로그램이 열리는 곳 이름
   venue: string | null;
   walkMinutes: number | null;
+  // 출처가 준 사진 주소 (없으면 null)
+  imageUrl?: string | null;
 }

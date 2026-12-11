@@ -14,14 +14,14 @@ const googleMapsSources = hasGoogleMapsKey
   ? " https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com"
   : "";
 
-// 콘텐츠 보안 정책: 같은 출처만 기본 허용, 바깥은 쓰는 것만 (YouTube 썸네일, 지도, 서울관광재단 사진)
+// 콘텐츠 보안 정책: 같은 출처만 기본 허용, 바깥은 쓰는 것만 (YouTube 썸네일, 지도, 서울관광재단 사진, 주변 장소 사진: 관광공사·서울 문화행사·공공서비스예약)
 // 'unsafe-inline': Next 가 넣는 인라인 스크립트·스타일과 첫 그리기 전 화면 모드 스크립트 (정적 생성이라 nonce 를 못 씀)
 // 개발 서버만: 'unsafe-eval'(React 개발 도구), ws:(화면 자동 갱신)
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}${googleMapsSources}`,
   `style-src 'self' 'unsafe-inline'${hasGoogleMapsKey ? " https://fonts.googleapis.com" : ""}`,
-  `img-src 'self' data: blob: https://i.ytimg.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://api.visitseoul.net${googleMapsSources}`,
+  `img-src 'self' data: blob: https://i.ytimg.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://api.visitseoul.net https://tong.visitkorea.or.kr https://culture.seoul.go.kr https://yeyak.seoul.go.kr${googleMapsSources}`,
   `font-src 'self' data:${hasGoogleMapsKey ? " https://fonts.gstatic.com" : ""}`,
   `connect-src 'self'${isDevelopment ? " ws: wss:" : ""}${hasGoogleMapsKey ? `${googleMapsSources} data: blob:` : ""}`,
   ...(hasGoogleMapsKey ? ["worker-src 'self' blob:"] : []),

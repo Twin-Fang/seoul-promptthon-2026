@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { SavedPlaceCategory } from "@/api/seoulitSavedPlaceApiClient";
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
 import { useSavedPlaceSync } from "@/core/useSavedPlaceSync";
@@ -66,8 +67,23 @@ function MapLink({ placeName, messages }: { placeName: string; messages: Travele
   );
 }
 
-// 사진 자리: 사진이 없어 순서 색 판 + 분류 아이콘
+// 사진 자리: 출처 사진, 없거나 불러오기에 실패하면 순서 색 판 + 분류 아이콘
 function CardVisual({ card, cardIndex }: { card: ResultCard; cardIndex: number }) {
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+  const { imageUrl } = card;
+  if (imageUrl && imageUrl !== failedImageUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- 외부 공공데이터 사진은 원본 주소 그대로 표시
+      <img
+        src={imageUrl}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setFailedImageUrl(imageUrl)}
+        className="absolute inset-0 size-full object-cover"
+      />
+    );
+  }
   return (
     <span
       aria-hidden

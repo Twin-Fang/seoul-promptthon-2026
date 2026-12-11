@@ -8,7 +8,7 @@ import kr.twinfang.seoulit.common.OutputTextCleaner;
 import org.springframework.stereotype.Component;
 
 /**
- * S2 출력 검증: URL·HTML 제거(OutputTextCleaner), 길이 제한(이름 60자, 근거 80자·단어 경계), 빈 이름·중복 제외, 최대 8곳
+ * S2 출력 검증: URL·HTML 제거(OutputTextCleaner), 길이 제한(이름 60자, 근거 80자·단어 경계), 빈 이름·중복·애매한 후보(AmbiguousPlaceRule) 제외, 최대 8곳
  */
 @Component
 public class ExtractedPlaceValidator {
@@ -33,7 +33,8 @@ public class ExtractedPlaceValidator {
                 break;
             }
             ExtractedPlace cleanedPlace = cleanPlace(extractedPlace);
-            if (cleanedPlace != null && seenNames.add(cleanedPlace.nameOriginal().toLowerCase())) {
+            if (cleanedPlace != null && !isAmbiguous(cleanedPlace)
+                    && seenNames.add(cleanedPlace.nameOriginal().toLowerCase())) {
                 validPlaces.add(cleanedPlace);
             }
         }
@@ -50,6 +51,10 @@ public class ExtractedPlaceValidator {
         String lowerCaseLanguage = contentLanguage.strip().toLowerCase();
         String primaryLanguage = lowerCaseLanguage.length() > 2 ? lowerCaseLanguage.substring(0, 2) : lowerCaseLanguage;
         return KNOWN_CONTENT_LANGUAGES.contains(primaryLanguage) ? primaryLanguage : OTHER_CONTENT_LANGUAGE;
+    }
+
+    private boolean isAmbiguous(ExtractedPlace place) {
+        return AmbiguousPlaceRule.isLowConfidence(place) || AmbiguousPlaceRule.isAreaNameOnly(place);
     }
 
     // 필수값 3개(이름, 분류, 근거)가 없으면 null

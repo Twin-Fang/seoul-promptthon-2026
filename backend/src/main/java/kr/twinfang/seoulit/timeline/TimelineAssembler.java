@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import kr.twinfang.seoulit.analysis.PlaceKeyBuilder;
+import kr.twinfang.seoulit.extraction.AmbiguousPlaceRule;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
 import kr.twinfang.seoulit.extraction.ExtractionConfidence;
 import kr.twinfang.seoulit.timeline.MergedTimeline.MergedPlace;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 구간별 읽기 결과 합치기: 같은 장소 한 곳으로 모으기(SimilarPlaceNames), 장소마다 등장 구간 기록
+ * 제외 2개(AmbiguousPlaceRule): 동네 이름만 있는 것, 모든 구간에서 확신도 LOW인 장소
  * 시각은 분석 서버 값 그대로 (모델이 만든 시각 없음)
  */
 @Component
@@ -24,7 +26,10 @@ public class TimelineAssembler {
      * 같은 장소 묶기 > 묶음마다 대표 표기 선택 > 구간에 장소 키 연결
      */
     public MergedTimeline mergeReadings(List<AnalyzerSegment> segments, List<SegmentReading> readings) {
-        List<PlaceGroup> placeGroups = groupSimilarPlaces(segments.size(), readings);
+        // 한 구간이라도 확신도가 LOW보다 높으면 유지
+        List<PlaceGroup> placeGroups = groupSimilarPlaces(segments.size(), readings).stream()
+                .filter(group -> !AmbiguousPlaceRule.isLowConfidence(group.selectRepresentative()))
+                .toList();
         List<List<String>> placeKeysBySegment = new ArrayList<>();
         segments.forEach(segment -> placeKeysBySegment.add(new ArrayList<>()));
         List<MergedPlace> mergedPlaces = new ArrayList<>();
@@ -63,7 +68,7 @@ public class TimelineAssembler {
         List<PlaceGroup> placeGroups = new ArrayList<>();
         for (int index = 0; index < segmentCount; index++) {
             for (ExtractedPlace place : findReading(readings, index).places()) {
-                if (isUnnamed(place)) {
+                if (isUnnamed(place) || AmbiguousPlaceRule.isAreaNameOnly(place)) {
                     continue;
                 }
                 List<PlaceGroup> sameGroups = placeGroups.stream()
