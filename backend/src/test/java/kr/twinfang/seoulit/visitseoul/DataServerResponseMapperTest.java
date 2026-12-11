@@ -1,9 +1,19 @@
 package kr.twinfang.seoulit.visitseoul;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Instant;
+import java.util.Optional;
+import kr.twinfang.seoulit.calllog.CallTrace;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class DataServerResponseMapperTest {
 
@@ -94,4 +104,256 @@ class DataServerResponseMapperTest {
         assertThat(ContentIdParser.toBaseId("tour-132183")).isEqualTo("tour-132183");
         assertThat(ContentIdParser.toBaseId("ENP031927")).isEqualTo("031927");
     }
+
+    
+    @Nested
+    class OfficialPlaceServiceFallbackTest {
+
+    private static final String KOREAN_DETAIL_JSON = """
+            {"id":"KOP000072","baseId":"000072","title":"경복궁","categoryGroup":"attraction",
+             "location":{"address":"서울 종로구 사직로 161","lat":37.5796,"lng":126.977},
+             "langCids":{"ko":"KOP000072","en":"ENP000072"}}""";
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final VisitSeoulMcpClient visitSeoulMcpClient = mock(VisitSeoulMcpClient.class);
+    private final OfficialPlaceRepository officialPlaceRepository = mock(OfficialPlaceRepository.class);
+    private final OfficialPlaceService officialPlaceService =
+            new OfficialPlaceService(visitSeoulMcpClient, officialPlaceRepository, objectMapper);
+
+    // 상세 조회 실패 시 기한(24시간) 지난 캐시라도 사용
+    @Test
+    void usesStaleCacheWhenDetailFetchFails() throws Exception {
+        when(visitSeoulMcpClient.fetchContentDetail(any(), any(), any())).thenReturn(Optional.empty());
+        when(officialPlaceRepository.findByBaseId("000072")).thenReturn(Optional.of(createStalePlace()));
+
+        Optional<ResolvedOfficialPlace> resolvedPlace =
+                officialPlaceService.resolveOfficialPlace("ENP000072", "en", new CallTrace());
+
+        assertThat(resolvedPlace).isPresent();
+        assertThat(resolvedPlace.get().officialPlaceView().title()).isEqualTo("경복궁");
+    }
+
+    @Test
+    void returnsEmptyWhenDetailFetchFailsAndNoCacheExists() {
+        when(visitSeoulMcpClient.fetchContentDetail(any(), any(), any())).thenReturn(Optional.empty());
+        when(officialPlaceRepository.findByBaseId("000072")).thenReturn(Optional.empty());
+
+        assertThat(officialPlaceService.resolveOfficialPlace("ENP000072", "en", new CallTrace())).isEmpty();
+    }
+
+    // 상세도 저장값도 없으면 검색 색인의 공식 정보로 표시 (#65)
+    @Test
+    void usesIndexedCandidateWhenDetailFetchFailsAndNoCacheExists() {
+        when(visitSeoulMcpClient.fetchContentDetail(any(), any(), any())).thenReturn(Optional.empty());
+        when(officialPlaceRepository.findByBaseId("000072")).thenReturn(Optional.empty());
+        when(officialPlaceRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Optional<ResolvedOfficialPlace> resolvedPlace =
+                officialPlaceService.resolveOfficialPlace(createKoreanCandidate(), "ko", new CallTrace());
+
+        assertThat(resolvedPlace).isPresent();
+        OfficialPlaceView view = resolvedPlace.get().officialPlaceView();
+        assertThat(view.title()).isEqualTo("경복궁");
+        assertThat(view.address()).isEqualTo("서울 종로구 사직로 161");
+        assertThat(view.latitude()).isEqualTo(37.5796);
+        assertThat(view.availableLanguages()).containsExactly("ko");
+        // 색인에 없는 값은 지어내지 않음
+        assertThat(view.operatingHours()).isNull();
+        assertThat(view.missingLanguages()).isEmpty();
+        assertThat(view.sourceFetchedAt()).isNull();
+        assertThat(resolvedPlace.get().officialPlace().getTitleKo()).isEqualTo("경복궁");
+    }
+
+    // 저장값이 있으면 색인보다 저장값 우선
+    @Test
+    void prefersStaleCacheOverIndexedCandidate() throws Exception {
+        when(visitSeoulMcpClient.fetchContentDetail(any(), any(), any())).thenReturn(Optional.empty());
+        when(officialPlaceRepository.findByBaseId("000072")).thenReturn(Optional.of(createStalePlace()));
+
+        Optional<ResolvedOfficialPlace> resolvedPlace =
+                officialPlaceService.resolveOfficialPlace(createKoreanCandidate(), "ko", new CallTrace());
+
+        assertThat(resolvedPlace.orElseThrow().officialPlaceView().availableLanguages()).containsExactly("ko", "en");
+    }
+
+    private OfficialCandidate createKoreanCandidate() {
+        return new OfficialCandidate(
+                "KOP000072", "ko", "attraction", "경복궁", "조선의 법궁", "서울 종로구 사직로 161", 37.5796, 126.977);
+    }
+
+    // 3일 전에 저장된 한국어판 캐시
+    private OfficialPlace createStalePlace() throws Exception {
+        JsonNode koreanDetail = objectMapper.readTree(KOREAN_DETAIL_JSON);
+        OfficialPlace officialPlace = OfficialPlace.create("000072");
+        officialPlace.applyDetail(
+                OfficialPlaceView.fromDetail(koreanDetail), "attraction", "경복궁", null,
+                objectMapper.writeValueAsString(objectMapper.createObjectNode().set("ko", koreanDetail)));
+        ReflectionTestUtils.setField(officialPlace, "cachedAt", Instant.now().minusSeconds(3 * 24 * 3600));
+        return officialPlace;
+    }
+}
+
+    
+    @Nested
+    class McpResponseParserTest {
+
+    private final McpResponseParser mcpResponseParser = new McpResponseParser(new ObjectMapper());
+
+    @Test
+    void readsStructuredContent() {
+        String responseBody = """
+                {"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"status":"official","places":[{"id":"tour-132183"}]},"isError":false}}
+                """;
+
+        JsonNode content = mcpResponseParser.parseStructuredContent(responseBody);
+
+        assertThat(content.path("places").get(0).path("id").asText()).isEqualTo("tour-132183");
+    }
+
+    // 다시 불러도 같은 결과인 오류는 재시도하지 않음
+    @Test
+    void marksNotFoundAsNotRetryable() {
+        String responseBody = """
+                {"result":{"content":[{"type":"text","text":"Error executing tool get_place: NOT_FOUND: no place"}],"isError":true}}
+                """;
+
+        assertThatThrownBy(() -> mcpResponseParser.parseStructuredContent(responseBody))
+                .isInstanceOfSatisfying(McpResponseException.class, exception ->
+                        assertThat(exception.isRetryable()).isFalse());
+    }
+
+    @Test
+    void marksInternalToolErrorAndRpcErrorAsRetryable() {
+        String toolErrorBody = """
+                {"result":{"content":[{"type":"text","text":"Error executing tool get_place: INTERNAL: boom"}],"isError":true}}
+                """;
+        String rpcErrorBody = "{\"error\":{\"code\":-32601,\"message\":\"Method not found\"}}";
+
+        assertThatThrownBy(() -> mcpResponseParser.parseStructuredContent(toolErrorBody))
+                .isInstanceOfSatisfying(McpResponseException.class, exception ->
+                        assertThat(exception.isRetryable()).isTrue());
+        assertThatThrownBy(() -> mcpResponseParser.parseStructuredContent(rpcErrorBody))
+                .hasMessageContaining("Method not found");
+    }
+
+    @Test
+    void throwsForBlankOrBrokenBody() {
+        assertThatThrownBy(() -> mcpResponseParser.parseStructuredContent(" "))
+                .isInstanceOf(McpResponseException.class);
+        assertThatThrownBy(() -> mcpResponseParser.parseStructuredContent("{broken"))
+                .isInstanceOf(McpResponseException.class);
+        assertThatThrownBy(() -> mcpResponseParser.parseStructuredContent("{\"result\":{}}"))
+                .isInstanceOf(McpResponseException.class);
+    }
+}
+
+    
+    @Nested
+    class OfficialPlaceViewTest {
+
+    @Test
+    void mapsDetailAndCalculatesMissingLanguages() throws Exception {
+        JsonNode detail = new ObjectMapper().readTree("""
+                {"id":"ENP031927","baseId":"031927","title":"Gamkkotdang","summary":"A hanok cafe",
+                 "location":{"address":"38, Donhwamun-ro 11da-gil","lat":37.5737976,"lng":126.9900835,
+                             "subwayInfo":"Jongno 3-ga Station Exit 4"},
+                 "operating":{"hours":"Daily 10:30 KST - 22:00 KST"},
+                 "langCids":{"ko":"KOP031927","en":"ENP031927","ja":"JPP031927","zh-CN":"CNP031927",
+                             "zh-TW":"TCP031927","ru":"RUP031927"},
+                 "fetchedAt":"2026-08-16T20:03:06.854Z"}
+                """);
+
+        OfficialPlaceView officialPlaceView = OfficialPlaceView.fromDetail(detail);
+
+        assertThat(officialPlaceView.baseId()).isEqualTo("031927");
+        assertThat(officialPlaceView.operatingHours()).isEqualTo("Daily 10:30 KST - 22:00 KST");
+        assertThat(officialPlaceView.availableLanguages()).containsExactly("ko", "en", "ja", "zh-CN", "zh-TW", "ru");
+        assertThat(officialPlaceView.missingLanguages()).containsExactly("es", "fr", "de");
+        assertThat(officialPlaceView.sourceFetchedAt()).hasToString("2026-08-17T05:03:06+09:00");
+        assertThat(officialPlaceView.hasCoordinates()).isTrue();
+    }
+
+    @Test
+    void leavesMissingFieldsNull() throws Exception {
+        OfficialPlaceView officialPlaceView =
+                OfficialPlaceView.fromDetail(new ObjectMapper().readTree("{\"id\":\"KOP1\",\"baseId\":\"1\"}"));
+
+        assertThat(officialPlaceView.address()).isNull();
+        assertThat(officialPlaceView.operatingHours()).isNull();
+        assertThat(officialPlaceView.hasCoordinates()).isFalse();
+        assertThat(officialPlaceView.missingLanguages()).hasSize(9);
+    }
+}
+
+    
+    @Nested
+    class OfficialTextCleanerTest {
+
+    @Test
+    void removesEmphasisAsterisks() {
+        assertThat(OfficialTextCleaner.clean("Daily 10:30 - 22:00 *Closed Sundays*"))
+                .isEqualTo("Daily 10:30 - 22:00 Closed Sundays");
+        assertThat(OfficialTextCleaner.clean("**매주 월요일** 휴무")).isEqualTo("매주 월요일 휴무");
+    }
+
+    @Test
+    void collapsesRepeatedSpacesAndSpaceBeforeComma() {
+        assertThat(OfficialTextCleaner.clean("Subway Line 1/ 3/ 5  Jongno 3-ga Station  Exit 4 ,    209m"))
+                .isEqualTo("Subway Line 1/ 3/ 5 Jongno 3-ga Station Exit 4, 209m");
+    }
+
+    @Test
+    void keepsLineBreaks() {
+        assertThat(OfficialTextCleaner.clean("Mon - Fri  09:00 - 18:00  \n  *Sat*  10:00 - 15:00"))
+                .isEqualTo("Mon - Fri 09:00 - 18:00\nSat 10:00 - 15:00");
+    }
+
+    @Test
+    void keepsSingleAsteriskAndNull() {
+        assertThat(OfficialTextCleaner.clean("5* hotel")).isEqualTo("5* hotel");
+        assertThat(OfficialTextCleaner.clean(null)).isNull();
+    }
+
+    @Test
+    void appliesToOfficialDetailTextFields() throws Exception {
+        OfficialPlaceView officialPlaceView = OfficialPlaceView.fromDetail(new ObjectMapper().readTree("""
+                {"id":"ENP1","baseId":"1","title":"Gamkkotdang",
+                 "location":{"subwayInfo":"Line 3  Anguk Station  Exit 4 ,    209m"},
+                 "operating":{"hours":"Daily 10:30 - 22:00 *Closed Sundays*"}}
+                """));
+
+        assertThat(officialPlaceView.subwayInfo()).isEqualTo("Line 3 Anguk Station Exit 4, 209m");
+        assertThat(officialPlaceView.operatingHours()).isEqualTo("Daily 10:30 - 22:00 Closed Sundays");
+    }
+}
+
+    
+    @Nested
+    class VisitSeoulLanguagesTest {
+
+    @Test
+    void findsSupportedLanguageIgnoringCaseAndSpaces() {
+        assertThat(VisitSeoulLanguages.findSupportedLanguage(" zh-cn ")).contains("zh-CN");
+        assertThat(VisitSeoulLanguages.findSupportedLanguage("ZH-tw")).contains("zh-TW");
+        assertThat(VisitSeoulLanguages.findSupportedLanguage("RU")).contains("ru");
+        assertThat(VisitSeoulLanguages.findSupportedLanguage("ms")).isEmpty();
+        assertThat(VisitSeoulLanguages.findSupportedLanguage(null)).isEmpty();
+    }
+
+    @Test
+    void sendsEnglishToDataServerWhenLanguageIsUnsupported() {
+        assertThat(VisitSeoulLanguages.toDataServerLanguage("ja")).isEqualTo("ja");
+        assertThat(VisitSeoulLanguages.toDataServerLanguage("ko")).isEqualTo("ko");
+        assertThat(VisitSeoulLanguages.toDataServerLanguage("xx")).isEqualTo("en");
+        assertThat(VisitSeoulLanguages.toDataServerLanguage(null)).isEqualTo("en");
+    }
+
+    @Test
+    void namesEverySupportedLanguageForPrompts() {
+        assertThat(VisitSeoulLanguages.ALL_LANGUAGES)
+                .allSatisfy(language -> assertThat(VisitSeoulLanguages.toEnglishName(language)).isNotBlank());
+        assertThat(VisitSeoulLanguages.toEnglishName("zh-TW")).isEqualTo("Traditional Chinese");
+        assertThat(VisitSeoulLanguages.toEnglishName("unknown")).isEqualTo("English");
+    }
+}
 }
