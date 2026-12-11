@@ -2,11 +2,14 @@
 
 import { OpeningHoursText } from "./OpeningHoursText";
 import { useState } from "react";
+import { Icon } from "@/design/components/Icon";
+import { joinClassNames } from "@/design/joinClassNames";
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
 import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
 import { HorizontalScroller } from "@/design/components/HorizontalScroller";
 import { cardButtonClassName, cardPlainButtonClassName, PlaceCardPhoto } from "@/features/shared/PlaceCardPhoto";
 import { SaveButton } from "@/features/shared/SaveButton";
+import { listFoldMessages } from "@/i18n/listFoldMessages";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { PlaceDetailDialog } from "./PlaceDetailDialog";
@@ -128,8 +131,38 @@ export function SpotCardRow({ cards, messages }: PlaceCardsProps) {
   );
 }
 
+// 이 개수를 넘으면 목록을 접어서 보여줌
+const FOLDABLE_FOOD_CARD_COUNT = 6;
+
 /** 맛집·카페: 2열 가로형 카드 (왼쪽 사진, 오른쪽 정보, 좁은 화면은 세로) */
 export function FoodCardList({ cards, messages }: PlaceCardsProps) {
+  // 6개 넘으면 처음엔 앞 3줄 + 4번째 줄 일부만 보이고 아래로 흐려짐(펼치면 전부)
+  const [isExpanded, setIsExpanded] = useState(false);
+  const isFoldable = cards.length > FOLDABLE_FOOD_CARD_COUNT;
+  const isFolded = isFoldable && !isExpanded;
+  const foldMessages = listFoldMessages[messages.uiLanguage];
+  return (
+    <div className={joinClassNames("relative", isFoldable && "pb-14")}>
+      <div className={joinClassNames("relative", isFolded && "max-h-244 overflow-hidden")}>
+        <FoodCardItems cards={cards} messages={messages} />
+        {isFolded && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-19 bg-linear-to-b from-transparent to-canvas" />}
+      </div>
+      {isFoldable && (
+        <button
+          type="button"
+          aria-expanded={isExpanded}
+          aria-label={isExpanded ? foldMessages.collapseLabel : foldMessages.expandLabel}
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="absolute bottom-0 left-1/2 flex size-18.5 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-canvas text-text shadow-float transition-transform duration-(--seoulit-duration-fast) hover:scale-105 active:scale-95"
+        >
+          <Icon name="chevronDown" className={joinClassNames("size-7 transition-transform", isExpanded && "rotate-180")} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function FoodCardItems({ cards, messages }: PlaceCardsProps) {
   return (
     <ul className="grid gap-4 lg:grid-cols-2">
       {cards.map((card, cardIndex) => (
