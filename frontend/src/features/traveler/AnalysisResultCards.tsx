@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { AnalysisResponse } from "@/api/seoulitApiTypes";
 import { Badge } from "@/design/components/Badge";
+import { SavedPlaceOriginContext } from "@/core/savedPlaceOrigin";
 import { EmptyState } from "@/design/components/EmptyState";
 import { Icon } from "@/design/components/Icon";
 import { InlineStatus } from "@/design/components/InlineStatus";
@@ -152,13 +153,15 @@ export function AnalysisResultCards({
       )}
 
       {selectedPlace && sectionContent && (
-        <ResultSections
-          place={selectedPlace}
-          content={sectionContent}
-          isLoading={placeInfo.isLoading}
-          hasFailed={placeInfo.hasFailed}
-          messages={messages}
-        />
+        <SavedPlaceOriginContext value={{ shareId: analysis.shareId ?? null, uiLanguage: messages.uiLanguage }}>
+          <ResultSections
+            place={selectedPlace}
+            content={sectionContent}
+            isLoading={placeInfo.isLoading}
+            hasFailed={placeInfo.hasFailed}
+            messages={messages}
+          />
+        </SavedPlaceOriginContext>
       )}
 
       {analysis.timeline && (
