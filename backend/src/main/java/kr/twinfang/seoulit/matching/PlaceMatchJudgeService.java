@@ -16,6 +16,7 @@ import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
 import kr.twinfang.seoulit.llm.ClaudeClient;
 import kr.twinfang.seoulit.llm.LlmRequest;
+import kr.twinfang.seoulit.llm.LlmTask;
 import kr.twinfang.seoulit.llm.PromptTemplateLoader;
 import kr.twinfang.seoulit.visitseoul.OfficialCandidate;
 import lombok.extern.slf4j.Slf4j;
@@ -69,7 +70,7 @@ public class PlaceMatchJudgeService {
             String userMessage = buildUserMessage(extractedPlaces, candidatesByPlaceIndex);
             PlaceMatchJudgementList judgementList = claudeClient.requestStructuredOutput(
                     new LlmRequest<>(
-                            PipelineStep.S4, OPERATION_NAME, systemPrompt, userMessage, PlaceMatchJudgementList.class,
+                            LlmTask.MATCH_JUDGE, PipelineStep.S4, OPERATION_NAME, systemPrompt, userMessage, PlaceMatchJudgementList.class,
                             MAXIMUM_OUTPUT_TOKENS),
                     callTrace);
             Map<Integer, OfficialCandidate> matchedCandidateByPlaceIndex =

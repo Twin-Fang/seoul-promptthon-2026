@@ -10,11 +10,11 @@ import kr.twinfang.seoulit.calllog.FallbackKind;
 import kr.twinfang.seoulit.calllog.PipelineStep;
 import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.SeoulitException;
-import kr.twinfang.seoulit.config.ExpansionPropertiesFixture;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
 import kr.twinfang.seoulit.extraction.ExtractionConfidence;
 import kr.twinfang.seoulit.extraction.PlaceCategory;
 import kr.twinfang.seoulit.llm.ClaudeClient;
+import kr.twinfang.seoulit.llm.LlmTaskSettingsFixture;
 import kr.twinfang.seoulit.llm.LlmRequest;
 import kr.twinfang.seoulit.llm.PromptTemplateLoader;
 import kr.twinfang.seoulit.visitseoul.OfficialCandidate;
@@ -54,7 +54,7 @@ class RuleBasedMatchJudgeTest {
     // Claude 호출이 실패하면 규칙 기반 판정으로 대체하고 대체 동작을 기록
     @Test
     void fallsBackToRuleBasedJudgeWhenLlmFails() {
-        ClaudeClient failingClaudeClient = new ClaudeClient(null, null, ExpansionPropertiesFixture.create()) {
+        ClaudeClient failingClaudeClient = new ClaudeClient(null, null, LlmTaskSettingsFixture.create()) {
             @Override
             public <T> T requestStructuredOutput(LlmRequest<T> llmRequest, CallTrace callTrace) {
                 throw new SeoulitException(ErrorCode.LLM_FAILED);

@@ -20,6 +20,7 @@ import com.anthropic.models.messages.StopReason;
 import com.anthropic.models.messages.StructuredMessage;
 import com.anthropic.models.messages.StructuredMessageCreateParams;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import kr.twinfang.seoulit.calllog.FallbackKind;
 import kr.twinfang.seoulit.calllog.CallRecord;
@@ -29,7 +30,6 @@ import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.LogTextSanitizer;
 import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.common.Stopwatch;
-import kr.twinfang.seoulit.config.SeoulitExpansionProperties;
 import kr.twinfang.seoulit.config.SeoulitProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -51,21 +51,22 @@ public class ClaudeClient {
     private static final String BETA_HEADER_NAME = "anthropic-beta";
     private static final String SERVER_SIDE_FALLBACK_BETA = "server-side-fallback-2026-07-01";
     private static final int STRUCTURED_RESULT_COUNT = 1;
+    private static final String THINKING_BODY_PROPERTY = "thinking";
 
     // 2차 모델은 1회만 시도
     private static final int FALLBACK_MODEL_ATTEMPT_COUNT = 1;
 
     private final ObjectProvider<AnthropicClient> anthropicClientProvider;
     private final SeoulitProperties seoulitProperties;
-    private final SeoulitExpansionProperties expansionProperties;
+    private final LlmTaskSettings taskSettings;
 
     public ClaudeClient(
             ObjectProvider<AnthropicClient> anthropicClientProvider,
             SeoulitProperties seoulitProperties,
-            SeoulitExpansionProperties expansionProperties) {
+            LlmTaskSettings taskSettings) {
         this.anthropicClientProvider = anthropicClientProvider;
         this.seoulitProperties = seoulitProperties;
-        this.expansionProperties = expansionProperties;
+        this.taskSettings = taskSettings;
     }
 
     /**
@@ -73,8 +74,8 @@ public class ClaudeClient {
      */
     public <T> T requestStructuredOutput(LlmRequest<T> llmRequest, CallTrace callTrace) {
         AnthropicClient anthropicClient = requireConfiguredClient();
-        String primaryModel = seoulitProperties.llm().model();
-        String fallbackModel = expansionProperties.fallback().llmModel();
+        String primaryModel = taskSettings.findModel(llmRequest.task());
+        String fallbackModel = taskSettings.findFallbackModel(llmRequest.task());
         return callWithModelFallback(
                 primaryModel,
                 fallbackModel,
@@ -149,8 +150,9 @@ public class ClaudeClient {
         return seoulitProperties.llm().isConfigured();
     }
 
+    // 평가 기록에 남기는 모델명 (장소 추출 단계)
     public String findModelName() {
-        return seoulitProperties.llm().model();
+        return taskSettings.findModel(LlmTask.EXTRACTION);
     }
 
     private AnthropicClient requireConfiguredClient() {
@@ -162,7 +164,7 @@ public class ClaudeClient {
     }
 
     <T> StructuredMessageCreateParams<T> buildMessageCreateParams(LlmRequest<T> llmRequest) {
-        return buildMessageCreateParams(llmRequest, seoulitProperties.llm().model());
+        return buildMessageCreateParams(llmRequest, taskSettings.findModel(llmRequest.task()));
     }
 
     // effort low 먼저 지정 > 출력 타입 지정 (SDK가 두 값을 한 output_config로 합침)
@@ -179,12 +181,30 @@ public class ClaudeClient {
         } else {
             messageBuilder.addUserMessage(llmRequest.userMessage());
         }
-        return messageBuilder
+        StructuredMessageCreateParams.Builder<T> structuredBuilder = messageBuilder
                 .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).build())
-                .outputConfig(llmRequest.outputType())
-                .putAdditionalBodyProperty(FALLBACKS_BODY_PROPERTY, JsonValue.from(FALLBACKS_DEFAULT_VALUE))
-                .putAdditionalHeader(BETA_HEADER_NAME, SERVER_SIDE_FALLBACK_BETA)
-                .build();
+                .outputConfig(llmRequest.outputType());
+        if (taskSettings.isThinkingDisabled(llmRequest.task())) {
+            disableThinking(structuredBuilder, model);
+        }
+        // Haiku는 서버 쪽 거절 대체 미지원
+        if (!model.equals(LlmModelIds.HAIKU)) {
+            structuredBuilder
+                    .putAdditionalBodyProperty(FALLBACKS_BODY_PROPERTY, JsonValue.from(FALLBACKS_DEFAULT_VALUE))
+                    .putAdditionalHeader(BETA_HEADER_NAME, SERVER_SIDE_FALLBACK_BETA);
+        }
+        return structuredBuilder.build();
+    }
+
+    // 모델마다 다른 끄기 값: Sonnet between_tools, Haiku disabled (그 외 모델은 끌 수 없어 보내지 않음)
+    private <T> void disableThinking(StructuredMessageCreateParams.Builder<T> structuredBuilder, String model) {
+        if (model.equals(LlmModelIds.SONNET)) {
+            structuredBuilder.putAdditionalBodyProperty(
+                    THINKING_BODY_PROPERTY, JsonValue.from(Map.of("type", "between_tools")));
+        } else if (model.equals(LlmModelIds.HAIKU)) {
+            structuredBuilder.putAdditionalBodyProperty(
+                    THINKING_BODY_PROPERTY, JsonValue.from(Map.of("type", "disabled")));
+        }
     }
 
     private ImageBlockParam toImageBlock(LlmImage image) {

@@ -14,6 +14,7 @@ import kr.twinfang.seoulit.extraction.VideoTextSanitizer;
 import kr.twinfang.seoulit.llm.ClaudeClient;
 import kr.twinfang.seoulit.llm.LlmImage;
 import kr.twinfang.seoulit.llm.LlmRequest;
+import kr.twinfang.seoulit.llm.LlmTask;
 import kr.twinfang.seoulit.llm.PromptTemplateLoader;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -84,7 +85,7 @@ public class TimelineSegmentReader {
                 ? NO_SPEECH_TEXT
                 : segment.speechText();
         LlmRequest<SegmentReading> request = new LlmRequest<>(
-                PipelineStep.S2, OPERATION_NAME, languagePrompt, videoTextSanitizer.wrapAsVideoText(speechText),
+                LlmTask.TIMELINE_READING, PipelineStep.S2, OPERATION_NAME, languagePrompt, videoTextSanitizer.wrapAsVideoText(speechText),
                 SegmentReading.class, MAXIMUM_OUTPUT_TOKENS,
                 LlmImage.createFromBase64(segment.imageBase64(), FRAME_MEDIA_TYPE));
         return claudeClient.requestStructuredOutput(request, callTrace);

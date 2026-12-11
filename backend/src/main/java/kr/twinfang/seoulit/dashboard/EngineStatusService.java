@@ -1,7 +1,10 @@
 package kr.twinfang.seoulit.dashboard;
 
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
+import kr.twinfang.seoulit.llm.LlmTask;
+import kr.twinfang.seoulit.llm.LlmTaskSettings;
 import kr.twinfang.seoulit.analysis.AnalysisRepository;
 import kr.twinfang.seoulit.analysis.AnalysisStatus;
 import kr.twinfang.seoulit.analysis.MatchStatus;
@@ -12,7 +15,6 @@ import kr.twinfang.seoulit.calllog.CallLogRecorder;
 import kr.twinfang.seoulit.calllog.CallTargetStatistics;
 import kr.twinfang.seoulit.calllog.FallbackKind;
 import kr.twinfang.seoulit.common.SeoulTime;
-import kr.twinfang.seoulit.config.SeoulitExpansionProperties;
 import kr.twinfang.seoulit.config.SeoulitProperties;
 import kr.twinfang.seoulit.dashboard.EngineStatusResponse.FallbackCounts;
 import kr.twinfang.seoulit.dashboard.EngineStatusResponse.KeyStatus;
@@ -37,7 +39,7 @@ public class EngineStatusService {
     private static final double RATE_ROUNDING_FACTOR = 100.0;
 
     private final SeoulitProperties seoulitProperties;
-    private final SeoulitExpansionProperties expansionProperties;
+    private final LlmTaskSettings taskSettings;
     private final AnalysisRepository analysisRepository;
     private final PlaceMentionRepository placeMentionRepository;
     private final CallLogRecorder callLogRecorder;
@@ -56,7 +58,7 @@ public class EngineStatusService {
                         seoulitProperties.seoulOpenApi().isConfigured(),
                         embeddingClient.isConfigured(),
                         vectorDatabaseInitializer.isVectorDatabaseReady()),
-                seoulitProperties.llm().model(),
+                taskSettings.findModel(LlmTask.EXTRACTION),
                 analysisRepository.countByStatusNot(AnalysisStatus.FAILED),
                 matchedPlaceCount,
                 extractedPlaceCount,
@@ -80,15 +82,15 @@ public class EngineStatusService {
                 hasModelName ? operation.substring(0, modelStartIndex) : operation,
                 modelName,
                 statistics.errorMessage() == null ? "unknown" : statistics.errorMessage(),
-                isDrillModel(modelName, seoulitProperties.llm().model(), expansionProperties.fallback().llmModel()),
+                isDrillModel(modelName, taskSettings.findActiveModels()),
                 statistics.failureCount(),
                 SeoulTime.toOffsetDateTime(statistics.firstOccurredAt()),
                 SeoulTime.toOffsetDateTime(statistics.lastOccurredAt()));
     }
 
-    // 점검용 강제 실패 판별: 기록된 모델명이 있고, 지금 설정된 1차·2차 모델 어느 쪽도 아님
-    static boolean isDrillModel(String recordedModel, String primaryModel, String secondaryModel) {
-        return recordedModel != null && !recordedModel.equals(primaryModel) && !recordedModel.equals(secondaryModel);
+    // 점검용 강제 실패 판별: 기록된 모델명이 있고, 지금 설정에서 호출하는 모델이 아님
+    static boolean isDrillModel(String recordedModel, Set<String> activeModels) {
+        return recordedModel != null && !activeModels.contains(recordedModel);
     }
 
     // 검색 방식 기록이 없는 예전 분석은 키워드 검색으로 계산
