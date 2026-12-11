@@ -11,6 +11,8 @@ import org.springframework.http.HttpStatus;
 @RequiredArgsConstructor
 public enum ErrorCode {
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "The request is invalid."),
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "Sign in to use this feature."),
+    ADMIN_NOT_CONFIGURED(HttpStatus.SERVICE_UNAVAILABLE, "ADMIN_PASSWORD is not configured on the server."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "The requested resource was not found."),
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Try again in a minute."),
     LLM_NOT_CONFIGURED(HttpStatus.SERVICE_UNAVAILABLE, "LLM_API_KEY is not configured on the server."),

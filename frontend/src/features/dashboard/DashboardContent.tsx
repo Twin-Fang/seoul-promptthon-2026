@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { fetchEngineStatus, fetchWeeklyReport } from "@/api/seoulitApiClient";
+import { fetchEngineStatus, fetchWeeklyReport } from "@/api/seoulitAdminApiClient";
 import type { WeeklyReport } from "@/api/seoulitApiTypes";
 import { useRemoteResource } from "@/core/useRemoteResource";
 import { Button } from "@/design/components/Button";
@@ -121,7 +121,7 @@ export function DashboardContent() {
             <span className="hidden sm:inline-flex">
               <CopyButton
                 getTextToCopy={() =>
-                  `${window.location.origin}/dashboard?${WEEK_START_QUERY_NAME}=${report.weekStart}`
+                  `${window.location.origin}/admin?${WEEK_START_QUERY_NAME}=${report.weekStart}`
                 }
                 label="리포트 링크 복사"
                 copiedLabel="링크 복사됨"

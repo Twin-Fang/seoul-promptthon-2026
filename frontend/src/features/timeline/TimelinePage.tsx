@@ -130,8 +130,6 @@ export function TimelinePage() {
         currentScreen="traveler"
         themeToggleLabel={travelerMessages.themeToggleLabel}
         travelerScreenLinkLabel={travelerMessages.travelerScreenLinkLabel}
-        dashboardScreenLinkLabel={travelerMessages.dashboardScreenLinkLabel}
-        dashboardScreenShortLabel={travelerMessages.dashboardScreenShortLabel}
         trailingContent={
           <Button
             variant="outline"

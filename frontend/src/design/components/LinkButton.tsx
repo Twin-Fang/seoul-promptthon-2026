@@ -8,7 +8,7 @@ import {
 } from "./Button";
 
 interface LinkButtonProps {
-  // 안쪽 경로(/dashboard, #faq) 또는 바깥 http(s) 주소
+  // 안쪽 경로(/admin, #faq) 또는 바깥 http(s) 주소
   href: string;
   variant?: ButtonVariant;
   size?: ButtonSize;

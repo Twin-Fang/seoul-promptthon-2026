@@ -1,6 +1,6 @@
 "use client";
 
-import { fetchMcpInfo } from "@/api/seoulitApiClient";
+import { fetchMcpInfo } from "@/api/seoulitAdminApiClient";
 import type { McpInfo } from "@/api/seoulitApiTypes";
 import { useHasMounted } from "@/core/useHasMounted";
 import { useRemoteResource } from "@/core/useRemoteResource";

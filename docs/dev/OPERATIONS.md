@@ -2,9 +2,9 @@
 
 작성일 2026-11-25 · 대상: 재단 실무자(1~5장), 인수받는 엔지니어(6~11장) · 같이 볼 문서: [개발 명세서](./DEV-SPEC.md), [ERD](./ERD.md), [컴플라이언스 기록](../compliance/README.md)
 
-화면 주소: 여행자 화면 `/`, 재단 대시보드 `/dashboard`.
+화면 주소: 여행자 화면 `/`, 재단 대시보드 `/admin`.
 
-**대시보드에는 비밀번호도 로그인도 없습니다.** 주소를 아는 누구나 열 수 있고, API 호출을 쓰는 버튼(수집 실행, AI 요약, 평가 실행, 검색 색인 다시 만들기)과 오매칭 표시도 누구나 누를 수 있습니다. 주소는 필요한 사람에게만 알리고, 엔진 상태의 호출 수와 비용이 평소와 다르면 먼저 확인합니다. `/mcp`는 따로 토큰(`MCP_SERVER_TOKEN`)이 있어야 합니다.
+**관리자 화면은 아이디와 비밀번호로 로그인합니다.** 계정은 서버의 `backend.env` `ADMIN_USERNAME`(비우면 `admin`), `ADMIN_PASSWORD` 입니다. 로그인은 8시간 유지되고 서버를 다시 시작하면 풀립니다. `/mcp`는 따로 토큰(`MCP_SERVER_TOKEN`)이 있어야 합니다.
 
 ---
 
@@ -88,7 +88,7 @@
 |---|---|
 | 처음 설치 | 대시보드 > 검색 색인 (RAG) > **색인 다시 만들기** |
 | 재단 데이터가 많이 바뀜 | 같은 버튼 (이어 하기: 색인된 항목은 건너뜀) |
-| 임베딩 모델을 바꿈 | 전체 재생성: `POST /api/dashboard/place-index/rebuild?isFullRebuild=true` |
+| 임베딩 모델을 바꿈 | 전체 재생성: `POST /api/admin/place-index/rebuild?isFullRebuild=true` |
 | 색인 구역이 "벡터 검색 연동 전" | DB 접속 정보와 임베딩 서버 주소 설정 확인 |
 
 - 만드는 동안에도 분석은 됩니다. 진행률은 3초마다 갱신됩니다.
@@ -127,7 +127,7 @@
 | 주간 요약(Claude) | 숫자로 만든 고정 문형 요약 | 요약은 나오되 문장이 단순함 |
 | 분석 25초 초과 | 남은 단계만 축소 | 그 단계가 실패로 표시 |
 
-누적 횟수는 `GET /api/dashboard/engine-status`의 `fallbackCounts`, Claude 실패 사유는 엔진 상태의 "Claude 호출 실패 내역"(`llmFailureBreakdown`)에서 봅니다.
+누적 횟수는 `GET /api/admin/engine-status`의 `fallbackCounts`, Claude 실패 사유는 엔진 상태의 "Claude 호출 실패 내역"(`llmFailureBreakdown`)에서 봅니다.
 
 ## 9. 비용과 모델 바꾸기
 
