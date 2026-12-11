@@ -43,8 +43,7 @@ DB를 설정하지 않으면 `backend/data/` 아래 H2 파일로 뜹니다. 키�
 | 이름 | 필수 | 기본값 | 뜻 | 비워 두면 |
 |---|---|---|---|---|
 | `LLM_API_KEY` | 필수 | 없음 | Claude API 키 | 분석 요청이 `LLM_NOT_CONFIGURED`(503) |
-| `LLM_MODEL_EXTRACTION`, `_TIMELINE`, `_JUDGE`, `_REPORT` | 선택 | `claude-sonnet-5-5` | 단계별 모델 (예전 `LLM_MODEL`은 읽지 않음) | 단계 기본 모델 사용 |
-| `LLM_THINKING_{단계}` | 선택 | 단계별 | `off`면 사고(thinking) 토큰 끔 | 단계 기본값 |
+| `LLM_MODEL_EXTRACTION`, `_TIMELINE`, `_JUDGE`, `_REPORT` | 선택 | 추출·판독 `claude-sonnet-5-5`, 판정·요약 `claude-haiku-5-5` | 단계별 모델 (예전 `LLM_MODEL`은 읽지 않음) | 단계 기본 모델 사용 |
 | `LLM_FALLBACK_MODEL` | 선택 | `claude-sonnet-5-5` | 1차 모델 실패 시 1회 시도 (1차와 같으면 Haiku/Sonnet 중 다른 쪽) | 기본 2차 모델 사용 |
 | `YOUTUBE_API_KEY` | 선택 | 없음 | YouTube Data API v3 키 | 링크는 제목·채널명만 읽음(oEmbed), YouTube 수집 불가, 샘플 수집은 가능 |
 | `SEOUL_OPENAPI_KEY` | 선택 | 없음 | 서울 열린데이터광장 키 | 혼잡 정보가 "예시 데이터"로 표시됨 (광화문·덕수궁 주변만 실제 값) |
@@ -56,7 +55,7 @@ DB를 설정하지 않으면 `backend/data/` 아래 H2 파일로 뜹니다. 키�
 | `EMBEDDING_BASE_URL` | 선택 | 없음 | 임베딩 서버 주소 | 키워드 검색만으로 대조 |
 | `EMBEDDING_API_KEY` | 선택 | 없음 | 임베딩 서버 키 (헤더 `X-API-Key`) | 키를 요구하지 않는 서버에서만 비움 |
 | `EMBEDDING_MODEL` | 선택 | `embeddinggemma:latest` | 768차원 임베딩 모델 | 기본 모델 사용 |
-| `LLM_INPUT_USD_PER_MTOK`, `LLM_OUTPUT_USD_PER_MTOK` | 선택 | `4.0`, `20.0` | 비용 계산 단가 (USD / 백만 토큰) | 기본 단가로 계산 |
+| `LLM_INPUT_USD_PER_MTOK`, `LLM_OUTPUT_USD_PER_MTOK` | 선택 | `2.0`, `10.0` | 비용 계산 단가 (USD / 백만 토큰) | 기본 단가로 계산 |
 | `RETENTION_ENABLED` | 선택 | `true` | 보존 기간 정리 (매일 04:30) | 켜짐 |
 | `RETENTION_ANALYSIS_DAYS` | 선택 | `90` | 분석·장소 언급·호출 기록·익명 프로필 보존 일수 | 90일 |
 | `RETENTION_ORPHAN_VIDEO_MONTHS` | 선택 | `12` | 분석이 남지 않은 영상 보존 개월 수 | 12개월 |

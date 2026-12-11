@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 public class LlmTaskSettings {
 
     private static final String MODEL_PROPERTY_PREFIX = "LLM_MODEL_";
-    private static final String THINKING_PROPERTY_PREFIX = "LLM_THINKING_";
 
     private final Environment environment;
     private final SeoulitExpansionProperties expansionProperties;
@@ -29,14 +28,6 @@ public class LlmTaskSettings {
     public String findModel(LlmTask task) {
         String configuredModel = environment.getProperty(MODEL_PROPERTY_PREFIX + task.getSettingName());
         return configuredModel == null || configuredModel.isBlank() ? task.getDefaultModel() : configuredModel.trim();
-    }
-
-    // 사고(thinking) 끄기 여부: 환경변수 LLM_THINKING_{설정 이름} (off / on)
-    public boolean isThinkingDisabled(LlmTask task) {
-        String configuredValue = environment.getProperty(THINKING_PROPERTY_PREFIX + task.getSettingName());
-        return configuredValue == null || configuredValue.isBlank()
-                ? task.isThinkingDisabledByDefault()
-                : "off".equalsIgnoreCase(configuredValue.trim());
     }
 
     // 2차 모델이 1차와 같으면 다른 하위 모델로 (대체 경로 유지)

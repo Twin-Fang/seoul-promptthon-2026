@@ -16,7 +16,7 @@ server:
 seoulit:
   llm:
     api-key: ${LLM_API_KEY:}
-    model: ${LLM_MODEL:claude-opus-5-5}
+    model: ${LLM_MODEL:claude-sonnet-5-5}
     timeout-seconds: 60
   youtube:
     api-key: ${YOUTUBE_API_KEY:}
@@ -84,8 +84,8 @@ seoulit:
     batch-size: 64
     concurrent-request-count: 2
   pricing:
-    llm-input-usd-per-million-tokens: ${LLM_INPUT_USD_PER_MTOK:4.0}
-    llm-output-usd-per-million-tokens: ${LLM_OUTPUT_USD_PER_MTOK:20.0}
+    llm-input-usd-per-million-tokens: ${LLM_INPUT_USD_PER_MTOK:2.0}
+    llm-output-usd-per-million-tokens: ${LLM_OUTPUT_USD_PER_MTOK:10.0}
     # 영상 1개를 사람이 보고 옮겨 적는 시간 (가정값)
     manual-minutes-per-video-assumption: 3
   citydata:
