@@ -34,7 +34,7 @@ export const travelerMessagesKorean: TravelerMessages = {
   progressTitle: "영상 글을 읽는 중",
   liveProgressHint: "서버가 단계를 끝낼 때마다 불이 켜집니다.",
   estimatedProgressHint:
-    "보통 10초쯤 걸립니다. 측정값이 오기 전까지는 예상 진행입니다.",
+    "단계별 진행을 받지 못해 결과를 기다리는 중입니다.",
   finishingProgressHint: "거의 끝났습니다. 남은 단계를 마무리하는 중입니다.",
   formatStepResultCount: (resultCount) => `결과 ${resultCount}건`,
   formatStepTokens: (inputTokenText, outputTokenText) =>
