@@ -10,6 +10,7 @@ import { HOME_PATH, toSharedResultPath } from "@/core/routes";
 import { runWithCrossFade } from "@/core/runWithCrossFade";
 import { useDocumentLanguage } from "@/core/useDocumentLanguage";
 import { useHasMounted } from "@/core/useHasMounted";
+import { useHasScrolledPastTop } from "@/core/useHasScrolledPastTop";
 import { usePrepaintRelease } from "@/core/usePrepaintRelease";
 import { useUiLanguage } from "@/core/useUiLanguage";
 import {
@@ -20,6 +21,8 @@ import { LAST_ANALYSIS_STORAGE_KEY } from "@/core/storageKeys";
 import { Button } from "@/design/components/Button";
 import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { ThemeToggle } from "@/design/components/ThemeToggle";
+import { toFloatingBarSurfaceClassName } from "@/design/floatingBarSurface";
+import { joinClassNames } from "@/design/joinClassNames";
 import { HomeLanding } from "@/features/home/HomeLanding";
 import { ProfileDialog } from "@/features/profile/ProfileDialog";
 import { hasAnsweredProfileDialog } from "@/features/profile/travelerProfileStorage";
@@ -142,13 +145,20 @@ function TravelerScreen({
   // 결과 구역 메뉴가 그려질 머리줄 자리
   const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null);
 
+  // 스크롤하면 입력 줄이 반투명 블러 알약으로 전환
+  const isScrolled = useHasScrolledPastTop();
   const hasResultView =
     runnerState.isRunning ||
     runnerState.completed !== null ||
     runnerState.lastError !== null;
   return hasResultView ? (
     <>
-      <div className="z-40 mx-auto w-full max-w-result bg-canvas px-4 py-3 sm:px-8 lg:sticky lg:top-0">
+      <div
+        className={joinClassNames(
+          "z-40 mx-auto w-full max-w-result px-4 py-3 sm:px-8 lg:sticky lg:top-3",
+          toFloatingBarSurfaceClassName(isScrolled),
+        )}
+      >
         <VideoSearchForm
           messages={messages}
           appearance="compact"
