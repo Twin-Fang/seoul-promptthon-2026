@@ -31,8 +31,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 /**
- * 영상 수집 후 엔진 실행: SAMPLE(예시 캡션을 실제 엔진으로 처리), YOUTUBE(최근 7일 쇼츠를 여행 의도 검색어로 검색, 키 필요)
- * YouTube: 검색 호출 수 한도 > 중복 제거 > 언어별·전체 한도. 할당량 소진이면 그때까지 찾은 영상만 처리
+ * 영상 수집 후 엔진 실행: YOUTUBE(최근 7일 쇼츠를 여행 의도 검색어로 검색, 키 필요)
+ * 검색 호출 수 한도 > 중복 제거 > 언어별·전체 한도. 할당량 소진이면 그때까지 찾은 영상만 처리
  * 동시 3건 처리, 이미 처리한 영상은 건너뜀, 수집은 한 번에 하나만 실행
  */
 @Slf4j
@@ -43,15 +43,14 @@ public class VideoCollectionService {
     private static final String COLLECTION_UI_LANGUAGE = "en";
     private static final Duration YOUTUBE_COLLECTION_PERIOD = Duration.ofDays(7);
     private static final String YOUTUBE_SHORTS_URL_PREFIX = "https://www.youtube.com/shorts/";
-    private static final String MESSAGE_SOURCE_REQUIRED = "source must be SAMPLE or YOUTUBE.";
+    private static final String MESSAGE_SOURCE_REQUIRED = "source must be YOUTUBE.";
     private static final String MESSAGE_YOUTUBE_KEY_REQUIRED =
-            "YOUTUBE_API_KEY is required for YouTube collection. Use the sample collection instead.";
+            "YOUTUBE_API_KEY is required for YouTube collection.";
     private static final String MESSAGE_YOUTUBE_QUOTA_EXCEEDED =
             "The YouTube API daily quota is used up, so no new video was collected. Data collected so far is kept.";
     private static final String MESSAGE_COLLECTION_RUNNING = "A collection is already running. Try again shortly.";
 
     private final AnalysisService analysisService;
-    private final SampleVideoCatalog sampleVideoCatalog;
     private final VideoStore videoStore;
     private final YouTubeClient youTubeClient;
     private final CallLogRecorder callLogRecorder;
@@ -61,14 +60,12 @@ public class VideoCollectionService {
 
     public VideoCollectionService(
             AnalysisService analysisService,
-            SampleVideoCatalog sampleVideoCatalog,
             VideoStore videoStore,
             YouTubeClient youTubeClient,
             CallLogRecorder callLogRecorder,
             SeoulitExpansionProperties expansionProperties,
             @Qualifier(ExecutorConfig.VIDEO_COLLECTION_EXECUTOR) ExecutorService videoCollectionExecutor) {
         this.analysisService = analysisService;
-        this.sampleVideoCatalog = sampleVideoCatalog;
         this.videoStore = videoStore;
         this.youTubeClient = youTubeClient;
         this.callLogRecorder = callLogRecorder;
@@ -86,9 +83,7 @@ public class VideoCollectionService {
         }
         try {
             Stopwatch stopwatch = Stopwatch.start();
-            CollectionPlan collectionPlan = collectionSource == CollectionSource.SAMPLE
-                    ? planSampleCollection()
-                    : planYouTubeCollection();
+            CollectionPlan collectionPlan = planYouTubeCollection();
             List<AnalysisResponse> analysisResponses = runAnalyses(collectionPlan.analysisCommands());
             int analyzedVideoCount = analysisResponses.size();
             int failedVideoCount = collectionPlan.analysisCommands().size() - analyzedVideoCount;
@@ -117,16 +112,6 @@ public class VideoCollectionService {
         } catch (IllegalArgumentException exception) {
             throw new SeoulitException(ErrorCode.INVALID_INPUT, MESSAGE_SOURCE_REQUIRED);
         }
-    }
-
-    private CollectionPlan planSampleCollection() {
-        List<SampleVideo> sampleVideos = sampleVideoCatalog.findAll();
-        List<AnalysisCommand> analysisCommands = sampleVideos.stream()
-                .filter(sampleVideo -> !videoStore.hasAnalyzedVideo(sampleVideo.sampleId()))
-                .map(sampleVideo -> AnalysisCommand.createForSampleVideo(
-                        sampleVideoCatalog.toCollectedVideo(sampleVideo), COLLECTION_UI_LANGUAGE))
-                .toList();
-        return new CollectionPlan(sampleVideos.size(), analysisCommands, Map.of(), 0, false);
     }
 
     // 검색 호출(한도 안, 할당량 소진이면 중단) > 중복 제거·한도 적용 > 이미 처리한 영상 제외
@@ -191,10 +176,9 @@ public class VideoCollectionService {
     }
 
     /**
-     * 수집 출처: SAMPLE 예시 캡션, YOUTUBE 실제 검색
+     * 수집 출처: YOUTUBE 실제 검색
      */
     private enum CollectionSource {
-        SAMPLE,
         YOUTUBE
     }
 

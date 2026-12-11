@@ -2,6 +2,7 @@ package kr.twinfang.seoulit.calllog;
 
 import java.time.Instant;
 import java.util.List;
+import kr.twinfang.seoulit.video.VideoPlatform;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -43,15 +44,16 @@ public interface CallLogRepository extends JpaRepository<CallLog, Long> {
     List<Object[]> countFallbacksByOperation();
 
     /**
-     * 기간 안 완료된 분석의 LLM 토큰 합: [입력 합, 출력 합] (기록이 없으면 null)
+     * 기간 안 완료된 분석(글 붙여 넣기 입력 제외)의 LLM 토큰 합: [입력 합, 출력 합] (기록이 없으면 null)
      */
     @Query("""
             select sum(callLog.inputTokens), sum(callLog.outputTokens) from CallLog callLog
             where callLog.analysisId in (
                 select analysis.id from Analysis analysis
+                join analysis.video video
                 where analysis.createdAt >= :rangeStart and analysis.createdAt < :rangeEnd
-                  and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED)
-            """)
+                  and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
+                  and\s""" + VideoPlatform.LINKED_VIDEO_CONDITION + ")")
     List<Object[]> sumTokensOfCompletedAnalyses(
             @Param("rangeStart") Instant rangeStart, @Param("rangeEnd") Instant rangeEnd);
 

@@ -36,9 +36,6 @@ public class VideoTextCollector {
      * 수집 1건: 입력 검증 > 영상 메타데이터 > 추출용 텍스트 조립
      */
     public CollectedVideo collect(VideoCollectRequest collectRequest, CallTrace callTrace) {
-        if (collectRequest.presetVideo() != null) {
-            return collectRequest.presetVideo();
-        }
         String url = normalizeBlankToNull(collectRequest.url());
         String captionText = normalizeBlankToNull(collectRequest.captionText());
         if (url == null && captionText == null) {

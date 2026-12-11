@@ -284,7 +284,7 @@ class WeeklyPlaceAggregatorTest {
         videoCountByLanguage.put("ja", 6);
         return new WeeklyReportResponse(
                 LocalDate.parse("2026-11-23"), LocalDate.parse("2026-11-29"),
-                new VideoCounts(14, 0, 12, 2, videoCountByLanguage), null, "formula",
+                new VideoCounts(14, 12, 2, videoCountByLanguage), null, "formula",
                 List.of(createTopPlace(1, "감꽃당", 27.4), createTopPlace(2, "경복궁", 20.1)),
                 List.of(new MissingPlace("name:seongsu", "성수 카페거리", 11.2, 1)),
                 List.of(new LanguageGap("official:031927", "감꽃당", 27.4, List.of("ms"))),
