@@ -3,6 +3,8 @@
  * 2차 확장 필드는 서버가 아직 안 줄 수 있어 모두 선택(?)
  * 대시보드 쪽은 seoulitDashboardApiTypes.ts (여기서 다시 내보냄)
  */
+import type { VideoTimeline } from "./seoulitTimelineApiTypes";
+
 export * from "./seoulitDashboardApiTypes";
 export * from "./seoulitEvaluationApiTypes";
 
@@ -259,6 +261,10 @@ export interface AnalysisResponse {
   shareId?: string | null;
   // 결과를 만든(저장한) 시각 (ISO)
   createdAt?: string | null;
+  // 영상 타임라인 (아직 분석하지 않았으면 null)
+  timeline?: VideoTimeline | null;
+  // 이 결과를 만든 언어
+  uiLanguage?: UiLanguage | null;
 }
 
 // ───── 6.2 코스로 묶기 ─────

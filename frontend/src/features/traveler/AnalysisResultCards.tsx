@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import type { AnalysisResponse } from "@/api/seoulitApiTypes";
 import { Badge } from "@/design/components/Badge";
 import { Card } from "@/design/components/Card";
@@ -11,6 +11,8 @@ import { PlaceCard } from "./PlaceCard";
 import { RouteSection } from "./RouteSection";
 import { toSuspiciousSignalText } from "./toSuspiciousSignalText";
 import { VideoHeader } from "./VideoHeader";
+import { VideoTimelineSection, type VideoPlayback } from "./VideoTimelineSection";
+import type { VideoTimelineStatus } from "./useVideoTimeline";
 
 // 코스에 필요한 최소 장소 수 (서버도 2곳 미만이면 INVALID_INPUT)
 const MINIMUM_ROUTE_PLACE_COUNT = 2;
@@ -24,16 +26,25 @@ interface AnalysisResultCardsProps {
   headerActions?: ReactNode;
   // 읽기 전용(공유 페이지)이면 코스 구역 생략
   isReadOnly?: boolean;
+  // 타임라인 분석 중·실패 상태 (대상이 아니면 null)
+  timelineStatus?: VideoTimelineStatus | null;
 }
 
-/** 분석 결과 카드 묶음: 영상 머리(요약·경고) > 장소 카드 > 코스 (여행자 화면·공유 페이지 공용) */
+/** 분석 결과 카드 묶음: 영상 머리(요약·경고) > 영상 타임라인 > 장소 카드 > 코스 (여행자 화면·공유 페이지 공용) */
 export function AnalysisResultCards({
   analysis,
   hasSubmittedCaption,
   messages,
   headerActions,
   isReadOnly = false,
+  timelineStatus = null,
 }: AnalysisResultCardsProps) {
+  const playbackRef = useRef<VideoPlayback>(null);
+  const hasVideoTimeline = Boolean(analysis.timeline) || timelineStatus !== null;
+  const videoAppearanceById = new Map(
+    analysis.timeline?.places.map((place) => [place.placeMentionId, place]),
+  );
+  const seekVideo = (seconds: number) => playbackRef.current?.seekTo(seconds);
   const placesWithCoordinatesCount = analysis.places.filter(
     (place) =>
       place.matchStatus === "MATCHED" &&
@@ -80,8 +91,19 @@ export function AnalysisResultCards({
         </div>
       </Card>
 
+      {hasVideoTimeline && (
+        <VideoTimelineSection
+          key={analysis.shareId}
+          analysis={analysis}
+          status={timelineStatus}
+          messages={messages}
+          playbackRef={playbackRef}
+        />
+      )}
+
       {analysis.places.length === 0 ? (
-        <Card>
+        // 영상 장면을 읽는 중에는 "장소 없음"을 아직 말하지 않음
+        !timelineStatus?.isPending && <Card>
           <EmptyState
             title={messages.noPlaceTitle}
             description={messages.noPlaceDescription}
@@ -99,6 +121,8 @@ export function AnalysisResultCards({
               cardNumber={placeIndex + 1}
               retrievalMode={analysis.retrievalMode}
               messages={messages}
+              videoAppearance={videoAppearanceById.get(place.placeMentionId)}
+              onSeekRequested={seekVideo}
             />
           ))}
         </section>

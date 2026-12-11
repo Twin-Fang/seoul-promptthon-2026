@@ -53,7 +53,11 @@ function TravelerScreen({
   onNewSearchRequested: () => void;
 }) {
   const messages = getTravelerMessages(uiLanguage);
-  const { state: runnerState, startAnalysis } = useAnalysisRunner();
+  const {
+    state: runnerState,
+    startAnalysis,
+    mergeTimeline,
+  } = useAnalysisRunner();
   const [sharedInput] = useState(readSharedInputFromLocation);
   const [formValues, setFormValues] = useState<VideoSearchFormValues>(() => ({
     videoUrl:
@@ -153,6 +157,7 @@ function TravelerScreen({
         searchForm={searchForm}
         onAnalysisRequested={onAnalysisRequested}
         onNewSearchRequested={onNewSearchRequested}
+        onTimelineArrived={mergeTimeline}
       />
       <TravelerFooter messages={messages} />
     </>

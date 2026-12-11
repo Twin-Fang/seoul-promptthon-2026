@@ -28,7 +28,7 @@ public class SavedAnalysisResultService {
     @Transactional
     public void saveResponseSnapshot(AnalysisResponse analysisResponse) {
         try {
-            String responseJson = objectMapper.writeValueAsString(analysisResponse.withoutLocatedPlaces());
+            String responseJson = objectMapper.writeValueAsString(analysisResponse.toStorableResponse());
             analysisRepository.findById(analysisResponse.analysisId())
                     .ifPresent(analysis -> analysis.attachResponseSnapshot(responseJson));
         } catch (JsonProcessingException exception) {

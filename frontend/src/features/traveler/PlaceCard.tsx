@@ -2,11 +2,14 @@ import type { AnalyzedPlace, RetrievalMode } from "@/api/seoulitApiTypes";
 import { Badge } from "@/design/components/Badge";
 import { Card } from "@/design/components/Card";
 import { PlaceStamp } from "@/design/components/PlaceStamp";
+import { getTimelineMessages } from "@/i18n/getTimelineMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import type { VideoTimeline } from "@/api/seoulitTimelineApiTypes";
 import { LocatedPlaceFacts } from "./LocatedPlaceFacts";
 import { MatchDecision } from "./MatchDecision";
 import { NearbyPanel } from "./NearbyPanel";
 import { OfficialPlaceFacts } from "./OfficialPlaceFacts";
+import { PlaceAppearances } from "./PlaceAppearances";
 import { PlaceMapLinkPills } from "./PlaceMapLinkPills";
 import { RealtimeStatus } from "./RealtimeStatus";
 import { toStampTopLabel } from "./toStampTopLabel";
@@ -17,6 +20,9 @@ interface PlaceCardProps {
   cardNumber: number;
   retrievalMode: RetrievalMode | undefined;
   messages: TravelerMessages;
+  // 영상 속 등장 구간 (타임라인에 없는 장소는 undefined)
+  videoAppearance?: VideoTimeline["places"][number];
+  onSeekRequested: (seconds: number) => void;
 }
 
 // 도장 기울기 (도): 카드마다 번갈아 다르게
@@ -28,6 +34,8 @@ export function PlaceCard({
   cardNumber,
   retrievalMode,
   messages,
+  videoAppearance,
+  onSeekRequested,
 }: PlaceCardProps) {
   const isVerified = place.matchStatus === "MATCHED" && place.official !== null;
   const locatedPlace = isVerified ? null : (place.locatedPlace ?? null);
@@ -35,6 +43,7 @@ export function PlaceCard({
   // 주변 조회 기준 좌표 (공식 장소 또는 위치 확인 가게)
   const latitude = (isVerified ? place.official?.latitude : locatedPlace?.latitude) ?? null;
   const longitude = (isVerified ? place.official?.longitude : locatedPlace?.longitude) ?? null;
+  const isFoundInVideo = videoAppearance?.isFoundInVideo === true;
   const hasDifferentOriginalName = place.nameOriginal !== place.displayName;
   const matchCandidates = place.matchCandidates ?? [];
   const categoryName = place.category
@@ -81,6 +90,9 @@ export function PlaceCard({
                       : messages.unverifiedBadge}
                 </Badge>
                 {categoryName && <Badge tone="neutral">{categoryName}</Badge>}
+                {isFoundInVideo && (
+                  <Badge tone="ink">{messages.videoTimeline.foundInVideoBadge}</Badge>
+                )}
               </div>
               <h3 className="mt-2.5 font-display text-title break-words text-text">
                 {place.displayName}
@@ -89,6 +101,14 @@ export function PlaceCard({
                 <p className="mt-1 text-sm text-text-muted">{place.nameOriginal}</p>
               )}
             </header>
+
+            {videoAppearance && (
+              <PlaceAppearances
+                label={getTimelineMessages(messages.uiLanguage).appearsAtLabel}
+                appearances={videoAppearance.appearances}
+                onSeekRequested={onSeekRequested}
+              />
+            )}
 
             {isVerified && place.official !== null ? (
               <OfficialPlaceFacts official={place.official} messages={messages} />
@@ -112,8 +132,10 @@ export function PlaceCard({
               <figure>
                 <figcaption className="label-caps">
                   {messages.evidenceLabel}
-                  {place.evidenceSource &&
-                    ` · ${messages.evidenceSourceText[place.evidenceSource] ?? place.evidenceSource}`}
+                  {isFoundInVideo
+                    ? ` · ${messages.videoTimeline.videoEvidenceSourceText}`
+                    : place.evidenceSource &&
+                      ` · ${messages.evidenceSourceText[place.evidenceSource] ?? place.evidenceSource}`}
                 </figcaption>
                 <blockquote className="mt-1.5 font-display text-base break-words text-text italic">
                   “{place.evidence}”

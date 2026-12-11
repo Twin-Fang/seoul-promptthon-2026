@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import type { UiLanguage } from "@/api/seoulitApiTypes";
 import type { TimelineResponse } from "@/api/seoulitTimelineApiTypes";
 import { createTimeline } from "@/api/seoulitApiClient";
+import { toSeoulitApiError } from "@/api/SeoulitApiError";
 import { findActiveSegmentIndex } from "@/core/timelineMath";
 import { useUiLanguage } from "@/core/useUiLanguage";
 import { Button } from "@/design/components/Button";
@@ -22,16 +24,19 @@ import { useYouTubePlayback } from "./useYouTubePlayback";
 type TimelineState =
   | { kind: "idle" }
   | { kind: "loading" }
-  | { kind: "done"; timeline: TimelineResponse }
-  | { kind: "failed"; reason: string };
+  | { kind: "done"; timeline: TimelineResponse; language: UiLanguage }
+  | { kind: "failed"; errorCode: string };
 
 /** 결과 화면: 왼쪽 영상, 오른쪽 지금 장면과 장소, 아래 타임라인 */
 function TimelineResult({
   timeline,
   uiLanguage,
+  resultLanguage,
 }: {
   timeline: TimelineResponse;
-  uiLanguage: "en" | "ko";
+  uiLanguage: UiLanguage;
+  // 분석할 때의 언어 (장면 설명이 이 언어)
+  resultLanguage: UiLanguage;
 }) {
   const messages = getTimelineMessages(uiLanguage);
   const { iframeRef, currentSeconds, onPlayerLoaded, seekTo } =
@@ -59,6 +64,7 @@ function TimelineResult({
             messages={messages}
             segment={activeSegment}
             placesInSegment={placesInActiveSegment}
+            isSummaryShown={resultLanguage === uiLanguage}
           />
           <TimelinePlaceList
             messages={messages}
@@ -70,7 +76,11 @@ function TimelineResult({
       <section className="flex flex-col gap-3">
         <h2 className="label-caps text-text-muted">{messages.timelineHeading}</h2>
         <TimelineTrack
-          timeline={timeline}
+          timeline={{
+            durationSeconds: timeline.video.durationSeconds,
+            segments: timeline.segments,
+            places: timeline.places,
+          }}
           currentSeconds={currentSeconds}
           activeSegmentIndex={activeSegmentIndex}
           scenesLabel={messages.scenesLabel}
@@ -100,13 +110,13 @@ export function TimelinePage() {
     try {
       const timeline = await createTimeline({ url: videoUrl.trim(), uiLanguage });
       if (requestNumber === latestRequestNumberRef.current) {
-        setTimelineState({ kind: "done", timeline });
+        setTimelineState({ kind: "done", timeline, language: uiLanguage });
       }
     } catch (caughtError) {
       if (requestNumber === latestRequestNumberRef.current) {
         setTimelineState({
           kind: "failed",
-          reason: caughtError instanceof Error ? caughtError.message : "",
+          errorCode: toSeoulitApiError(caughtError).code,
         });
       }
     }
@@ -190,7 +200,10 @@ export function TimelinePage() {
         {timelineState.kind === "failed" && (
           <ErrorState
             title={messages.errorTitle}
-            message={timelineState.reason}
+            message={
+              messages.errorTextByCode[timelineState.errorCode] ??
+              messages.unknownErrorText
+            }
             retryLabel={messages.retryButton}
             onRetryRequested={() => void requestTimeline()}
           />
@@ -200,6 +213,7 @@ export function TimelinePage() {
             key={timelineState.timeline.video.videoId}
             timeline={timelineState.timeline}
             uiLanguage={uiLanguage}
+            resultLanguage={timelineState.language}
           />
         )}
       </main>

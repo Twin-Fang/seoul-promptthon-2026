@@ -122,8 +122,9 @@ export function buildMockAnalysisResponse(
     video: hasVideoUrl
       ? {
           platform: "YOUTUBE",
-          externalVideoId: "abc123",
-          url: "https://www.youtube.com/shorts/abc123",
+          // 임베드 되는 공개 영상 (Blender Big Buck Bunny)
+          externalVideoId: "aqz-KE-bpKQ",
+          url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
           title: "Hidden hanok cafes in Seoul",
           channelTitle: "seoul.vibes",
           thumbnailUrl: null,
@@ -139,6 +140,7 @@ export function buildMockAnalysisResponse(
           hasFullMetadata: false,
         },
     hasSuspiciousInstruction: hasInstructionLikeText,
+    shareId: "mockShare0000001",
     elapsedMilliseconds: 9120,
     places: hasInstructionLikeText
       ? [mockMatchedPlaces[0]]

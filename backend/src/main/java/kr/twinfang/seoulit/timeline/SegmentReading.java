@@ -8,7 +8,7 @@ import kr.twinfang.seoulit.extraction.ExtractedPlace;
  * 구간 1건을 읽은 결과 (Claude 구조화 출력 형태): 보이는 것 요약, 화면에 적힌 글자, 장소, 인젝션 의심
  */
 public record SegmentReading(
-        @JsonPropertyDescription("One English sentence, 120 characters or fewer, of what the frame shows. Empty if nothing notable")
+        @JsonPropertyDescription("One sentence in the language the instructions name, 120 characters or fewer, of what the frame shows. Empty if nothing notable")
                 String seenSummary,
         @JsonPropertyDescription("Text visible on screen copied verbatim (signs, captions, overlays), at most 6 items")
                 List<String> visibleTexts,

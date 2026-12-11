@@ -146,6 +146,16 @@ export function createTimeline(
   });
 }
 
+/** 저장된 분석에 영상 타임라인 더하기 (최대 몇 분, 이미 있으면 바로 반환) */
+export function createAnalysisTimeline(
+  shareId: string,
+): Promise<AnalysisResponse> {
+  return requestJson({
+    method: "POST",
+    path: `/api/analyses/shared/${encodeURIComponent(shareId)}/timeline`,
+  });
+}
+
 /** 공유 주소(/r/{shareId})의 저장된 결과 */
 export function fetchSharedAnalysis(shareId: string): Promise<AnalysisResponse> {
   return requestJson({

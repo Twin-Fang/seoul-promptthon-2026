@@ -3,6 +3,7 @@ package kr.twinfang.seoulit.analysis;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.OffsetDateTime;
 import java.util.List;
+import kr.twinfang.seoulit.timeline.VideoTimeline;
 import kr.twinfang.seoulit.analysis.MapLinkBuilder.MapLinks;
 import kr.twinfang.seoulit.citydata.RealtimeAreaInfo;
 import kr.twinfang.seoulit.citydata.RealtimeUnavailableReason;
@@ -29,7 +30,11 @@ public record AnalysisResponse(
         String shareId,
         OffsetDateTime createdAt,
         boolean isCachedResult,
-        List<String> suspiciousInstructionSignals) {
+        List<String> suspiciousInstructionSignals,
+        VideoTimeline timeline,
+        String uiLanguage) {
+
+    private static final String DEFAULT_UI_LANGUAGE = "en";
 
     public AnalysisResponse {
         suspiciousInstructionSignals =
@@ -43,18 +48,34 @@ public record AnalysisResponse(
         return new AnalysisResponse(
                 analysisId, status, video, hasSuspiciousInstruction, elapsedMilliseconds, places, pipelineSteps,
                 insight, retrievalMode, rawModelOutputs, shareId, createdAt, true,
-                suspiciousInstructionSignals);
+                suspiciousInstructionSignals, timeline, uiLanguage);
     }
 
     /**
-     * 저장용 응답: 위치만 확인한 가게 정보 제거 (카카오 지도 값은 저장 금지)
+     * 영상 타임라인을 합친 응답 (장소 카드 목록 교체)
      */
-    public AnalysisResponse withoutLocatedPlaces() {
+    public AnalysisResponse withTimeline(
+            AnalysisStatus mergedStatus, List<PlaceCard> mergedPlaces, VideoTimeline videoTimeline) {
+        return new AnalysisResponse(
+                analysisId, mergedStatus, video, hasSuspiciousInstruction, elapsedMilliseconds, mergedPlaces,
+                pipelineSteps, insight, retrievalMode, rawModelOutputs, shareId, createdAt, isCachedResult,
+                suspiciousInstructionSignals, videoTimeline, uiLanguage);
+    }
+
+    // 이 필드가 없던 때의 저장 결과는 en
+    public String uiLanguageOrDefault() {
+        return uiLanguage == null ? DEFAULT_UI_LANGUAGE : uiLanguage;
+    }
+
+    /**
+     * 저장용 응답: 위치만 확인한 가게 정보(카카오 지도 값)와 영상 화면 이미지 제거
+     */
+    public AnalysisResponse toStorableResponse() {
         return new AnalysisResponse(
                 analysisId, status, video, hasSuspiciousInstruction, elapsedMilliseconds,
                 places.stream().map(PlaceCard::withoutLocatedPlace).toList(), pipelineSteps,
                 insight, retrievalMode, rawModelOutputs, shareId, createdAt, isCachedResult,
-                suspiciousInstructionSignals);
+                suspiciousInstructionSignals, timeline == null ? null : timeline.withoutThumbnails(), uiLanguage);
     }
 
     /**

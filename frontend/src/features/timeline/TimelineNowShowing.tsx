@@ -1,12 +1,14 @@
-import type { TimelineResponse } from "@/api/seoulitTimelineApiTypes";
 import { formatClockText } from "@/core/timelineMath";
+import type { TimelineTrackData } from "@/core/videoTimelineData";
 import { Chip } from "@/design/components/Chip";
 import type { TimelineMessages } from "@/i18n/TimelineMessages";
 
 interface TimelineNowShowingProps {
   messages: TimelineMessages;
-  segment: TimelineResponse["segments"][number] | undefined;
-  placesInSegment: TimelineResponse["places"];
+  segment: TimelineTrackData["segments"][number] | undefined;
+  placesInSegment: { displayName: string }[];
+  // 설명이 화면 언어와 다르면 false
+  isSummaryShown: boolean;
 }
 
 /** 지금 나오는 장면: 시각 범위, 보이는 것, 화면 글자, 들린 말, 이 장면의 장소 */
@@ -14,6 +16,7 @@ export function TimelineNowShowing({
   messages,
   segment,
   placesInSegment,
+  isSummaryShown,
 }: TimelineNowShowingProps) {
   if (segment === undefined) {
     return null;
@@ -26,7 +29,7 @@ export function TimelineNowShowing({
           {formatClockText(segment.startSeconds)} – {formatClockText(segment.endSeconds)}
         </span>
       </div>
-      {segment.seenSummary !== "" && (
+      {isSummaryShown && segment.seenSummary !== "" && (
         <p className="text-base text-text">{segment.seenSummary}</p>
       )}
       {segment.visibleTexts.length > 0 && (
