@@ -66,6 +66,9 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
   if (pathWithoutQuery === "/api/routes") {
     return mockRouteResponse;
   }
+  if (pathWithoutQuery === "/api/places/official-info") {
+    return { status: "notFound", info: null };
+  }
   if (pathWithoutQuery === "/api/dashboard/weekly-report") {
     return mockWeeklyReport;
   }

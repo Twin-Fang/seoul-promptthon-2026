@@ -1,0 +1,53 @@
+/* 로고 꽃 피기: 글자가 차례로 올라오고 가운데 꽃이 돌며 피어남 (SeoulitLogo, 한 번만) */
+
+@keyframes seoulit-logo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes seoulit-logo-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-180deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.18) rotate(8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.seoulit-logo-letter,
+.seoulit-logo-flower {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.seoulit-logo-letter {
+  animation: seoulit-logo-rise var(--seoulit-duration-slow)
+    var(--seoulit-ease-spring) both;
+  animation-delay: calc(
+    var(--seoulit-stagger-order, 0) * var(--seoulit-stagger-step)
+  );
+}
+
+/* 글자가 자리 잡을 즈음 피기 시작 */
+.seoulit-logo-flower {
+  animation: seoulit-logo-bloom calc(var(--seoulit-duration-slow) * 2)
+    var(--seoulit-ease-spring) both;
+  animation-delay: var(--seoulit-duration-slow);
+}
+
+/* 화면에 보이기 전에는 첫 장면에서 대기 */
+.seoulit-logo:not([data-visible="true"]) * {
+  animation-play-state: paused;
+}

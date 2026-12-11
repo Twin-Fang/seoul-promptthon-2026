@@ -5,6 +5,7 @@ import { PlaceStamp } from "@/design/components/PlaceStamp";
 import { getTimelineMessages } from "@/i18n/getTimelineMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import type { VideoTimeline } from "@/api/seoulitTimelineApiTypes";
+import { FoundationInfoPanel } from "./FoundationInfoPanel";
 import { LocatedPlaceFacts } from "./LocatedPlaceFacts";
 import { MatchDecision } from "./MatchDecision";
 import { NearbyPanel } from "./NearbyPanel";
@@ -111,7 +112,15 @@ export function PlaceCard({
             )}
 
             {isVerified && place.official !== null ? (
-              <OfficialPlaceFacts official={place.official} messages={messages} />
+              <>
+                <OfficialPlaceFacts official={place.official} messages={messages} />
+                {place.official.contentId && (
+                  <FoundationInfoPanel
+                    contentId={place.official.contentId}
+                    messages={messages}
+                  />
+                )}
+              </>
             ) : locatedPlace ? (
               <LocatedPlaceFacts locatedPlace={locatedPlace} messages={messages} />
             ) : (
