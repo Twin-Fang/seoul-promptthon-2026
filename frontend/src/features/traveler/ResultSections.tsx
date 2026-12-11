@@ -1,4 +1,5 @@
 import type { AnalyzedPlace } from "@/api/seoulitApiTypes";
+import { ExampleTag } from "@/design/components/ExampleTag";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
@@ -65,10 +66,16 @@ export function ResultSections({ place, placeInfo, messages }: ResultSectionsPro
       <ResultCardSection
         sectionId="directions"
         title={sectionNames.directions}
-        exampleLabel={!hasLiveTransit && !isLoading ? exampleLabel : null}
+        exampleLabel={null}
       >
         {place.official?.subwayInfo && (
           <p className="text-base whitespace-pre-line text-text">{place.official.subwayInfo}</p>
+        )}
+        {realCards.moves.length > 0 && <InfoCardGrid cards={realCards.moves} />}
+        {!hasLiveTransit && !isLoading && (
+          <p>
+            <ExampleTag label={exampleLabel} />
+          </p>
         )}
         <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4 *:flex *:flex-col *:gap-2 *:rounded-field *:bg-surface-muted *:p-5">
           {(hasLiveTransit || !isLoading) && (

@@ -29,6 +29,7 @@ export function withNowExamples(model: NowModel | null, example: CityNow): Fille
     weather: pickOrExample("weather", model?.weather ?? null, {
       temperature: example.weather?.temperature ?? "",
       message: example.weather?.precipitationMessage ?? null,
+      sunsetTime: null,
       measuredTime: null,
     }),
     air: pickOrExample("air", model?.air ?? null, {

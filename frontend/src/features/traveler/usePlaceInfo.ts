@@ -10,7 +10,7 @@ const CACHE_MILLISECONDS = 300_000;
 const requestByKey = new Map<string, { startedAt: number; request: Promise<unknown> }>();
 
 /** 키가 같으면 잠시 재사용하는 조회 (키가 null 이면 조회 안 함, 실패는 null) */
-function useCachedRequest<Result>(requestKey: string | null, request: () => Promise<Result>) {
+export function useCachedRequest<Result>(requestKey: string | null, request: () => Promise<Result>) {
   const [loaded, setLoaded] = useState<{ requestKey: string; result: Result | null } | null>(null);
 
   useEffect(() => {

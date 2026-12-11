@@ -13,6 +13,8 @@ export interface OfficialInfo {
   address: string | null;
   phone: string | null;
   homepage: string | null;
+  // 비짓서울 공식 페이지
+  officialPageUrl?: string | null;
   subwayInfo: string | null;
   // 최대 3장
   images: string[];

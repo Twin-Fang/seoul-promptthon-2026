@@ -57,6 +57,11 @@ export interface ResultMessages {
   bikeTitle: string;
   formatParked: (parkedCount: number, capacity: number) => string;
   formatBikes: (bikeCount: number) => string;
+  openStateText: Record<"open" | "break" | "closed", string>;
+  formatClosesAt: (timeText: string) => string;
+  formatOpensAt: (timeText: string) => string;
+  formatSunset: (timeText: string) => string;
+  verifiedSourceChecks: Record<"tourApi" | "businessLicense" | "mapSearch", { title: string; description: string }>;
 }
 
 const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
@@ -113,6 +118,15 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     bikeTitle: "따릉이",
     formatParked: (parkedCount, capacity) => `${capacity}면 중 ${parkedCount}대 주차`,
     formatBikes: (bikeCount) => `${bikeCount}대 있음`,
+    openStateText: { open: "영업 중", break: "브레이크타임", closed: "영업 종료" },
+    formatClosesAt: (timeText) => `${timeText}까지`,
+    formatOpensAt: (timeText) => `${timeText}에 열어요`,
+    formatSunset: (timeText) => `일몰 ${timeText}`,
+    verifiedSourceChecks: {
+      tourApi: { title: "한국관광공사", description: "관광정보에 등록돼 있어요" },
+      businessLicense: { title: "음식점·카페 인허가 데이터", description: "영업 신고 정보가 있어요" },
+      mapSearch: { title: "카카오 지도", description: "지도 검색에서도 확인했어요" },
+    },
   },
   en: {
     formatFoundTitle: (placeCount, isFromVideo) =>
@@ -167,6 +181,15 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     bikeTitle: "Public bikes",
     formatParked: (parkedCount, capacity) => `${parkedCount} of ${capacity} spaces taken`,
     formatBikes: (bikeCount) => `${bikeCount} available`,
+    openStateText: { open: "Open now", break: "On break", closed: "Closed" },
+    formatClosesAt: (timeText) => `until ${timeText}`,
+    formatOpensAt: (timeText) => `opens at ${timeText}`,
+    formatSunset: (timeText) => `Sunset ${timeText}`,
+    verifiedSourceChecks: {
+      tourApi: { title: "Korea Tourism Organization", description: "Listed in its tourism data" },
+      businessLicense: { title: "Restaurant and cafe licence data", description: "A business registration exists" },
+      mapSearch: { title: "Kakao Map", description: "Also found by map search" },
+    },
   },
 };
 
