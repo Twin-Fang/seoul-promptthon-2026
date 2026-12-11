@@ -10,11 +10,7 @@ import type { VideoCollectionState } from "./useVideoCollection";
 
 const MILLISECONDS_PER_SECOND = 1000;
 
-// 수집 종류 > 표시 이름
-const collectionNameBySource: Record<CollectionSource, string> = {
-  SAMPLE: "샘플 수집",
-  YOUTUBE: "YouTube 수집",
-};
+const COLLECTION_NAME = "YouTube 수집";
 
 interface CollectionPanelProps {
   collectionState: VideoCollectionState;
@@ -37,7 +33,7 @@ function ElapsedSecondsText() {
   return <span className="tabular-nums">{elapsedSeconds}초 경과</span>;
 }
 
-/** 수집 실행: 샘플·YouTube 수집 버튼(연동 전이면 미리 막고 짧은 이유), 진행·결과·오류 한 줄 */
+/** 수집 실행: YouTube 수집 버튼(연동 전이면 미리 막고 짧은 이유), 진행·결과·오류 한 줄 */
 export function CollectionPanel({
   collectionState,
   integrationKeys,
@@ -45,23 +41,15 @@ export function CollectionPanel({
 }: CollectionPanelProps) {
   const { runningSource, lastResult, lastError } = collectionState;
   const isRunning = runningSource !== null;
-  // 수집은 Claude 로 처리하므로 둘 다 Claude 연동 필요, YouTube 수집은 YouTube 연동도 필요
-  const canRunSampleCollection = integrationKeys?.isLlmConfigured === true;
+  // 수집은 Claude 로 처리하므로 Claude 연동과 YouTube 연동이 모두 필요
   const canRunYoutubeCollection =
-    canRunSampleCollection && integrationKeys?.isYoutubeConfigured === true;
+    integrationKeys?.isLlmConfigured === true &&
+    integrationKeys?.isYoutubeConfigured === true;
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <Button
-          isLoading={runningSource === "SAMPLE"}
-          disabled={isRunning || !canRunSampleCollection}
-          onClick={() => onCollectionRequested("SAMPLE")}
-        >
-          샘플 수집 실행
-        </Button>
-        <Button
-          variant="dark"
           isLoading={runningSource === "YOUTUBE"}
           disabled={isRunning || !canRunYoutubeCollection}
           onClick={() => onCollectionRequested("YOUTUBE")}
@@ -77,14 +65,14 @@ export function CollectionPanel({
           integrationKeys.isLlmConfigured &&
           !integrationKeys.isYoutubeConfigured && (
             <span className="text-sm text-text-muted">
-              YouTube 연동 전 (샘플 수집 사용 가능)
+              YouTube 연동 전 (수집 사용 불가)
             </span>
           )}
       </div>
 
       {runningSource !== null && (
         <InlineStatus tone="info">
-          {collectionNameBySource[runningSource]} 진행 중 · 몇 분 걸릴 수
+          {COLLECTION_NAME} 진행 중 · 몇 분 걸릴 수
           있으니 이 화면을 닫지 말아 주세요 · <ElapsedSecondsText />
         </InlineStatus>
       )}
@@ -93,7 +81,7 @@ export function CollectionPanel({
         <InlineStatus
           tone={lastResult.result.failedVideoCount > 0 ? "warning" : "success"}
         >
-          {collectionNameBySource[lastResult.source]} 완료 · 요청{" "}
+          {COLLECTION_NAME} 완료 · 요청{" "}
           {lastResult.result.requestedVideoCount}건 중 분석{" "}
           {lastResult.result.analyzedVideoCount}건, 건너뜀{" "}
           {lastResult.result.skippedVideoCount}건, 실패{" "}

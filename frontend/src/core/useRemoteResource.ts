@@ -30,9 +30,10 @@ export interface RemoteResource<Data>
  * 원격 자료 1건 불러오기: 저장해 둔 값 > 서버 값, 실패해도 마지막 값 유지
  * fetchResource 가 바뀌면(주 이동 등) 이전 값을 보여 준 채 다시 불러옴
  * 브라우저에서만 그려지는 구역에서 사용 (시작 때 sessionStorage 를 읽음)
+ * fetchResource 가 null 이면 아직 부르지 않음 (다른 자료를 다 불러온 뒤에 부를 때)
  */
 export function useRemoteResource<Data>(
-  fetchResource: () => Promise<Data>,
+  fetchResource: (() => Promise<Data>) | null,
   options: RemoteResourceOptions = {},
 ): RemoteResource<Data> {
   const { snapshotKey, pollIntervalMilliseconds = null } = options;
@@ -55,6 +56,9 @@ export function useRemoteResource<Data>(
   const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
+    if (fetchResource === null) {
+      return;
+    }
     let isCancelled = false;
     const loadResource = () => {
       dispatch({ type: "started" });

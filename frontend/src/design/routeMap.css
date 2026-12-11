@@ -49,3 +49,21 @@
   color: var(--color-text);
   text-decoration: underline;
 }
+
+/* 뜨는 지역 지도의 지역 이름 글자: 상자 없이 글자만, 지도 위에서 읽히도록 흰 테두리 */
+.seoulit-area-label {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--color-text) !important;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-shadow:
+    0 0 3px var(--color-surface),
+    0 0 3px var(--color-surface);
+}
+
+.seoulit-area-label::before {
+  display: none !important;
+}

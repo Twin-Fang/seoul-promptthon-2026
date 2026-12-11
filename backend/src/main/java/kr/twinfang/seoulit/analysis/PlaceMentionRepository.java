@@ -38,6 +38,21 @@ public interface PlaceMentionRepository extends JpaRepository<PlaceMention, Long
             @Param("rangeStart") Instant rangeStart, @Param("rangeEnd") Instant rangeEnd);
 
     /**
+     * 영상 게시일(없으면 분석일)이 기준 시각 이후인 완료된 분석의 언급 (실패 분석 제외, 오매칭 표시 포함, 분석·영상·공식 장소 함께 조회)
+     * 오매칭 제외는 OperatorPlaceCollector가 (영상, 장소) 쌍 단위로 처리
+     */
+    @Query("""
+            select placeMention from PlaceMention placeMention
+            join fetch placeMention.analysis analysis
+            join fetch analysis.video video
+            left join fetch placeMention.officialPlace
+            where coalesce(video.publishedAt, analysis.createdAt) >= :since
+              and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
+            order by placeMention.id
+            """)
+    List<PlaceMention> findCompletedMentionsSince(@Param("since") Instant since);
+
+    /**
      * 같은 영상의 같은 장소 언급 전체 (같은 영상을 여러 번 분석하면 2건 이상)
      */
     @Query("""
