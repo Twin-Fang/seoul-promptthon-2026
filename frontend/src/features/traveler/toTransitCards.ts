@@ -13,12 +13,15 @@ export interface TransitCard {
   walkMinutes: number | null;
   distanceMeters: number | null;
   // 실시간 도착·잔여 (왼쪽 설명, 오른쪽 값)
-  rows: Array<{ label: string; valueText: string }>;
+  rows: Array<{ label: string; valueText: string; routeType?: string }>;
   // 실시간 값이 있는 카드만 출처 표시
   isLive: boolean;
   // 값이 숫자뿐인 줄 (주차 대수, 따릉이 대수)
-  parked?: { parkedCount: number; capacity: number };
+  parkedCount?: number;
+  parkingCapacity?: number;
+  parkingFee?: string;
   availableBikes?: number;
+  bikeCapacity?: number;
 }
 
 type Facility = NearbyInfo["facilities"][number];
@@ -61,7 +64,8 @@ export function toTransitCards(
   facilities: Facility[],
   subwayInfo: string | null,
 ): TransitCard[] {
-  const official = subwayInfo ? parseSubwayInfo(subwayInfo) : null;
+  const parsedSubway = subwayInfo ? parseSubwayInfo(subwayInfo) : null;
+  const official = parsedSubway?.name ? parsedSubway : null;
   const facilitiesOfType = (type: Facility["type"]) => facilities.filter((facility) => facility.type === type);
   // 실시간 카드에 같은 곳의 도보 시간 붙이기
   const withFacility = (card: TransitCard, facility: Facility | undefined): TransitCard =>
@@ -94,46 +98,53 @@ export function toTransitCards(
     const matchedIndex = subways.findIndex((card) => isSameStation(card.name, official.name));
     if (matchedIndex >= 0) {
       const card = subways[matchedIndex];
-      subways[matchedIndex] = {
+      subways = [{
         ...card,
         exitNumber: official.exitNumber,
         lineNumbers: card.lineNumbers.length > 0 ? card.lineNumbers : official.lineNumbers,
-      };
+      }, ...subways.filter((_, index) => index !== matchedIndex)];
     } else {
       subways = [{ ...emptyCard("subway", official.name), ...official }, ...subways];
     }
   }
 
   const liveBuses = (transit?.busStops ?? []).map((stop) => ({
-    ...emptyCard("bus", stop.name),
+    ...withFacility(emptyCard("bus", stop.name), facilitiesOfType("bus").find(({ name }) => name === stop.name)),
     distanceMeters: stop.distanceMeters,
     rows: stop.arrivals
-      .flatMap((arrival) => (arrival.firstArrival ? [{ label: arrival.route, valueText: arrival.firstArrival }] : []))
+      .flatMap((arrival) => arrival.firstArrival ? [{
+        label: arrival.route,
+        valueText: arrival.firstArrival,
+        routeType: arrival.routeType?.trim() || undefined,
+      }] : [])
       .slice(0, MAXIMUM_ARRIVAL_ROWS),
-    isLive: true,
+    isLive: stop.arrivals.some((arrival) => Boolean(arrival.firstArrival)),
   }));
   const liveBikes = (transit?.bikeStations ?? []).map((station) => ({
-    ...emptyCard("bike", station.name),
+    ...withFacility(emptyCard("bike", station.name), facilitiesOfType("bike").find(({ name }) => name === station.name)),
     distanceMeters: station.distanceMeters,
     availableBikes: station.availableBikes ?? undefined,
-    isLive: true,
+    bikeCapacity: station.totalRacks ?? undefined,
+    isLive: station.availableBikes != null,
   }));
   // 실시간 목록이 없는 수단만 주변 시설로 채움
   const toFacilityCards = (type: "bus" | "bike") =>
     facilitiesOfType(type).map((facility) => withFacility(emptyCard(type, facility.name), facility));
   const parkings = (transit?.parkingLots ?? []).map((lot) => ({
     ...emptyCard("parking", lot.name),
-    parked:
-      lot.parkedCount !== null && lot.capacity !== null
-        ? { parkedCount: lot.parkedCount, capacity: lot.capacity }
-        : undefined,
-    isLive: true,
+    distanceMeters: lot.distanceMeters ?? null,
+    walkMinutes: lot.walkMinutes ?? null,
+    parkedCount: lot.parkedCount ?? undefined,
+    parkingCapacity: lot.capacity ?? undefined,
+    parkingFee: lot.feeText?.trim() || undefined,
+    isLive: lot.parkedCount != null,
   }));
 
+  // 시안의 한 행에서 교통 수단마다 가장 가까운 카드 한 장을 보여 준다.
   return [
-    ...subways,
-    ...(liveBuses.length > 0 ? liveBuses : toFacilityCards("bus")),
-    ...(liveBikes.length > 0 ? liveBikes : toFacilityCards("bike")),
-    ...parkings,
-  ];
+    subways[0],
+    liveBuses[0] ?? toFacilityCards("bus")[0],
+    liveBikes[0] ?? toFacilityCards("bike")[0],
+    parkings[0],
+  ].filter((card): card is TransitCard => card !== undefined && Boolean(card.name.trim()));
 }
