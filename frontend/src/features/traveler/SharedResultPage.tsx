@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchSharedAnalysis } from "@/api/seoulitApiClient";
 import { toSeoulitApiError, type SeoulitApiError } from "@/api/SeoulitApiError";
 import type { AnalysisResponse } from "@/api/seoulitApiTypes";
+import { removeLegacySectionHash } from "@/core/resultAddress";
 import { runWithCrossFade } from "@/core/runWithCrossFade";
 import { formatSeoulDateTime } from "@/core/seoulitFormatters";
 import { useDocumentLanguage } from "@/core/useDocumentLanguage";
@@ -42,6 +43,7 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
   const messages = getTravelerMessages(uiLanguage);
   useDocumentLanguage(uiLanguage);
   usePrepaintRelease();
+  useEffect(removeLegacySectionHash, []);
 
   useEffect(() => {
     let isCancelled = false;

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { fetchSharedAnalysisOnServer } from "@/api/seoulitServerApiClient";
-import { SharedResultPage } from "@/features/traveler/SharedResultPage";
+import { ResultRoute } from "@/features/traveler/ResultRoute";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
 
 // 미리보기 설명에 넣을 장소 이름 최대 수
@@ -37,7 +37,7 @@ export async function generateMetadata({
   };
 }
 
-/** 주소의 shareId 를 읽어 공유 결과 화면에 전달 (요청 시점에 그림: 제목도 요청마다 서버에서 조회, 없는 결과는 proxy.ts 가 먼저 404 로 돌림) */
+/** 주소의 shareId 를 읽어 결과 화면에 전달 (요청 시점에 그림: 제목도 요청마다 서버에서 조회, 없는 결과는 proxy.ts 가 먼저 404 로 돌림) */
 async function SharedResultLoader({
   params,
 }: {
@@ -45,10 +45,10 @@ async function SharedResultLoader({
 }) {
   await connection();
   const { shareId } = await params;
-  return <SharedResultPage shareId={shareId} />;
+  return <ResultRoute shareId={shareId} />;
 }
 
-/** 공유 결과 (/r/{shareId}) */
+/** 분석 결과 (/r/{shareId}) */
 export default function Page({ params }: PageProps<"/r/[shareId]">) {
   return (
     <Suspense>

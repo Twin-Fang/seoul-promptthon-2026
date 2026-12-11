@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isSharedAnalysisMissingOnServer } from "@/api/seoulitServerApiClient";
+import { SHARED_RESULT_PATH_PREFIX } from "@/core/routes";
 
 // 없는 공유 결과를 그리는 화면 (app/shared-result-missing/page.tsx)
 const SHARED_RESULT_MISSING_PATH = "/shared-result-missing";
-const SHARED_RESULT_PATH_PREFIX = "/r/";
 const HTTP_STATUS_NOT_FOUND = 404;
 
 /**

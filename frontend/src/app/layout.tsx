@@ -5,6 +5,7 @@ import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import { prepaintScript } from "@/core/prepaintScript";
 import { readTokenColor } from "@/design/readTokenColor";
+import { RewrittenHistoryReloader } from "@/features/shared/RewrittenHistoryReloader";
 import "./globals.css";
 
 const SHARE_DESCRIPTION = "쇼츠에서 본 서울, 어디인지 찾아드려요";
@@ -43,7 +44,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* 첫 그리기 전: 저장된 화면 모드 적용, 여행자 화면 보류 표시 (고정 원문, 외부 값 없음) */}
         <script>{prepaintScript}</script>
       </head>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <RewrittenHistoryReloader />
+      </body>
     </html>
   );
 }

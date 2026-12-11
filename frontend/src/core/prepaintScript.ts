@@ -10,9 +10,9 @@ export const PREPAINT_PENDING_VALUE = "pending";
 
 /**
  * 첫 그리기 전 실행 스크립트 원문 (문서 head 에 인라인): 저장된 화면 모드 적용 > 여행자·공유 화면이면 보류 표시
- * 보류 조건: 저장된 언어가 기본(en)이 아님(여행자·공유 화면), 복원할 분석 결과 있음·주소에 공유 입력 있음(여행자 화면만)
+ * 보류 조건: 저장된 언어가 기본(en)이 아님(여행자·공유 화면), 주소에 공유 입력 있음(첫 화면), 이 탭에 보관한 결과 있음(결과 주소)
  */
-export const prepaintScript = `(function(){try{var root=document.documentElement;var theme=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(theme==="light"||theme==="dark"){root.setAttribute("data-theme",theme);}var path=location.pathname;var isTraveler=path==="/";if(isTraveler||path.indexOf("/r/")===0){var isKorean=localStorage.getItem(${JSON.stringify(UI_LANGUAGE_STORAGE_KEY)})==="ko";var hasResult=isTraveler&&(sessionStorage.getItem(${JSON.stringify(LAST_ANALYSIS_STORAGE_KEY)})!==null||location.search.length>1);if(isKorean||hasResult){root.setAttribute(${JSON.stringify(PREPAINT_ATTRIBUTE_NAME)},${JSON.stringify(PREPAINT_PENDING_VALUE)});}}}catch(error){}})();`;
+export const prepaintScript = `(function(){try{var root=document.documentElement;var theme=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(theme==="light"||theme==="dark"){root.setAttribute("data-theme",theme);}var path=location.pathname;var isTraveler=path==="/";if(isTraveler||path.indexOf("/r/")===0){var isKorean=localStorage.getItem(${JSON.stringify(UI_LANGUAGE_STORAGE_KEY)})==="ko";var hasResult=isTraveler?location.search.length>1:sessionStorage.getItem(${JSON.stringify(LAST_ANALYSIS_STORAGE_KEY)})!==null;if(isKorean||hasResult){root.setAttribute(${JSON.stringify(PREPAINT_ATTRIBUTE_NAME)},${JSON.stringify(PREPAINT_PENDING_VALUE)});}}}catch(error){}})();`;
 
 /** 보류 해제: 브라우저에서 올바른 화면을 그린 직후 호출 */
 export function releasePrepaintHold(): void {
