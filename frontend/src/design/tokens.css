@@ -38,6 +38,16 @@
   --seoulit-tag-orange: #ffa300;
   --seoulit-tag-purple: light-dark(#7810dd, #9a46f0);
   --seoulit-tag-pink: #ff2266;
+  /* 서울 지하철 노선 색 (1~9호선 번호 배지) */
+  --seoulit-subway-line-1: #2356b8;
+  --seoulit-subway-line-2: #00a84d;
+  --seoulit-subway-line-3: #ef7c1c;
+  --seoulit-subway-line-4: #00a5de;
+  --seoulit-subway-line-5: #996cac;
+  --seoulit-subway-line-6: #cd7c2f;
+  --seoulit-subway-line-7: #747f00;
+  --seoulit-subway-line-8: #e6186c;
+  --seoulit-subway-line-9: #a49d80;
   /* 날씨 값 파랑 */
   --seoulit-weather: light-dark(#0083d6, #3fb4ff);
 

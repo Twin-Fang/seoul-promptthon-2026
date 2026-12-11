@@ -49,15 +49,20 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
     messages.formatNearArea(model.areaName, formatDistance(model.distanceMeters));
   const hasCards = Boolean(model.crowd || model.weather || model.air) || model.eventCount > 0;
   const hasForecasts = model.forecasts.length > 0;
+  // 제목 줄 기준 시각: 혼잡 > 날씨 > 대기질 측정 시각
+  const asOfTime = model.crowd?.measuredTime ?? model.weather?.measuredTime ?? model.air?.measuredTime;
   // 카드와 막대가 모두 있으면 좌우 2단, 한쪽만 있으면 전체 폭
   const isSplit = hasCards && hasForecasts;
 
   return (
     <section id={toResultAnchorId("now")} className="flex scroll-mt-32 animate-rise flex-col gap-5">
-      <h2 className="font-display text-feature font-bold tracking-tight break-keep text-text">
-        {resultMessages.nowTitle}
-      </h2>
-      <div className={joinClassNames("grid items-stretch gap-3", isSplit && "lg:grid-cols-2")}>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h2 className="font-display text-feature font-bold tracking-tight break-keep text-text">
+          {resultMessages.nowTitle}
+        </h2>
+        {asOfTime && <p className="text-base text-text-muted">{resultMessages.formatAsOf(asOfTime)}</p>}
+      </div>
+      <div className={joinClassNames("grid items-stretch gap-3", isSplit && "lg:grid-cols-[2fr_3fr]")}>
         {hasCards && (
           <div className={joinClassNames("grid gap-3 sm:grid-cols-2", !isSplit && "lg:grid-cols-4")}>
             {model.crowd && (
@@ -74,7 +79,7 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
               <NowCard
                 iconName="sun"
                 label={resultMessages.weatherLabel}
-                valueText={`${model.weather.temperature}°C`}
+                valueText={`${Number(model.weather.temperature)}°C`}
                 valueClassName="text-weather"
                 description={[
                   toSourceSentence(model.weather.message),
@@ -97,7 +102,7 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
             {model.eventCount > 0 && (
               <NowCard
                 iconName="sparkles"
-                label={messages.nearbyEventsTitle}
+                label={resultMessages.nearbyEventLabel}
                 valueText={resultMessages.formatEventCount(model.eventCount)}
                 description={model.firstEventName}
                 sourceText={null}
