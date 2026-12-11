@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { TrendArea } from "@/api/seoulitOperatorApiTypes";
+import { joinClassNames } from "@/design/joinClassNames";
 import { toGrowthText } from "../areas/areaGrowth";
 import type { OperatorView } from "../operatorNavigation";
 import { ChartPanel } from "./TrendCharts";
@@ -8,6 +9,9 @@ interface RisingAreaRankingProps {
   rankedAreas: TrendArea[];
   onViewSelected: (view: OperatorView) => void;
 }
+
+// 이 순위까지는 번호에 색을 입힘
+const HIGHLIGHTED_RANK_COUNT = 3;
 
 /** 급상승 지역 순위: 이전 4주 대비 배수와 막대, 지도로 보기 */
 export function RisingAreaRanking({ rankedAreas, onViewSelected }: RisingAreaRankingProps) {
@@ -20,7 +24,14 @@ export function RisingAreaRanking({ rankedAreas, onViewSelected }: RisingAreaRan
         <ol className="flex flex-col gap-3.5">
           {rankedAreas.map((area, index) => (
             <li key={area.name} className="grid grid-cols-[1.25rem_minmax(0,5rem)_1fr_auto] items-center gap-3 text-sm">
-              <span className="font-bold text-text-muted tabular-nums">{index + 1}</span>
+              <span
+                className={joinClassNames(
+                  "grid size-5 place-items-center rounded-full text-xs font-extrabold tabular-nums",
+                  index < HIGHLIGHTED_RANK_COUNT ? "bg-accent/15 text-accent-text" : "text-text-muted",
+                )}
+              >
+                {index + 1}
+              </span>
               <span className="truncate font-bold text-text" title={area.name}>{area.name}</span>
               <span className="h-2 overflow-hidden bg-border">
                 <span
@@ -29,7 +40,7 @@ export function RisingAreaRanking({ rankedAreas, onViewSelected }: RisingAreaRan
                   className="seoulit-stagger block h-full origin-left animate-grow-x bg-accent"
                 />
               </span>
-              <span className="font-mono text-sm font-bold whitespace-nowrap text-accent-text tabular-nums">{toGrowthText(area)}</span>
+              <span className="text-sm font-bold whitespace-nowrap text-accent-text tabular-nums">{toGrowthText(area)}</span>
             </li>
           ))}
         </ol>

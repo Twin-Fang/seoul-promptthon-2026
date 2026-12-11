@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { toCountUpProgress, toEasedCountUpProgress } from "@/core/countUpProgress";
 import { readMotionDurationMilliseconds } from "@/core/readMotionDurationMilliseconds";
 
 interface CountUpNumberProps {
@@ -24,12 +25,10 @@ export function CountUpNumber({ value, formatValue }: CountUpNumberProps) {
     const startedAt = performance.now();
     let frameId = 0;
     const drawFrame = (now: number) => {
-      const progress =
-        durationMilliseconds === 0
-          ? 1
-          : Math.min(1, (now - startedAt) / durationMilliseconds);
+      // 프레임 시각이 시작보다 앞서도 0~1 안 (음수 진행도로 숫자가 뒤집히지 않게)
+      const progress = toCountUpProgress(now, startedAt, durationMilliseconds);
       // 끝으로 갈수록 느려짐
-      const easedProgress = 1 - (1 - progress) ** 4;
+      const easedProgress = toEasedCountUpProgress(progress);
       const frameValue = startValue + (value - startValue) * easedProgress;
       shownValueRef.current = frameValue;
       if (textRef.current !== null) {

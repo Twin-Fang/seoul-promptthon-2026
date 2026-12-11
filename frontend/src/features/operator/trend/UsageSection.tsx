@@ -27,7 +27,7 @@ function UsageBars({ title, groups }: { title: string; groups: UsageGroup[] }) {
                 className="seoulit-stagger block h-full origin-left animate-grow-x bg-accent"
               />
             </span>
-            <span className="text-right font-mono text-xs font-semibold text-text tabular-nums">{formatPercent(group.ratio)}</span>
+            <span className="text-right text-xs font-semibold text-text tabular-nums">{formatPercent(group.ratio)}</span>
           </li>
         ))}
       </ul>

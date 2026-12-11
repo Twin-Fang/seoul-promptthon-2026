@@ -18,6 +18,11 @@ public interface SavedPlaceRepository extends JpaRepository<SavedPlace, Long> {
     long countByClientHash(String clientHash);
 
     /**
+     * 이 브라우저의 하트 중 출처(공유 ID)를 아는 것
+     */
+    List<SavedPlace> findByClientHashAndShareIdIsNotNullOrderByIdAsc(String clientHash);
+
+    /**
      * 기준 시각 이후의 하트, 최근 순
      */
     List<SavedPlace> findByCreatedAtGreaterThanEqualOrderByCreatedAtDescIdDesc(Instant rangeStart);

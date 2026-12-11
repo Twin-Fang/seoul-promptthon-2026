@@ -31,11 +31,11 @@ export function toAreasSubtitle(risingMultiple: number): string {
   return `영상에 나온 장소를 지역별로 모아, 최근 4주가 이전 4주보다 ${risingMultiple}배 이상 늘어난 곳을 찾습니다`;
 }
 
-/** 표 증가 칸 화살표: 급상승만 ▲, 영상이 충분한데 줄었으면 ▼, 그 밖에는 없음 */
-export function toGrowthArrow(area: TrendArea): "▲" | "▼" | "" {
-  if (area.isRising) return "▲";
-  const isDropped = area.multiple < 1 && area.recentVideoCount >= SMALL_SAMPLE_RECENT_VIDEO_COUNT;
-  return isDropped ? "▼" : "";
+/** 급상승과 표본이 충분한 감소만 표에서 강조 */
+export function toGrowthIndicator(area: TrendArea): "up" | "down" | "none" {
+  if (area.isRising) return "up";
+  const isDropped = area.recentVideoCount < area.previousVideoCount && area.recentVideoCount >= SMALL_SAMPLE_RECENT_VIDEO_COUNT;
+  return isDropped ? "down" : "none";
 }
 
 /** 새로 등장 칩 대상인가: 이전 4주 0 + 최근 4주가 표본 기준 이상 */
@@ -48,13 +48,13 @@ export function toMapAreas(areas: readonly TrendArea[]): TrendArea[] {
   return areas.filter((area) => area.videoCount >= 1);
 }
 
-/** 급상승 지역 순위: 급상승만, 배수 높은 순(같으면 영상 많은 순), 최대 4곳 */
+/** 급상승 지역 순위: 급상승만, 배수 높은 순(같으면 영상 수·지역 이름 순), 최대 4곳 */
 export function toRisingRanking(areas: readonly TrendArea[]): TrendArea[] {
   return areas
     .filter((area) => area.isRising)
     .sort(
       (first, second) =>
-        second.multiple - first.multiple || second.videoCount - first.videoCount,
+        second.multiple - first.multiple || second.videoCount - first.videoCount || first.name.localeCompare(second.name, "ko"),
     )
     .slice(0, RANKING_AREA_COUNT);
 }
@@ -63,7 +63,7 @@ export function toRisingRanking(areas: readonly TrendArea[]): TrendArea[] {
 export function toNewlyAppearedRanking(areas: readonly TrendArea[]): TrendArea[] {
   return areas
     .filter(isNewlyAppearedForRanking)
-    .sort((first, second) => second.recentVideoCount - first.recentVideoCount || second.videoCount - first.videoCount)
+    .sort((first, second) => second.recentVideoCount - first.recentVideoCount || second.videoCount - first.videoCount || first.name.localeCompare(second.name, "ko"))
     .slice(0, RANKING_AREA_COUNT);
 }
 
@@ -73,7 +73,8 @@ export function toOverviewOrder(areas: readonly TrendArea[]): TrendArea[] {
     (first, second) =>
       Number(second.isRising) - Number(first.isRising) ||
       second.multiple - first.multiple ||
-      second.videoCount - first.videoCount,
+      second.videoCount - first.videoCount ||
+      first.name.localeCompare(second.name, "ko"),
   );
 }
 
@@ -108,18 +109,13 @@ export function toCategoryVideoCount(
     : (area.categoryVideoCounts[categoryName] ?? 0);
 }
 
-/** 지역에서 가장 영상이 많은 분류 > "카페 16", 분류 정보가 없으면 null */
-export function toTopCategoryText(
-  area: TrendArea,
-  // 분류 코드 > 표시 이름 (기본은 그대로)
-  toCategoryLabel: (categoryCode: string) => string = (categoryCode) => categoryCode,
-): string | null {
-  const [topEntry] = Object.entries(area.categoryVideoCounts).sort(
-    (first, second) => second[1] - first[1],
-  );
-  return topEntry === undefined || topEntry[1] === 0
-    ? null
-    : `${toCategoryLabel(topEntry[0])} ${topEntry[1]}`;
+/** 대표 분류는 양수인 분류만 뽑고 동률이면 이름으로 순서를 고정한다. */
+export function toTopAreaCategory(area: TrendArea): [string, number] | undefined {
+  return Object.entries(area.categoryVideoCounts)
+    .filter(([, count]) => count > 0)
+    .sort(([firstName, firstCount], [secondName, secondCount]) =>
+      secondCount - firstCount || firstName.localeCompare(secondName, "ko")
+    )[0];
 }
 
 /** 대표 장소를 분류로 거르기 (null 이면 전체, 분류가 없는 장소는 "기타") */

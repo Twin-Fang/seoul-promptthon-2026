@@ -93,6 +93,8 @@ export function PlaceDetail({
               // 결과 화면이 보여 주는 사진과 같은 값: 재단 정보 첫 사진, 없으면 공식 장소 사진
               imageUrl: foundationInfo?.images[0] ?? place.official?.extras?.imageUrl ?? null,
               source: null,
+              placeMentionId: place.placeMentionId,
+              placeOriginKind: "VIDEO",
             }}
             className="absolute top-0 right-0"
           />

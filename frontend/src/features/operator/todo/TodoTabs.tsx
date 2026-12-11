@@ -1,4 +1,5 @@
 import { formatCount } from "@/core/seoulitFormatters";
+import { Icon, type IconName } from "@/design/components/Icon";
 import { joinClassNames } from "@/design/joinClassNames";
 import type { TodoListKind } from "./todoFilter";
 import { todoListHintByKind, todoListLabelByKind } from "./todoLabels";
@@ -9,6 +10,14 @@ interface TodoTabsProps {
   selectedKind: TodoListKind;
   onKindSelected: (kind: TodoListKind) => void;
 }
+
+// 목록 종류 > 아이콘·아이콘 색 (고른 탭은 잉크 바탕이라 글자색을 따름)
+const appearanceByKind: Record<TodoListKind, { iconName: IconName; iconClassName: string }> = {
+  newContent: { iconName: "video", iconClassName: "text-accent-text" },
+  verify: { iconName: "question", iconClassName: "text-caution" },
+  translate: { iconName: "globe", iconClassName: "text-tag-purple" },
+  outdated: { iconName: "calendar", iconClassName: "text-text-muted" },
+};
 
 /** 할 일 목록 탭 4개(건수 포함) + 고른 탭의 한 줄 설명 */
 export function TodoTabs({
@@ -35,6 +44,10 @@ export function TodoTabs({
                   : "border-border bg-surface text-text hover:border-text",
               )}
             >
+              <Icon
+                name={appearanceByKind[kind].iconName}
+                className={joinClassNames("size-4", !isSelected && appearanceByKind[kind].iconClassName)}
+              />
               {todoListLabelByKind[kind]}
               <span className="font-semibold tabular-nums opacity-70">
                 {formatCount(countByKind[kind])}

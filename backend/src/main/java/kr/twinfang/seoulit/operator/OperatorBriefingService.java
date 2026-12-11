@@ -6,6 +6,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
@@ -46,6 +47,10 @@ public class OperatorBriefingService {
     private static final Duration FAILURE_TIME_TO_LIVE = Duration.ofMinutes(5);
     private static final int MAXIMUM_SUMMARY_LENGTH = 120;
     private static final int MAXIMUM_SENTENCE_LENGTH = 100;
+    // Claude 호출 최대 횟수 (최초 1회 + 거절 사유를 덧붙인 재시도 1회)
+    private static final int MAXIMUM_ATTEMPT_COUNT = 2;
+    private static final String RETRY_NOTICE_PREFIX =
+            "\n\n이전 응답이 거절되었다. 자료에 없는 숫자를 쓰지 말고 다시 작성하라. 사유: ";
     private static final int MINIMUM_LIST_SIZE = 1;
     private static final int MAXIMUM_LIST_SIZE = 5;
     // 문장 정리용 (길이 검사는 정리 후 따로 하므로 자르지 않을 큰 값)
@@ -135,16 +140,29 @@ public class OperatorBriefingService {
         return briefing;
     }
 
+    // Claude 호출 > 검증, 거절이면 사유를 덧붙여 1회 재시도 (호출 기록은 성공·실패 공통)
     private BriefingResponse generate(String digest) {
         CallTrace callTrace = new CallTrace();
         try {
-            OperatorBriefingDraft draft = claudeClient.requestStructuredOutput(
-                    new LlmRequest<>(
-                            LlmTask.REPORT_SUMMARY, PipelineStep.S7, OPERATION_NAME, systemPrompt,
-                            DIGEST_OPENING_TAG + "\n" + digest + "\n" + DIGEST_CLOSING_TAG,
-                            OperatorBriefingDraft.class, MAXIMUM_OUTPUT_TOKENS),
-                    callTrace);
-            return toValidatedResponse(draft, BriefingNumberChecker.extractNumberTokens(digest));
+            Set<String> digestNumbers = BriefingNumberChecker.extractNumberTokens(digest);
+            String userMessage = DIGEST_OPENING_TAG + "\n" + digest + "\n" + DIGEST_CLOSING_TAG;
+            for (int attemptNumber = 1; attemptNumber <= MAXIMUM_ATTEMPT_COUNT; attemptNumber++) {
+                OperatorBriefingDraft draft = claudeClient.requestStructuredOutput(
+                        new LlmRequest<>(
+                                LlmTask.REPORT_SUMMARY, PipelineStep.S7, OPERATION_NAME, systemPrompt,
+                                userMessage, OperatorBriefingDraft.class, MAXIMUM_OUTPUT_TOKENS),
+                        callTrace);
+                ValidationOutcome outcome = validate(draft, digestNumbers);
+                if (outcome.rejectionReason() == null) {
+                    return outcome.briefing();
+                }
+                logFailure("output rejected : " + outcome.rejectionReason());
+                if (attemptNumber < MAXIMUM_ATTEMPT_COUNT) {
+                    log.info("[operator briefing] retrying : attempt {} rejected", attemptNumber);
+                    userMessage = userMessage + RETRY_NOTICE_PREFIX + outcome.rejectionReason();
+                }
+            }
+            return createUnavailableResponse();
         } catch (RuntimeException failure) {
             logFailure(failure.getClass().getSimpleName() + " " + failure.getMessage());
             return createUnavailableResponse();
@@ -162,22 +180,48 @@ public class OperatorBriefingService {
         }
     }
 
-    // 출력 검증 (비어 있음, 개수 1~5, 길이, 숫자 근거) 후 응답
-    private BriefingResponse toValidatedResponse(OperatorBriefingDraft draft, Set<String> digestNumbers) {
-        Optional<String> rejectionReason = findRejectionReason(draft, digestNumbers);
-        if (rejectionReason.isPresent()) {
-            logFailure("output rejected : " + rejectionReason.get());
-            return createUnavailableResponse();
-        }
-        return new BriefingResponse(
-                true,
-                DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(SeoulTime.toOffsetDateTime(clock.instant())),
-                cleanSentence(draft.summary()),
-                draft.highlights().stream().map(this::cleanSentence).toList(),
-                draft.priorities().stream().map(this::cleanSentence).toList());
+    // 검증 결과: 통과면 briefing, 거절이면 rejectionReason (둘 중 하나만 값 있음)
+    private record ValidationOutcome(BriefingResponse briefing, String rejectionReason) {
     }
 
-    Optional<String> findRejectionReason(OperatorBriefingDraft draft, Set<String> digestNumbers) {
+    // 출력 검증 (비어 있음, 개수 1~5, 길이) > 숫자 근거: 목록은 근거 없는 문장만 제외, 요약은 거절
+    private ValidationOutcome validate(OperatorBriefingDraft draft, Set<String> digestNumbers) {
+        Optional<String> rejectionReason = findFormatRejectionReason(draft);
+        if (rejectionReason.isPresent()) {
+            return new ValidationOutcome(null, rejectionReason.get());
+        }
+        Set<String> unknownSummaryNumbers = BriefingNumberChecker.findUnknownNumbers(draft.summary(), digestNumbers);
+        if (!unknownSummaryNumbers.isEmpty()) {
+            return new ValidationOutcome(null, "number not in digest " + unknownSummaryNumbers);
+        }
+        List<String> highlights = dropSentencesWithUnknownNumbers("highlights", draft.highlights(), digestNumbers);
+        List<String> priorities = dropSentencesWithUnknownNumbers("priorities", draft.priorities(), digestNumbers);
+        if (highlights.isEmpty() || priorities.isEmpty()) {
+            return new ValidationOutcome(null, "no sentence left after dropping numbers not in digest");
+        }
+        return new ValidationOutcome(new BriefingResponse(
+                true,
+                DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(SeoulTime.toOffsetDateTime(clock.instant())),
+                cleanSentence(draft.summary()), highlights, priorities), null);
+    }
+
+    // 근거 없는 숫자가 든 문장 제외 (로그에는 숫자만)
+    private List<String> dropSentencesWithUnknownNumbers(
+            String listName, List<String> sentences, Set<String> digestNumbers) {
+        List<String> keptSentences = new ArrayList<>();
+        for (String sentence : sentences) {
+            Set<String> unknownNumbers = BriefingNumberChecker.findUnknownNumbers(sentence, digestNumbers);
+            if (unknownNumbers.isEmpty()) {
+                keptSentences.add(cleanSentence(sentence));
+            } else {
+                log.warn("[operator briefing] sentence dropped : list {} numbers not in digest {}",
+                        listName, LogTextSanitizer.sanitize(unknownNumbers.toString()));
+            }
+        }
+        return keptSentences;
+    }
+
+    Optional<String> findFormatRejectionReason(OperatorBriefingDraft draft) {
         if (draft == null || draft.summary() == null || draft.highlights() == null || draft.priorities() == null) {
             return Optional.of("missing field");
         }
@@ -193,12 +237,6 @@ public class OperatorBriefingService {
                 || Stream.concat(draft.highlights().stream(), draft.priorities().stream())
                         .anyMatch(sentence -> codePointLength(sentence) > MAXIMUM_SENTENCE_LENGTH)) {
             return Optional.of("sentence too long");
-        }
-        for (String sentence : sentences) {
-            Set<String> unknownNumbers = BriefingNumberChecker.findUnknownNumbers(sentence, digestNumbers);
-            if (!unknownNumbers.isEmpty()) {
-                return Optional.of("number not in digest " + unknownNumbers);
-            }
         }
         return Optional.empty();
     }

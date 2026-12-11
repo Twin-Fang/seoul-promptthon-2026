@@ -41,8 +41,8 @@ test("저장값이 없거나 깨졌으면 빈 값", () => {
 });
 
 test("새 값이 비어 있으면 기존 사진·분류 문구를 유지", () => {
-  const previous = { placeId: null, placeName: null, category: "EVENT", label: "축제", labelLanguage: "ko", imageUrl: "https://a", source: "tourApi" };
-  const merged = mergeSavedPlaceDetail(previous, { placeId: null, placeName: null, category: "EVENT", label: null, labelLanguage: null, imageUrl: null, source: null });
+  const previous = { placeId: null, placeName: null, category: "EVENT", label: "축제", labelLanguage: "ko", imageUrl: "https://a", source: "tourApi", shareId: null, placeMentionId: null, placeOriginKind: null };
+  const merged = mergeSavedPlaceDetail(previous, { placeId: null, placeName: null, category: "EVENT", label: null, labelLanguage: null, imageUrl: null, source: null, shareId: null, placeMentionId: null, placeOriginKind: null });
   assert.deepEqual(merged, previous);
 });
 }

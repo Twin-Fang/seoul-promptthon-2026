@@ -42,6 +42,8 @@ function CardSaveButton({ card, messages }: { card: ResultCard; messages: Travel
         labelLanguage: messages.uiLanguage,
         imageUrl: card.imageUrl ?? null,
         source: card.place?.source ?? null,
+        placeMentionId: null,
+        placeOriginKind: "NEARBY",
       }}
       className="absolute right-6 bottom-6 border-0"
     />

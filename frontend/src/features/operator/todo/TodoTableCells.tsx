@@ -1,43 +1,29 @@
 import type { TodoItem } from "@/api/seoulitOperatorApiTypes";
-import { toCategoryName } from "@/core/categoryLabels";
 import { toKoreanLanguageName } from "@/core/languageLabels";
 import { formatCount } from "@/core/seoulitFormatters";
-import { Badge, type BadgeTone } from "@/design/components/Badge";
+import { Badge } from "@/design/components/Badge";
 import { MeterBar } from "@/design/components/MeterBar";
+import { LanguageChip } from "../LanguageChip";
+import { OperatorCategoryLabel } from "../OperatorCategoryLabel";
 import type { TodoListKind } from "./todoFilter";
-import { formatCompactViewCount, toDottedDate } from "./todoFormatters";
+import { toTodoViewCountText, toDottedDate } from "./todoFormatters";
 import {
   countMonthsBetween,
   findLatestPublishedOn,
   toLanguageVideoCounts,
 } from "./todoMetrics";
-import { todoStatusLabel, type TodoStatus } from "./todoStatus";
 
 // 표에서 언어 칩은 이 수까지만 (나머지는 +N)
 const MAXIMUM_LANGUAGE_CHIP_COUNT = 3;
 
-const badgeToneByStatus: Record<TodoStatus, BadgeTone> = {
-  none: "ink",
-  candidate: "alert",
-  registered: "verified",
-  translate: "alert",
-  outdated: "neutral",
-  checking: "outline",
-};
-
-/** 비짓서울 상태 칩 */
-export function TodoStatusBadge({ status }: { status: TodoStatus }) {
-  return <Badge tone={badgeToneByStatus[status]}>{todoStatusLabel[status]}</Badge>;
-}
-
-/** 장소 칸: 굵은 이름 + 분류 */
+/** 장소 칸: 굵은 이름 + 분류 아이콘·이름 (분류 표시는 OperatorCategoryLabel 한 곳) */
 export function PlaceCell({ item }: { item: TodoItem }) {
   return (
     <>
       <span className="block truncate font-bold">{item.displayName}</span>
       {item.category !== null && (
         <span className="block truncate text-xs text-text-muted">
-          {toCategoryName(item.category, "ko")}
+          <OperatorCategoryLabel category={item.category} />
         </span>
       )}
     </>
@@ -70,13 +56,7 @@ export function VideoLanguageCell({ item }: { item: TodoItem }) {
   return (
     <span className="flex flex-wrap gap-1">
       {shownCounts.map(({ languageCode, videoCount }) => (
-        <span
-          key={languageCode}
-          className="rounded-full border border-border bg-surface-muted px-2 py-px text-xs font-semibold whitespace-nowrap"
-        >
-          {toKoreanLanguageName(languageCode)}{" "}
-          <b className="tabular-nums">{videoCount}</b>
-        </span>
+        <LanguageChip key={languageCode} languageCode={languageCode} videoCount={videoCount} />
       ))}
       {hiddenCount > 0 && (
         <span className="px-1 py-px text-xs text-text-muted">+{hiddenCount}</span>
@@ -85,9 +65,9 @@ export function VideoLanguageCell({ item }: { item: TodoItem }) {
   );
 }
 
-/** 조회수 칸 (만 단위) */
-export function ViewCountCell({ viewCount }: { viewCount: number }) {
-  return <b className="tabular-nums">{formatCompactViewCount(viewCount)}</b>;
+/** 조회수 칸 (만 단위, 영상 조회수를 하나도 못 받았으면 -) */
+export function ViewCountCell({ item }: { item: TodoItem }) {
+  return <b className="tabular-nums">{toTodoViewCountText(item)}</b>;
 }
 
 /** 최근 영상 게시일 칸 (월.일) */
@@ -122,7 +102,7 @@ export function LastColumnCell({
       return (
         <span className="flex flex-wrap gap-1">
           {item.missingLanguages.map((languageCode) => (
-            <Badge key={languageCode} tone="alert">
+            <Badge key={languageCode} tone="purple">
               {toKoreanLanguageName(languageCode)}
             </Badge>
           ))}

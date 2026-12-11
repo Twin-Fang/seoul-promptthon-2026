@@ -1,7 +1,8 @@
+import { toAreaCategoryLabel } from "./areaCategoryName";
+import { OperatorCategoryLabel } from "../OperatorCategoryLabel";
 import type { TrendArea } from "@/api/seoulitOperatorApiTypes";
 import { MeterBar } from "@/design/components/MeterBar";
 import { joinClassNames } from "@/design/joinClassNames";
-import { toAreaCategoryLabel } from "./areaCategoryName";
 
 interface AreaCategoryBarsProps {
   area: TrendArea;
@@ -29,7 +30,7 @@ export function AreaCategoryBars({ area, categoryNames, categoryName, onCategory
               name === categoryName && "bg-surface-muted",
             )}
           >
-            <span className="truncate font-bold text-text">{toAreaCategoryLabel(name)}</span>
+            <span className="min-w-0 font-bold text-text"><OperatorCategoryLabel category={name} /></span>
             <MeterBar fillRatio={counts[index] / highestCount} label={`${toAreaCategoryLabel(name)} 쇼츠 ${counts[index]}개`} />
             <span className="text-right text-text-muted tabular-nums">{counts[index]}</span>
           </button>
