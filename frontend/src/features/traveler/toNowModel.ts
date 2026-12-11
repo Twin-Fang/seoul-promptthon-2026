@@ -1,5 +1,6 @@
 import type { NearbyInfo, RealtimeArea } from "@/api/seoulitApiTypes";
-import type { CityNow } from "@/api/seoulitLiveInfoApiTypes";
+import type { CityNow, NowGuide } from "@/api/seoulitLiveInfoApiTypes";
+import { toNowEvents, type NowEvent } from "./toNowEvents.ts";
 
 /** "지금 가도 괜찮을까요?" 구역이 그리는 값 (없는 값은 null > 카드 숨김) */
 export interface NowModel {
@@ -10,6 +11,8 @@ export interface NowModel {
     message: string | null;
     measuredTime: string | null;
     populationRange: [string, string] | null;
+    // AI가 정리한 안내 문장 (없으면 null > 서울시 원문 유지)
+    guide: string | null;
   } | null;
   forecasts: Array<{ time: string; level: string }>;
   weather: {
@@ -19,6 +22,7 @@ export interface NowModel {
     sunriseTime: string | null;
     temperatureRange: [string, string] | null;
     measuredTime: string | null;
+    guide: string | null;
   } | null;
   air: {
     grade: string;
@@ -27,9 +31,11 @@ export interface NowModel {
     message: string | null;
     station: string | null;
     measuredTime: string | null;
+    guide: string | null;
   } | null;
   eventCount: number;
-  firstEventName: string | null;
+  // 대표 행사 (제목은 기관 접두어 제거)
+  events: NowEvent[];
 }
 
 /** 원문 시각 > "HH:mm" ("2026-12-11 20:00", ISO, "202612112000") */
@@ -49,12 +55,14 @@ export function toNowModel(
   cityNow: CityNow | null,
   realtime: RealtimeArea | null,
   nearbyInfo: NearbyInfo | null,
+  options: { nowGuide?: NowGuide | null; todayText?: string } = {},
 ): NowModel | null {
   const isLive = cityNow?.status === "ok";
   // notFound(서울 밖·측정값 없음)는 비움, DEMO(예전 저장 결과)는 실측이 아니라 제외
   const fallback = !isLive && cityNow?.status !== "notFound" && realtime?.dataSource !== "DEMO" ? realtime : null;
-  const events = (isLive ? cityNow.events : null) ?? [];
-  const eventNames = events.length > 0 ? events.map((event) => event.name) : (nearbyInfo?.events ?? []).map((event) => event.title);
+  const nowEvents = toNowEvents(isLive ? cityNow.events : null, nearbyInfo?.events, options.todayText ?? "오늘");
+  // 안내는 실시간 측정값으로 만든 것이라 실시간일 때만 붙임
+  const guide = isLive ? options.nowGuide : null;
   const crowdLevel = isLive ? cityNow.crowd?.level : fallback?.congestionLevel;
   const temperature = isLive ? cityNow.weather?.temperature : fallback?.temperatureCelsius?.toFixed(1);
   const fallbackTime = toClockTime(fallback?.measuredAt);
@@ -68,6 +76,7 @@ export function toNowModel(
           message: (isLive ? cityNow.crowd?.message : fallback?.congestionMessage) ?? null,
           measuredTime: isLive ? toClockTime(cityNow.crowd?.measuredAt) : fallbackTime,
           populationRange: isLive ? toRange(cityNow.crowd?.populationMinimum, cityNow.crowd?.populationMaximum) : null,
+          guide: guide?.crowd ?? null,
         }
       : null,
     forecasts: isLive
@@ -81,6 +90,7 @@ export function toNowModel(
           message: (isLive ? cityNow.weather?.precipitationMessage : fallback?.precipitationMessage) ?? null,
           sunsetTime: isLive ? toClockTime(cityNow.weather?.sunset) : null,
           measuredTime: isLive ? toClockTime(cityNow.weather?.observedAt) : fallbackTime,
+          guide: guide?.weather ?? null,
         }
       : null,
     air:
@@ -92,10 +102,11 @@ export function toNowModel(
             message: cityNow.air.message ?? null,
             station: cityNow.air.station,
             measuredTime: toClockTime(cityNow.air.measuredAt),
+            guide: guide?.air ?? null,
           }
         : null,
-    eventCount: eventNames.length,
-    firstEventName: eventNames[0] ?? null,
+    eventCount: nowEvents.count,
+    events: nowEvents.events,
   };
   return model.crowd || model.weather || model.air || model.eventCount > 0 ? model : null;
 }

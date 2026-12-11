@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
- * 내부 Claude 호출 4종: 단계별 기본 모델, effort, 프롬프트 캐시 여부 (#125, #141 벤치마크 기준)
+ * 내부 Claude 호출 5종: 단계별 기본 모델, effort, 프롬프트 캐시 여부 (#125, #141 벤치마크 기준)
  * 환경변수 LLM_MODEL_{설정 이름}으로 단계별 교체
  */
 @Getter
@@ -14,7 +14,8 @@ public enum LlmTask {
     EXTRACTION("EXTRACTION", LlmModelIds.HAIKU, OutputConfig.Effort.MEDIUM, false),
     TIMELINE_READING("TIMELINE", LlmModelIds.SONNET, OutputConfig.Effort.LOW, true),
     MATCH_JUDGE("JUDGE", LlmModelIds.HAIKU, OutputConfig.Effort.LOW, false),
-    REPORT_SUMMARY("REPORT", LlmModelIds.HAIKU, OutputConfig.Effort.LOW, false);
+    REPORT_SUMMARY("REPORT", LlmModelIds.HAIKU, OutputConfig.Effort.LOW, false),
+    NOW_GUIDE("NOW_GUIDE", LlmModelIds.HAIKU, OutputConfig.Effort.LOW, false);
 
     private final String settingName;
     private final String defaultModel;

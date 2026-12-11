@@ -28,8 +28,11 @@ export function toResultSectionContent(
   // 재단 공식 정보의 지하철 안내 (출구 포함, 없으면 null)
   foundationSubwayInfo: string | null = null,
 ) {
-  const { nearbyInfo, cityNow, transit, hasPoint, isTransitRequested } = placeInfo;
-  const nowModel = toNowModel(cityNow, place.realtime, nearbyInfo);
+  const { nearbyInfo, cityNow, nowGuide, transit, hasPoint, isTransitRequested } = placeInfo;
+  const nowModel = toNowModel(cityNow, place.realtime, nearbyInfo, {
+    nowGuide,
+    todayText: getResultMessages(messages.uiLanguage).todayText,
+  });
   const cards = toResultCards(
     nearbyInfo,
     cityNow,
