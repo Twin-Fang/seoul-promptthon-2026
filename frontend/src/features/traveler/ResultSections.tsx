@@ -34,7 +34,7 @@ export function ResultSections({ place, placeInfo, messages }: ResultSectionsPro
 
   // 실제 카드가 있으면 그것, 없으면 조회가 끝난 뒤 예시
   const cardSection = (
-    sectionId: "events" | "safety",
+    sectionId: "safety",
     cards: ExampleCard[],
     fallbackCards: ExampleCard[],
   ) => (
@@ -72,7 +72,17 @@ export function ResultSections({ place, placeInfo, messages }: ResultSectionsPro
       >
         <FoodCardList cards={foodCards} messages={messages} />
       </ResultCardSection>
-      {cardSection("events", realCards.events, examples.events)}
+      {/* 행사는 실제 값만: 없으면 구역을 숨김 */}
+      {realCards.events.length > 0 && (
+        <ResultCardSection
+          sectionId="events"
+          title={resultMessages.nearbyCultureTitle}
+          count={realCards.events.length}
+          exampleLabel={null}
+        >
+          <SpotCardRow cards={realCards.events} messages={messages} />
+        </ResultCardSection>
+      )}
       <ResultCardSection
         sectionId="directions"
         title={sectionNames.directions}
