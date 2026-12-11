@@ -9,6 +9,7 @@ import {
   buildMockAnalysisResponse,
   mockRouteResponse,
 } from "./mockAnalysisFixture";
+import { mockSeoulCards } from "./mockSeoulCardFixture";
 import { mockEngineStatus, mockWeeklyReport } from "./mockDashboardFixture";
 import { buildMockTimelineResponse } from "./mockTimelineFixture";
 
@@ -53,6 +54,10 @@ export async function resolveMockJson<ResponseBody>(
   if (pathWithoutQuery === "/api/places/nearby") {
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
     return mockNearbyInfo as ResponseBody;
+  }
+  if (pathWithoutQuery === "/api/seoul-cards") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return mockSeoulCards as ResponseBody;
   }
   if (pathWithoutQuery === "/api/places/city-now") {
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);

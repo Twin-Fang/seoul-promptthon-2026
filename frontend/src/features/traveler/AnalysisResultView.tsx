@@ -7,16 +7,14 @@ import { ProfileSummary } from "@/features/profile/ProfileSummary";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { AnalysisLoading } from "./AnalysisLoading";
 import { AnalysisResultCards } from "./AnalysisResultCards";
-import { SeoulFactsCarousel } from "./SeoulFactsCarousel";
 import { isYouTubeLink } from "./isYouTubeLink";
-import { toCleanVideoTitle } from "./toCleanVideoTitle";
+import { toFoundPlaceChips } from "./toFoundPlaceChips";
 import { toTravelerErrorText } from "./toTravelerErrorText";
-import type {
-  AnalysisRunnerState,
-  ProgressMode,
-  SubmittedInput,
-} from "./useAnalysisRunner";
+import type { AnalysisRunnerState, SubmittedInput } from "./useAnalysisRunner";
+import { useSceneReveal } from "./useSceneReveal";
+import { useSeoulCards } from "./useSeoulCards";
 import { useVideoTimeline } from "./useVideoTimeline";
+import { toWaitingStages } from "./waitingStages";
 
 interface AnalysisResultViewProps {
   runnerState: AnalysisRunnerState;
@@ -44,29 +42,38 @@ export function AnalysisResultView({
   );
   // 장면 판독이 끝날 때까지 결과를 숨김 (실패·시간 초과면 찾은 결과를 보여 줌)
   const isReadingScenes = timelineStatus?.isPending === true;
-  const isProcessing = isRunning || isReadingScenes;
+  const resultPlaces = isRunning ? null : (completed?.analysis.places ?? null);
+  // 장면에서 새로 찾은 장소를 다 보여줄 때까지 대기 화면 유지
+  const reveal = useSceneReveal({ isRunning, isReadingScenes, places: resultPlaces });
+  const isProcessing = isRunning || isReadingScenes || reveal.isRevealing;
   // 저장된 결과가 바로 와도 대기 화면은 최소 시간 유지 (실패는 바로 알림)
   const isHeld = useMinimumDuration(isProcessing, MINIMUM_LOADING_MILLISECONDS);
   const isWaiting = isProcessing || (isHeld && lastError === null);
-  const waitingVideo = isRunning ? null : (completed?.analysis.video ?? null);
+  const seoulCards = useSeoulCards(uiLanguage, isWaiting);
   const waitingVideoUrl = isRunning
-    ? (runnerState.runningInput?.videoUrl ?? null)
-    : (waitingVideo?.url ?? null);
-  const hasSceneStep =
-    isReadingScenes || (isRunning && isYouTubeLink(waitingVideoUrl ?? ""));
-  const heldSceneStatus =
-    isWaiting && !isProcessing && isYouTubeLink(waitingVideoUrl ?? "") ? "done" : null;
-  const hintByProgressMode: Record<ProgressMode, string> = {
-    live: messages.liveProgressHint,
-    estimated: messages.estimatedProgressHint,
-    finishing: messages.finishingProgressHint,
-  };
+    ? (runnerState.runningInput?.videoUrl ?? "")
+    : (completed?.analysis.video.url ?? "");
+  // 연출이나 최소 표시 시간 동안에도 영상 입력이면 장면 단계를 유지
+  const hasSceneStage =
+    isReadingScenes || reveal.isRevealing || (isWaiting && isYouTubeLink(waitingVideoUrl));
   // 결과가 다른 언어로 만들어졌으면 다시 찾기 안내 (비용 때문에 자동 재실행 안 함)
   const hasResultInOtherLanguage =
     !isWaiting &&
     completed !== null &&
     completed.submittedInput.uiLanguage !== uiLanguage;
   const stepViews = isRunning ? runnerState.runningStepViews : (completed?.stepViews ?? []);
+  const waitingStages = toWaitingStages({
+    stepViews,
+    isTextAnalysisRunning: isRunning,
+    hasSceneStage,
+    isReadingScenes,
+  });
+  const foundPlaceChips = toFoundPlaceChips({
+    stepViews,
+    places: resultPlaces,
+    scenePlaceIds: reveal.scenePlaceIds,
+    visibleSceneCount: reveal.visibleSceneCount,
+  });
 
   return (
     <div className="flex-1 bg-canvas">
@@ -113,23 +120,15 @@ export function AnalysisResultView({
         )}
 
         {isWaiting && (
-          // 화면 가운데 배치, 글 분석 > 장면 판독 동안 같은 자리 유지 (지난 시간 이어짐)
-          <div className="mx-auto flex min-h-[75dvh] w-full max-w-sheet flex-col justify-center gap-5">
+          // 화면 가운데 배치, 글 분석 > 장면 판독 > 찾은 장소 연출 동안 같은 자리 유지
+          <div className="mx-auto flex min-h-[75dvh] w-full max-w-form flex-col justify-center">
             <AnalysisLoading
-              stepViews={stepViews}
-              sceneStepStatus={
-                hasSceneStep ? (isReadingScenes ? "active" : "pending") : heldSceneStatus
-              }
-              videoTitle={toCleanVideoTitle(waitingVideo?.title ?? null) ?? waitingVideoUrl}
-              videoUrl={waitingVideoUrl}
-              hint={
-                hasSceneStep
-                  ? messages.videoTimeline.pendingHint
-                  : hintByProgressMode[runnerState.progressMode]
-              }
-              messages={messages}
+              stages={waitingStages}
+              chips={foundPlaceChips}
+              cards={seoulCards}
+              uiLanguage={uiLanguage}
+              messages={messages.waiting}
             />
-            <SeoulFactsCarousel messages={messages.videoTimeline} />
           </div>
         )}
 
