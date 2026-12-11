@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { AnalysisResponse } from "@/api/seoulitApiTypes";
+import type { OfficialInfo } from "@/api/seoulitOfficialInfoApiTypes";
 import { Badge } from "@/design/components/Badge";
 import { SavedPlaceOriginContext } from "@/core/savedPlaceOrigin";
 import { EmptyState } from "@/design/components/EmptyState";
@@ -55,7 +56,13 @@ export function AnalysisResultCards({
     messages.uiLanguage,
     selectedPlace !== undefined && selectedPlace.placeMentionId === chosenPlaceId,
   );
-  const sectionContent = selectedPlace ? toResultSectionContent(selectedPlace, placeInfo, messages) : null;
+  // 재단 공식 정보 (장소·언어별, 지하철 출구를 가는 방법 카드에도 사용)
+  const [foundation, setFoundation] = useState<{ key: string; info: OfficialInfo } | null>(null);
+  const foundationKey = `${selectedPlace?.official?.contentId}:${messages.uiLanguage}`;
+  const foundationInfo = isVerifiedSelection && foundation?.key === foundationKey ? foundation.info : null;
+  const sectionContent = selectedPlace
+    ? toResultSectionContent(selectedPlace, placeInfo, messages, foundationInfo?.subwayInfo ?? null)
+    : null;
   const menu = (
     <ResultMenu
       availableIds={sectionContent?.availableSectionIds ?? []}
@@ -99,6 +106,10 @@ export function AnalysisResultCards({
             shareId={analysis.shareId}
             retrievalMode={analysis.retrievalMode}
             messages={messages}
+            foundationInfo={foundationInfo}
+            onFoundationInfoFound={(contentId, info) =>
+              setFoundation({ key: `${contentId}:${messages.uiLanguage}`, info })
+            }
           />
         </SavedPlaceOriginContext>
       ) : (

@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.officialinfo;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 
 /**
@@ -21,6 +22,13 @@ public record OfficialInfoResponse(String status, Info info) {
             // 비짓서울 공식 페이지
             String officialPageUrl,
             String subwayInfo,
-            List<String> images) {
+            List<String> images,
+            String description,
+            // 예: "쇼핑 > 시장"
+            String categoryPath,
+            String businessDays,
+            List<String> tags,
+            // 데이터 서버 응답 원본
+            JsonNode raw) {
     }
 }

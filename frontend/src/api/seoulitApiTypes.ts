@@ -3,9 +3,10 @@
  * 2차 확장 필드는 서버가 아직 안 줄 수 있어 모두 선택(?)
  * 대시보드 쪽은 seoulitDashboardApiTypes.ts (여기서 다시 내보냄)
  */
+import type { OfficialPlaceExtras } from "./seoulitOfficialPlaceExtrasTypes";
 import type { VideoTimeline } from "./seoulitTimelineApiTypes";
 
-export type { NearbyInfo, NearbyPlace } from "./seoulitNearbyApiTypes";
+export type { NearbyDetail, NearbyInfo, NearbyPlace } from "./seoulitNearbyApiTypes";
 
 export * from "./seoulitDashboardApiTypes";
 export * from "./seoulitEvaluationApiTypes";
@@ -67,6 +68,7 @@ export interface OfficialPlace {
   availableLanguages: string[];
   missingLanguages: string[];
   sourceFetchedAt: string | null;
+  extras?: OfficialPlaceExtras | null;
 }
 
 export interface CongestionForecast {
@@ -129,6 +131,8 @@ export interface LocatedPlace {
   latitude: number | null;
   longitude: number | null;
   phone: string | null;
+  // 영업 신고일 (publicData만)
+  licensedOn?: string | null;
 }
 
 export interface AnalyzedPlace {
@@ -147,6 +151,8 @@ export interface AnalyzedPlace {
   matchCandidates?: MatchCandidate[];
   mapLinks?: PlaceMapLinks | null;
   locatedPlace?: LocatedPlace | null;
+  // match_place 원본
+  matchResult?: unknown;
   // 장소를 확인해 준 출처 (예전 저장 결과는 없음)
   verifiedSources?: Array<"tourApi" | "visitSeoul" | "businessLicense" | "mapSearch"> | null;
 }

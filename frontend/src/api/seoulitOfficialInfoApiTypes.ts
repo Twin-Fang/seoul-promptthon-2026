@@ -16,8 +16,14 @@ export interface OfficialInfo {
   // 비짓서울 공식 페이지
   officialPageUrl?: string | null;
   subwayInfo: string | null;
-  // 최대 3장
+  // 최대 12장
   images: string[];
+  description?: string | null;
+  categoryPath?: string | null;
+  businessDays?: string | null;
+  tags?: string[];
+  // 데이터 서버 응답 원본
+  raw?: unknown;
 }
 
 export interface OfficialInfoResponse {

@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.analysis;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import kr.twinfang.seoulit.citydata.RealtimeAreaResult;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
@@ -17,7 +18,16 @@ public record PlaceOutcome(
         List<MatchCandidate> matchCandidates,
         String chosenContentId,
         LocatedPlace locatedPlace,
-        List<String> verifiedSources) {
+        List<String> verifiedSources,
+        // match_place 원본 (화면 표시용, 없으면 null)
+        JsonNode matchResult) {
+
+    public PlaceOutcome(ExtractedPlace extractedPlace, ResolvedOfficialPlace resolvedOfficialPlace,
+            RealtimeAreaResult realtimeResult, List<MatchCandidate> matchCandidates, String chosenContentId,
+            LocatedPlace locatedPlace, List<String> verifiedSources) {
+        this(extractedPlace, resolvedOfficialPlace, realtimeResult, matchCandidates, chosenContentId,
+                locatedPlace, verifiedSources, null);
+    }
 
     public boolean isMatched() {
         return resolvedOfficialPlace != null;

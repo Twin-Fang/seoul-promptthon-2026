@@ -5,11 +5,12 @@ import { parseSubwayInfo, toTransitCards } from "../src/features/traveler/toTran
 
 test("official subway text becomes line, station and exit", () => {
   assert.deepEqual(parseSubwayInfo("1호선 종로5가역 8번 출구"), { lineNumbers: ["1"], name: "종로5가역", exitNumber: "8", distanceMeters: null });
+  assert.deepEqual(parseSubwayInfo("지하철 1호선 종로5가역 8번 출구,  62m"), { lineNumbers: ["1"], name: "종로5가역", exitNumber: "8", distanceMeters: 62 });
   assert.deepEqual(parseSubwayInfo("Subway Line 1/ 3/ 5  Jongno 3-ga Station  Exit 4 ,    209m"), {
     lineNumbers: ["1", "3", "5"],
     name: "Jongno 3-ga Station",
     exitNumber: "4",
-    distanceMeters: null,
+    distanceMeters: 209,
   });
   assert.deepEqual(parseSubwayInfo("걸어서 가까움"), { lineNumbers: [], name: "걸어서 가까움", exitNumber: null, distanceMeters: null });
 });
@@ -51,7 +52,7 @@ test("nothing is invented without data", () => {
   assert.deepEqual([card.isLive, card.lineNumbers, card.rows, card.exitNumber], [false, [], [], null]);
 });
 
-test("one card per mode preserves zero inventory and uses reported capacities", () => {
+test("every card is kept, first one per mode leads, zero inventory is preserved", () => {
   const cards = toTransitCards({
     status: "ok",
     subwayArrivals: [
@@ -66,7 +67,7 @@ test("one card per mode preserves zero inventory and uses reported capacities", 
     parkingLots: [{ name: "시장 주차장", distanceMeters: 200, capacity: 120, parkedCount: 23 }],
   }, [], "1호선 종로5가역 8번 출구");
 
-  assert.deepEqual(cards.map((card) => card.kind), ["subway", "bus", "bike", "parking"]);
+  assert.deepEqual(cards.map((card) => card.kind), ["subway", "bus", "bike", "parking", "subway", "bus"]);
   assert.equal(cards[0].name, "종로5가");
   assert.equal(cards[1].rows[0].routeType, "간선");
   assert.deepEqual([cards[2].availableBikes, cards[2].bikeCapacity], [0, 15]);
@@ -84,4 +85,12 @@ test("station names are matched exactly, so Seoul Forest never takes Seoul Stati
   assert.deepEqual(forest?.lineNumbers ?? [], []);
   // 재단 안내 역은 별도 카드로 맨 앞에 남음
   assert.equal(cards[0].name, "서울역");
+});
+
+test("bus stop number, destination and both arrivals are kept", () => {
+  const [card] = toTransitCards({
+    status: "ok",
+    busStops: [{ name: "광장시장", stopNumber: "01915", distanceMeters: 40, arrivals: [{ route: "TOUR11", direction: "동대문", firstArrival: "3분", secondArrival: "9분" }] }],
+  }, [], null);
+  assert.deepEqual([card.stopNumber, card.rows], ["01915", [{ label: "TOUR11", valueText: "3분 · 9분", routeType: undefined, directionText: "동대문" }]]);
 });

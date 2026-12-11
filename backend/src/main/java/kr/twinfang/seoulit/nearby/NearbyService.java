@@ -1,12 +1,17 @@
 package kr.twinfang.seoulit.nearby;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.MissingNode;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.StreamSupport;
 import kr.twinfang.seoulit.analysis.AnalysisResultStore;
 import kr.twinfang.seoulit.calllog.CallTrace;
 import kr.twinfang.seoulit.common.ErrorCode;
+import kr.twinfang.seoulit.common.SecureImageUrl;
 import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
@@ -30,10 +35,12 @@ public class NearbyService {
     private static final List<String> ATTRACTION_CATEGORIES = List.of("attraction");
     private static final List<String> PROGRAM_CATEGORIES = List.of("program");
     // 분류별 장소 수, 가볼 만한 곳은 가로 카드 줄이라 더 많이
-    private static final int NEARBY_PLACE_COUNT = 3;
-    private static final int NEARBY_ATTRACTION_COUNT = 6;
-    private static final String SECURE_URL_PREFIX = "https://";
-    private static final String INSECURE_URL_PREFIX = "http://";
+    private static final int NEARBY_PLACE_COUNT = 10;
+    private static final int NEARBY_ATTRACTION_COUNT = 12;
+    // 데이터 서버 장소 ID 형식: tour-123, event-abc, program-S26...
+    private static final Pattern PLACE_ID_PATTERN = Pattern.compile("^(tour|event|program)-[A-Za-z0-9]{1,40}$");
+    private static final String MESSAGE_INVALID_PLACE_ID = "Unknown place id.";
+    private static final Pattern ENCODED_BYTE_PATTERN = Pattern.compile("%[0-9A-Fa-f]{2}");
     private static final String MESSAGE_COORDINATES_OUT_OF_RANGE = "Coordinates must be in Seoul.";
 
     private final VisitSeoulMcpClient visitSeoulMcpClient;
@@ -63,6 +70,46 @@ public class NearbyService {
         }
     }
 
+    /** 상세 창을 열 때 1곳 추가 조회: 형식 검증 > get_place > 필요한 값만 */
+    public NearbyDetailResponse findNearbyDetail(String placeId, String uiLanguage) {
+        if (!PLACE_ID_PATTERN.matcher(placeId).matches()) {
+            throw new SeoulitException(ErrorCode.INVALID_INPUT, MESSAGE_INVALID_PLACE_ID);
+        }
+        String language = VisitSeoulLanguages.KOREAN.equals(uiLanguage)
+                ? VisitSeoulLanguages.KOREAN
+                : VisitSeoulLanguages.ENGLISH;
+        CallTrace callTrace = new CallTrace();
+        try {
+            return toDetail(visitSeoulMcpClient.fetchPlace(placeId, language, callTrace));
+        } finally {
+            // 호출 기록 저장 (성공·실패 공통)
+            analysisResultStore.saveCallsWithoutAnalysis(callTrace);
+        }
+    }
+
+    static NearbyDetailResponse toDetail(Optional<JsonNode> content) {
+        JsonNode place = content.orElse(MissingNode.getInstance());
+        List<NearbyDetailResponse.Station> stations = StreamSupport.stream(place.path("subway").spliterator(), false)
+                .map(station -> new NearbyDetailResponse.Station(
+                        station.path("name").asText(),
+                        StreamSupport.stream(station.path("lines").spliterator(), false).map(JsonNode::asText).toList(),
+                        station.path("distanceMeters").asInt(),
+                        station.path("walkMinutes").asInt()))
+                .toList();
+        JsonNode access = place.path("accessibility");
+        NearbyDetailResponse.Accessibility accessibility = access.isObject()
+                ? new NearbyDetailResponse.Accessibility(
+                        toNullableText(access, "wheelchair"), toNullableText(access, "elevator"),
+                        toNullableText(access, "restroom"), toNullableText(access, "parking"),
+                        toNullableText(access, "route"), toNullableText(access, "stroller"),
+                        toNullableText(access, "lactationRoom"))
+                : null;
+        return new NearbyDetailResponse(
+                toNullableText(place, "summary"), toNullableText(place, "closedDays"),
+                toNullableText(place, "phone"), toNullableText(place, "audience"),
+                toNullableText(place, "reservationStatus"), stations, accessibility, content.orElse(null));
+    }
+
     private List<NearbyResponse.NearbyPlace> searchPlaces(NearbyQuery query, List<String> categories, int placeCount) {
         return toPlaces(visitSeoulMcpClient.searchNearbyPlaces(
                 query.latitude(), query.longitude(), categories, placeCount, query.language(), query.callTrace()));
@@ -78,32 +125,78 @@ public class NearbyService {
                                 facility.path("type").asText(),
                                 facility.path("name").asText(),
                                 facility.path("walkMinutes").asInt(),
-                                facility.path("distanceMeters").asInt()))
+                                facility.path("distanceMeters").asInt(),
+                                toNullableText(facility, "address"),
+                                decodePhone(toNullableText(facility, "phone")),
+                                toNullableText(facility, "openingHours"),
+                                toAttributes(facility.path("attributes")),
+                                facility))
                         .toList())
                 .orElse(List.of());
+    }
+
+    private static NearbyResponse.FacilityAttributes toAttributes(JsonNode attributes) {
+        List<String> lines = StreamSupport.stream(attributes.path("lines").spliterator(), false)
+                .map(JsonNode::asText)
+                .toList();
+        return new NearbyResponse.FacilityAttributes(
+                lines,
+                toNullableText(attributes, "stopNumber"),
+                toNullableInteger(attributes, "availableBikes"),
+                toNullableInteger(attributes, "totalRacks"),
+                toNullableBoolean(attributes, "isFree"),
+                toNullableBoolean(attributes, "accessible"),
+                toNullableBoolean(attributes, "indoor"),
+                toNullableText(attributes, "placement"),
+                toNullableText(attributes, "level"));
+    }
+
+    // 일부 화장실 전화번호는 URL 인코딩된 원문 (해석 실패 시 원문 유지)
+    private static String decodePhone(String phone) {
+        if (phone == null || !ENCODED_BYTE_PATTERN.matcher(phone).find()) {
+            return phone;
+        }
+        try {
+            return URLDecoder.decode(phone, StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException exception) {
+            return phone;
+        }
+    }
+
+    private static Integer toNullableInteger(JsonNode node, String fieldName) {
+        return node.hasNonNull(fieldName) ? node.get(fieldName).asInt() : null;
+    }
+
+    private static Boolean toNullableBoolean(JsonNode node, String fieldName) {
+        return node.hasNonNull(fieldName) ? node.get(fieldName).asBoolean() : null;
     }
 
     static List<NearbyResponse.NearbyPlace> toPlaces(Optional<JsonNode> content) {
         return content.map(found -> StreamSupport.stream(found.path("items").spliterator(), false)
                         .map(place -> new NearbyResponse.NearbyPlace(
+                                toNullableText(place, "id"),
                                 place.path("title").asText(),
-                                place.hasNonNull("address") ? place.get("address").asText() : null,
-                                place.hasNonNull("venue") ? place.get("venue").asText() : null,
+                                toNullableText(place, "address"),
+                                toNullableText(place, "venue"),
                                 place.hasNonNull("walkMinutes") ? place.get("walkMinutes").asInt() : null,
-                                toSecureImageUrl(place.path("imageUrl").asText("")),
-                                place.hasNonNull("subcategory") ? place.get("subcategory").asText() : null,
+                                SecureImageUrl.from(place.path("imageUrl").asText("")),
+                                toNullableText(place, "subcategory"),
                                 place.path("price").hasNonNull("isFree")
                                         ? place.path("price").get("isFree").asBoolean()
-                                        : null))
+                                        : null,
+                                toNullableText(place, "source"),
+                                toNullableText(place, "homepage"),
+                                toNullableText(place.path("period"), "startsOn"),
+                                toNullableText(place.path("period"), "endsOn"),
+                                toNullableText(place.path("price"), "text"),
+                                toNullableText(place, "openingHours"),
+                                toNullableText(place, "summary"),
+                                place))
                         .toList())
                 .orElse(List.of());
     }
 
-    // 원본 사진 주소 > https 주소 (https 화면에서 http 사진은 차단됨, 그 외 형식은 null)
-    private static String toSecureImageUrl(String imageUrl) {
-        if (imageUrl.startsWith(INSECURE_URL_PREFIX)) {
-            return SECURE_URL_PREFIX + imageUrl.substring(INSECURE_URL_PREFIX.length());
-        }
-        return imageUrl.startsWith(SECURE_URL_PREFIX) ? imageUrl : null;
+    private static String toNullableText(JsonNode node, String fieldName) {
+        return node.hasNonNull(fieldName) ? node.get(fieldName).asText() : null;
     }
 }

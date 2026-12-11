@@ -5,15 +5,29 @@ import type { CityNow } from "@/api/seoulitLiveInfoApiTypes";
 export interface NowModel {
   areaName: string | null;
   distanceMeters: number | null;
-  crowd: { level: string; message: string | null; measuredTime: string | null } | null;
+  crowd: {
+    level: string;
+    message: string | null;
+    measuredTime: string | null;
+    populationRange: [string, string] | null;
+  } | null;
   forecasts: Array<{ time: string; level: string }>;
   weather: {
     temperature: string;
     message: string | null;
     sunsetTime: string | null;
+    sunriseTime: string | null;
+    temperatureRange: [string, string] | null;
     measuredTime: string | null;
   } | null;
-  air: { grade: string; pm25: string | null; measuredTime: string | null } | null;
+  air: {
+    grade: string;
+    pm25: string | null;
+    pm10: string | null;
+    message: string | null;
+    station: string | null;
+    measuredTime: string | null;
+  } | null;
   eventCount: number;
   firstEventName: string | null;
 }
@@ -25,6 +39,10 @@ export function toClockTime(sourceTime: string | null | undefined): string | nul
   if (!matched) return null;
   return matched.length === 3 ? `${matched[1]}:${matched[2]}` : matched[0];
 }
+
+// 두 값이 모두 있을 때만
+const toRange = (minimum?: string | null, maximum?: string | null): [string, string] | null =>
+  minimum && maximum ? [minimum, maximum] : null;
 
 /** 실시간 조회 > (조회 불가일 때만) 분석 때 붙인 값. 보여 줄 것이 없으면 null */
 export function toNowModel(
@@ -49,6 +67,7 @@ export function toNowModel(
           level: crowdLevel,
           message: (isLive ? cityNow.crowd?.message : fallback?.congestionMessage) ?? null,
           measuredTime: isLive ? toClockTime(cityNow.crowd?.measuredAt) : fallbackTime,
+          populationRange: isLive ? toRange(cityNow.crowd?.populationMinimum, cityNow.crowd?.populationMaximum) : null,
         }
       : null,
     forecasts: isLive
@@ -57,6 +76,8 @@ export function toNowModel(
     weather: temperature
       ? {
           temperature,
+          sunriseTime: isLive ? toClockTime(cityNow.weather?.sunrise) : null,
+          temperatureRange: isLive ? toRange(cityNow.weather?.minimumTemperature, cityNow.weather?.maximumTemperature) : null,
           message: (isLive ? cityNow.weather?.precipitationMessage : fallback?.precipitationMessage) ?? null,
           sunsetTime: isLive ? toClockTime(cityNow.weather?.sunset) : null,
           measuredTime: isLive ? toClockTime(cityNow.weather?.observedAt) : fallbackTime,
@@ -64,7 +85,14 @@ export function toNowModel(
       : null,
     air:
       isLive && cityNow.air?.grade
-        ? { grade: cityNow.air.grade, pm25: cityNow.air.pm25, measuredTime: toClockTime(cityNow.air.measuredAt) }
+        ? {
+            grade: cityNow.air.grade,
+            pm25: cityNow.air.pm25,
+            pm10: cityNow.air.pm10 ?? null,
+            message: cityNow.air.message ?? null,
+            station: cityNow.air.station,
+            measuredTime: toClockTime(cityNow.air.measuredAt),
+          }
         : null,
     eventCount: eventNames.length,
     firstEventName: eventNames[0] ?? null,
