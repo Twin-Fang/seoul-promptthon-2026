@@ -1,16 +1,11 @@
 import type { AnalysisResponse, UiLanguage } from "@/api/seoulitApiTypes";
-import { formatDuration } from "@/core/seoulitFormatters";
 import { Button } from "@/design/components/Button";
 import { InlineStatus } from "@/design/components/InlineStatus";
-import { SectionHeading } from "@/design/components/SectionHeading";
 import { ProfileSummary } from "@/features/profile/ProfileSummary";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { AnalysisLoading } from "./AnalysisLoading";
 import { AnalysisResultCards } from "./AnalysisResultCards";
-import { ModelOutputModal } from "./ModelOutputModal";
-import { PipelineStepper } from "./PipelineStepper";
 import { SeoulFactsCarousel } from "./SeoulFactsCarousel";
-import { ShareActions } from "./ShareActions";
 import { isYouTubeLink } from "./isYouTubeLink";
 import { toCleanVideoTitle } from "./toCleanVideoTitle";
 import { toTravelerErrorText } from "./toTravelerErrorText";
@@ -31,7 +26,7 @@ interface AnalysisResultViewProps {
   onTimelineArrived: (shareId: string, response: AnalysisResponse) => void;
 }
 
-/** 결과 화면: 한 줄 상태 > 대기 화면 | 결과 > 처리 단계 (장면 판독이 끝나거나 실패한 뒤에 결과 표시, 장소 0곳이면 공유 없음) */
+/** 장면 판독이 끝나거나 실패한 뒤에 결과 화면을 표시한다. */
 export function AnalysisResultView({
   runnerState,
   uiLanguage,
@@ -64,10 +59,7 @@ export function AnalysisResultView({
     !isWaiting &&
     completed !== null &&
     completed.submittedInput.uiLanguage !== uiLanguage;
-  const stepViews = isRunning
-    ? runnerState.runningStepViews
-    : (completed?.stepViews ?? []);
-  const hasFoundPlace = completed !== null && completed.analysis.places.length > 0;
+  const stepViews = isRunning ? runnerState.runningStepViews : (completed?.stepViews ?? []);
 
   return (
     <div className="flex-1 bg-canvas">
@@ -91,11 +83,6 @@ export function AnalysisResultView({
             <span className="text-text-muted">
               {toTravelerErrorText(lastError, messages)}
             </span>
-          </InlineStatus>
-        )}
-        {!isWaiting && completed !== null && runnerState.isRestoredFromSession && (
-          <InlineStatus tone="info" isMuted>
-            {messages.restoredFromSessionNotice}
           </InlineStatus>
         )}
         {hasResultInOtherLanguage && completed !== null && (
@@ -142,47 +129,11 @@ export function AnalysisResultView({
         {!isWaiting && completed !== null && (
           <AnalysisResultCards
             analysis={completed.analysis}
-            hasSubmittedCaption={completed.submittedInput.captionText !== null}
             messages={messages}
             timelineStatus={timelineStatus}
             menuSlot={menuSlot}
             profileBox={<ProfileSummary uiLanguage={uiLanguage} />}
-            headerActions={
-              <>
-                {completed.analysis.shareId && hasFoundPlace && (
-                  <ShareActions
-                    shareId={completed.analysis.shareId}
-                    placeNames={completed.analysis.places.map(
-                      (place) => place.displayName,
-                    )}
-                    messages={messages}
-                  />
-                )}
-                {completed.analysis.rawModelOutputs && (
-                  <ModelOutputModal
-                    rawModelOutputs={completed.analysis.rawModelOutputs}
-                    messages={messages}
-                  />
-                )}
-              </>
-            }
           />
-        )}
-        {!isWaiting && stepViews.length > 0 && (
-          <section className="flex flex-col gap-4 pt-3">
-            <SectionHeading
-              title={messages.pipelineTitle}
-              description={messages.pipelineDescription}
-              action={
-                completed !== null && (
-                  <p className="font-mono text-title font-semibold text-text tabular-nums">
-                    {formatDuration(completed.analysis.elapsedMilliseconds)}
-                  </p>
-                )
-              }
-            />
-            <PipelineStepper stepViews={stepViews} messages={messages} />
-          </section>
         )}
       </div>
     </div>

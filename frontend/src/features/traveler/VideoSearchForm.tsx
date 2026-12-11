@@ -3,7 +3,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/design/components/Button";
 import { Chip } from "@/design/components/Chip";
-import { Collapsible } from "@/design/components/Collapsible";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { TextArea } from "@/design/components/TextArea";
 import { TextInput } from "@/design/components/TextInput";
@@ -26,7 +25,7 @@ export interface VideoSearchFormValues {
 
 interface VideoSearchFormProps {
   messages: TravelerMessages;
-  // hero 첫 화면(56 입력 + 예시 칩), compact 결과 화면(44 입력, 캡션은 접힘)
+  // hero 첫 화면(56 입력 + 예시 칩), compact 결과 화면(44 입력)
   appearance: "hero" | "compact";
   formValues: VideoSearchFormValues;
   onFormValuesChanged: (formValues: VideoSearchFormValues) => void;
@@ -146,18 +145,8 @@ export function VideoSearchForm({
         {trailing}
       </div>
 
-      {isHero ? (
-        captionField
-      ) : (
-        <div className="px-4 lg:px-6">
-        <Collapsible
-          summary={messages.captionToggleLabel}
-          isInitiallyOpen={formValues.captionText !== ""}
-        >
-          <div className="p-1 pt-3">{captionField}</div>
-        </Collapsible>
-        </div>
-      )}
+      {/* 결과 시안의 머리줄은 링크 입력만 보여 준다. */}
+      {isHero && captionField}
 
       {isHero && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

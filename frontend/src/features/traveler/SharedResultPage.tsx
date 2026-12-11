@@ -20,7 +20,6 @@ import { AppTopBar } from "@/features/shared/AppTopBar";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
 import { AnalysisResultCards } from "./AnalysisResultCards";
 import { ResultSkeleton } from "./ResultSkeleton";
-import { ShareActions } from "./ShareActions";
 import { toTravelerErrorText } from "./toTravelerErrorText";
 import { TravelerFooter } from "./TravelerFooter";
 
@@ -134,18 +133,7 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
               </InlineStatus>
               <AnalysisResultCards
                 analysis={viewState.analysis}
-                hasSubmittedCaption
                 messages={messages}
-                isReadOnly
-                headerActions={
-                  <ShareActions
-                    shareId={shareId}
-                    placeNames={viewState.analysis.places.map(
-                      (place) => place.displayName,
-                    )}
-                    messages={messages}
-                  />
-                }
               />
             </>
           )}
