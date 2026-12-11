@@ -46,7 +46,8 @@ export type IconName =
   | "globe"
   | "exclamation"
   | "star"
-  | "scale";
+  | "scale"
+  | "toilet";
 
 interface IconProps {
   name: IconName;
@@ -105,6 +106,7 @@ const pathByIconName: Record<IconName, string> = {
   exclamation: "M12 6v8M12 18v.5",
   star: "M12 3l2.100 6 6 2.100-6 2.100L12 19.200l-2.100-6-6-2.100 6-2.100z",
   scale: "M12 4v16M6 20h12M5 8h14M5 8l-2.500 6a3 3 0 005 0zM19 8l-2.500 6a3 3 0 005 0z",
+  toilet: "M12 3v18M7.500 4a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM5.500 20v-6l-1-3h6l-1 3v6M16.500 4a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM14.500 20v-4H13l2-5h3l2 5h-1.500v4",
   bed: "M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6M7 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 };
 

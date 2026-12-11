@@ -29,6 +29,10 @@ export interface ResultMessages {
   // 실시간 값이 없는 교통 카드의 출처 (재단 공식 정보)
   officialTransitSourceText: string;
   nearbyEventLabel: string;
+  // 지금 상황 카드: 모델이 정리한 안내 표시, 오늘, 행사 구역으로 가는 문구
+  aiGuideLabel: string;
+  todayText: string;
+  viewAllEventsText: string;
   freeText: string;
   noMapText: string;
   checkListTitle: string;
@@ -78,6 +82,8 @@ export interface ResultMessages {
   chooseForTransitText: string;
   // 접힌 나머지 교통 카드 머리 줄
   formatMoreTransit: (count: number) => string;
+  // 접힌 나머지 편의·안전 카드 머리 줄
+  formatMoreFacilities: (count: number) => string;
   parkingTitle: string;
   // 편의와 안전 구역: 제목 줄 오른쪽 안내, 시설 종류별 출처
   safetyDisclaimerText: string;
@@ -117,6 +123,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     transitSourceText: { subway: "서울시 지하철 실시간 도착정보", bus: "서울시 버스 도착정보", bike: "서울시 따릉이 실시간 정보", parking: "서울시 실시간 주차 정보" },
     officialTransitSourceText: "서울관광재단 공식 정보",
     nearbyEventLabel: "주변 행사",
+    aiGuideLabel: "AI가 정리한 안내",
+    todayText: "오늘",
+    viewAllEventsText: "행사·문화 모두 보기",
     freeText: "무료",
     noMapText: "이 장소는 위 지도 링크에서 확인해 주세요",
     checkListTitle: "공공데이터 교차 확인",
@@ -168,6 +177,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     airGradeText: {},
     chooseForTransitText: "위에서 장소를 누르면 지금 교통 정보를 보여드려요.",
     formatMoreTransit: (count) => `주변 교통 ${count}곳 더 보기`,
+    formatMoreFacilities: (count) => `주변 시설 ${count}곳 더 보기`,
     parkingTitle: "주차장",
     safetyDisclaimerText: "안전•의료 위치 정보는 참고용이에요",
     facilitySourceText: { toilet: "서울시 공중화장실", touristInformation: "카카오 지도" },
@@ -208,6 +218,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     transitSourceText: { subway: "Seoul Real-time City Data (subway)", bus: "Seoul real-time bus arrivals", bike: "Seoul public bike live data", parking: "Seoul live parking data" },
     officialTransitSourceText: "Seoul Tourism Organization official data",
     nearbyEventLabel: "Nearby events",
+    aiGuideLabel: "Summarized by AI",
+    todayText: "Today",
+    viewAllEventsText: "See all events",
     freeText: "Free",
     noMapText: "Check this place with the map links",
     checkListTitle: "Cross-checked with public data",
@@ -259,6 +272,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     airGradeText: { 좋음: "Good", 보통: "Moderate", 나쁨: "Bad", "매우나쁨": "Very bad", "매우 나쁨": "Very bad" },
     chooseForTransitText: "Tap a place above to see live transit.",
     formatMoreTransit: (count) => `Show ${count} more nearby`,
+    formatMoreFacilities: (count) => `Show ${count} more facilities`,
     parkingTitle: "Parking",
     safetyDisclaimerText: "Safety and medical locations are for reference only",
     facilitySourceText: { toilet: "Seoul public toilets", touristInformation: "Kakao Map" },

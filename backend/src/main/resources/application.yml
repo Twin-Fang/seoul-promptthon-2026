@@ -87,6 +87,8 @@ seoulit:
     duplicate-window-seconds: ${DUPLICATE_WINDOW_SECONDS:600}
     # 데이터 서버 get_transit 하루 호출 상한 (외부 한도 1,000회)
     transit-per-day: ${TRANSIT_LIMIT_PER_DAY:1000}
+    # 지금 상황 안내(Claude) 하루 호출 상한 (비용 보호)
+    now-guide-per-day: ${NOW_GUIDE_LIMIT_PER_DAY:3000}
   # 2차 확장 (DEV-SPEC 11절)
   database:
     # 비우면 H2 파일로 뜨고 RAG 색인은 꺼짐

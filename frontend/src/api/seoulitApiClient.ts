@@ -18,7 +18,7 @@ import type {
   UiLanguage,
   RouteResponse,
 } from "./seoulitApiTypes";
-import type { CityNow, Transit, OpenStatusResponse } from "./seoulitLiveInfoApiTypes";
+import type { CityNow, NowGuide, Transit, OpenStatusResponse } from "./seoulitLiveInfoApiTypes";
 import type { SeoulCard } from "./seoulitSeoulCardApiTypes";
 import type { OfficialInfoResponse } from "./seoulitOfficialInfoApiTypes";
 import type { PlaceShort } from "./seoulitPlaceShortsApiTypes";
@@ -170,6 +170,11 @@ export function fetchOpenStatus(contentId: string): Promise<OpenStatusResponse> 
 /** 좌표 근처의 지금 상황: 혼잡도, 날씨, 대기질, 행사 */
 export function fetchCityNow(latitude: number, longitude: number): Promise<CityNow> {
   return requestJson({ method: "GET", path: `/api/places/city-now?${toPointQuery(latitude, longitude)}` });
+}
+
+/** 지금 상황 카드별 AI 안내 (모델이 느리거나 값이 없으면 모두 null) */
+export function fetchCityNowGuide(latitude: number, longitude: number, uiLanguage: UiLanguage): Promise<NowGuide> {
+  return requestJson({ method: "GET", path: `/api/places/city-now-guide?${toPointQuery(latitude, longitude)}&language=${uiLanguage}` });
 }
 
 /** 좌표 주변 교통: 지하철·버스 도착, 주차장, 따릉이 */

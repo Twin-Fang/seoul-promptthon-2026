@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchCityNow, fetchNearbyInfo, fetchTransit } from "@/api/seoulitApiClient";
+import { fetchCityNow, fetchCityNowGuide, fetchNearbyInfo, fetchTransit } from "@/api/seoulitApiClient";
 import type { NearbyInfo, UiLanguage } from "@/api/seoulitApiTypes";
-import type { CityNow, Transit } from "@/api/seoulitLiveInfoApiTypes";
+import type { CityNow, NowGuide, Transit } from "@/api/seoulitLiveInfoApiTypes";
 
 // 실시간 값이라 이 시간이 지나면 다시 조회
 const CACHE_MILLISECONDS = 300_000;
@@ -52,6 +52,8 @@ export function useCachedRequest<Result>(requestKey: string | null, request: () 
 export interface PlaceInfo {
   nearbyInfo: NearbyInfo | null;
   cityNow: CityNow | null;
+  // 지금 상황 AI 안내 (늦게 도착, 없거나 실패하면 null > 서울시 원문 유지)
+  nowGuide: NowGuide | null;
   transit: Transit | null;
   // 조회할 좌표가 있는지
   hasPoint: boolean;
@@ -77,6 +79,10 @@ export function usePlaceInfo(
   const city = useCachedRequest(pointKey && `city:${pointKey}`, () =>
     fetchCityNow(latitude as number, longitude as number),
   );
+  // 실측값이 있을 때만 요청, 안내를 기다리느라 화면 로딩을 늦추지 않음
+  const guide = useCachedRequest(city.result?.status === "ok" && pointKey ? `guide:${pointKey}:${uiLanguage}` : null, () =>
+    fetchCityNowGuide(latitude as number, longitude as number, uiLanguage),
+  );
   const transitKey = pointKey !== null && isChosenByUser ? `transit:${pointKey}` : null;
   const transit = useCachedRequest(transitKey, () =>
     fetchTransit(latitude as number, longitude as number).then((result) => ({ result, fetchedAt: new Date().toISOString() })),
@@ -85,6 +91,7 @@ export function usePlaceInfo(
     nearbyInfo: nearby.result,
     // 실패한 조회는 null (해당 칸 숨김)
     cityNow: city.result,
+    nowGuide: guide.result,
     transit: transit.result?.result ?? null,
     transitFetchedAt: transit.result?.fetchedAt ?? null,
     hasPoint: pointKey !== null,
