@@ -1,0 +1,68 @@
+{
+ "videos": [
+  {
+   "videoId": "WugTGJR1u7I",
+   "url": "https://www.youtube.com/shorts/WugTGJR1u7I",
+   "language": "vi",
+   "title": "TM tại cung điện Gyeongbokgung - Hàn Quốc 2020",
+   "channel": "Thảo Lương",
+   "durationSeconds": 45,
+   "viewCountBand": "<1k",
+   "searchQuery": "cung Gyeongbok hanbok shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  },
+  {
+   "videoId": "I-OBq-SfXVs",
+   "url": "https://www.youtube.com/shorts/I-OBq-SfXVs",
+   "language": "vi",
+   "title": "Du học ngôn ngữ tại Seoul, Hàn Quốc | EF ❤ Seoul",
+   "channel": "EF Language Abroad",
+   "durationSeconds": 60,
+   "viewCountBand": ">=1m",
+   "searchQuery": "Seoul về đêm shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  },
+  {
+   "videoId": "0ncM9gRGD8M",
+   "url": "https://www.youtube.com/shorts/0ncM9gRGD8M",
+   "language": "vi",
+   "title": "Fall in Korea - Đi chơi Hàn Quốc mùa thu #shorts",
+   "channel": "Around The World With Jake & Alice",
+   "durationSeconds": 33,
+   "viewCountBand": "<1k",
+   "searchQuery": "đi chơi Seoul Hàn Quốc shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  },
+  {
+   "videoId": "WX1kTO-u0lk",
+   "url": "https://www.youtube.com/shorts/WX1kTO-u0lk",
+   "language": "vi",
+   "title": "Myeongdong Night Market : Myeongdong markt : Seoul Korea. chợ đêm Hàn Quốc #myeongdong #seoultravel",
+   "channel": "iTravel Today",
+   "durationSeconds": 48,
+   "viewCountBand": "<1k",
+   "searchQuery": "Myeongdong ăn vặt shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  }
+ ]
+}

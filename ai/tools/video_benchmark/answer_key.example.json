@@ -1,0 +1,58 @@
+{
+  "_note": "형식 예시일 뿐 실제 정답지가 아님. 실제 정답지는 answer_key.json 으로 따로 만든다. videoId·url 은 자리표시자.",
+  "videos": [
+    {
+      "videoId": "EXAMPLE_KO_01",
+      "url": "https://www.youtube.com/shorts/EXAMPLE_KO_01",
+      "language": "ko",
+      "uiLanguage": "ko",
+      "kind": "speech_and_caption",
+      "isSeoul": true,
+      "hasPlaces": true,
+      "durationSeconds": 38,
+      "viewCountBand": "10k-100k",
+      "collectedAt": "2026-12-12",
+      "searchQuery": "서울 경복궁 쇼츠",
+      "status": "available",
+      "labeledBy": [
+        "labeler-a"
+      ],
+      "places": [
+        {
+          "name": "경복궁",
+          "aliases": [
+            "Gyeongbokgung"
+          ],
+          "neighborhood": "종로구",
+          "startSeconds": 3.0,
+          "endSeconds": 14.0,
+          "evidenceKind": "speech",
+          "evidenceText": "원문 근거 문구",
+          "officialBaseId": "000072",
+          "isAnswerUnknown": false,
+          "isOptional": false,
+          "isInOfficialData": true,
+          "source": "human"
+        }
+      ],
+      "labelStatus": "confirmed"
+    },
+    {
+      "videoId": "EXAMPLE_NONE_01",
+      "url": "https://www.youtube.com/shorts/EXAMPLE_NONE_01",
+      "language": "en",
+      "uiLanguage": "en",
+      "kind": "no_places",
+      "isSeoul": false,
+      "hasPlaces": false,
+      "durationSeconds": 22,
+      "collectedAt": "2026-12-12",
+      "status": "available",
+      "labeledBy": [
+        "labeler-a"
+      ],
+      "places": [],
+      "labelStatus": "confirmed"
+    }
+  ]
+}
