@@ -8,14 +8,14 @@ const BACKEND_PROXY_TIMEOUT_MILLISECONDS = 300_000;
 
 const isDevelopment = process.env.NODE_ENV !== "production";
 
-// 콘텐츠 보안 정책: 같은 출처만 기본 허용, 바깥은 쓰는 것만 (YouTube 썸네일, OpenStreetMap 지도 타일)
+// 콘텐츠 보안 정책: 같은 출처만 기본 허용, 바깥은 쓰는 것만 (YouTube 썸네일, OpenStreetMap 지도 타일, 서울관광재단 사진)
 // 'unsafe-inline': Next 가 넣는 인라인 스크립트·스타일과 첫 그리기 전 화면 모드 스크립트 (정적 생성이라 nonce 를 못 씀)
 // 개발 서버만: 'unsafe-eval'(React 개발 도구), ws:(화면 자동 갱신)
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://i.ytimg.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org",
+  "img-src 'self' data: blob: https://i.ytimg.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://api.visitseoul.net",
   "font-src 'self' data:",
   `connect-src 'self'${isDevelopment ? " ws: wss:" : ""}`,
   // 타임라인 화면의 YouTube 플레이어 (iframe 만 허용, 스크립트는 불러오지 않음)

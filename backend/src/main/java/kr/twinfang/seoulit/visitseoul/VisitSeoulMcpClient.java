@@ -25,8 +25,8 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 /**
- * 서울릿 데이터 서버 MCP 호출: match_place, get_place, get_data_status, find_facilities, search_places
- * JSON-RPC tools/call 직접 호출 (초기화 절차 없음), Bearer 인증, 타임아웃 8초, 재시도 1회
+ * 서울릿 데이터 서버 MCP 호출: match_place, get_place, get_data_status, find_facilities, search_places, get_official_info
+ * JSON-RPC tools/call 직접 호출 (초기화 절차 없음), Bearer 인증, 타임아웃 8초, 재시도 1회 (get_official_info는 재시도 없음)
  */
 @Slf4j
 @Component
@@ -37,6 +37,7 @@ public class VisitSeoulMcpClient {
     public static final String TOOL_SEARCH_PLACES = "search_places";
     public static final String TOOL_GET_PLACE = "get_place";
     public static final String TOOL_GET_DATA_STATUS = "get_data_status";
+    public static final String TOOL_GET_OFFICIAL_INFO = "get_official_info";
     // 최초 1회 + 재시도 1회
     private static final int MAXIMUM_ATTEMPT_COUNT = 2;
     private static final String JSON_RPC_VERSION = "2.0";
@@ -137,6 +138,20 @@ public class VisitSeoulMcpClient {
     }
 
     /**
+     * 서울관광재단 공식 정보 1건, 이름은 한국어, 분류는 없으면 null (실패하면 빈 값)
+     */
+    public Optional<JsonNode> fetchOfficialInfo(
+            String name, double latitude, double longitude, String language, String category, CallTrace callTrace) {
+        Map<String, Object> toolArguments = new LinkedHashMap<>();
+        toolArguments.put("name", name);
+        toolArguments.put("latitude", latitude);
+        toolArguments.put("longitude", longitude);
+        toolArguments.put("language", language);
+        putIfPresent(toolArguments, "category", category);
+        return Optional.ofNullable(callTool(PipelineStep.S7, TOOL_GET_OFFICIAL_INFO, toolArguments, callTrace));
+    }
+
+    /**
      * 자체 RAG 색인용 목록: 데이터 서버가 검색을 맡아 항상 빈 목록
      */
     public Optional<List<OfficialCandidate>> fetchContentPage(
@@ -148,11 +163,17 @@ public class VisitSeoulMcpClient {
      * 장소 상세 1건 (없거나 실패하면 빈 값)
      */
     public Optional<JsonNode> fetchContentDetail(String contentId, String language, CallTrace callTrace) {
+        return fetchPlace(contentId, language, callTrace).map(dataServerResponseMapper::toDetail);
+    }
+
+    /**
+     * get_place 결과 그대로 1건 (없거나 실패하면 빈 값)
+     */
+    public Optional<JsonNode> fetchPlace(String contentId, String language, CallTrace callTrace) {
         Map<String, Object> toolArguments = new LinkedHashMap<>();
         toolArguments.put("id", contentId);
         toolArguments.put("language", language);
-        return Optional.ofNullable(callTool(PipelineStep.S5, TOOL_GET_PLACE, toolArguments, callTrace))
-                .map(dataServerResponseMapper::toDetail);
+        return Optional.ofNullable(callTool(PipelineStep.S5, TOOL_GET_PLACE, toolArguments, callTrace));
     }
 
     /**
@@ -166,7 +187,9 @@ public class VisitSeoulMcpClient {
     // 도구 호출: 시도마다 호출 기록, 재시도 불가 오류는 즉시 중단 (실패하면 null)
     private JsonNode callTool(
             PipelineStep pipelineStep, String toolName, Map<String, Object> toolArguments, CallTrace callTrace) {
-        for (int attemptNumber = 1; attemptNumber <= MAXIMUM_ATTEMPT_COUNT; attemptNumber++) {
+        // get_official_info는 재시도 안 함 (데이터 서버의 외부 호출 한도를 서버 전체가 함께 씀)
+        int maximumAttemptCount = TOOL_GET_OFFICIAL_INFO.equals(toolName) ? 1 : MAXIMUM_ATTEMPT_COUNT;
+        for (int attemptNumber = 1; attemptNumber <= maximumAttemptCount; attemptNumber++) {
             Stopwatch stopwatch = Stopwatch.start();
             try {
                 JsonNode content = mcpResponseParser.parseStructuredContent(postToolCall(toolName, toolArguments));
