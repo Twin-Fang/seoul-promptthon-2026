@@ -1,15 +1,42 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T18:25:05Z",
-    "currentVersion": "0.26.3",
+    "lastUpdated": "2026-12-11T18:30:26Z",
+    "currentVersion": "0.27.0",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 50
+    "totalReleases": 51
   },
   "releases": [
+    {
+      "version": "0.27.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 252,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 지금 가도 괜찮을까요: 혼잡도·날씨·대기질을 AI가 친절한 안내로 정리\n  * AI 판정 과정을 아이콘 4단계와 후보 점수로 표현\n\n* **개선**\n  * 주변 행사 카드를 기간·무료 여부가 보이게 정돈",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "지금 가도 괜찮을까요: 혼잡도·날씨·대기질을 AI가 친절한 안내로 정리",
+            "AI 판정 과정을 아이콘 4단계와 후보 점수로 표현"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "주변 행사 카드를 기간·무료 여부가 보이게 정돈"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.26.3",
       "project_type": "spring",
