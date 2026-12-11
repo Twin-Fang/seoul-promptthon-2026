@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import kr.twinfang.seoulit.calllog.CallTrace;
 import kr.twinfang.seoulit.citydata.RealtimeSourceDecider.RealtimeFetchPlan;
+import kr.twinfang.seoulit.common.SingleFlight;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -36,6 +37,8 @@ public class RealtimeAreaService {
     private final VisitSeoulMcpClient visitSeoulMcpClient;
     private final Map<String, CachedSnapshot> cachedSnapshotByAreaName = new ConcurrentHashMap<>();
     private final Map<String, CachedResult> cachedResultByPoint = new ConcurrentHashMap<>();
+    // 같은 지점 동시 요청은 get_city_now 1건으로 합침
+    private final SingleFlight<RealtimeAreaResult> singleFlight = new SingleFlight<>();
 
     /**
      * 좌표 1곳의 실시간 정보 (좌표가 없거나 측정 지역 밖이면 OUT_OF_COVERAGE, 조회 실패면 FETCH_FAILED)
@@ -74,6 +77,13 @@ public class RealtimeAreaService {
         if (cachedResult != null && isFresh(cachedResult.cachedAt())) {
             return cachedResult.result();
         }
+        return singleFlight.run(
+                pointKey, () -> fetchCityNowResult(pointKey, latitude, longitude, callTrace), sharedResult -> sharedResult);
+    }
+
+    // get_city_now 호출 > 변환 > 보관
+    private RealtimeAreaResult fetchCityNowResult(
+            String pointKey, double latitude, double longitude, CallTrace callTrace) {
         Optional<JsonNode> cityNow = visitSeoulMcpClient.fetchCityNow(latitude, longitude, callTrace)
                 .filter(RealtimeAreaService::isAnswered);
         if (cityNow.isEmpty()) {

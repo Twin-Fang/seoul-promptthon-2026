@@ -46,6 +46,10 @@ export async function resolveMockJson<ResponseBody>(
     };
     return latestAnalysis as ResponseBody;
   }
+  if (/^\/api\/places\/[^/]+\/shorts$/.test(pathWithoutQuery)) {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return [] as ResponseBody;
+  }
   if (pathWithoutQuery === "/api/places/nearby") {
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
     return mockNearbyInfo as ResponseBody;

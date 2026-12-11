@@ -19,6 +19,7 @@ import type {
 } from "./seoulitApiTypes";
 import type { CityNow, Transit, OpenStatusResponse } from "./seoulitLiveInfoApiTypes";
 import type { OfficialInfoResponse } from "./seoulitOfficialInfoApiTypes";
+import type { PlaceShort } from "./seoulitPlaceShortsApiTypes";
 import type {
   TimelineRequest,
   TimelineResponse,
@@ -118,6 +119,15 @@ export function createRoute(analysisId: number): Promise<RouteResponse> {
 }
 
 /** 좌표 주변의 시설·맛집·행사 */
+/** 이 장소가 나온 다른 쇼츠 (excludeVideoId: 지금 보는 영상) */
+export function fetchPlaceShorts(placeKey: string, excludeVideoId: string | null): Promise<PlaceShort[]> {
+  const query = excludeVideoId ? `?${new URLSearchParams({ excludeVideoId }).toString()}` : "";
+  return requestJson<PlaceShort[]>({
+    method: "GET",
+    path: `/api/places/${encodeURIComponent(placeKey)}/shorts${query}`,
+  });
+}
+
 export function fetchNearbyInfo(
   latitude: number,
   longitude: number,

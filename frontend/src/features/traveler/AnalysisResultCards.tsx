@@ -115,6 +115,7 @@ export function AnalysisResultCards({
             content={sectionContent}
             isLoading={placeInfo.isLoading}
             hasFailed={placeInfo.hasFailed}
+            currentVideoId={analysis.video.platform === "YOUTUBE" ? analysis.video.externalVideoId : null}
             messages={messages}
           />
         </SavedPlaceOriginContext>

@@ -69,6 +69,8 @@ seoulit:
     analysis-per-client-hour: ${ANALYSIS_LIMIT_PER_CLIENT_HOUR:40}
     analysis-per-day: ${ANALYSIS_LIMIT_PER_DAY:500}
     duplicate-window-seconds: ${DUPLICATE_WINDOW_SECONDS:600}
+    # 데이터 서버 get_transit 하루 호출 상한 (외부 한도 1,000회)
+    transit-per-day: ${TRANSIT_LIMIT_PER_DAY:1000}
   # 2차 확장 (DEV-SPEC 11절)
   database:
     # 비우면 H2 파일로 뜨고 RAG 색인은 꺼짐

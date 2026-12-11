@@ -46,7 +46,7 @@
   --seoulit-tag-purple: light-dark(#7810dd, #9a46f0);
   --seoulit-tag-pink: #ff2266;
   /* 서울 지하철 노선 색 (1~9호선 번호 배지) */
-  --seoulit-subway-line-1: #2356b8;
+  --seoulit-subway-line-1: #2356bb;
   --seoulit-subway-line-2: #00a84d;
   --seoulit-subway-line-3: #ef7c1c;
   --seoulit-subway-line-4: #00a5de;
@@ -55,6 +55,13 @@
   --seoulit-subway-line-7: #747f00;
   --seoulit-subway-line-8: #e6186c;
   --seoulit-subway-line-9: #a49d80;
+  /* 버스 노선 유형 칩 (Figma 220:248): 간선 파랑, 마을·지선 초록, 광역 빨강, 순환 노랑 / 흰 글자(순환만 검정) */
+  --seoulit-bus-trunk: #00bbff;
+  --seoulit-bus-village: #58db00;
+  --seoulit-bus-wide: #e60012;
+  --seoulit-bus-circular: #ffc400;
+  /* 보조 글자 (Figma sub_title): 카드 라벨, 출처, 기준 시각 */
+  --seoulit-text-subtitle: light-dark(#848484, #a1a1a8);
   /* 날씨 값 파랑 */
   --seoulit-weather: light-dark(#0083d6, #3fb4ff);
 
@@ -163,6 +170,11 @@
   --color-tag-purple: var(--seoulit-tag-purple);
   --color-tag-pink: var(--seoulit-tag-pink);
   --color-weather: var(--seoulit-weather);
+  --color-bus-trunk: var(--seoulit-bus-trunk);
+  --color-bus-village: var(--seoulit-bus-village);
+  --color-bus-wide: var(--seoulit-bus-wide);
+  --color-bus-circular: var(--seoulit-bus-circular);
+  --color-text-subtitle: var(--seoulit-text-subtitle);
   --color-on-photo: var(--seoulit-on-photo);
   --color-on-photo-glass: var(--seoulit-on-photo-glass);
   --color-field-on-photo-border: var(--seoulit-field-on-photo-border);
@@ -215,6 +227,12 @@
   --text-heading--line-height: 3rem;
   --text-display: 2.875rem;
   --text-display--line-height: 3rem;
+  --text-section: 2.75rem;
+  --text-section--line-height: 1;
+  --text-subhead: 1.5rem;
+  --text-subhead--line-height: 1;
+  --text-metric: 3.125rem;
+  --text-metric--line-height: 1;
   --text-feature: 2rem;
   --text-feature--line-height: 2.4rem;
   --text-banner: 3.5rem;
@@ -228,6 +246,9 @@
   --tracking-body: -0.01em;
   --tracking-tight: -0.02em;
   --tracking-caps: 0.12em;
+  /* Figma 고정 자간: 큰 제목 -1px, 카드 안 본문 -0.32px */
+  --tracking-heading: -0.0625rem;
+  --tracking-compact: -0.02rem;
 
   /* 간격 단위 (p-4 = 단위 x 4): h-14 입력·주 버튼 56, h-11 결과 화면 버튼 44, h-18 상단 바 72 */
   --spacing: 0.25rem;

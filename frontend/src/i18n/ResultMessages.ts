@@ -46,6 +46,9 @@ export interface ResultMessages {
   menuLabel: string;
   nearbySpotsTitle: string;
   nearbyFoodTitle: string;
+  otherShortsTitle: string;
+  formatShortStartLabel: (timeText: string) => string;
+  formatViewCount: (viewCount: number) => string;
   nearbyCultureTitle: string;
   viewOnMapLabel: string;
   savePlaceLabel: string;
@@ -100,7 +103,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     moreInfoTitle: "자세한 정보",
     formatAsOf: (timeText) => `오늘 ${timeText} 기준`,
     formatExit: (exitNumber) => `${exitNumber}번 출구`,
-    transitSourceText: { subway: "서울시 실시간 도시데이터 (지하철)", bus: "서울시 버스 실시간 도착정보", bike: "서울시 따릉이 실시간 정보", parking: "서울시 실시간 주차 정보" },
+    transitSourceText: { subway: "서울시 지하철 실시간 도착정보", bus: "서울시 버스 도착정보", bike: "서울시 따릉이 실시간 정보", parking: "서울시 실시간 주차 정보" },
     nearbyEventLabel: "주변 행사",
     freeText: "무료",
     noMapText: "이 장소는 위 지도 링크에서 확인해 주세요",
@@ -121,6 +124,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     menuLabel: "결과 구역",
     nearbySpotsTitle: "근처 가볼 만한 곳",
     nearbyFoodTitle: "근처 맛집과 카페",
+    otherShortsTitle: "이 장소가 나온 다른 쇼츠",
+    formatShortStartLabel: (timeText) => `${timeText}부터 보기`,
+    formatViewCount: (viewCount) => `조회수 ${viewCount.toLocaleString("ko-KR")}회`,
     nearbyCultureTitle: "근처 행사와 문화",
     viewOnMapLabel: "지도에서 보기",
     savePlaceLabel: "장소 저장",
@@ -197,6 +203,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     menuLabel: "Result sections",
     nearbySpotsTitle: "Nearby places to visit",
     nearbyFoodTitle: "Nearby food and cafes",
+    otherShortsTitle: "Other Shorts featuring this place",
+    formatShortStartLabel: (timeText) => `Watch from ${timeText}`,
+    formatViewCount: (viewCount) => `${viewCount.toLocaleString("en-US")} views`,
     nearbyCultureTitle: "Nearby events and culture",
     viewOnMapLabel: "View on map",
     savePlaceLabel: "Save place",
