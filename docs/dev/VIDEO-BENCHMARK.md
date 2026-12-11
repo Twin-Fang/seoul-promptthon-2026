@@ -1,0 +1,62 @@
+# 쇼츠 분석기 벤치마크 (#250)
+
+실제 YouTube 쇼츠로 `POST /api/timeline`의 정확도와 소요 시간을 숫자로 재는 방법이다. 이후 프롬프트·모델 변경은 모두 같은 표와 비교한다.
+
+## 구성
+
+| 파일 | 역할 |
+|---|---|
+| `ai/tools/video_benchmark/answer_key.example.json` | 정답지 형식 예시 (실제 정답지는 `answer_key.json`으로 따로 만든다) |
+| `ai/tools/video_benchmark/scoring.py` | 채점 규칙 (순수 계산) |
+| `ai/tools/video_benchmark/runner.py` | 실서버 실측 실행기: 호출, 원본 응답 저장, 채점, 요약 표 |
+| `ai/tests/test_video_benchmark_*.py` | 채점·실행기 테스트 |
+
+실행: `cd ai && uv run python -m tools.video_benchmark.runner <정답지.json> <결과 폴더> --base-url <서버 주소> --max-calls 30`
+
+- 이미 저장된 영상은 다시 부르지 않는다 (`--refresh`일 때만 재호출). 한 번 실행의 호출 수는 `--max-calls`로 막는다.
+- 결과 폴더: `raw/<영상 ID>.json`(원본 응답과 호출 시간), `scores.json`(장소별 분류와 이유), `summary.md`(언어별·유형별·확신별 표).
+- 비밀값(키, 토큰)은 정답지·결과에 넣지 않는다. 서버 주소는 인자로만 받는다.
+
+## 정답지
+
+영상 1개 = 1건. 정답은 모델 출력을 베끼지 않고 설명란·고정 댓글·화면 글자·들린 말을 사람이 직접 확인해 정한다.
+
+- 영상: `videoId`, `url`, `language`, `uiLanguage`, `kind`(speech_and_caption, caption_only, silent, signage, landmark_only, alley_cafe, not_seoul, no_places), `isSeoul`, `hasPlaces`, `durationSeconds`, `viewCountBand`, `collectedAt`, `searchQuery`, `status`(available, removed, private), `labeledBy`
+- 장소: `name`(한국어 공식 명칭), `aliases`, `neighborhood`, `startSeconds`/`endSeconds`, `evidenceKind`(speech, caption, signage, description, visual_only), `evidenceText`(원문), `officialBaseId`(공식 데이터에 없으면 null), `isAnswerUnknown`, `isOptional`
+- 확정 못 하면 `isAnswerUnknown: true`로 두고 채점에서 제외한다. 장소가 없는 영상은 `hasPlaces: false`, `places: []`다 (뭘 뽑아도 전부 오탐).
+- 같은 영상 중복은 제외하고 한 채널은 언어별 2개까지. 표본의 30% 이상은 두 사람이 따로 라벨링해 일치율을 보고, 갈린 것은 합의 후 확정한다.
+- 기존 `backend/src/main/resources/eval/labelled-videos.json`(캡션 20건)과 별개 파일이며, 장소 필드명(`name`, `aliases`)과 공식 항목 기준은 그것에 맞췄다.
+
+## 분류 기준
+
+찾은 장소 하나하나를 정답지와 비교해 아래 셋 중 하나로 센다. 이름 짝짓기는 정규화(소문자, 글자·숫자만)한 이름이 같으면 우선, 아니면 포함 관계(2글자 이상)이고, 한 장소는 한 번만 짝이 된다.
+
+| 분류 | 뜻 |
+|---|---|
+| 정탐 (TP) | 정답 장소를 맞게 뽑음 (별칭·다른 언어 표기 포함) |
+| 오탐 (FP) | 정답에 없는 장소를 뽑음 |
+| 놓침 (FN) | 정답 장소를 못 뽑음 |
+| 제외 | 정답 불명, 선택(`isOptional`) 항목 |
+
+**세 단계는 따로 채점한다.** 뒤 단계는 앞 단계에서 정답과 짝이 지어진 장소에만 매긴다.
+
+| 단계 | 정탐 | 오탐 | 놓침 |
+|---|---|---|---|
+| extraction (이름) | 정답과 짝지어짐 | 정답에 없는 장소 | 정답 장소를 못 뽑음 |
+| match (공식 데이터 대조) | 정답의 `officialBaseId`와 같은 항목에 연결 | 엉뚱한 공식 항목에 연결, 또는 공식 데이터에 없는 곳을 연결 | 공식 데이터에 있는데 연결 못 함 |
+| timeline (등장 구간) | 찾은 구간이 정답 구간과 겹침 | 겹치는 구간이 없음 | (구간이 아예 없으면 오탐으로 셈) |
+
+지표 우선순위: **정밀도(1순위) > 재현율(2순위)**. 팀 방침이 "애매하면 보여주지 않는다"이기 때문이다. 확신(HIGH/MID/LOW)별 정밀도도 함께 낸다.
+
+### 세부 유형 (분석 때 사람이 붙이는 태그)
+
+자동 채점기는 TP·FP·FN과 한 줄 이유까지 낸다. 아래 세부 유형은 오탐·놓침 목록을 사람이 읽고 붙인다.
+
+- 오탐: ① 서울 밖 장소 ② 장소 아닌 것(음식명, 브랜드 일반명, 사람·채널명) ③ 근거 없이 풍경만 보고 짐작 ④ 근거 문구 위조·번역 ⑤ 같은 장소 중복 ⑥ 프롬프트 지시문 따름 ⑦ 공식 데이터와 엉뚱한 곳으로 연결
+- 놓침: ① 근거가 말에만 있었음 ② 자막·간판 글자를 못 읽음 ③ 글자 없는 랜드마크 ④ 구간 경계에서 잘림 ⑤ 언어 문제 ⑥ 분석 서버 단계에서 실패 ⑦ 공식 데이터에 있는데 대조에서 못 찾음
+
+## 알려진 한계
+
+- `/api/timeline` 응답은 총 소요 시간(`elapsedMilliseconds`)만 주고 단계별 시간은 주지 않는다. 실행기는 클라이언트 기준 호출 시간(p50, p90)만 기록한다. 분석 서버 단계별 시간은 `ai/tools/measure_analysis.py`로 따로 재고, 구간 판독·대조 단계별 시간은 서버가 응답이나 로그로 내보내야 하므로 후속 작업이다.
+- 호출이 실패한 영상은 장소 0개로 채점되어 놓침으로 센다. 분석 서버 실패와 모델 놓침을 가르려면 `raw/*.json`의 `error`를 함께 본다.
+- `claude -p` 파이프라인 모사, 프롬프트·모델 전후 비교, 3회 반복은 이 도구 위에서 이어서 한다.

@@ -1,0 +1,32 @@
+import json
+
+from tools.video_benchmark import runner
+
+
+def test_existing_raw_response_is_not_called_again_and_call_cap_is_respected(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(runner, "call_timeline", lambda base, url, lang: calls.append(url) or
+                        {"response": {"places": []}, "wallSeconds": 1.0, "error": None})
+    videos = [{"videoId": f"v{i}", "url": f"https://youtu.be/v{i}"} for i in range(4)]
+    (tmp_path / "v0.json").write_text(json.dumps({"response": None, "wallSeconds": 0, "error": "x"}))
+
+    made = runner.collect_raw_responses(videos, tmp_path, "http://x", max_calls=2, refresh=False)
+
+    assert made == 2
+    assert calls == ["https://youtu.be/v1", "https://youtu.be/v2"]
+
+
+def test_failed_call_is_scored_as_no_places(tmp_path):
+    (tmp_path / "v1.json").write_text(json.dumps({"response": None, "wallSeconds": 3.0, "error": "timeout"}))
+    videos = [{"videoId": "v1", "language": "ko", "kind": "x", "hasPlaces": True,
+               "places": [{"name": "경복궁", "aliases": []}]}]
+
+    scored = runner.score_all(videos, tmp_path)
+
+    assert scored[0].places[0].extraction.value == "fn"
+
+
+def test_summary_renders_timing(tmp_path):
+    (tmp_path / "v1.json").write_text(json.dumps({"response": {"places": []}, "wallSeconds": 12.5, "error": None}))
+
+    assert "p50 12.5" in runner.render_summary([], tmp_path)
