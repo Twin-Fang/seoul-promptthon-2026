@@ -273,4 +273,12 @@ export const travelerMessagesKorean: TravelerMessages = {
 
   footerText:
     "공식 장소 데이터: 서울관광재단(비짓서울 데이터, 재단 MCP)·한국관광공사·서울시 공공데이터. 실시간 혼잡: 서울 실시간 도시데이터.",
+  footerTagline: "영상 속 서울을 실제 장소로 이어 줍니다.",
+  footerServiceHeading: "서비스",
+  footerHomeLabel: "홈",
+  footerPrivacyLabel: "개인정보처리방침",
+  footerSourcesHeading: "데이터 출처",
+  footerSourceVisitSeoul: "비짓서울",
+  footerSourceKoreaTourism: "한국관광공사",
+  footerSourceSeoulOpenData: "서울 열린데이터광장",
 };

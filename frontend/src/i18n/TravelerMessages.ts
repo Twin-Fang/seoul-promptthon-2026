@@ -235,4 +235,12 @@ export interface TravelerMessages {
 
   // 바닥글
   footerText: string;
+  footerTagline: string;
+  footerServiceHeading: string;
+  footerHomeLabel: string;
+  footerPrivacyLabel: string;
+  footerSourcesHeading: string;
+  footerSourceVisitSeoul: string;
+  footerSourceKoreaTourism: string;
+  footerSourceSeoulOpenData: string;
 }

@@ -286,4 +286,12 @@ export const travelerMessagesEnglish: TravelerMessages = {
 
   footerText:
     "Official place data: Seoul Tourism Organization (Visit Seoul data and its MCP), Korea Tourism Organization and Seoul open data. Live crowd data: Seoul Real-Time City Data.",
+  footerTagline: "Turning the Seoul you see in videos into real places.",
+  footerServiceHeading: "Service",
+  footerHomeLabel: "Home",
+  footerPrivacyLabel: "Privacy policy",
+  footerSourcesHeading: "Data sources",
+  footerSourceVisitSeoul: "Visit Seoul",
+  footerSourceKoreaTourism: "Korea Tourism Organization",
+  footerSourceSeoulOpenData: "Seoul Open Data Plaza",
 };
