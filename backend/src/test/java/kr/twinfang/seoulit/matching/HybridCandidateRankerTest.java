@@ -52,9 +52,9 @@ class HybridCandidateRankerTest {
     }
 
     @Test
-    void keepsAtMostFiveCandidatesAndWorksWithoutVectorHits() {
+    void keepsAtMostTheMaximumCandidateCountAndWorksWithoutVectorHits() {
         List<OfficialCandidate> keywordCandidates = new ArrayList<>();
-        for (int candidateNumber = 0; candidateNumber < 9; candidateNumber++) {
+        for (int candidateNumber = 0; candidateNumber < CandidateRanker.MAXIMUM_CANDIDATE_COUNT + 4; candidateNumber++) {
             keywordCandidates.add(createCandidate("KOP00090" + candidateNumber, "가게 " + candidateNumber));
         }
         keywordCandidates.add(createCandidate("KOP000111", "인사동"));

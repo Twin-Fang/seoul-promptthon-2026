@@ -12,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 하이브리드 후보 정렬: 벡터 결과 + 키워드 결과 합치기(같은 장소는 1건) > 합친 점수순 > 상위 5건
+ * 하이브리드 후보 정렬: 벡터 결과 + 키워드 결과 합치기(같은 장소는 1건) > 합친 점수순 > 상위 10건
  * 합친 점수 = 0.5 × 벡터 유사도(0~1) + 0.5 × 이름 유사도(0~1), 키워드만 나온 후보의 벡터 유사도는 0
  */
 @Component
