@@ -1,15 +1,44 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-10T13:41:11Z",
-    "currentVersion": "0.7.2",
+    "lastUpdated": "2026-12-11T10:54:54Z",
+    "currentVersion": "0.8.0",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 16
+    "totalReleases": 17
   },
   "releases": [
+    {
+      "version": "0.8.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 80,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 음식점·카페의 주소, 전화, 지도 링크 표시\n  * 장소 카드에 주변 시설, 맛집, 행사 표시\n  * 독일어, 프랑스어, 스페인어 지원\n\n* **개선**\n  * 동네 이름 인식으로 장소 확인 정확도 향상\n  * 말레이어 지원 종료",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "음식점·카페의 주소, 전화, 지도 링크 표시",
+            "장소 카드에 주변 시설, 맛집, 행사 표시",
+            "독일어, 프랑스어, 스페인어 지원"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "동네 이름 인식으로 장소 확인 정확도 향상",
+            "말레이어 지원 종료"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.7.2",
       "project_type": "spring",
