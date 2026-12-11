@@ -19,4 +19,3 @@ export const ICON_NAME_BY_PLACE_KIND: Record<PlaceKind, IconName> = {
   activity: "ticket",
   place: "mapPin",
 };
-

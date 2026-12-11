@@ -37,7 +37,7 @@ export function toAreaChange(
       ? { label: "신규", direction: "up" }
       : { label: "보합", direction: "flat" };
   }
-  const direction = toMultipleDirection(area.multiple);
+  const direction = toMultipleDirection(area.recentVideoCount / area.previousVideoCount);
   return { label: direction === "flat" ? "보합" : toMultipleText(area.multiple), direction };
 }
 

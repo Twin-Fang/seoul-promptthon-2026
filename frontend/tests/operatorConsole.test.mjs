@@ -853,6 +853,9 @@ test("지역 변동은 이전 4주가 0이면 신규로, 같은 0건이면 보�
   assert.deepEqual(toAreaChange({ recentVideoCount: 2, previousVideoCount: 4, multiple: 0.5 }), {
     label: "0.5배", direction: "down",
   });
+  assert.deepEqual(toAreaChange({ recentVideoCount: 101, previousVideoCount: 100, multiple: 1 }), {
+    label: "1.0배", direction: "up",
+  });
 });
 
 test("장소 반응은 오매칭과 미집계를 제외하고 실제 0건을 유지한다", async () => {
