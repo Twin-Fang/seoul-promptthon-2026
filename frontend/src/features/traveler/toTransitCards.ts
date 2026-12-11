@@ -84,8 +84,8 @@ export function toTransitCards(
     subwayByStation.set(key, card);
   }
   const subwayFacilities = facilitiesOfType("subway");
-  const isSameStation = (first: string, second: string) =>
-    toStationKey(first).startsWith(toStationKey(second)) || toStationKey(second).startsWith(toStationKey(first));
+  // 정규화한 이름이 같을 때만 같은 역 (접두어 비교는 서울역·서울숲을 섞음)
+  const isSameStation = (first: string, second: string) => toStationKey(first) === toStationKey(second);
   const liveSubways = [...subwayByStation.values()].map((card) =>
     withFacility(card, subwayFacilities.find((facility) => isSameStation(facility.name, card.name))),
   );

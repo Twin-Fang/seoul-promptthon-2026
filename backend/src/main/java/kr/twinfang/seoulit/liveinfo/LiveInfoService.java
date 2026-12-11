@@ -11,6 +11,7 @@ import kr.twinfang.seoulit.analysis.AnalysisResultStore;
 import kr.twinfang.seoulit.calllog.CallTrace;
 import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.SeoulitException;
+import kr.twinfang.seoulit.common.SingleFlight;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * 실시간 정보: 좌표 확인 > 데이터 서버 조회 > 그대로 전달 (응답 본문은 저장하지 않음)
+ * get_transit은 하루 상한 초과 시 호출 없이 unavailable (재시도 없음)
  */
 @Service
 @RequiredArgsConstructor
@@ -32,6 +34,9 @@ public class LiveInfoService {
     private final VisitSeoulMcpClient visitSeoulMcpClient;
     private final AnalysisResultStore analysisResultStore;
     private final LiveInfoCache liveInfoCache;
+    private final TransitDailyCallLimiter transitDailyCallLimiter;
+    // 같은 지점 동시 요청은 외부 호출 1건으로 합침
+    private final SingleFlight<JsonNode> singleFlight = new SingleFlight<>();
 
     public JsonNode findCityNow(double latitude, double longitude) {
         return find("city", latitude, longitude,
@@ -40,7 +45,9 @@ public class LiveInfoService {
 
     public JsonNode findTransit(double latitude, double longitude) {
         return find("transit", latitude, longitude,
-                callTrace -> visitSeoulMcpClient.fetchTransit(latitude, longitude, callTrace));
+                callTrace -> transitDailyCallLimiter.tryAcquire()
+                        ? visitSeoulMcpClient.fetchTransit(latitude, longitude, callTrace)
+                        : Optional.empty());
     }
 
     /**
@@ -93,6 +100,11 @@ public class LiveInfoService {
         if (cachedContent != null) {
             return cachedContent;
         }
+        return singleFlight.run(cacheKey, () -> fetchAndCache(cacheKey, request), sharedContent -> sharedContent);
+    }
+
+    // 호출 > 응답이 있으면 보관 (없으면 unavailable, 보관하지 않음)
+    private JsonNode fetchAndCache(String cacheKey, Function<CallTrace, Optional<JsonNode>> request) {
         CallTrace callTrace = new CallTrace();
         try {
             Optional<JsonNode> content =

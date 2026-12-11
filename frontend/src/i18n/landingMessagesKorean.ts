@@ -24,12 +24,10 @@ export const landingMessagesKorean: LandingMessages = {
     badge: "쇼츠 링크로",
     description: "쇼츠 링크만 첨부하면\n영상 속 장소를 찾아드려요",
     copyChip: "복사",
-    searchingLabel: "영상 속 장소를 찾는 중",
-    foundPlaces: ["광장시장", "경복궁", "익선동 한옥거리"],
   },
   keywordMethod: {
     badge: "이름이나 설명으로",
-    description: "광장시장, 성수동 카페처럼\n이름이나 설명을 입력하면 비슷한 장소를 알려드려요",
+    description: "광장시장, 성수동 카페처럼\n이름이나 설명을 입력하면 비슷한 장소를\n알려드려요",
     suggestions: [
       { label: "안국 근처 한옥 카페", tone: "teal" },
       { label: "경복궁 맛집", tone: "orange" },

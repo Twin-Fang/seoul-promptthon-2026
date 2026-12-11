@@ -10,6 +10,7 @@ import { HOME_PATH, toSharedResultPath } from "@/core/routes";
 import { runWithCrossFade } from "@/core/runWithCrossFade";
 import { useDocumentLanguage } from "@/core/useDocumentLanguage";
 import { useHasMounted } from "@/core/useHasMounted";
+import { useHasScrolledPastTop } from "@/core/useHasScrolledPastTop";
 import { usePrepaintRelease } from "@/core/usePrepaintRelease";
 import { useUiLanguage } from "@/core/useUiLanguage";
 import {
@@ -20,6 +21,8 @@ import { LAST_ANALYSIS_STORAGE_KEY } from "@/core/storageKeys";
 import { Button } from "@/design/components/Button";
 import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { ThemeToggle } from "@/design/components/ThemeToggle";
+import { toFloatingBarSurfaceClassName } from "@/design/floatingBarSurface";
+import { joinClassNames } from "@/design/joinClassNames";
 import { HomeLanding } from "@/features/home/HomeLanding";
 import { ProfileDialog } from "@/features/profile/ProfileDialog";
 import { hasAnsweredProfileDialog } from "@/features/profile/travelerProfileStorage";
@@ -27,6 +30,7 @@ import { TravelerHomeLink } from "@/features/shared/TravelerHomeLink";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
 import { AnalysisResultView } from "./AnalysisResultView";
 import { isYouTubeLink } from "./isYouTubeLink";
+import { toSearchBoxFormValues } from "./toSearchBoxFormValues";
 import { toSharedInput, type SharedInput } from "./toSharedInput";
 import { TravelerFooter } from "./TravelerFooter";
 import { useAnalysisRunner, type SubmittedInput } from "./useAnalysisRunner";
@@ -66,16 +70,9 @@ function TravelerScreen({
     mergeTimeline,
   } = useAnalysisRunner();
   const [sharedInput] = useState(readSharedInputFromLocation);
-  const [formValues, setFormValues] = useState<VideoSearchFormValues>(() => ({
-    videoUrl:
-      sharedInput?.videoUrl ??
-      runnerState.completed?.submittedInput.videoUrl ??
-      "",
-    captionText:
-      sharedInput?.captionText ??
-      runnerState.completed?.submittedInput.captionText ??
-      "",
-  }));
+  const [formValues, setFormValues] = useState<VideoSearchFormValues>(() =>
+    toSearchBoxFormValues(sharedInput ?? runnerState.completed?.submittedInput),
+  );
 
   // 공유·딥링크 입력이 있으면 들어오자마자 1회 시작 (주소의 쿼리는 지워 새로고침 재실행 방지)
   const hasAutoStartedRef = useRef(false);
@@ -109,6 +106,8 @@ function TravelerScreen({
   }, [resultAddressPath]);
 
   const onAnalysisRequested = (submittedInput: SubmittedInput) => {
+    // 어느 경로(머리줄·홈·예시·다시 시도)로 시작해도 검색칸에 제출한 입력이 남게 (편집 중 값은 새 제출 때만 교체)
+    setFormValues(toSearchBoxFormValues(submittedInput));
     window.scrollTo({ top: 0 });
     void startAnalysis(submittedInput);
   };
@@ -116,11 +115,6 @@ function TravelerScreen({
   // 홈에서 누른 검색: 처음 한 번만 내 정보 창을 거친 뒤 시작 (null 이면 창 닫힘)
   const [pendingSearch, setPendingSearch] = useState<SubmittedInput | null>(null);
   const startHomeSearch = (search: SubmittedInput) => {
-    // 결과 화면 입력 줄에 같은 값이 남게
-    setFormValues({
-      videoUrl: search.videoUrl ?? "",
-      captionText: search.captionText ?? "",
-    });
     onAnalysisRequested(search);
   };
   // 내 정보 창에 이미 답했으면 바로 시작
@@ -142,13 +136,20 @@ function TravelerScreen({
   // 결과 구역 메뉴가 그려질 머리줄 자리
   const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null);
 
+  // 스크롤하면 입력 줄이 반투명 블러 알약으로 전환
+  const isScrolled = useHasScrolledPastTop();
   const hasResultView =
     runnerState.isRunning ||
     runnerState.completed !== null ||
     runnerState.lastError !== null;
   return hasResultView ? (
     <>
-      <div className="z-40 mx-auto w-full max-w-result bg-canvas px-4 py-3 sm:px-8 lg:sticky lg:top-0">
+      <div
+        className={joinClassNames(
+          "z-40 mx-auto w-full max-w-result px-4 py-3 sm:px-8 lg:sticky lg:top-3",
+          toFloatingBarSurfaceClassName(isScrolled),
+        )}
+      >
         <VideoSearchForm
           messages={messages}
           appearance="compact"
