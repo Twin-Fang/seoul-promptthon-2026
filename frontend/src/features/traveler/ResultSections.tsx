@@ -75,7 +75,7 @@ export function ResultSections({ place, content, isLoading, hasFailed, currentVi
       )}
       {safetyCards.length > 0 && (
         <ResultCardSection sectionId="safety" title={sectionNames.safety} asideText={resultMessages.safetyDisclaimerText}>
-          <SafetyCardGrid cards={safetyCards} />
+          <SafetyCardGrid cards={safetyCards} messages={messages} />
         </ResultCardSection>
       )}
       {cards.programs.length > 0 && (

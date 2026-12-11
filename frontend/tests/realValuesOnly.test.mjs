@@ -68,6 +68,6 @@ test("safety cards come only from the toilets and tourist information the data s
   const details = { formatDistance: (meters) => `${meters}m`, labels: {} };
   assert.deepEqual(toSafetyCards([], safetyMessages, sources, details), []);
   assert.deepEqual(toSafetyCards(facilities, safetyMessages, sources, details), [
-    { tone: "ok", kindLabel: "공중화장실", title: "광장시장 공중화장실", detailText: "걸어서 1분 · 60m", infoLines: [], sourceText: "서울시 공중화장실" },
+    { facilityType: "toilet", kindLabel: "공중화장실", title: "광장시장 공중화장실", detailText: "걸어서 1분 · 60m", distanceMeters: 60, infoLines: [], sourceText: "서울시 공중화장실" },
   ]);
 });

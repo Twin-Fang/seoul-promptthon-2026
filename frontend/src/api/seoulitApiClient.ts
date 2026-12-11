@@ -19,6 +19,7 @@ import type {
   RouteResponse,
 } from "./seoulitApiTypes";
 import type { CityNow, NowGuide, Transit, OpenStatusResponse } from "./seoulitLiveInfoApiTypes";
+import type { SeoulCard } from "./seoulitSeoulCardApiTypes";
 import type { OfficialInfoResponse } from "./seoulitOfficialInfoApiTypes";
 import type { PlaceShort } from "./seoulitPlaceShortsApiTypes";
 import type {
@@ -142,6 +143,15 @@ export function fetchNearbyInfo(
   return requestJson<NearbyInfo>({
     method: "GET",
     path: `/api/places/nearby?${query.toString()}`,
+  });
+}
+
+/** 분석 대기 중 보여줄 서울 소식 카드 (행사 먼저, 가볼 만한 곳 뒤) */
+export function fetchSeoulCards(uiLanguage: UiLanguage): Promise<SeoulCard[]> {
+  const query = new URLSearchParams({ language: uiLanguage });
+  return requestJson<SeoulCard[]>({
+    method: "GET",
+    path: `/api/seoul-cards?${query.toString()}`,
   });
 }
 
