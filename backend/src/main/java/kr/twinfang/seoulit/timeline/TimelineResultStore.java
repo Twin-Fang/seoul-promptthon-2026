@@ -11,6 +11,7 @@ import java.util.Set;
 import kr.twinfang.seoulit.analysis.Analysis;
 import kr.twinfang.seoulit.analysis.AnalysisRepository;
 import kr.twinfang.seoulit.analysis.AnalysisResponse;
+import kr.twinfang.seoulit.analysis.DuplicatePlaceCardMerger;
 import kr.twinfang.seoulit.analysis.AnalysisResponseAssembler;
 import kr.twinfang.seoulit.analysis.PlaceMention;
 import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
@@ -79,10 +80,10 @@ public class TimelineResultStore {
         if (!newIds.isEmpty()) {
             analysis.markPlacesFound();
         }
-        AnalysisResponse mergedResponse = savedResponse.withTimeline(
+        AnalysisResponse mergedResponse = DuplicatePlaceCardMerger.mergeDuplicates(savedResponse.withTimeline(
                 analysis.getStatus(), placeCards,
                 timelinePlaceMerger.buildTimeline(
-                        timeline, idByKey, newIds, durationSeconds, sceneImageUrls));
+                        timeline, idByKey, newIds, durationSeconds, sceneImageUrls)));
         analysis.attachResponseSnapshot(writeJson(mergedResponse.toStorableResponse()));
         callLogRecorder.saveTrace(callTrace, analysis.getId());
         return mergedResponse;
