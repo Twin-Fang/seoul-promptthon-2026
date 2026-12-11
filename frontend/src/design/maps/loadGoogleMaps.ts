@@ -36,6 +36,21 @@ export interface GoogleMapsApi {
   event: { addListenerOnce: (target: GoogleMap, eventName: "idle", handler: () => void) => void };
 }
 
+// 지도 겹침 기능 (HTML 요소를 지도 위 좌표에 붙임)
+export interface GoogleOverlayView {
+  getPanes: () => { overlayMouseTarget: HTMLElement } | null;
+  getProjection: () => { fromLatLngToDivPixel: (position: unknown) => { x: number; y: number } | null } | undefined;
+  setMap: (map: unknown) => void;
+  onAdd: () => void;
+  draw: () => void;
+  onRemove: () => void;
+}
+export interface GoogleMapsWithOverlay extends GoogleMapsApi {
+  OverlayView: new () => GoogleOverlayView;
+  LatLng: new (latitude: number, longitude: number) => unknown;
+  event: GoogleMapsApi["event"] & { addListener: (target: unknown, eventName: "idle", handler: () => void) => void };
+}
+
 type GoogleMapsWindow = Window & {
   google?: { maps?: GoogleMapsApi };
   gm_authFailure?: () => void;

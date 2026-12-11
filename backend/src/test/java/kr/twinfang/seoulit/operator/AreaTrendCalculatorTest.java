@@ -1013,6 +1013,55 @@ class AreaTrendCalculatorTest {
     }
 
     @Test
+    void dropsOnlyListSentencesWithNumberNotInDigest() {
+        claudeReturns(new OperatorBriefingDraft(
+                "광장시장 영상 18건", List.of("광장시장 영상 18건", "광장시장 영상 36건"), List.of("광장시장 점검한다", "광장시장 99곳 점검")));
+
+        BriefingResponse briefing = briefingService.findBriefing();
+
+        assertThat(briefing.isAvailable()).isTrue();
+        assertThat(briefing.highlights()).containsExactly("광장시장 영상 18건");
+        assertThat(briefing.priorities()).containsExactly("광장시장 점검한다");
+        verify(claudeClient, times(1)).requestStructuredOutput(any(), any());
+        verify(callLogRecorder, times(1)).saveTrace(any(), any());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void retriesOnceWithRejectionReasonThenSucceeds() {
+        when(claudeClient.requestStructuredOutput(any(), any()))
+                .thenReturn(new OperatorBriefingDraft("광장시장 영상 36건", List.of("광장시장 영상 18건"), List.of("광장시장 점검한다")))
+                .thenReturn(validDraft());
+
+        BriefingResponse briefing = briefingService.findBriefing();
+
+        assertThat(briefing.isAvailable()).isTrue();
+        ArgumentCaptor<LlmRequest<OperatorBriefingDraft>> requestCaptor = ArgumentCaptor.forClass(LlmRequest.class);
+        verify(claudeClient, times(2)).requestStructuredOutput(requestCaptor.capture(), any());
+        assertThat(requestCaptor.getAllValues().get(0).userMessage()).endsWith("</digest>");
+        assertThat(requestCaptor.getAllValues().get(1).userMessage()).contains("number not in digest [36]");
+    }
+
+    @Test
+    void retriesWhenEveryListSentenceIsDropped() {
+        when(claudeClient.requestStructuredOutput(any(), any()))
+                .thenReturn(new OperatorBriefingDraft("요약", List.of("광장시장 영상 36건"), List.of("광장시장 점검한다")))
+                .thenReturn(validDraft());
+
+        assertThat(briefingService.findBriefing().isAvailable()).isTrue();
+        verify(claudeClient, times(2)).requestStructuredOutput(any(), any());
+    }
+
+    @Test
+    void becomesUnavailableWhenRetryIsAlsoRejectedAndCallsAtMostTwice() {
+        claudeReturns(new OperatorBriefingDraft("광장시장 영상 99건", List.of("광장시장 영상 18건"), List.of("광장시장 점검한다")));
+
+        assertUnavailable(briefingService.findBriefing());
+        verify(claudeClient, times(2)).requestStructuredOutput(any(), any());
+        verify(callLogRecorder, times(1)).saveTrace(any(), any());
+    }
+
+    @Test
     void returnsUnavailableWhenClaudeFails() {
         when(claudeClient.requestStructuredOutput(any(), any()))
                 .thenThrow(new SeoulitException(ErrorCode.LLM_FAILED));
@@ -1058,6 +1107,7 @@ class AreaTrendCalculatorTest {
         briefingService.findBriefing();
         when(todoService.findTodos()).thenReturn(todoResponse(
                 List.of(todoItem("b", "성수", 500, 3, List.of())), List.of(), List.of(), List.of()));
+        claudeReturns(new OperatorBriefingDraft("성수 500", List.of("성수 영상 3건"), List.of("성수 점검한다")));
         briefingService.findBriefing();
 
         verify(claudeClient, times(2)).requestStructuredOutput(any(), any());
