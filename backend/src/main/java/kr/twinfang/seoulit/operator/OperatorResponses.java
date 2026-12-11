@@ -86,7 +86,7 @@ public final class OperatorResponses {
     /**
      * 지역 1곳의 최근 8주 쇼츠 현황. 지역 이름·좌표는 데이터 서버 값, 영상은 지역마다 중복 없이 셈
      * weeklyVideoCounts: 오래된 주부터 8개, recent = 마지막 4주, previous = 그 앞 4주
-     * multiple = recent ÷ max(previous, 1) (소수 1자리), categoryVideoCounts: 분류 이름 > 영상 수 (분류 없음은 "기타")
+     * multiple = recent ÷ max(previous, 1) (소수 1자리), isRising = 급상승(이전 0인 새로 등장은 false), categoryVideoCounts: 분류 이름 > 영상 수 (분류 없음은 "기타")
      * placeKeys: 이 지역으로 판정된 장소, aiEstimatedPlaceCount: 그중 AI가 추정한 장소 수
      */
     public record TrendArea(

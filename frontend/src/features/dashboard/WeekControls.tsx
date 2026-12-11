@@ -10,7 +10,7 @@ interface WeekControlsProps {
   onWeekShiftRequested: (weekOffset: number) => void;
 }
 
-/** 화면 머리 오른쪽 주 이동: 지난주 · 기간 · 다음 주 + 리포트 링크 복사 */
+/** 화면 머리 오른쪽 주 이동: 이전 주 · 기간 · 다음 주 + 리포트 링크 복사 */
 export function WeekControls({
   report,
   isFetching,

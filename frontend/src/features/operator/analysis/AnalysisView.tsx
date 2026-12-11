@@ -16,6 +16,7 @@ import {
   EvidenceVideosDrawer,
   type EvidencePlace,
 } from "@/features/dashboard/EvidenceVideosDrawer";
+import { mergeTopPlacesByName } from "../placeNameMerge";
 import { WeekControls } from "@/features/dashboard/WeekControls";
 import { FilterChipGroup, OperatorFilterBar } from "../OperatorFilterBar";
 import { OperatorPageHeader } from "../OperatorPageHeader";
@@ -89,7 +90,9 @@ export function AnalysisView({
     })),
   ];
   const isReportEmpty = report !== null && isWeeklyReportEmpty(report);
-  const placeRows = report === null ? [] : selectTopPlaceRows(report.topPlaces, filter);
+  // 이름이 같은 장소는 한 줄로 합친 뒤 거르고 자름
+  const mergedTopPlaces = report === null ? [] : mergeTopPlacesByName(report.topPlaces);
+  const placeRows = selectTopPlaceRows(mergedTopPlaces, filter);
 
   return (
     <>
@@ -166,7 +169,7 @@ export function AnalysisView({
                   // 조건이 바뀌면 행이 다시 차례로 나타남
                   key={`${filter.category}:${filter.language}:${filter.visitSeoul}`}
                   places={placeRows}
-                  highestInterestScore={findHighestInterestScore(report.topPlaces)}
+                  highestInterestScore={findHighestInterestScore(mergedTopPlaces)}
                   onPlaceSelected={onPlaceSelected}
                 />
               )}

@@ -4,8 +4,8 @@ import { Badge } from "@/design/components/Badge";
 import { DataTable, type DataTableColumn } from "@/design/components/DataTable";
 import { Icon } from "@/design/components/Icon";
 import { OperatorCategoryLabel } from "../OperatorCategoryLabel";
-import { toLinePoints, toOverviewOrder, toTopAreaCategory } from "./areaDisplay";
-import { toAreaChange, toDeltaText } from "./areaGrowth";
+import { isNewlyAppearedForRanking, toGrowthIndicator, toLinePoints, toOverviewOrder, toTopAreaCategory } from "./areaDisplay";
+import { NEWLY_APPEARED_LABEL, toAreaChange, toDeltaText } from "./areaGrowth";
 
 interface AreaOverviewTableProps {
   areas: TrendArea[];
@@ -41,6 +41,7 @@ export function AreaOverviewTable({ areas, outsideAreas, selectedName, onAreaSel
         <div className="flex min-w-28 flex-wrap items-center gap-1.5 font-bold text-text">
           <span>{area.name}</span>
           {area.isRising && <Badge tone="alert">급상승</Badge>}
+          {isNewlyAppearedForRanking(area) && <Badge tone="neutral">{NEWLY_APPEARED_LABEL}</Badge>}
         </div>
       ),
     },
@@ -51,10 +52,11 @@ export function AreaOverviewTable({ areas, outsideAreas, selectedName, onAreaSel
       columnKey: "change", header: "변동", isNumeric: true,
       renderCell: (area) => {
         const { label, direction } = toAreaChange(area);
+        const indicator = toGrowthIndicator(area);
         return (
-          <span className={`inline-flex items-center gap-1 font-bold ${direction === "up" ? "text-accent-text" : "text-text-muted"}`}
+          <span className={`inline-flex items-center gap-1 font-bold ${area.isRising ? "text-accent-text" : "text-text-muted"}`}
             aria-label={`${direction === "up" ? "증가" : direction === "down" ? "감소" : "보합"} ${label}`}>
-            {direction !== "flat" && <Icon name="arrowUpRight" className={direction === "down" ? "size-4 rotate-90" : "size-4"} />}
+            {indicator !== "none" && <Icon name="arrowUpRight" className={indicator === "down" ? "size-4 rotate-90" : "size-4"} />}
             {label}
             <span className="font-normal text-text-muted">({toDeltaText(area)})</span>
           </span>

@@ -6,8 +6,8 @@ import { Badge } from "@/design/components/Badge";
 import { AreaCategoryBars } from "./AreaCategoryBars";
 import { AreaPlaceList } from "./AreaPlaceList";
 import { AreaTrendLine } from "./AreaTrendLine";
-import { filterPlacesByCategory, findAreaTodoEntries } from "./areaDisplay";
-import { toAreaChange, toPeriodChangeText } from "./areaGrowth";
+import { filterPlacesByCategory, findAreaTodoEntries, isNewlyAppearedForRanking } from "./areaDisplay";
+import { NEWLY_APPEARED_LABEL, toAreaChange, toPeriodChangeText } from "./areaGrowth";
 
 interface AreaDetailPanelProps {
   area: TrendArea;
@@ -40,6 +40,7 @@ export function AreaDetailPanel({ area, categoryNames, categoryName, onCategoryS
         <div className="flex items-center gap-2">
           <h2 className="text-title font-extrabold text-text">{area.name}</h2>
           {area.isRising && <Badge tone="alertSolid">급상승</Badge>}
+          {isNewlyAppearedForRanking(area) && <Badge tone="neutral">{NEWLY_APPEARED_LABEL}</Badge>}
         </div>
         <p className="text-sm text-text-muted">
           최근 8주 쇼츠 {area.videoCount}개

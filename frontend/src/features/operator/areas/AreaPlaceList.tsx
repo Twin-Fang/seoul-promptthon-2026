@@ -2,6 +2,7 @@ import { OperatorCategoryLabel } from "../OperatorCategoryLabel";
 import { formatCount } from "@/core/seoulitFormatters";
 import type { AreaPlace, OperatorTodos } from "@/api/seoulitOperatorApiTypes";
 import { Badge, type BadgeTone } from "@/design/components/Badge";
+import { mergeAreaPlacesByName } from "../placeNameMerge";
 import { NO_ISSUE_STATUS_LABEL, toPlaceStatusLabel } from "./areaDisplay";
 
 interface AreaPlaceListProps {
@@ -11,22 +12,28 @@ interface AreaPlaceListProps {
 }
 
 const toneByStatusLabel: Record<string, BadgeTone> = {
-  "비짓서울 없음": "alertSolid",
-  "확인 필요": "alert",
-  "번역 필요": "alert",
-  "정보 오래됨": "ink",
+  [placeStatusLabelByKind.newContent]: "alertSolid",
+  [placeStatusLabelByKind.verify]: "alert",
+  [placeStatusLabelByKind.translate]: "alert",
+  [placeStatusLabelByKind.outdated]: "ink",
   [NO_ISSUE_STATUS_LABEL]: "verified",
 };
 
-/** 대표 장소 목록: 이름, 분류·영상·조회수, 할 일 목록에서 찾은 상태 칩 */
+// 합친 장소들 중 처음 문제가 있는 상태 (모두 문제 없으면 "할 일 없음")
+function toMergedStatusLabel(todos: OperatorTodos, placeKeys: readonly string[]): string {
+  const statusLabels = placeKeys.map((placeKey) => toPlaceStatusLabel(todos, placeKey));
+  return statusLabels.find((statusLabel) => statusLabel !== NO_ISSUE_STATUS_LABEL) ?? NO_ISSUE_STATUS_LABEL;
+}
+
+/** 대표 장소 목록: 같은 이름은 한 줄로 합쳐 영상 수 합산, 분류·영상·조회수, 할 일 목록에서 찾은 상태 칩 */
 export function AreaPlaceList({ places, todos }: AreaPlaceListProps) {
   if (places.length === 0) {
     return <p className="text-sm text-text-muted">이 분류의 장소가 없습니다.</p>;
   }
   return (
     <ul className="flex flex-col gap-2">
-      {places.map((place) => {
-        const statusLabel = todos === null ? null : toPlaceStatusLabel(todos, place.placeKey);
+      {mergeAreaPlacesByName(places).map((place) => {
+        const statusLabel = todos === null ? null : toMergedStatusLabel(todos, place.placeKeys);
         return (
           <li key={place.placeKey} className="flex items-start justify-between gap-3 rounded-notice border border-border px-4 py-3">
             <div className="flex min-w-0 flex-col gap-0.5">
