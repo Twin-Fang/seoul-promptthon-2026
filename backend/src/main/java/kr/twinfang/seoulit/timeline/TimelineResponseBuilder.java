@@ -11,6 +11,7 @@ import kr.twinfang.seoulit.analysis.PlaceKeyBuilder;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
 import kr.twinfang.seoulit.timeline.MergedTimeline.MergedPlace;
 import kr.twinfang.seoulit.timeline.MergedTimeline.MergedSegment;
+import kr.twinfang.seoulit.visitseoul.LocatedPlace;
 import kr.twinfang.seoulit.visitseoul.OfficialPlaceView;
 import org.springframework.stereotype.Component;
 
@@ -21,10 +22,11 @@ import org.springframework.stereotype.Component;
 public class TimelineResponseBuilder {
 
     /**
-     * officialViews: merged.places()와 같은 순서, 대조 실패는 null
+     * officialViews: merged.places()와 같은 순서, 대조 실패는 null (locatedPlaces도 같음)
      */
     public TimelineResponse build(
-            MergedTimeline merged, List<OfficialPlaceView> officialViews, String videoId, String url, String title,
+            MergedTimeline merged, List<OfficialPlaceView> officialViews, List<LocatedPlace> locatedPlaces,
+            String videoId, String url, String title,
             double durationSeconds, long elapsedMilliseconds) {
         Map<String, String> finalKeyByOriginalKey = new LinkedHashMap<>();
         Map<String, TimelineResponse.Place> placeByFinalKey = new LinkedHashMap<>();
@@ -35,7 +37,7 @@ public class TimelineResponseBuilder {
                     ? mergedPlace.placeKey()
                     : PlaceKeyBuilder.buildOfficialKey(officialView.baseId());
             finalKeyByOriginalKey.put(mergedPlace.placeKey(), finalKey);
-            placeByFinalKey.merge(finalKey, toPlace(finalKey, mergedPlace, officialView), this::joinAppearances);
+            placeByFinalKey.merge(finalKey, toPlace(finalKey, mergedPlace, officialView, locatedPlaces.get(index)), this::joinAppearances);
         }
         List<TimelineResponse.Segment> segments = merged.segments().stream()
                 .map(segment -> toSegment(segment, finalKeyByOriginalKey))
@@ -45,7 +47,8 @@ public class TimelineResponseBuilder {
                 segments, List.copyOf(placeByFinalKey.values()), elapsedMilliseconds);
     }
 
-    private TimelineResponse.Place toPlace(String finalKey, MergedPlace mergedPlace, OfficialPlaceView officialView) {
+    private TimelineResponse.Place toPlace(String finalKey, MergedPlace mergedPlace, OfficialPlaceView officialView,
+            LocatedPlace locatedPlace) {
         ExtractedPlace extractedPlace = mergedPlace.extractedPlace();
         String displayName = Stream.of(
                         officialView == null ? null : officialView.title(), extractedPlace.nameKo(),
@@ -57,7 +60,7 @@ public class TimelineResponseBuilder {
                 finalKey, extractedPlace.nameOriginal(), displayName, extractedPlace.category().toCategoryGroup(),
                 extractedPlace.evidence(), extractedPlace.confidence().toApiValue(),
                 officialView == null ? MatchStatus.UNVERIFIED : MatchStatus.MATCHED, officialView,
-                mergedPlace.appearances());
+                mergedPlace.appearances(), locatedPlace);
     }
 
     private TimelineResponse.Place joinAppearances(TimelineResponse.Place first, TimelineResponse.Place second) {
@@ -66,7 +69,8 @@ public class TimelineResponseBuilder {
         appearances.sort(Comparator.comparingDouble(TimeRange::startSeconds));
         return new TimelineResponse.Place(
                 first.placeKey(), first.nameOriginal(), first.displayName(), first.category(), first.evidence(),
-                first.confidence(), first.matchStatus(), first.official(), appearances);
+                first.confidence(), first.matchStatus(), first.official(), appearances,
+                first.locatedPlace());
     }
 
     private TimelineResponse.Segment toSegment(MergedSegment segment, Map<String, String> finalKeyByOriginalKey) {

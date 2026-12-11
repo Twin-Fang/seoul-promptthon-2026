@@ -108,6 +108,28 @@ export const travelerMessagesKorean: TravelerMessages = {
   unverifiedBody:
     "공식 데이터에서 찾지 못해 미확인으로 표시합니다. 주소는 지어내지 않으므로 보여 주지 않습니다.",
   addressLabel: "주소",
+  locatedStampText: "✓ 위치 확인",
+  locatedBadgeText: {
+    publicData: "음식점·카페 인허가 데이터",
+    mapData: "카카오 지도에서 확인",
+  },
+  locatedBody:
+    "관광 데이터에는 없지만 위치를 확인한 가게입니다. 이 정보는 저장하지 않아 공유 결과에는 보이지 않습니다.",
+  phoneLabel: "전화",
+  nearbyButton: "주변 보기",
+  nearbyLoadingText: "주변 정보를 찾는 중",
+  nearbyErrorText: "주변 정보를 불러오지 못했습니다.",
+  nearbyEmptyText: "가까운 곳에서 찾은 정보가 없습니다.",
+  nearbyFacilitiesTitle: "교통·편의시설",
+  nearbyRestaurantsTitle: "근처 맛집",
+  nearbyEventsTitle: "근처 행사·체험",
+  nearbyFacilityTypeText: {
+    subway: "지하철",
+    bus: "버스",
+    bike: "따릉이",
+    toilet: "화장실",
+  },
+  formatWalkMinutes: (minutes) => `도보 ${minutes}분`,
   operatingHoursLabel: "운영시간",
   subwayLabel: "지하철",
   notProvidedText: "공식 데이터에 없음",

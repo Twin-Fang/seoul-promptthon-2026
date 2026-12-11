@@ -16,7 +16,7 @@ public final class KoreanCodeLabels {
             "festival", "축제·행사",
             "accommodation", "숙소");
 
-    // 언어 코드(재단 언어판 7개 + 수집 언어) > 한국어 (frontend core/languageLabels.ts 와 같은 목록)
+    // 언어 코드(재단 언어판 9개 + 수집 언어) > 한국어 (frontend core/languageLabels.ts 와 같은 목록)
     private static final Map<String, String> LANGUAGE_NAME_BY_CODE = Map.ofEntries(
             Map.entry("ko", "한국어"),
             Map.entry("en", "영어"),
