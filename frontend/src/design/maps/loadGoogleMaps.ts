@@ -19,6 +19,8 @@ export interface GoogleMap {
   setZoom: (zoom: number) => void;
   getZoom: () => number | undefined;
   fitBounds: (bounds: unknown, paddingPixels: number) => void;
+  panTo: (position: GoogleLatLng) => void;
+  getBounds: () => { contains: (position: GoogleLatLng) => boolean } | undefined;
 }
 export interface GoogleMarker {
   setIcon: (icon: unknown) => void;

@@ -7,18 +7,20 @@ import {
   loadGoogleMaps,
   subscribeGoogleMapsFailure,
   type GoogleLatLng,
-  type GoogleOverlayView,
+  type GoogleMap,
   type GoogleMapsWithOverlay,
+  type GoogleOverlayView,
 } from "@/design/maps/loadGoogleMaps";
-import { isInsideSeoulBounds, SEOUL_MAP_BOUNDS, SEOUL_MAP_MINIMUM_ZOOM_LEVEL } from "@/design/maps/seoulMapBounds";
+import { SEOUL_MAP_BOUNDS, SEOUL_MAP_MINIMUM_ZOOM_LEVEL } from "@/design/maps/seoulMapBounds";
 import type { BubbleElement } from "./areaBubbleElement";
 import type { AreaBubbleMapProps } from "./AreaBubbleMap";
 import { applyBubbleStates, createBubbleElements, toBubbleDeltaText } from "./areaBubbleStates";
 import { toCategoryVideoCount } from "./areaDisplay";
 import { pickVisibleLabelNames, type LabelCandidate } from "./areaLabelPlacement";
 import { toBubbleRadius } from "./bubbleRadius";
+import { pickCoreAreas } from "./pickCoreAreas";
 
-const BOUNDS_PADDING_PIXELS = 72;
+const BOUNDS_PADDING_PIXELS = 56;
 const MAXIMUM_FIT_ZOOM_LEVEL = 15;
 // rem > px (원 반지름 환산)
 const PIXELS_PER_REM = 16;
@@ -62,6 +64,9 @@ export function AreaBubbleMapGoogle({
   onMapUnavailable,
 }: AreaBubbleMapProps & { apiKey: string; onMapUnavailable: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<GoogleMap | null>(null);
+  // 직전에 고른 지역 (처음 로드 때는 이동하지 않기 위함)
+  const previousSelectedNameRef = useRef(selectedName);
   const [bubbles, setBubbles] = useState<Map<string, BubbleElement> | null>(null);
   // 원 중심 화면 좌표 (이름 겹침 계산용)
   const positionsRef = useRef(new Map<string, { x: number; y: number }>());
@@ -97,6 +102,8 @@ export function AreaBubbleMapGoogle({
           // 서울 밖으로 너무 빠지지 않게 (수도권 전체가 보이지 않도록)
           restriction: { latLngBounds: SEOUL_MAP_BOUNDS, strictBounds: false },
           minZoom: SEOUL_MAP_MINIMUM_ZOOM_LEVEL,
+          // 정수 배율로 한 단계 작아지는 것을 막음
+          isFractionalZoomEnabled: true,
           clickableIcons: false,
           mapTypeControl: false,
           streetViewControl: false,
@@ -120,10 +127,10 @@ export function AreaBubbleMapGoogle({
           overlay.setMap(map);
           overlays.push(overlay);
         }
+        mapRef.current = map;
         const bounds = new maps.LatLngBounds();
-        // 서울 안 지역으로 맞춤 (서울 밖 지역이 있어도 도심이 크게 보임, 전부 밖이면 전체)
-        const areasInsideSeoul = areas.filter((area) => isInsideSeoulBounds(area.latitude, area.longitude));
-        (areasInsideSeoul.length > 0 ? areasInsideSeoul : areas).forEach((area) => bounds.extend({ lat: area.latitude, lng: area.longitude } satisfies GoogleLatLng));
+        // 쇼츠가 몰린 중심 지역으로 맞춤 (멀리 떨어진 지역은 화면 밖에 둠)
+        pickCoreAreas(areas).forEach((area) => bounds.extend({ lat: area.latitude, lng: area.longitude } satisfies GoogleLatLng));
         map.fitBounds(bounds, BOUNDS_PADDING_PIXELS);
         // 지역이 한두 곳이면 너무 확대됨 > 상한 적용
         maps.event.addListenerOnce(map, "idle", () => {
@@ -135,10 +142,22 @@ export function AreaBubbleMapGoogle({
       .catch(() => callbacksRef.current.onMapUnavailable());
     return () => {
       isDisposed = true;
+      mapRef.current = null;
       setBubbles(null);
       overlays.forEach((overlay) => overlay.setMap(null));
     };
   }, [apiKey, areas]);
+
+  // 고른 지역이 화면 밖이면 그곳으로 이동 (보이는 지역·첫 로드는 그대로)
+  useEffect(() => {
+    if (previousSelectedNameRef.current === selectedName) return;
+    previousSelectedNameRef.current = selectedName;
+    const selectedArea = areas.find((area) => area.name === selectedName);
+    const map = mapRef.current;
+    if (selectedArea === undefined || map === null) return;
+    const position = { lat: selectedArea.latitude, lng: selectedArea.longitude };
+    if (map.getBounds()?.contains(position) !== true) map.panTo(position);
+  }, [areas, selectedName]);
 
   // 분류·선택 반영: 원 모양만 바꿈
   useEffect(() => {
@@ -153,7 +172,7 @@ export function AreaBubbleMapGoogle({
         ref={containerRef}
         role="application"
         aria-label="떠오르는 지역 지도"
-        className="h-96 w-full lg:h-[34rem]"
+        className="h-96 w-full lg:h-[40rem]"
       />
     </div>
   );
