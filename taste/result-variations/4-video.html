@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 4. 영상 따라 보기</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  main { max-width: 1680px; margin: 0 auto; padding: 40px 40px 40vh; display: grid; grid-template-columns: auto 1fr; gap: 64px; align-items: start; }
+  .player { position: sticky; top: 120px; width: calc((100vh - 220px) * 9 / 16); min-width: 360px; max-width: 520px; }
+  .screen { position: relative; aspect-ratio: 9 / 16; border-radius: 48px; overflow: hidden; background: #14141a; color: var(--white); display: flex; flex-direction: column; justify-content: center; align-items: center; transition: background 0.42s; }
+  .screen .big svg { width: 220px; height: 220px; }
+  .screen .channel { position: absolute; top: 28px; left: 28px; font-size: 15px; font-weight: 600; }
+  .screen .caption { position: absolute; left: 24px; right: 24px; bottom: 116px; text-align: center; }
+  .screen .caption span { display: inline; padding: 4px 10px; background: rgb(0 0 0 / 0.72); font-size: 22px; font-weight: 700; line-height: 1.7; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .controls { position: absolute; left: 24px; right: 24px; bottom: 24px; display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: end; }
+  .controls .play { width: 48px; height: 48px; border-radius: 50%; background: var(--white); color: var(--ink); font-size: 16px; font-weight: 700; }
+  .track { position: relative; height: 48px; }
+  .track .bar { position: absolute; left: 0; right: 0; bottom: 20px; height: 8px; display: flex; gap: 3px; }
+  .track .bar i { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: rgb(255 255 255 / 0.28); }
+  .track .bar b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: var(--white); }
+  .track button { position: absolute; bottom: 30px; transform: translateX(-50%); transition: transform 0.28s var(--ease); }
+  .track button.on { transform: translateX(-50%) scale(1.4); }
+  .time { margin-top: 12px; text-align: center; color: var(--sub); font-size: 15px; }
+  .head h1 { font-size: 44px; }
+  .head p { margin: 14px 0 20px; color: var(--sub); font-size: 20px; }
+  .scenes { margin-top: 48px; }
+  .scene { display: grid; grid-template-columns: 80px 1fr; gap: 16px; margin-bottom: 16px; }
+  .at { padding-top: 30px; font-size: 24px; font-weight: 700; color: var(--hint); transition: color 0.18s; }
+  .scene.on .at { color: var(--pink); }
+  .card { border-radius: 40px; background: var(--panel); border: 2px solid transparent; transition: border-color 0.28s, background 0.28s; }
+  .scene.on .card { background: var(--white); border-color: var(--pink); box-shadow: var(--shadow-float); }
+  .card > button { width: 100%; text-align: left; padding: 28px 32px; }
+  .said { font-size: 28px; font-weight: 700; line-height: 1.35; }
+  .who { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+  .who strong { font-size: 19px; }
+  .who .chip { margin-left: auto; }
+  .detail { display: none; grid-template-columns: 1fr 1fr; gap: 32px; padding: 0 32px 32px; }
+  .detail > div { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .scene.on .detail { display: grid; }
+  .course { margin-top: 40px; display: flex; align-items: center; gap: 24px; padding: 32px 40px; border-radius: 40px; background: var(--ink); color: var(--white); }
+  .course div { flex: 1; }
+  .course strong { display: block; font-size: 24px; }
+  .course span { color: #bbb; font-size: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="player">
+    <div class="screen" id="screen">
+      <span class="channel" id="channel"></span>
+      <div class="big" id="big"></div>
+      <p class="caption"><span id="caption"></span></p>
+      <div class="controls">
+        <button class="play" id="play" aria-label="재생">▶</button>
+        <div class="track" id="track"></div>
+      </div>
+    </div>
+    <p class="time num" id="time"></p>
+  </div>
+  <section>
+    <div class="head">
+      <h1>영상에서 말한 순서대로 장소를 찾았어요</h1>
+      <p id="summary"></p>
+      <div class="chips" id="themes"></div>
+    </div>
+    <div class="scenes" id="scenes"></div>
+    <div class="course">
+      <div><strong>마음에 들면 하루 코스로 걸어 보세요</strong><span>공식 확인 장소 3곳, 전체 2.2km</span></div>
+      <button class="btn btn-primary">코스로 묶기</button>
+    </div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  UI.mountChrome();
+  const percent = (seconds) => (seconds / VIDEO.durationSeconds) * 100;
+  let current = null;
+  let seconds = PLACES[0].appearsAt;
+  let timer = null;
+
+  document.getElementById("summary").textContent = VIDEO.summary;
+  document.getElementById("themes").innerHTML = VIDEO.themes.map((t, i) => `<span class="chip theme-${i}">${t}</span>`).join("");
+  document.getElementById("channel").textContent = `${VIDEO.channel}, ${VIDEO.title}`;
+  document.getElementById("track").innerHTML = `<div class="bar">${PLACES.map((p) => `<i style="left:${percent(p.appearsAt)}%;width:calc(${percent(p.until - p.appearsAt)}% - 3px)"></i>`).join("")}<b id="progress"></b></div>${PLACES.map((p) => `<button data-seek="${p.id}" style="left:${percent((p.appearsAt + p.until) / 2)}%" aria-label="${p.name} 장면">${UI.flower(p, 22)}</button>`).join("")}`;
+
+  document.getElementById("scenes").innerHTML = PLACES.map((p) => {
+    const crowd = UI.crowd(p);
+    return `<article class="scene" data-scene="${p.id}"><span class="at num">${UI.clock(p.appearsAt)}</span><div class="card"><button data-seek="${p.id}"><p class="said">“${p.evidence}”</p><span class="who">${UI.flower(p, 52)}<span><strong>${p.name}</strong><br><span class="sub">${p.category}, ${p.area}</span></span>${UI.badge(p)}</span></button><div class="detail"><div>${UI.facts(p)}${UI.mapLinks(p)}</div><div>${crowd}${UI.nearby(p)}</div></div></div></article>`;
+  }).join("");
+
+  function show() {
+    const place = [...PLACES].reverse().find((p) => seconds >= p.appearsAt) ?? PLACES[0];
+    document.getElementById("progress").style.width = `${percent(seconds)}%`;
+    document.getElementById("time").textContent = `${UI.clock(Math.floor(seconds))} / ${UI.clock(VIDEO.durationSeconds)}  장면 이미지 자리`;
+    if (place.id === current) return;
+    current = place.id;
+    document.getElementById("big").innerHTML = UI.flower(place, 220);
+    document.getElementById("caption").textContent = place.evidence;
+    document.getElementById("screen").style.background = `color-mix(in srgb, ${UI.color(place)} 28%, #14141a)`;
+    document.querySelectorAll("[data-scene]").forEach((el) => el.classList.toggle("on", el.dataset.scene === current));
+    document.querySelectorAll("#track [data-seek]").forEach((el) => el.classList.toggle("on", el.dataset.seek === current));
+  }
+
+  function stopPlaying() {
+    clearInterval(timer);
+    timer = null;
+    document.getElementById("play").textContent = "▶";
+  }
+
+  document.getElementById("play").addEventListener("click", () => {
+    if (timer) return stopPlaying();
+    document.getElementById("play").textContent = "❚❚";
+    timer = setInterval(() => {
+      seconds = seconds >= VIDEO.durationSeconds ? 0 : seconds + 0.5;
+      show();
+    }, 250);
+  });
+
+  document.querySelector("main").addEventListener("click", (event) => {
+    const target = event.target.closest("[data-seek]");
+    if (!target) return;
+    stopPlaying();
+    seconds = UI.byId(target.dataset.seek).appearsAt;
+    show();
+    document.querySelector(`[data-scene="${target.dataset.seek}"]`).scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  show();
+</script>
+</body>
+</html>

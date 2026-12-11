@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 2. 하루 코스로 보기</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  main { max-width: 1640px; margin: 0 auto; padding: 72px 40px 120px; }
+  .head { text-align: center; margin-bottom: 72px; }
+  .head h1 { font-size: 56px; }
+  .head p { margin-top: 16px; font-size: 22px; color: var(--sub); }
+  .head .chips { justify-content: center; margin-top: 24px; }
+  .layout { display: grid; grid-template-columns: 1fr 600px; gap: 64px; align-items: start; }
+  .stop { display: grid; grid-template-columns: 150px 96px 1fr; column-gap: 24px; }
+  .when { text-align: right; padding-top: 24px; }
+  .when strong { display: block; font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; }
+  .when strong.none { font-size: 20px; color: var(--hint); }
+  .when span { font-size: 15px; }
+  .rail { display: flex; flex-direction: column; align-items: center; }
+  .rail .node { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%; background: var(--panel); }
+  .rail .line { flex: 1; width: 4px; margin-top: 8px; background: #ffc2d4; }
+  .card { background: var(--panel); border-radius: 48px; padding: 36px 40px; }
+  .card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+  .card h2 { font-size: 32px; }
+  .card header p { color: var(--sub); margin-top: 6px; }
+  .more { margin-top: 24px; }
+  .more summary { cursor: pointer; display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 14px; background: var(--white); border: 1px solid var(--line); font-size: 15px; font-weight: 600; list-style: none; }
+  .more summary::-webkit-details-marker { display: none; }
+  .more[open] summary { border-color: var(--ink); }
+  .more .body { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+  .more .box { background: var(--white); border-radius: 28px; padding: 24px; }
+  .more .box.stack { display: flex; flex-direction: column; gap: 20px; }
+  .walk { padding: 20px 8px; font-weight: 600; color: var(--sub); }
+  .leg { display: grid; grid-template-columns: 150px 96px 1fr; column-gap: 24px; }
+  .leg .rail .line { margin: 0 0 8px; }
+  aside { position: sticky; top: 120px; display: flex; flex-direction: column; gap: 16px; }
+  #map { height: 520px; border-radius: 48px; overflow: hidden; }
+  .total { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--panel); border-radius: 32px; padding: 24px; text-align: center; }
+  .total strong { display: block; font-size: 30px; }
+  .total span { font-size: 14px; color: var(--sub); }
+  aside .btn { width: 100%; height: 64px; font-size: 19px; }
+  .note { font-size: 14px; color: var(--sub); text-align: center; }
+  .others { margin-top: 96px; }
+  .others h2 { font-size: 32px; }
+  .others > p { color: var(--sub); margin: 8px 0 24px; }
+  .others .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .other { border: 1px solid var(--line); border-radius: 40px; padding: 32px; display: flex; flex-direction: column; gap: 20px; }
+  .other header { display: flex; gap: 16px; align-items: center; }
+  .other header .chip { margin-left: auto; }
+  .other h3 { font-size: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <h1>영상 속 장소를 하루 코스로 묶었어요</h1>
+    <p id="summary"></p>
+    <div class="chips" id="themes"></div>
+  </div>
+  <div class="layout">
+    <section id="timeline" aria-label="추천 순서"></section>
+    <aside>
+      <div id="map"></div>
+      <div class="total" id="total"></div>
+      <button class="btn btn-primary">Google 지도로 길찾기</button>
+      <p class="note">혼잡 예측만 반영한 시각이에요. 장소별 운영시간을 확인하세요.</p>
+    </aside>
+  </div>
+  <section class="others">
+    <h2>코스에 넣지 않은 장소</h2>
+    <p>영상에는 나왔지만 공식 관광 데이터에 좌표가 없어요.</p>
+    <div class="grid" id="others"></div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  UI.mountChrome();
+  document.getElementById("summary").textContent = "덜 붐비는 시각에 맞춰 가까운 순서로 이었어요";
+  document.getElementById("themes").innerHTML = VIDEO.themes.map((t, i) => `<span class="chip theme-${i}">${t}</span>`).join("");
+
+  const stop = (s, index) => {
+    const p = UI.byId(s.id);
+    const next = COURSE.stops[index + 1];
+    const when = s.time
+      ? `<strong class="num">${s.time}</strong><span class="crowd crowd-${s.crowd}">${UI.CROWD_TEXT[s.crowd]} 예상</span>`
+      : '<strong class="none">시각 제안 없음</strong><span class="sub">혼잡 예측이 없어요</span>';
+    const line = next ? '<div class="line"></div>' : "";
+    const card = `<div class="card"><header><div><h2>${index + 1}. ${p.name}</h2><p>${p.summary}</p></div>${UI.badge(p)}</header>
+      <details class="more"${index === 0 ? " open" : ""}><summary>주소, 혼잡도, 주변 보기</summary><div class="body">
+        <div class="box stack">${UI.quote(p)}${UI.mapLinks(p)}</div>
+        <div class="box">${UI.facts(p)}</div>
+        <div class="box">${UI.crowd(p)}</div>
+        <div class="box">${UI.nearby(p)}</div>
+      </div></details></div>`;
+    const leg = next
+      ? `<div class="leg"><div></div><div class="rail">${line}</div><p class="walk">다음 장소까지 ${next.fromPrevious}</p></div>`
+      : "";
+    return `<article class="stop"><div class="when">${when}</div><div class="rail"><div class="node">${UI.flower(p, 72)}</div>${line}</div>${card}</article>${leg}`;
+  };
+
+  document.getElementById("timeline").innerHTML = COURSE.stops.map(stop).join("");
+  document.getElementById("total").innerHTML = `<div><strong>${COURSE.stops.length}곳</strong><span>방문</span></div><div><strong>${COURSE.total}</strong><span>전체 거리</span></div><div><strong>14:00</strong><span>추천 출발</span></div>`;
+  document.getElementById("others").innerHTML = PLACES.filter((p) => p.status !== "official")
+    .map((p) => `<article class="other"><header>${UI.flower(p, 56)}<div><h3>${p.name}</h3><span class="sub">${p.category}, ${p.area}</span></div>${UI.badge(p)}</header>${UI.quote(p)}${UI.facts(p)}${UI.mapLinks(p)}</article>`)
+    .join("");
+  UI.drawMap(document.getElementById("map"), { showRoute: true });
+</script>
+</body>
+</html>

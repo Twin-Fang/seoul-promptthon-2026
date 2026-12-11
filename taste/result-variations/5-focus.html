@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 5. 한 곳씩 크게 보기</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  main { padding: 24px 10px 120px; }
+  .stage { position: relative; min-height: calc(100vh - 260px); display: grid; grid-template-columns: 1fr 680px; gap: 48px; align-items: center; padding: 64px 120px; border-radius: 80px; overflow: hidden; background: color-mix(in srgb, var(--tint) 13%, #fff); transition: background 0.42s; }
+  .intro { position: relative; z-index: 1; }
+  .intro .count { font-size: 22px; font-weight: 600; color: var(--sub); }
+  .intro h1 { margin: 16px 0 18px; font-size: 80px; letter-spacing: -0.035em; }
+  .intro .what { font-size: 24px; margin-bottom: 28px; }
+  .intro .said { margin-top: 40px; font-size: 32px; font-weight: 700; line-height: 1.4; }
+  .intro .said + p { margin-top: 8px; color: var(--sub); font-size: 16px; }
+  .watermark { position: absolute; left: 34%; bottom: -140px; opacity: 0.9; animation: turn 0.7s var(--ease); }
+  @keyframes turn { from { transform: rotate(-60deg) scale(0.8); } }
+  .info { position: relative; z-index: 1; background: var(--white); border-radius: 60px; padding: 44px; box-shadow: var(--shadow-float); display: flex; flex-direction: column; gap: 26px; }
+  .arrow { position: absolute; top: 50%; z-index: 2; width: 64px; height: 64px; margin-top: -32px; border-radius: 50%; background: var(--white); box-shadow: var(--shadow-float); font-size: 28px; }
+  .arrow.prev { left: 28px; }
+  .arrow.next { right: 28px; }
+  .picker { display: flex; justify-content: center; gap: 10px; margin: 20px 0 80px; }
+  .picker button { display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 24px 0 14px; border-radius: 100px; background: var(--panel); font-weight: 600; border: 2px solid transparent; }
+  .picker button[aria-current="true"] { background: var(--white); border-color: var(--pink); }
+  .below { max-width: 1760px; margin: 0 auto; padding: 0 30px; display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 20px; }
+  .panel { background: var(--panel); border-radius: 60px; padding: 40px; min-height: 420px; }
+  .panel h2 { font-size: 28px; margin-bottom: 24px; }
+  .panel.mapbox { padding: 0; overflow: hidden; }
+  #map { height: 100%; min-height: 420px; }
+  .course { max-width: 1700px; margin: 20px auto 0; display: flex; align-items: center; gap: 40px; padding: 36px 48px; border-radius: 60px; background: var(--ink); color: var(--white); }
+  .course h2 { font-size: 28px; }
+  .course ol { flex: 1; display: flex; justify-content: center; gap: 48px; }
+  .course li { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+  .course li small { display: block; color: #aaa; font-weight: 500; }
+</style>
+</head>
+<body>
+<main>
+  <section class="stage" id="stage" aria-live="polite"></section>
+  <nav class="picker" id="picker" aria-label="장소 고르기"></nav>
+  <div class="below">
+    <div class="panel" id="crowdPanel"></div>
+    <div class="panel" id="nearbyPanel"></div>
+    <div class="panel mapbox"><div id="map"></div></div>
+  </div>
+  <div class="course" id="course"></div>
+</main>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  UI.mountChrome();
+  let index = 0;
+
+  function render() {
+    const p = PLACES[index];
+    const stage = document.getElementById("stage");
+    stage.style.setProperty("--tint", UI.color(p));
+    stage.innerHTML = `<button class="arrow prev" data-step="-1" aria-label="이전 장소">‹</button>
+      <div class="watermark">${UI.flower(p, 520)}</div>
+      <div class="intro"><p class="count">영상에서 찾은 ${PLACES.length}곳 중 ${index + 1}번째</p><h1>${p.name}</h1><p class="what">${p.summary}</p>${UI.badge(p)}<p class="said">“${p.evidence}”</p><p>${p.evidenceFrom} 찾았어요</p></div>
+      <div class="info">${UI.facts(p)}${UI.mapLinks(p)}</div>
+      <button class="arrow next" data-step="1" aria-label="다음 장소">›</button>`;
+    document.getElementById("picker").innerHTML = PLACES.map((place, i) => `<button data-go="${i}" aria-current="${i === index}">${UI.flower(place, 40)}${place.name}</button>`).join("");
+    document.getElementById("crowdPanel").innerHTML = `<h2>지금 가기 좋을까요</h2>${UI.crowd(p) || '<p class="empty-note">실시간 혼잡도는 공식 확인된 장소에만 보여드려요.</p>'}`;
+    document.getElementById("nearbyPanel").innerHTML = `<h2>주변에 뭐가 있나요</h2>${UI.nearby(p) || '<p class="empty-note">위치를 확인하지 못해 주변 정보가 없어요.</p>'}`;
+    UI.drawMap(document.getElementById("map"), { active: p.id, onPick: (id) => go(PLACES.findIndex((place) => place.id === id)) });
+  }
+
+  function go(next) {
+    index = (next + PLACES.length) % PLACES.length;
+    render();
+  }
+
+  document.querySelector("main").addEventListener("click", (event) => {
+    const step = event.target.closest("[data-step]");
+    if (step) go(index + Number(step.dataset.step));
+    const target = event.target.closest("[data-go]");
+    if (target) go(Number(target.dataset.go));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") go(index + 1);
+    if (event.key === "ArrowLeft") go(index - 1);
+  });
+
+  document.getElementById("course").innerHTML = `<h2>하루 코스 ${COURSE.total}</h2><ol>${COURSE.stops.map((s, i) => { const p = UI.byId(s.id); return `<li>${UI.flower(p, 48)}<span>${i + 1}. ${p.name}<small>${s.time ? `${s.time} 추천` : "시각 제안 없음"}</small></span></li>`; }).join("")}</ol><button class="btn btn-primary">Google 지도로 길찾기</button>`;
+  render();
+</script>
+</body>
+</html>

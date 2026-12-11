@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEOULIT 결과 화면 시안</title>
+<meta name="claude:search" content="SEOULIT 분석 결과 화면의 데스크톱 디자인 시안 5종을 탭으로 넘겨 보는 페이지. 지도 중심, 하루 코스, 카드 격자, 영상 연동, 한 곳씩 크게 보기 구성을 비교한다. 흰 바탕에 분홍 포인트와 꽃 문양을 쓴다.">
+<link rel="stylesheet" href="common.css">
+<style>
+  body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: #ececee; }
+  header { background: var(--white); padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+  header h1 { font-size: 18px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  nav button { height: 40px; padding: 0 16px; border-radius: 100px; border: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+  nav button[aria-selected="true"] { background: var(--pink); border-color: var(--pink); color: var(--white); }
+  header a { margin-left: auto; font-size: 14px; font-weight: 600; text-decoration: underline; }
+  .note { display: flex; flex-wrap: wrap; gap: 6px 32px; padding: 10px 24px 12px; background: var(--white); border-top: 1px solid var(--line); font-size: 14px; }
+  .note b { margin-right: 8px; }
+  .stage { flex: 1; min-height: 0; position: relative; margin: 16px; }
+  .frame { position: absolute; left: 50%; top: 0; transform-origin: top left; border: 0; background: var(--white); border-radius: 16px; box-shadow: var(--shadow-float); }
+</style>
+</head>
+<body>
+<header>
+  <h1>결과 화면 시안</h1>
+  <nav id="tabs" role="tablist"></nav>
+  <a id="open" target="_blank" rel="noopener">이 시안만 크게 열기</a>
+</header>
+<div class="note" id="note"></div>
+<div class="stage" id="stage"><iframe class="frame" id="frame" title="시안 미리보기"></iframe></div>
+<script>
+  const VARIANTS = [
+    { key: "v1b", file: "1-map-full.html", name: "1. 지도에서 찾기 (피드백 반영)", good: "장면 카드로 장소를 고르고, 지도 밑에 관광 정보가 모두 이어져요", weak: "정보가 많아 스크롤이 길어요", when: "지금 발전시키는 안" },
+    { key: "v1", file: "1-map.html", name: "1. 지도에서 찾기 (처음 안)", good: "장소의 위치 관계가 바로 보이고, 목록을 누르면 지도가 따라와요", weak: "상세 정보가 640px 왼쪽 칸에 길게 쌓여요", when: "여러 곳을 지도에서 비교하는 사람" },
+    { key: "v2", file: "2-course.html", name: "2. 하루 코스", good: "언제 어디로 갈지가 한 번에 정해져요. 혼잡 예측이 가장 잘 살아요", weak: "가게와 미확인 장소가 아래로 밀려요", when: "영상대로 걸어 보고 싶은 사람" },
+    { key: "v3", file: "3-cards.html", name: "3. 한눈에 보기", good: "홈의 둥근 판 구성과 가장 닮았고, 5곳을 한 화면에서 훑어요", weak: "상세는 한 번 눌러야 보여요", when: "가장 단순한 첫인상이 필요할 때" },
+    { key: "v4", file: "4-video.html", name: "4. 영상 따라 보기", good: "‘영상에서 본 그곳’이라는 서비스 약속이 화면에 그대로 드러나요", weak: "타임라인 분석(/api/timeline)을 결과 화면에 합쳐야 해요", when: "발표 시연에서 차별점을 보여줄 때" },
+    { key: "v5", file: "5-focus.html", name: "5. 한 곳씩 크게", good: "홈 상단처럼 큰 판과 꽃이 장소마다 바뀌어 가장 화려해요", weak: "전체를 비교하려면 넘겨 봐야 해요", when: "장소가 3~5곳으로 적을 때" },
+  ];
+  // 시안은 폭 1920 데스크톱 기준 > 창 폭에 맞춰 줄여 보여줌
+  const WIDTH = 1920;
+  const frame = document.getElementById("frame");
+
+  function fit() {
+    const stage = document.getElementById("stage");
+    const scale = Math.min(1, stage.clientWidth / WIDTH);
+    frame.style.width = `${WIDTH}px`;
+    frame.style.height = `${stage.clientHeight / scale}px`;
+    frame.style.transform = `scale(${scale})`;
+    frame.style.left = `${(stage.clientWidth - WIDTH * scale) / 2}px`;
+  }
+
+  function show() {
+    const current = VARIANTS.find((v) => `#${v.key}` === location.hash) ?? VARIANTS[0];
+    document.getElementById("tabs").innerHTML = VARIANTS.map((v) => `<button role="tab" data-key="${v.key}" aria-selected="${v === current}">${v.name}</button>`).join("");
+    document.getElementById("note").innerHTML = `<span><b>좋은 점</b>${current.good}</span><span><b>아쉬운 점</b>${current.weak}</span><span><b>맞는 상황</b>${current.when}</span><span class="sub">화면의 값은 예시 데이터예요</span>`;
+    document.getElementById("open").href = current.file;
+    if (frame.getAttribute("src") !== current.file) frame.setAttribute("src", current.file);
+    fit();
+  }
+
+  document.getElementById("tabs").addEventListener("click", (event) => {
+    const tab = event.target.closest("[data-key]");
+    if (tab) location.hash = tab.dataset.key;
+  });
+  window.addEventListener("hashchange", show);
+  window.addEventListener("resize", fit);
+  show();
+</script>
+</body>
+</html>
