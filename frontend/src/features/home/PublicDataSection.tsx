@@ -13,7 +13,7 @@ const COLUMN_COUNT = 4;
 // 다음 데이터를 확인하는 간격 (밀리초)
 const CHECK_INTERVAL_MILLISECONDS = 900;
 
-/** 공공데이터 12종 카드: 흰 원 아이콘 > 이름 > 설명, 보이는 동안 한 장씩 차례로 확인하듯 강조 */
+/** 사용 중인 공공데이터 카드: 흰 원 아이콘 > 이름 > 설명, 보이는 동안 한 장씩 차례로 확인하듯 강조 */
 export function PublicDataSection({ messages }: { messages: LandingMessages }) {
   const { elementRef, tickIndex, isStill } =
     useTicker<HTMLUListElement>(CHECK_INTERVAL_MILLISECONDS);
@@ -23,7 +23,7 @@ export function PublicDataSection({ messages }: { messages: LandingMessages }) {
     <section className="mx-auto flex w-full max-w-gallery flex-col gap-12 px-4 py-24 sm:px-6 2xl:px-16">
       <Reveal className="flex flex-col items-center gap-4 text-center">
         <h2 className="text-title tracking-tight sm:text-heading">
-          {messages.publicDataTitle}
+          {messages.publicDataTitle(publicDataSources.length)}
         </h2>
         <p className="text-lg text-text-muted">{messages.publicDataLead}</p>
       </Reveal>
