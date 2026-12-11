@@ -31,3 +31,25 @@ test("nothing is invented without data", () => {
   const [card] = toTransitCards(null, [{ type: "bus", name: "창덕궁 앞", walkMinutes: 3, distanceMeters: 160 }], null);
   assert.deepEqual([card.isLive, card.lineNumbers, card.rows, card.exitNumber], [false, [], [], null]);
 });
+
+test("one card per mode preserves zero inventory and uses reported capacities", () => {
+  const cards = toTransitCards({
+    status: "ok",
+    subwayArrivals: [
+      { station: "동대문", line: "4", direction: null, message: "곧 도착" },
+      { station: "종로5가", line: "1", direction: "시청 방면", message: "3분 후 도착" },
+    ],
+    busStops: [
+      { name: "광장시장", distanceMeters: 80, arrivals: [{ route: "101", routeType: "간선", firstArrival: "4분 후 도착" }] },
+      { name: "종로5가", distanceMeters: 120, arrivals: [] },
+    ],
+    bikeStations: [{ name: "종로5가역 대여소", distanceMeters: 100, availableBikes: 0, totalRacks: 15 }],
+    parkingLots: [{ name: "시장 주차장", distanceMeters: 200, capacity: 120, parkedCount: 23 }],
+  }, [], "1호선 종로5가역 8번 출구");
+
+  assert.deepEqual(cards.map((card) => card.kind), ["subway", "bus", "bike", "parking"]);
+  assert.equal(cards[0].name, "종로5가");
+  assert.equal(cards[1].rows[0].routeType, "간선");
+  assert.deepEqual([cards[2].availableBikes, cards[2].bikeCapacity], [0, 15]);
+  assert.deepEqual([cards[3].parkedCount, cards[3].parkingCapacity, cards[3].parkingFee], [23, 120, undefined]);
+});

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { AnalyzedPlace, RetrievalMode } from "@/api/seoulitApiTypes";
-import type { VideoTimeline } from "@/api/seoulitTimelineApiTypes";
 import { formatSeoulDateTime } from "@/core/seoulitFormatters";
 import { Badge } from "@/design/components/Badge";
 import { Collapsible } from "@/design/components/Collapsible";
@@ -10,7 +9,6 @@ import { Icon } from "@/design/components/Icon";
 import { LinkButton } from "@/design/components/LinkButton";
 import { joinClassNames } from "@/design/joinClassNames";
 import { getResultMessages } from "@/i18n/ResultMessages";
-import { getTimelineMessages } from "@/i18n/getTimelineMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { EvidenceChecklist } from "./EvidenceChecklist";
 import { FoundationInfoPanel } from "./FoundationInfoPanel";
@@ -18,7 +16,6 @@ import { LocatedPlaceFacts } from "./LocatedPlaceFacts";
 import { MatchDecision } from "./MatchDecision";
 import { OfficialPlaceFacts } from "./OfficialPlaceFacts";
 import { OpenStatusLine } from "./OpenStatusLine";
-import { PlaceAppearances } from "./PlaceAppearances";
 import { hasPlaceDots, PlaceDetailMap } from "./PlaceDetailMap";
 import { PlaceFeedback } from "./PlaceFeedback";
 import { SaveButton } from "./PlaceCards";
@@ -33,9 +30,6 @@ interface PlaceDetailProps {
   shareId: string | null | undefined;
   retrievalMode: RetrievalMode | undefined;
   messages: TravelerMessages;
-  // 영상 속 등장 구간 (타임라인에 없는 장소는 undefined)
-  videoAppearance?: VideoTimeline["places"][number];
-  onSeekRequested: (seconds: number) => void;
 }
 
 /** 선택한 장소 상세: 왼쪽(이름·저장, 공식 정보, 교차 확인, 의견, 접힌 자세한 정보) + 오른쪽 지도 (좌표 없으면 지도 칸 없음) */
@@ -46,8 +40,6 @@ export function PlaceDetail({
   shareId,
   retrievalMode,
   messages,
-  videoAppearance,
-  onSeekRequested,
 }: PlaceDetailProps) {
   // 재단 공식 정보 조회에서 받은 안내 페이지 주소 (장소별)
   const [officialPage, setOfficialPage] = useState<{ contentId: string; url: string } | null>(null);
@@ -137,17 +129,10 @@ export function PlaceDetail({
           <PlaceFeedback shareId={shareId} placeMentionId={place.placeMentionId} messages={messages} />
         )}
 
-        {/* 시안에 없는 정보는 접어 둠 (등장 시각, 재단 공식 정보, 판정 과정) */}
-        {(videoAppearance || contentId || hasCandidates) && (
+        {/* 재단 공식 정보와 판정 과정은 필요할 때만 펼쳐 본다. */}
+        {(contentId || hasCandidates) && (
           <Collapsible summary={resultMessages.moreInfoTitle}>
             <div className="flex flex-col gap-4 pt-4">
-              {videoAppearance && (
-                <PlaceAppearances
-                  label={getTimelineMessages(messages.uiLanguage).appearsAtLabel}
-                  appearances={videoAppearance.appearances}
-                  onSeekRequested={onSeekRequested}
-                />
-              )}
               {contentId && (
                 <FoundationInfoPanel
                   contentId={contentId}

@@ -35,10 +35,17 @@ export interface Transit {
   busStops?: Array<{
     name: string;
     distanceMeters: number;
-    arrivals: Array<{ route: string; firstArrival: string | null }>;
+    arrivals: Array<{ route: string; firstArrival: string | null; routeType?: string | null }>;
   }>;
-  parkingLots?: Array<{ name: string; capacity: number | null; parkedCount: number | null }>;
-  bikeStations?: Array<{ name: string; distanceMeters: number; availableBikes: number | null }>;
+  parkingLots?: Array<{
+    name: string;
+    capacity: number | null;
+    parkedCount: number | null;
+    distanceMeters?: number | null;
+    walkMinutes?: number | null;
+    feeText?: string | null;
+  }>;
+  bikeStations?: Array<{ name: string; distanceMeters: number; availableBikes: number | null; totalRacks?: number | null }>;
 }
 
 /** 영업 상태 (GET /api/places/open-status): openStatus 가 null 이면 모름 */

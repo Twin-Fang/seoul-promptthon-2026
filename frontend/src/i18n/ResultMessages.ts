@@ -68,8 +68,8 @@ export interface ResultMessages {
   airGradeText: Record<string, string>;
   chooseForTransitText: string;
   parkingTitle: string;
-  formatParked: (parkedCount: number, capacity: number) => string;
-  formatBikes: (bikeCount: number) => string;
+  formatParkingCount: (count: number) => string;
+  formatBikeCount: (count: number) => string;
   openStateText: Record<"open" | "break" | "closed", string>;
   formatClosesAt: (timeText: string) => string;
   formatOpensAt: (timeText: string) => string;
@@ -100,7 +100,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     moreInfoTitle: "자세한 정보",
     formatAsOf: (timeText) => `오늘 ${timeText} 기준`,
     formatExit: (exitNumber) => `${exitNumber}번 출구`,
-    transitSourceText: { subway: "서울시 지하철 실시간 도착정보", bus: "서울시 버스 실시간 도착정보", bike: "서울시 따릉이 실시간 정보", parking: "서울시 실시간 주차 정보" },
+    transitSourceText: { subway: "서울시 실시간 도시데이터 (지하철)", bus: "서울시 버스 실시간 도착정보", bike: "서울시 따릉이 실시간 정보", parking: "서울시 실시간 주차 정보" },
     nearbyEventLabel: "주변 행사",
     freeText: "무료",
     noMapText: "이 장소는 위 지도 링크에서 확인해 주세요",
@@ -142,8 +142,8 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     airGradeText: {},
     chooseForTransitText: "위에서 장소를 누르면 지금 교통 정보를 보여드려요.",
     parkingTitle: "주차장",
-    formatParked: (parkedCount, capacity) => `${capacity}면 중 ${parkedCount}대 주차`,
-    formatBikes: (bikeCount) => `${bikeCount}대 있음`,
+    formatParkingCount: (count) => `${count}면`,
+    formatBikeCount: (count) => `${count}대`,
     openStateText: { open: "영업 중", break: "브레이크타임", closed: "영업 종료" },
     formatClosesAt: (timeText) => `${timeText}까지`,
     formatOpensAt: (timeText) => `${timeText}에 열어요`,
@@ -176,7 +176,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     moreInfoTitle: "More details",
     formatAsOf: (timeText) => `As of ${timeText} today`,
     formatExit: (exitNumber) => `Exit ${exitNumber}`,
-    transitSourceText: { subway: "Seoul real-time subway arrivals", bus: "Seoul real-time bus arrivals", bike: "Seoul public bike live data", parking: "Seoul live parking data" },
+    transitSourceText: { subway: "Seoul Real-time City Data (subway)", bus: "Seoul real-time bus arrivals", bike: "Seoul public bike live data", parking: "Seoul live parking data" },
     nearbyEventLabel: "Nearby events",
     freeText: "Free",
     noMapText: "Check this place with the map links",
@@ -218,8 +218,8 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     airGradeText: { 좋음: "Good", 보통: "Moderate", 나쁨: "Bad", "매우나쁨": "Very bad", "매우 나쁨": "Very bad" },
     chooseForTransitText: "Tap a place above to see live transit.",
     parkingTitle: "Parking",
-    formatParked: (parkedCount, capacity) => `${parkedCount} of ${capacity} spaces taken`,
-    formatBikes: (bikeCount) => `${bikeCount} available`,
+    formatParkingCount: (count) => `${count} ${count === 1 ? "space" : "spaces"}`,
+    formatBikeCount: (count) => `${count} ${count === 1 ? "bike" : "bikes"}`,
     openStateText: { open: "Open now", break: "On break", closed: "Closed" },
     formatClosesAt: (timeText) => `until ${timeText}`,
     formatOpensAt: (timeText) => `opens at ${timeText}`,
