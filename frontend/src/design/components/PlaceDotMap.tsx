@@ -32,7 +32,7 @@ const TILE_URL_TEMPLATE = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 // 마커 지름과 지도 가장자리 여백 (픽셀), 점이 하나일 때의 확대 상한
-const DOT_SIZE_PIXELS = 24;
+const DOT_SIZE_PIXELS = 30;
 const SELECTED_DOT_SIZE_PIXELS = 36;
 const BOUNDS_PADDING_PIXELS = 56;
 const MAXIMUM_FIT_ZOOM_LEVEL = 16;
@@ -127,7 +127,7 @@ function LeafletPlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUn
 
   return (
     <div className="seoulit-route-map isolate overflow-hidden rounded-field">
-      <div ref={containerRef} role="application" aria-label={mapLabel} className="h-80 w-full sm:h-96 lg:h-[52rem]" />
+      <div ref={containerRef} role="application" aria-label={mapLabel} className="h-80 w-full sm:h-96 lg:h-211" />
     </div>
   );
 }

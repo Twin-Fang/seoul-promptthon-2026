@@ -93,7 +93,7 @@ function TimelineResult({
 
 /** 영상 타임라인 화면 (/timeline): 쇼츠 링크 입력 > 분석 > 결과 */
 export function TimelinePage() {
-  const [uiLanguage, setUiLanguage] = useUiLanguage();
+  const [uiLanguage] = useUiLanguage();
   const messages = getTimelineMessages(uiLanguage);
   const travelerMessages = getTravelerMessages(uiLanguage);
   const [videoUrl, setVideoUrl] = useState("");
@@ -140,16 +140,6 @@ export function TimelinePage() {
         currentScreen="traveler"
         themeToggleLabel={travelerMessages.themeToggleLabel}
         travelerScreenLinkLabel={travelerMessages.travelerScreenLinkLabel}
-        trailingContent={
-          <Button
-            variant="outline"
-            size="small"
-            className="sm:h-10 sm:px-5"
-            onClick={() => setUiLanguage(uiLanguage === "en" ? "ko" : "en")}
-          >
-            {travelerMessages.languageToggleLabel}
-          </Button>
-        }
       />
       <main className="mx-auto flex w-full max-w-dashboard flex-col gap-8 px-4 py-8 sm:px-6">
         <header className="flex flex-col gap-2">

@@ -27,7 +27,9 @@ const MAXIMUM_CHIP_LENGTH = 12;
 function toChipText(place: NearbyPlace, fallbackLabel: string, freeText: string, messages: TravelerMessages) {
   // "축제-문화/예술" > "축제"
   const kindName = messages.uiLanguage === "ko" ? place.subcategory?.split("-")[0].trim() : undefined;
-  const label = kindName && kindName.length <= MAXIMUM_CHIP_LENGTH ? kindName : fallbackLabel;
+  // 한글 분류명만 (VE, FD 같은 분류 코드는 구역 이름)
+  const hasKindName = kindName !== undefined && kindName.length <= MAXIMUM_CHIP_LENGTH && /[가-힣]/.test(kindName);
+  const label = hasKindName ? kindName : fallbackLabel;
   return place.isFree === true ? `${label}, ${freeText}` : label;
 }
 

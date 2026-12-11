@@ -29,5 +29,4 @@ export interface TimelineMessages {
   backToHomeLink: string;
   videoPlayerTitle: string;
   themeToggleLabel: string;
-  languageButtonLabel: string;
 }

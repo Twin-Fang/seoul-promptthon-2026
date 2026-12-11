@@ -28,8 +28,9 @@ export function PlaceFeedback({ shareId, placeMentionId, messages }: PlaceFeedba
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <span className="text-base font-semibold text-text-muted">{resultMessages.feedbackQuestion}</span>
+    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span className="text-lg leading-none font-semibold tracking-heading text-text-subtitle">{resultMessages.feedbackQuestion}</span>
+      <div className="flex gap-2">
       {[true, false].map((isCorrect) => (
         <button
           key={String(isCorrect)}
@@ -38,15 +39,16 @@ export function PlaceFeedback({ shareId, placeMentionId, messages }: PlaceFeedba
           disabled={answer !== null}
           onClick={() => send(isCorrect)}
           className={joinClassNames(
-            "cursor-pointer rounded-button border-2 px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-default",
+            "h-14 cursor-pointer rounded-field px-6 text-base font-medium tracking-heading transition-colors disabled:cursor-default",
             answer === isCorrect
-              ? "border-brand text-selected-text"
-              : "border-border text-text-muted enabled:hover:border-border-strong",
+              ? "border-2 border-brand bg-brand/5 text-selected-text"
+              : "border border-border bg-surface text-text/40 enabled:hover:border-border-strong",
           )}
         >
           {isCorrect ? resultMessages.feedbackYes : resultMessages.feedbackNo}
         </button>
       ))}
+      </div>
       <span role="status" className="text-sm text-text-muted">
         {hasFailed ? resultMessages.feedbackFailed : answer !== null && resultMessages.feedbackThanks}
       </span>

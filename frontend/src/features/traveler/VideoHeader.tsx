@@ -1,7 +1,5 @@
 import type { AnalysisResponse } from "@/api/seoulitApiTypes";
 import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
-import { Badge } from "@/design/components/Badge";
-import { Icon } from "@/design/components/Icon";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { toCleanVideoTitle } from "./toCleanVideoTitle";
@@ -21,20 +19,31 @@ export function toVideoTitle(
     : (toCleanVideoTitle(analysis.video.title) ?? messages.untitledVideoTitle);
 }
 
-/** 결과 머리글: 찾은 장소 수 > 영상 메타 (응답에 있는 값만) */
+/** 영상 정보 줄 칸 사이 세로선 (높이 12) */
+function MetaDivider() {
+  return <span aria-hidden className="h-3 w-px bg-border-strong" />;
+}
+
+/** 결과 머리글: 찾은 장소 수 > 영상 메타 (응답에 있는 값만, 시안 간격 24) */
 export function VideoHeader({ analysis, messages }: VideoHeaderProps) {
   const { video, places } = analysis;
   const isFromVideo = video.platform === "YOUTUBE";
 
   return (
-    <header className="flex animate-rise flex-col gap-3">
-      <h1 className="font-display text-feature font-bold tracking-tight break-keep text-text lg:text-display">
+    <header className="flex animate-rise flex-col gap-6">
+      <h1 className="font-display text-feature font-bold! tracking-heading break-keep text-text lg:text-section">
         {places.length === 0
           ? messages.noPlaceTitle
           : getResultMessages(messages.uiLanguage).formatFoundTitle(places.length, isFromVideo)}
       </h1>
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-text-muted">
-        {isFromVideo && <Icon name="video" className="size-5 text-brand" />}
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-4 tracking-compact text-text-subtitle">
+        {isFromVideo && (
+          // 유튜브 로고 (20x14)
+          <svg aria-hidden viewBox="0 0 20 14" className="mr-0 h-3.5 w-5 shrink-0">
+            <rect width="20" height="14" rx="3.5" className="fill-youtube" />
+            <path d="M8 4l5.2 3L8 10z" className="fill-on-photo" />
+          </svg>
+        )}
         {/* 제목을 누르면 원본 영상 */}
         <span title={video.title ?? undefined} className="break-words text-text">
           {video.url ? (
@@ -46,10 +55,16 @@ export function VideoHeader({ analysis, messages }: VideoHeaderProps) {
           )}
         </span>
         {video.channelTitle && (
-          <span className="border-l border-border pl-3">{video.channelTitle}</span>
+          <>
+            <MetaDivider />
+            <span>{video.channelTitle}</span>
+          </>
         )}
         {analysis.isCachedResult === true && (
-          <Badge tone="neutral">{messages.savedResultBadge}</Badge>
+          <>
+            <MetaDivider />
+            <span>{messages.savedResultBadge}</span>
+          </>
         )}
       </p>
     </header>

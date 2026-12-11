@@ -70,7 +70,7 @@ export function AnalysisResultView({
 
   return (
     <div className="flex-1 bg-canvas">
-      <div className="mx-auto flex w-full max-w-result flex-col gap-7 px-4 py-7 sm:px-8 lg:px-20">
+      <div className="mx-auto flex w-full max-w-result flex-col gap-7 px-4 py-7 sm:px-8 lg:px-20 lg:pt-18.5">
         {lastError !== null && (
           <InlineStatus
             tone="danger"

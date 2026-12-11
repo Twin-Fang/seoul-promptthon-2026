@@ -37,5 +37,4 @@ export const timelineMessagesEnglish: TimelineMessages = {
   backToHomeLink: "Find places",
   videoPlayerTitle: "Video player",
   themeToggleLabel: "Toggle theme",
-  languageButtonLabel: "한국어",
 };
