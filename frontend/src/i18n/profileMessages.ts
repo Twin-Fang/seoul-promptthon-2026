@@ -13,6 +13,8 @@ export interface ProfileMessages {
   skipButton: string;
   saveButton: string;
   privacyNotice: string;
+  consentLabel: string;
+  privacyPolicyLink: string;
   closeLabel: string;
   // 결과 화면의 내 조건 줄
   summaryLabel: string;
@@ -25,7 +27,7 @@ export interface ProfileMessages {
 const profileMessagesByLanguage: Record<UiLanguage, ProfileMessages> = {
   ko: {
     title: "내 정보 입력",
-    description: "입력한 정보에 따라 추천을 맞춤화 해요",
+    description: "모두 선택 사항이에요. 결과 화면에 내 조건으로 보여 드려요",
     countryLabel: "국적",
     countryNone: "선택하지 않음",
     ageLabel: "연령대",
@@ -34,7 +36,9 @@ const profileMessagesByLanguage: Record<UiLanguage, ProfileMessages> = {
     conditionLabel: "여행 조건",
     skipButton: "건너뛰기",
     saveButton: "저장하기",
-    privacyNotice: "이 정보는 이 브라우저에만 저장됩니다. 서울관광재단에는 개인을 알 수 없는 집계로만 전달되고,\n국적별•연령대별 어떤 정보를 많이 찾는지 분석하는 데 사용합니다.",
+    privacyNotice: "이 정보는 이 브라우저에 저장됩니다. 아래에 동의한 경우에만 이름·연락처 없이 서버로 보내\n서울관광재단용 집계에 씁니다. 동의하지 않아도 그대로 이용할 수 있습니다.",
+    consentLabel: "개인정보 수집·이용에 동의합니다 (선택)",
+    privacyPolicyLink: "개인정보처리방침",
     closeLabel: "닫기",
     summaryLabel: "내 조건",
     ageNames: { teens: "10대", twenties: "20대", thirties: "30대", forties: "40대", fifties: "50대", sixtiesPlus: "60대 이상" },
@@ -44,7 +48,7 @@ const profileMessagesByLanguage: Record<UiLanguage, ProfileMessages> = {
   },
   en: {
     title: "About you",
-    description: "We tailor suggestions to what you tell us",
+    description: "All optional. Shown as your picks on the results screen",
     countryLabel: "Nationality",
     countryNone: "Not selected",
     ageLabel: "Age",
@@ -53,7 +57,9 @@ const profileMessagesByLanguage: Record<UiLanguage, ProfileMessages> = {
     conditionLabel: "Travel needs",
     skipButton: "Skip",
     saveButton: "Save",
-    privacyNotice: "This information is stored only in this browser. The Seoul Tourism Organization receives only anonymous totals, used to see which information each nationality and age group looks for.",
+    privacyNotice: "Saved in this browser. Only if you agree below is it sent to our server, without your name or contact details, for totals shown to the Seoul Tourism Organization. Everything works without agreeing.",
+    consentLabel: "I agree to the collection and use of this data (optional)",
+    privacyPolicyLink: "Privacy policy",
     closeLabel: "Close",
     summaryLabel: "Your picks",
     ageNames: { teens: "Teens", twenties: "20s", thirties: "30s", forties: "40s", fifties: "50s", sixtiesPlus: "60+" },
