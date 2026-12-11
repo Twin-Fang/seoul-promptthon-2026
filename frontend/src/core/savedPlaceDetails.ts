@@ -15,11 +15,21 @@ export interface SavedPlaceDetail {
   imageUrl: string | null;
   // 데이터 출처 식별자 (tourApi 등)
   source: string | null;
+  // 하트를 누른 분석 결과 (예전 항목은 null, 예전 항목 채우기로 나중에 채움)
+  shareId: string | null;
+  // 영상에서 나온 장소의 결과 내 번호 (주변 장소·예전 항목은 null)
+  placeMentionId: number | null;
+  // 영상에서 나온 장소(VIDEO) / 주변 장소(NEARBY), 예전 항목은 null
+  placeOriginKind: SavedPlaceOriginKind | null;
 }
+
+export type SavedPlaceOriginKind = "VIDEO" | "NEARBY";
 
 export type SavedPlaceDetails = Record<string, SavedPlaceDetail>;
 
 const CATEGORIES: readonly SavedPlaceCategory[] = ["ATTRACTION", "RESTAURANT", "EVENT"];
+
+const ORIGIN_KINDS: readonly SavedPlaceOriginKind[] = ["VIDEO", "NEARBY"];
 
 const toText = (value: unknown) => (typeof value === "string" && value !== "" ? value : null);
 
@@ -59,6 +69,9 @@ export function parseSavedPlaceDetails(storedText: string): SavedPlaceDetails {
           labelLanguage: isUiLanguage(value.labelLanguage) ? value.labelLanguage : null,
           imageUrl: toSecureImageUrl(value.imageUrl),
           source: toText(value.source),
+          shareId: toText(value.shareId),
+          placeMentionId: Number.isInteger(value.placeMentionId) ? value.placeMentionId : null,
+          placeOriginKind: ORIGIN_KINDS.find((kind) => kind === value.placeOriginKind) ?? null,
         },
       ]),
   );
@@ -74,5 +87,8 @@ export function mergeSavedPlaceDetail(previous: SavedPlaceDetail | undefined, ne
     labelLanguage: next.label ? next.labelLanguage : (previous?.labelLanguage ?? null),
     imageUrl: toSecureImageUrl(next.imageUrl) ?? previous?.imageUrl ?? null,
     source: next.source ?? previous?.source ?? null,
+    shareId: next.shareId ?? previous?.shareId ?? null,
+    placeMentionId: next.placeMentionId ?? previous?.placeMentionId ?? null,
+    placeOriginKind: next.placeOriginKind ?? previous?.placeOriginKind ?? null,
   };
 }

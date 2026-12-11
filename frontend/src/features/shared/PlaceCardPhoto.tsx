@@ -11,6 +11,8 @@ export const cardPlainButtonClassName = `${cardButtonClassName} bg-surface text-
 
 interface PlaceCardPhotoProps {
   imageUrl: string | null | undefined;
+  // 앞 사진이 안 열리면 차례로 시도할 사진
+  alternativeImageUrls?: readonly string[];
   iconName: IconName;
   // 사진 없을 때 색 판
   fallbackClassName: string;
@@ -21,19 +23,22 @@ interface PlaceCardPhotoProps {
   className?: string;
 }
 
-/** 카드 사진 칸: 사진(없거나 실패하면 색 판 + 아이콘), 왼쪽 위 분류 칩, 오른쪽 아래 하트 */
-export function PlaceCardPhoto({ imageUrl, iconName, fallbackClassName, chipText, children, className }: PlaceCardPhotoProps) {
-  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+/** 카드 사진 칸: 사진(안 열리면 다음 사진, 없으면 색 판 + 아이콘), 왼쪽 위 분류 칩, 오른쪽 아래 하트 */
+export function PlaceCardPhoto({ imageUrl, alternativeImageUrls = [], iconName, fallbackClassName, chipText, children, className }: PlaceCardPhotoProps) {
+  const [failedImageUrls, setFailedImageUrls] = useState<readonly string[]>([]);
+  // 안 열린 적 없는 첫 사진
+  const shownImageUrl = [imageUrl, ...alternativeImageUrls].find((candidate) => candidate && !failedImageUrls.includes(candidate));
   return (
     <div className={joinClassNames("relative shrink-0 overflow-hidden", className)}>
-      {imageUrl && imageUrl !== failedImageUrl ? (
+      {shownImageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- 외부 공공데이터 사진은 원본 주소 그대로 표시
         <img
-          src={imageUrl}
+          key={shownImageUrl}
+          src={shownImageUrl}
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
-          onError={() => setFailedImageUrl(imageUrl)}
+          onError={() => setFailedImageUrls((urls) => [...urls, shownImageUrl])}
           className="absolute inset-0 size-full object-cover"
         />
       ) : (

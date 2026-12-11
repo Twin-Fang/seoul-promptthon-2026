@@ -39,3 +39,10 @@ export function toYouTubeVideoId(videoUrl: string | null): string | null {
   }
   return candidateId !== undefined && VIDEO_ID_PATTERN.test(candidateId) ? candidateId : null;
 }
+
+/** 영상 ID > 유튜브 기본 썸네일 */
+export const toYouTubeThumbnailUrl = (videoId: string) => `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
+
+/** 영상 ID + 시작 초 > 그 시각부터 재생하는 유튜브 주소 */
+export const toYouTubeWatchUrlAt = (videoId: string, startSeconds: number) =>
+  `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&t=${Math.max(0, Math.floor(startSeconds))}s`;

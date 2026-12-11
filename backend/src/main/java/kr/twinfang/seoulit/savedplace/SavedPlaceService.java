@@ -2,6 +2,7 @@ package kr.twinfang.seoulit.savedplace;
 
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.List;
 import java.util.regex.Pattern;
 import kr.twinfang.seoulit.analysis.AnalysisRepository;
 import kr.twinfang.seoulit.common.ClientKeyResolver;
@@ -40,6 +41,16 @@ public class SavedPlaceService {
             return;
         }
         save(clientHash, placeName, request);
+    }
+
+    /**
+     * 내 하트의 출처 조회: 토큰 검증 > 해시 > 공유 ID 가 있는 것만 (자기 브라우저 값으로만 조회)
+     */
+    public List<SavedPlaceOriginResponse> findOrigins(SavedPlaceOriginsRequest request) {
+        String clientHash = ClientKeyResolver.hash(requireClientToken(request == null ? null : request.clientToken()));
+        return savedPlaceRepository.findByClientHashAndShareIdIsNotNullOrderByIdAsc(clientHash).stream()
+                .map(saved -> new SavedPlaceOriginResponse(saved.getPlaceName(), saved.getShareId()))
+                .toList();
     }
 
     private void save(String clientHash, String placeName, SavedPlaceRequest request) {
