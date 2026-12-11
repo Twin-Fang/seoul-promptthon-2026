@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { copyTextToClipboard } from "@/core/copyTextToClipboard";
+import { toSharedResultPath } from "@/core/routes";
 import { useTransientFlag } from "@/core/useTransientFlag";
 import { Button } from "@/design/components/Button";
 import {
@@ -23,7 +24,7 @@ interface ShareActionsProps {
 
 /** 공유 주소: 현재 사이트 + /r/{shareId} */
 function toShareUrl(shareId: string): string {
-  return `${window.location.origin}/r/${encodeURIComponent(shareId)}`;
+  return `${window.location.origin}${toSharedResultPath(shareId)}`;
 }
 
 /** 공유 조작: 공유 버튼(기기 공유 시트, 없으면 링크 복사) + QR 코드 모달(서비스 도장 + QR) */

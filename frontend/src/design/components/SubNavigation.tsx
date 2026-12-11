@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { scrollToSectionWithoutHash } from "@/core/resultAddress";
 
 export interface SubNavigationLink {
   // 이동할 구역 id
@@ -30,6 +31,7 @@ export function SubNavigation({
             <a
               key={link.sectionId}
               href={`#${link.sectionId}`}
+              onClick={(event) => scrollToSectionWithoutHash(event, link.sectionId)}
               className="flex items-center border-dashed border-border-strong px-4 text-sm font-semibold whitespace-nowrap text-text transition-colors duration-(--seoulit-duration-fast) not-first:border-l first:pl-0 hover:text-accent-text"
             >
               {link.label}

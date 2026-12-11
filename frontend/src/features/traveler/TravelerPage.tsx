@@ -2,6 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { UiLanguage } from "@/api/seoulitApiTypes";
+import {
+  removeLegacySectionHash,
+  rewriteAddressPath,
+} from "@/core/resultAddress";
+import { HOME_PATH, toSharedResultPath } from "@/core/routes";
 import { runWithCrossFade } from "@/core/runWithCrossFade";
 import { useDocumentLanguage } from "@/core/useDocumentLanguage";
 import { useHasMounted } from "@/core/useHasMounted";
@@ -91,6 +96,17 @@ function TravelerScreen({
     );
     void startAnalysis({ ...sharedInput, uiLanguage });
   }, [sharedInput, startAnalysis, uiLanguage]);
+
+  // 주소 = 보이는 결과: 분석 중 `/`, 결과가 있으면 `/r/{shareId}` (실패하면 이전 결과 주소로)
+  const shownShareId = runnerState.completed?.analysis.shareId ?? null;
+  const resultAddressPath = runnerState.isRunning
+    ? HOME_PATH
+    : shownShareId && toSharedResultPath(shownShareId);
+  useEffect(() => {
+    if (resultAddressPath) {
+      rewriteAddressPath(resultAddressPath);
+    }
+  }, [resultAddressPath]);
 
   const onAnalysisRequested = (submittedInput: SubmittedInput) => {
     window.scrollTo({ top: 0 });
@@ -201,6 +217,7 @@ export function TravelerPage() {
   useDocumentLanguage(uiLanguage);
 
   usePrepaintRelease();
+  useEffect(removeLegacySectionHash, []);
 
   const onLanguageToggleRequested = () =>
     runWithCrossFade(() => setUiLanguage(uiLanguage === "en" ? "ko" : "en"));
