@@ -42,7 +42,12 @@ public final class SeoulCardMatcher {
                 venue != null ? venue : readText(item, "address"),
                 readText(item, "summary"),
                 SecureImageUrl.from(readText(item, "imageUrl")),
-                toWebsiteUrl(readText(item, "url")));
+                toWebsiteUrl(firstText(readText(item, "homepage"), readText(item, "url"))));
+    }
+
+    // 데이터 서버는 homepage로 주고, 없으면 url
+    private static String firstText(String first, String second) {
+        return first != null ? first : second;
     }
 
     // 눌러서 열 주소: http(s)만 허용 (javascript: 같은 형식 차단)
