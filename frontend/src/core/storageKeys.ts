@@ -14,3 +14,5 @@ export const TRAVELER_PROFILE_STORAGE_KEY = "seoulit.travelerProfile";
 export const PROFILE_DIALOG_ANSWERED_STORAGE_KEY = "seoulit.travelerProfile.isAnswered";
 // localStorage: 서버로 마지막에 보낸 내 정보 (같은 값 중복 전송 방지)
 export const SENT_PROFILE_STORAGE_KEY = "seoulit.travelerProfile.lastSent";
+// localStorage: 하트로 저장한 장소 이름 목록 (JSON 배열)
+export const SAVED_PLACES_STORAGE_KEY = "seoulit.savedPlaces";

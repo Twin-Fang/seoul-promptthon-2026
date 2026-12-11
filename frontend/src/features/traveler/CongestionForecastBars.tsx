@@ -4,12 +4,12 @@ import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { MAXIMUM_CONGESTION_BAR_LEVEL, toCongestionBarLevel } from "./congestionLevels";
 import { toClockTime } from "./toNowModel";
 
-// 혼잡 단계(1~4)별 막대: 높이, 옅은 색
+// 혼잡 단계(1~4)별 막대: 높이, 색 (여유·보통 청록, 약간 붐빔 주황, 붐빔 분홍)
 const BAR_CLASS_NAME_BY_LEVEL = [
-  "h-1/4 bg-verified/35",
-  "h-2/4 bg-tag-orange/35",
-  "h-3/4 bg-brand/35",
-  "h-full bg-brand/60",
+  "h-2/5 bg-verified",
+  "h-2/5 bg-verified",
+  "h-7/10 bg-tag-orange",
+  "h-full bg-brand",
 ];
 
 /** 시간대별 혼잡 막대: 가장 덜 붐비는 첫 시간을 강조 */
@@ -29,7 +29,7 @@ export function CongestionForecastBars({
   return (
     <div className="flex flex-col gap-4 rounded-field bg-surface-muted p-5">
       <div>
-        <p className="text-lg font-bold text-selected-text">
+        <p className="font-display text-title font-bold break-keep text-text">
           {getResultMessages(messages.uiLanguage).formatCalmestTime(toHourText(forecasts[calmestIndex].time))}
         </p>
         <p className="text-sm text-text-muted">{getResultMessages(messages.uiLanguage).forecastHint}</p>
@@ -46,14 +46,13 @@ export function CongestionForecastBars({
                   className={joinClassNames(
                     "w-full origin-bottom animate-grow-y rounded-notice",
                     BAR_CLASS_NAME_BY_LEVEL[levels[forecastIndex] - 1],
-                    isCalmest && "border-2 border-brand bg-verified!",
                   )}
                 />
               </span>
               <span
                 className={joinClassNames(
-                  "font-mono text-xs tabular-nums",
-                  isCalmest ? "font-bold text-selected-text" : "text-text-muted",
+                  "rounded-full px-1.5 py-0.5 font-mono text-xs tabular-nums",
+                  isCalmest ? "bg-verified font-bold text-on-photo" : "text-text-muted",
                 )}
               >
                 {getResultMessages(messages.uiLanguage).formatHourTick(toHourText(forecast.time))}

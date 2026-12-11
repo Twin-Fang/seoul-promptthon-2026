@@ -37,6 +37,9 @@ export interface ResultMessages {
   // 예시 값 칸의 작은 표시
   exampleLabel: string;
   nearbySpotsTitle: string;
+  nearbyFoodTitle: string;
+  viewOnMapLabel: string;
+  savePlaceLabel: string;
   sectionNames: Record<ResultSectionId, string>;
   feedbackQuestion: string;
   feedbackYes: string;
@@ -103,6 +106,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     menuLabel: "결과 구역",
     exampleLabel: "예시",
     nearbySpotsTitle: "근처 가볼 만한 곳",
+    nearbyFoodTitle: "근처 맛집과 카페",
+    viewOnMapLabel: "지도에서 보기",
+    savePlaceLabel: "장소 저장",
     sectionNames: { now: "지금 이 곳", visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", directions: "가는 방법", safety: "편의와 안전", programs: "프로그램", shorts: "다른 쇼츠" },
     feedbackQuestion: "이 결과가 맞나요?",
     feedbackYes: "맞아요",
@@ -170,6 +176,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     menuLabel: "Result sections",
     exampleLabel: "Example",
     nearbySpotsTitle: "Nearby places to visit",
+    nearbyFoodTitle: "Nearby food and cafes",
+    viewOnMapLabel: "View on map",
+    savePlaceLabel: "Save place",
     sectionNames: { now: "Right now", visit: "Places to visit", food: "Food and cafes", events: "Events and culture", directions: "Getting there", safety: "Comfort and safety", programs: "Programs", shorts: "More shorts" },
     feedbackQuestion: "Is this result right?",
     feedbackYes: "Yes",

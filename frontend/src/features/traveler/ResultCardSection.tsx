@@ -30,8 +30,8 @@ export function ResultCardSection({ sectionId, title, count, exampleLabel, child
   );
 }
 
-/** 카드 격자: 아이콘 알약 > 이름 > 한 줄 설명. visual 은 위쪽 색 판 (가볼 만한 곳, 쇼츠) */
-export function InfoCardGrid({ cards, visual }: { cards: ExampleCard[]; visual?: "wide" | "tall" }) {
+/** 카드 격자: 아이콘 알약 > 이름 > 한 줄 설명. visual 은 위쪽 색 판 (쇼츠) */
+export function InfoCardGrid({ cards, visual }: { cards: ExampleCard[]; visual?: "tall" }) {
   return (
     <ul className={joinClassNames("grid gap-3 lg:grid-cols-4", visual ? "grid-cols-2" : "sm:grid-cols-2")}>
       {cards.map((card, cardIndex) => (
@@ -41,7 +41,7 @@ export function InfoCardGrid({ cards, visual }: { cards: ExampleCard[]; visual?:
               aria-hidden
               className={joinClassNames(
                 "flex items-center justify-center text-on-photo",
-                visual === "tall" ? "aspect-[3/4]" : "aspect-video",
+                "aspect-[3/4]",
                 toPlaceDotClassName(cardIndex),
               )}
             >
