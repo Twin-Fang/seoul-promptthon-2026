@@ -38,6 +38,12 @@ seoulit:
   mcp-server:
     # 비우면 /mcp가 인증 없이 열림, 값이 있으면 Authorization: Bearer 필수
     token: ${MCP_SERVER_TOKEN:}
+  # 장면 캡처 저장소 (S3 호환, 비우면 캡처를 저장하지 않음)
+  image-storage:
+    endpoint: ${IMAGE_STORAGE_ENDPOINT:}
+    access-key: ${IMAGE_STORAGE_ACCESS_KEY:}
+    secret-key: ${IMAGE_STORAGE_SECRET_KEY:}
+    bucket: ${IMAGE_STORAGE_BUCKET:seoulit}
   # 보존 기간 정리 (매일 04:30 서울 시각)
   retention:
     is-enabled: ${RETENTION_ENABLED:true}

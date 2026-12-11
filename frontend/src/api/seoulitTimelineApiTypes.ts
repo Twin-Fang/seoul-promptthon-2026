@@ -60,6 +60,8 @@ export interface VideoTimeline {
     placeMentionIds: number[];
     // 방금 분석한 응답에만 있음 (저장하지 않음)
     thumbnailBase64: string | null;
+    // 저장소에 둔 캡처 경로 (/api/scene-images/..), 예전 결과·저장소 미설정은 없음
+    imageUrl?: string | null;
   }[];
   places: {
     placeMentionId: number;

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import kr.twinfang.seoulit.analysis.PlaceKeyBuilder;
 import kr.twinfang.seoulit.common.OutputTextCleaner;
@@ -62,11 +63,11 @@ public class TimelinePlaceMerger {
     }
 
     /**
-     * 합친 타임라인 + 장소 키별 카드 ID > 저장·응답 형태 (같은 카드로 모인 구간은 합쳐 시각 순)
+     * 합친 타임라인 + 장소 키별 카드 ID + 장면별 캡처 경로 > 저장·응답 형태 (같은 카드로 모인 구간은 합쳐 시각 순)
      */
     public VideoTimeline buildTimeline(
             MergedTimeline timeline, Map<String, Long> placeMentionIdByKey, Set<Long> newPlaceMentionIds,
-            double durationSeconds) {
+            double durationSeconds, List<String> sceneImageUrls) {
         Map<Long, List<TimeRange>> appearancesById = new LinkedHashMap<>();
         timeline.places().forEach(place -> {
             Long placeMentionId = placeMentionIdByKey.get(place.placeKey());
@@ -83,18 +84,24 @@ public class TimelinePlaceMerger {
                                 .toList(),
                         newPlaceMentionIds.contains(entry.getKey())))
                 .toList();
-        List<VideoTimeline.Scene> scenes = timeline.segments().stream()
-                .map(segment -> new VideoTimeline.Scene(
-                        segment.startSeconds(), segment.endSeconds(), segment.speechText(), segment.seenSummary(),
-                        segment.visibleTexts(),
-                        segment.placeKeys().stream()
-                                .map(placeMentionIdByKey::get)
-                                .filter(id -> id != null)
-                                .distinct()
-                                .toList(),
-                        segment.imageBase64()))
+        List<VideoTimeline.Scene> scenes = IntStream.range(0, timeline.segments().size())
+                .mapToObj(sceneIndex -> toScene(
+                        timeline.segments().get(sceneIndex), placeMentionIdByKey, sceneImageUrls.get(sceneIndex)))
                 .toList();
         return new VideoTimeline(durationSeconds, scenes, placeAppearances);
+    }
+
+    private VideoTimeline.Scene toScene(
+            MergedTimeline.MergedSegment segment, Map<String, Long> placeMentionIdByKey, String imageUrl) {
+        return new VideoTimeline.Scene(
+                segment.startSeconds(), segment.endSeconds(), segment.speechText(), segment.seenSummary(),
+                segment.visibleTexts(),
+                segment.placeKeys().stream()
+                        .map(placeMentionIdByKey::get)
+                        .filter(id -> id != null)
+                        .distinct()
+                        .toList(),
+                segment.imageBase64(), imageUrl);
     }
 
     private Set<String> normalize(Stream<String> names) {
