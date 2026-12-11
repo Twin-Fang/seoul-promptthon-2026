@@ -44,7 +44,9 @@ export type IconName =
   | "parking"
   | "heart"
   | "globe"
-  | "exclamation";
+  | "exclamation"
+  | "star"
+  | "scale";
 
 interface IconProps {
   name: IconName;
@@ -101,6 +103,8 @@ const pathByIconName: Record<IconName, string> = {
   heart: "M12 21C7 17.6 2 13.600 2 8.600C2 5.500 4.400 3.200 7.300 3.200C9.300 3.200 11.100 4.300 12 6C12.900 4.300 14.700 3.200 16.700 3.200C19.600 3.200 22 5.500 22 8.600C22 13.600 17 17.600 12 21z",
   globe: "M12 22a10 10 0 100-20 10 10 0 000 20zM12 2c-6 5-6 15 0 20M12 2c6 5 6 15 0 20M12 2v20M3.300 7h17.400M2 12h20M3.300 17h17.400",
   exclamation: "M12 6v8M12 18v.5",
+  star: "M12 3l2.100 6 6 2.100-6 2.100L12 19.200l-2.100-6-6-2.100 6-2.100z",
+  scale: "M12 4v16M6 20h12M5 8h14M5 8l-2.500 6a3 3 0 005 0zM19 8l-2.500 6a3 3 0 005 0z",
   bed: "M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6M7 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 };
 

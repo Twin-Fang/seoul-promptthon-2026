@@ -1,15 +1,44 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T18:18:21Z",
-    "currentVersion": "0.26.2",
+    "lastUpdated": "2026-12-11T18:25:05Z",
+    "currentVersion": "0.26.3",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 49
+    "totalReleases": 50
   },
   "releases": [
+    {
+      "version": "0.26.3",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 248,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **문서**\n  * taste 폴더에 관리자 화면 변형 시안과 로딩 화면 변형 시안 보관\n  * deck.html, 컨셉 시안, 결정 기록과 에셋\n  * 구현 계획서, 인계·설계 문서, 데이터 서버 요청서 3건(지역·목록·기본)\n\n* **기타**\n  * 운영 프로필 설정(비밀값은 서버 backend.env 에서 읽고 허용 origin 지정)\n  * AI 판정 과정 UI : design : 별 아이콘 접힌 줄, 4단계 줄, 점수 링 후보 목록 적용",
+      "parsed_changes": {
+        "문서": {
+          "title": "문서",
+          "items": [
+            "taste 폴더에 관리자 화면 변형 시안과 로딩 화면 변형 시안 보관",
+            "deck.html, 컨셉 시안, 결정 기록과 에셋",
+            "구현 계획서, 인계·설계 문서, 데이터 서버 요청서 3건(지역·목록·기본)"
+          ]
+        },
+        "기타": {
+          "title": "기타",
+          "items": [
+            "운영 프로필 설정(비밀값은 서버 backend.env 에서 읽고 허용 origin 지정)",
+            "AI 판정 과정 UI : design : 별 아이콘 접힌 줄, 4단계 줄, 점수 링 후보 목록 적용"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.26.2",
       "project_type": "spring",

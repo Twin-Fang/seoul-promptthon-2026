@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>서울릿 덱 디자인 컨셉 5안</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Inter+Tight:wght@600&family=JetBrains+Mono:wght@400&family=Overpass:wght@700;800&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: P; src: url(../assets/PretendardVariable.woff2) format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: P, sans-serif; background: #8c8f94; color: #111; padding: 32px; word-break: keep-all; }
+h2.page { color: #fff; font-size: 28px; margin-bottom: 4px; }
+p.hint { color: #fff; font-size: 16px; margin-bottom: 28px; }
+.concept { margin-bottom: 36px; }
+.concept > h3 { color: #fff; font-size: 22px; margin-bottom: 10px; }
+.concept > h3 small { font-size: 16px; font-weight: 400; margin-left: 12px; }
+.row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; cursor: zoom-in; box-shadow: 0 6px 20px rgba(0,0,0,.28); }
+.slide { position: absolute; top: 0; left: 0; width: 1280px; height: 720px; overflow: hidden; transform-origin: 0 0; transform: scale(var(--s, .4)); }
+.slide * { position: absolute; }
+.slide br, .slide span, .slide em { position: static; font-style: normal; }
+#zoom { position: fixed; inset: 0; background: #000; display: none; z-index: 9; cursor: zoom-out; }
+#zoom.open { display: block; }
+#zoom .slide { top: 50%; left: 50%; transform-origin: center; transform: translate(-50%, -50%) scale(var(--z)); }
+
+/* 공통: 브라우저 창 틀 */
+.win { border-radius: 12px; overflow: hidden; background: #e9eaec; box-shadow: 0 18px 50px rgba(0,0,0,.18); }
+.win .bar { position: relative; height: 34px; }
+.win .bar i { width: 11px; height: 11px; border-radius: 50%; background: #b9bcc1; top: 12px; left: 14px; }
+.win .bar i:nth-child(2) { left: 32px; }
+.win .bar i:nth-child(3) { left: 50px; }
+.win .bar span { position: absolute; left: 80px; top: 8px; font-size: 13px; color: #5b5f66; }
+.win img { position: static; display: block; width: 100%; aspect-ratio: 1440 / 900; object-fit: cover; }
+.win .rec { right: 14px; bottom: 14px; background: rgba(0,0,0,.72); color: #fff; font-size: 15px; font-weight: 600; padding: 7px 14px; border-radius: 999px; }
+.dark .win { background: #1d1e21; box-shadow: 0 0 0 1px #34363b; }
+.dark .win .bar i { background: #4a4d53; }
+.dark .win .bar span { color: #a1a5ac; }
+
+.win.still .rec { display: none; }
+.num { white-space: nowrap; line-height: 1; }
+.num em { font-size: .36em; margin-left: 8px; }
+.nowrap { white-space: nowrap; }
+
+/* 1. 화이트 */
+.c1 { background: #fff; color: #171717; }
+.c1 .mono { font-family: "JetBrains Mono", P, monospace; font-size: 14px; color: #6b6b6b; white-space: nowrap; }
+.c1 .foot { left: 72px; bottom: 16px; }
+.c1 .pno { right: 72px; bottom: 16px; }
+.c1 h1 { left: 72px; top: 42px; font-size: 48px; font-weight: 750; letter-spacing: -.02em; }
+.c1 .big { left: 72px; top: 168px; font-size: 140px; font-weight: 800; letter-spacing: -.04em; }
+.c1 .sub { left: 76px; top: 372px; font-size: 38px; font-weight: 500; line-height: 1.45; white-space: nowrap; }
+.c1 .rule { left: 72px; right: 72px; bottom: 52px; height: 1px; background: #e6e6e6; }
+.c1 .track { left: 945px; top: 172px; width: 2px; height: 320px; background: #d9dde3; }
+.c1 .st { left: 940px; width: 300px; }
+.c1 .st i { left: 0; top: 11px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #1f5fd1; }
+.c1 .st b { left: 32px; top: 0; font-size: 27px; white-space: nowrap; }
+.c1 .st p { left: 32px; top: 42px; font-size: 20px; color: #555; white-space: nowrap; }
+.c1 .st.on b { color: #1f5fd1; }
+.c1 .col { top: 230px; width: 350px; height: 300px; border-left: 1px solid #d9d9d9; }
+.c1 .col .num { left: 30px; top: 18px; font-size: 94px; font-weight: 750; letter-spacing: -.04em; }
+.c1 .col b { left: 32px; top: 168px; font-size: 32px; white-space: nowrap; }
+.c1 .col p { left: 32px; top: 222px; font-size: 22px; color: #6b6b6b; white-space: nowrap; }
+
+/* 2. 서울릿 핑크 */
+.c2 { background: #fff; color: #222; }
+.c2 .logo { left: 520px; top: 80px; width: 240px; height: 60px; object-fit: contain; }
+.c2 .head { left: 0; width: 1280px; top: 186px; text-align: center; font-size: 64px; font-weight: 800; line-height: 1.32; letter-spacing: -.025em; }
+.c2 .search { left: 250px; top: 438px; width: 780px; height: 96px; border-radius: 999px; border: 1px solid #ddd; box-shadow: 0 10px 34px rgba(0,0,0,.1); }
+.c2 .search p { left: 42px; top: 31px; font-size: 27px; color: #767676; }
+.c2 .search b { right: 10px; top: 10px; width: 150px; height: 74px; border-radius: 999px; background: #ee1459; color: #fff; font-size: 26px; line-height: 74px; text-align: center; }
+.c2 .foot { left: 0; width: 1280px; bottom: 44px; text-align: center; font-size: 19px; color: #767676; }
+.c2 .panel { left: 430px; top: 0; width: 850px; height: 720px; background: #f4f4f5; border-radius: 40px 0 0 40px; }
+.c2 h1 { left: 64px; top: 76px; font-size: 60px; font-weight: 800; letter-spacing: -.025em; }
+.c2 .st { left: 64px; width: 340px; }
+.c2 .st b { left: 0; top: 0; font-size: 32px; font-weight: 750; white-space: nowrap; }
+.c2 .st p { left: 0; top: 48px; font-size: 20px; color: #5e5e5e; white-space: nowrap; }
+.c2 .st.on b { color: #d10b4b; }
+.c2 .pno { left: 64px; bottom: 36px; font-size: 17px; color: #767676; }
+.c2 h1.mid { left: 0; width: 1280px; text-align: center; top: 80px; }
+.c2 .tile { top: 220px; width: 364px; height: 360px; border-radius: 32px; background: #f6f6f7; text-align: center; }
+.c2 .tile .num { left: 0; width: 100%; top: 70px; font-size: 86px; font-weight: 800; letter-spacing: -.04em; }
+.c2 .tile b { left: 0; width: 100%; top: 210px; font-size: 32px; }
+.c2 .tile p { left: 0; width: 100%; top: 268px; font-size: 21px; color: #5e5e5e; }
+.c2 .src { left: 0; width: 1280px; bottom: 40px; text-align: center; font-size: 16px; color: #767676; }
+
+/* 3. 시네마 블랙 */
+.c3 { background: #000; color: #f5f5f7; }
+.c3 .big { left: 0; width: 1280px; top: 46px; text-align: center; font-size: 112px; font-weight: 800; letter-spacing: -.035em; line-height: 1.2; }
+.c3 .sub { left: 0; width: 1280px; top: 196px; text-align: center; font-size: 36px; color: #f5f5f7; }
+.c3 h1 { left: 56px; top: 642px; font-size: 40px; font-weight: 700; white-space: nowrap; }
+.c3 .st { top: 636px; width: 290px; }
+.c3 .st b { left: 0; top: 0; font-size: 25px; white-space: nowrap; }
+.c3 .st p { left: 0; top: 37px; font-size: 19px; color: #a1a1a6; white-space: nowrap; }
+.c3 .st.on b { color: #2997ff; }
+.c3 .pno { right: 32px; top: 24px; font-size: 16px; color: #86868b; }
+.c3 h1.mid { left: 0; width: 1280px; text-align: center; top: 86px; font-size: 48px; }
+.c3 .col { top: 254px; width: 400px; height: 300px; text-align: center; }
+.c3 .col .num { left: 0; width: 100%; top: 0; font-family: "Inter Tight", P; font-size: 112px; font-weight: 600; letter-spacing: -.045em; }
+.c3 .col .num em { font-family: P; }
+.c3 .col b { left: 0; width: 100%; top: 190px; font-size: 32px; }
+.c3 .col p { left: 0; width: 100%; top: 248px; font-size: 22px; color: #a1a1a6; }
+.c3 .src { left: 0; width: 1280px; bottom: 36px; text-align: center; font-size: 16px; color: #86868b; }
+
+/* 4. 서울 노선도 */
+.c4 { background: #fff; color: #111; }
+.c4 .en { font-family: Overpass, P; font-weight: 800; white-space: nowrap; }
+.c4 .big { left: 80px; top: 76px; font-size: 144px; font-weight: 900; letter-spacing: -.04em; line-height: 1.2; }
+.c4 .sub { left: 86px; top: 276px; font-size: 44px; font-weight: 600; white-space: nowrap; }
+.c4 .brand { right: 80px; top: 84px; font-size: 30px; }
+.c4 .hline { left: 0; width: 1280px; height: 18px; background: #00a84d; }
+.c4 .stop { width: 58px; height: 58px; border-radius: 50%; background: #fff; border: 11px solid #00a84d; }
+.c4 .name { width: 360px; text-align: center; font-size: 34px; font-weight: 800; }
+.c4 .foot { left: 80px; bottom: 36px; font-size: 19px; color: #5c5c5c; }
+.c4 .band { left: 0; top: 0; width: 1280px; height: 104px; background: #111; color: #fff; }
+.c4 .band h1 { left: 56px; top: 24px; font-size: 46px; font-weight: 850; white-space: nowrap; }
+.c4 .band .en { right: 56px; top: 38px; font-size: 24px; }
+.c4 .vline { left: 66px; top: 200px; width: 14px; height: 340px; background: #00a84d; }
+.c4 .st { left: 55px; width: 340px; }
+.c4 .st i { left: 0; top: 0; width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 8px solid #00a84d; }
+.c4 .st b { left: 56px; top: -1px; font-size: 31px; font-weight: 850; white-space: nowrap; }
+.c4 .st p { left: 56px; top: 46px; font-size: 20px; color: #4a4a4a; white-space: nowrap; }
+.c4 .st.on b { color: #00793a; }
+.c4 .col { top: 316px; width: 400px; height: 280px; text-align: center; }
+.c4 .col .num { left: 0; width: 100%; top: 0; font-family: Overpass, P; font-size: 100px; font-weight: 800; letter-spacing: -.02em; }
+.c4 .col .num em { font-family: P; }
+.c4 .col b { left: 0; width: 100%; top: 164px; font-size: 33px; font-weight: 850; }
+.c4 .col p { left: 0; width: 100%; top: 222px; font-size: 22px; color: #4a4a4a; }
+.c4 .src { left: 56px; bottom: 32px; font-size: 16px; color: #6a6a6a; }
+
+/* 5. 타임라인 */
+.c5 { background: #010102; color: #f7f8f8; }
+.c5 .prog { left: 48px; right: 48px; bottom: 20px; height: 5px; display: flex; gap: 6px; }
+.c5 .prog i { position: static; flex: 1; background: #23252a; border-radius: 3px; }
+.c5 .prog i.on { background: #828fff; }
+.c5 .big { left: 72px; top: 162px; font-size: 128px; font-weight: 700; letter-spacing: -.045em; line-height: 1.2; }
+.c5 .sub { left: 78px; top: 358px; font-size: 36px; line-height: 1.5; color: #d0d3d8; white-space: nowrap; }
+.c5 .foot { left: 78px; bottom: 56px; font-size: 18px; color: #8a8f98; }
+.c5 .player { left: 650px; top: 148px; width: 560px; height: 370px; border-radius: 16px; background: #0f1011; border: 1px solid #2c2e34; }
+.c5 .play { left: 245px; top: 105px; border-left: 70px solid #f7f8f8; border-top: 44px solid transparent; border-bottom: 44px solid transparent; }
+.c5 .scrub { left: 32px; right: 32px; bottom: 48px; height: 6px; background: #2c2e34; border-radius: 3px; }
+.c5 .mk { bottom: 41px; width: 20px; height: 20px; border-radius: 50%; background: #828fff; border: 4px solid #0f1011; }
+.c5 .tag { bottom: 80px; width: 130px; text-align: center; font-size: 21px; font-weight: 600; }
+.c5 h1 { left: 48px; top: 30px; font-size: 40px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.c5 .pno { right: 48px; top: 40px; font-family: Geist, P; font-size: 18px; color: #8a8f98; white-space: nowrap; }
+.c5 .st { left: 942px; width: 290px; height: 130px; border-top: 1px solid #2c2e34; }
+.c5 .st b { left: 0; top: 24px; font-size: 29px; font-weight: 650; white-space: nowrap; }
+.c5 .st p { left: 0; top: 72px; font-size: 20px; color: #a0a5ae; white-space: nowrap; }
+.c5 .st.on { border-top: 1px solid #2c2e34; }
+.c5 .st.on b { color: #828fff; }
+.c5 .card { top: 188px; width: 368px; height: 350px; border-radius: 12px; background: #0f1011; border: 1px solid #23252a; }
+.c5 .card .num { left: 32px; top: 62px; font-family: Geist, P; font-size: 86px; font-weight: 600; letter-spacing: -.045em; }
+.c5 .card .num em { font-family: P; }
+.c5 .card b { left: 34px; top: 208px; font-size: 31px; white-space: nowrap; }
+.c5 .card p { left: 34px; top: 266px; font-size: 20px; color: #a0a5ae; white-space: nowrap; }
+.c5 .src { left: 48px; bottom: 54px; font-size: 16px; color: #8a8f98; }
+</style>
+</head>
+<body>
+<h2 class="page">서울릿 덱 디자인 컨셉 5안</h2>
+<p class="hint">왼쪽부터 표지, 영상 쪽, 숫자 쪽입니다. 슬라이드를 누르면 크게 보고, 좌우 화살표로 넘기고, Esc로 닫습니다.</p>
+<main id="list"></main>
+<div id="zoom"></div>
+
+<template id="win"><div class="bar"><i></i><i></i><i></i><span>seoulit.suhsaechan.kr</span></div><img src="../assets/home-desktop.png" alt="서울릿 첫 화면"><b class="rec">▶ 녹화 영상 자리</b></template>
+
+<!-- 1. 화이트 -->
+<template data-concept="화이트" data-desc="밝음. 지난 Big-Brother 덱을 잇는 안. 흰 바탕에 파랑은 지금 보는 단계에만">
+  <div class="slide c1">
+    <div class="big nowrap">서울릿</div>
+    <div class="sub">숏폼에서 본 장소를<br>공식 관광정보로 잇습니다</div>
+    <div class="win still" style="left:572px;top:134px;width:636px"></div>
+    <div class="rule"></div>
+    <div class="mono foot">팀 룸룸, 2026 서울관광 프롬프톤</div><div class="mono pno">01 / 10</div>
+  </div>
+  <div class="slide c1">
+    <h1 class="nowrap">장소 찾기</h1>
+    <div class="win" style="left:72px;top:128px;width:820px"></div>
+    <div class="track"></div>
+    <div class="st on" style="top:160px"><i></i><b>링크 붙여넣기</b><p>숏폼 주소 하나면 됩니다</p></div>
+    <div class="st" style="top:320px"><i></i><b>AI 장소 추출</b><p>영상 정보에서 이름을 찾습니다</p></div>
+    <div class="st" style="top:480px"><i></i><b>공식정보 연결</b><p>관광 데이터와 맞춰 확인합니다</p></div>
+    <div class="mono pno">03 / 10</div>
+  </div>
+  <div class="slide c1">
+    <h1 class="nowrap">검증 수치</h1>
+    <div class="col" style="left:72px"><div class="num">10,567<em>곳</em></div><b>관광 장소 데이터</b><p>9개 언어로 제공합니다</p></div>
+    <div class="col" style="left:465px"><div class="num">0<em>건</em></div><b>틀린 장소 확정</b><p>48곳 시험에서 36곳 확정</p></div>
+    <div class="col" style="left:858px"><div class="num">8.5<em>초</em></div><b>평균 분석 시간</b><p>글을 넣고 결과가 나오기까지</p></div>
+    <div class="rule"></div>
+    <div class="mono foot">출처: 한국관광공사 TourAPI 2026, 서울릿 팀 측정 2026</div><div class="mono pno">07 / 10</div>
+  </div>
+</template>
+
+<!-- 2. 서울릿 핑크 -->
+<template data-concept="서울릿 핑크" data-desc="밝음. 서비스 화면과 같은 색. Airbnb처럼 둥글고 따뜻하게">
+  <div class="slide c2">
+    <img class="logo" src="../assets/logo.svg" alt="SEOULIT">
+    <div class="head">숏폼에서 본 장소를<br>공식 관광정보로 잇습니다</div>
+    <div class="search"><p>youtube.com/shorts/</p><b>찾기</b></div>
+    <div class="foot">팀 룸룸, 2026 서울관광 프롬프톤</div>
+  </div>
+  <div class="slide c2">
+    <div class="panel"></div>
+    <h1 class="nowrap">장소 찾기</h1>
+    <div class="st on" style="top:230px"><b>링크 붙여넣기</b><p>숏폼 주소 하나면 됩니다</p></div>
+    <div class="st" style="top:354px"><b>AI 장소 추출</b><p>영상 정보에서 이름을 찾습니다</p></div>
+    <div class="st" style="top:478px"><b>공식정보 연결</b><p>관광 데이터와 맞춰 확인합니다</p></div>
+    <div class="win" style="left:466px;top:104px;width:772px"></div>
+    <div class="pno">03 / 10</div>
+  </div>
+  <div class="slide c2">
+    <h1 class="mid">검증 수치</h1>
+    <div class="tile" style="left:70px"><div class="num">10,567<em>곳</em></div><b>관광 장소 데이터</b><p>9개 언어로 제공합니다</p></div>
+    <div class="tile" style="left:458px"><div class="num">0<em>건</em></div><b>틀린 장소 확정</b><p>48곳 시험에서 36곳 확정</p></div>
+    <div class="tile" style="left:846px"><div class="num">8.5<em>초</em></div><b>평균 분석 시간</b><p>글을 넣고 결과가 나오기까지</p></div>
+    <div class="src">출처: 한국관광공사 TourAPI 2026, 서울릿 팀 측정 2026</div>
+  </div>
+</template>
+
+<!-- 3. 시네마 블랙 -->
+<template data-concept="시네마 블랙" data-desc="어두움. Apple 발표처럼 서비스 화면이 주인공. 영상이 가장 크게 보임">
+  <div class="slide c3 dark">
+    <div class="big">서울릿</div>
+    <div class="sub">숏폼에서 본 장소를 공식 관광정보로 잇습니다</div>
+    <div class="win still" style="left:210px;top:296px;width:860px"></div>
+  </div>
+  <div class="slide c3 dark">
+    <div class="win" style="left:204px;top:26px;width:872px"></div>
+    <h1>장소 찾기</h1>
+    <div class="st on" style="left:340px"><b>링크 붙여넣기</b><p>숏폼 주소 하나면 됩니다</p></div>
+    <div class="st" style="left:640px"><b>AI 장소 추출</b><p>영상 정보에서 이름을 찾습니다</p></div>
+    <div class="st" style="left:950px"><b>공식정보 연결</b><p>관광 데이터와 맞춰 확인합니다</p></div>
+    <div class="pno">03 / 10</div>
+  </div>
+  <div class="slide c3 dark">
+    <h1 class="mid">검증 수치</h1>
+    <div class="col" style="left:30px"><div class="num">10,567<em>곳</em></div><b>관광 장소 데이터</b><p>9개 언어로 제공합니다</p></div>
+    <div class="col" style="left:440px"><div class="num">0<em>건</em></div><b>틀린 장소 확정</b><p>48곳 시험에서 36곳 확정</p></div>
+    <div class="col" style="left:850px"><div class="num">8.5<em>초</em></div><b>평균 분석 시간</b><p>글을 넣고 결과가 나오기까지</p></div>
+    <div class="src">출처: 한국관광공사 TourAPI 2026, 서울릿 팀 측정 2026</div>
+  </div>
+</template>
+
+<!-- 4. 서울 노선도 -->
+<template data-concept="서울 노선도" data-desc="밝음. 지하철 안내판처럼. '잇는다'를 노선 하나로 보여 주고 뒷자리에서도 잘 읽힘">
+  <div class="slide c4">
+    <div class="big nowrap">서울릿</div>
+    <div class="en brand">SEOULIT</div>
+    <div class="sub">숏폼에서 본 장소를 공식 관광정보로 잇습니다</div>
+    <div class="hline" style="top:480px"></div>
+    <div class="stop" style="left:211px;top:460px"></div><div class="name" style="left:60px;top:540px">숏폼 영상</div>
+    <div class="stop" style="left:611px;top:460px"></div><div class="name" style="left:460px;top:540px">장소 확인</div>
+    <div class="stop" style="left:1011px;top:460px"></div><div class="name" style="left:860px;top:540px">공식 관광정보</div>
+    <div class="foot">팀 룸룸, 2026 서울관광 프롬프톤</div>
+  </div>
+  <div class="slide c4">
+    <div class="band"><h1>장소 찾기</h1><div class="en">03 / 10</div></div>
+    <div class="vline"></div>
+    <div class="st on" style="top:196px"><i></i><b>링크 붙여넣기</b><p>숏폼 주소 하나면 됩니다</p></div>
+    <div class="st" style="top:350px"><i></i><b>AI 장소 추출</b><p>영상 정보에서 이름을 찾습니다</p></div>
+    <div class="st" style="top:504px"><i></i><b>공식정보 연결</b><p>관광 데이터와 맞춰 확인합니다</p></div>
+    <div class="win" style="left:424px;top:140px;width:800px"></div>
+  </div>
+  <div class="slide c4">
+    <div class="band"><h1>검증 수치</h1><div class="en">07 / 10</div></div>
+    <div class="hline" style="top:226px"></div>
+    <div class="stop" style="left:201px;top:206px"></div>
+    <div class="stop" style="left:611px;top:206px"></div>
+    <div class="stop" style="left:1021px;top:206px"></div>
+    <div class="col" style="left:30px"><div class="num">10,567<em>곳</em></div><b>관광 장소 데이터</b><p>9개 언어로 제공합니다</p></div>
+    <div class="col" style="left:440px"><div class="num">0<em>건</em></div><b>틀린 장소 확정</b><p>48곳 시험에서 36곳 확정</p></div>
+    <div class="col" style="left:850px"><div class="num">8.5<em>초</em></div><b>평균 분석 시간</b><p>글을 넣고 결과가 나오기까지</p></div>
+    <div class="src">출처: 한국관광공사 TourAPI 2026, 서울릿 팀 측정 2026</div>
+  </div>
+</template>
+
+<!-- 5. 타임라인 -->
+<template data-concept="타임라인" data-desc="어두움. 영상 재생바를 모티프로, 아래 막대가 발표 진행을 보여 줌. Linear 분위기">
+  <div class="slide c5 dark">
+    <div class="big nowrap">서울릿</div>
+    <div class="sub">숏폼에서 본 장소를<br>공식 관광정보로 잇습니다</div>
+    <div class="player">
+      <div class="play"></div>
+      <div class="scrub"></div>
+      <div class="mk" style="left:92px"></div><div class="tag" style="left:37px">창덕궁</div>
+      <div class="mk" style="left:268px"></div><div class="tag" style="left:213px">익선동</div>
+      <div class="mk" style="left:444px"></div><div class="tag" style="left:389px">광장시장</div>
+    </div>
+    <div class="foot">팀 룸룸, 2026 서울관광 프롬프톤</div>
+    <div class="prog" data-page="1"></div>
+  </div>
+  <div class="slide c5 dark">
+    <h1>장소 찾기</h1><div class="pno">03 / 10</div>
+    <div class="win" style="left:48px;top:96px;width:856px"></div>
+    <div class="st on" style="top:130px"><b>링크 붙여넣기</b><p>숏폼 주소 하나면 됩니다</p></div>
+    <div class="st" style="top:290px"><b>AI 장소 추출</b><p>영상 정보에서 이름을 찾습니다</p></div>
+    <div class="st" style="top:450px"><b>공식정보 연결</b><p>관광 데이터와 맞춰 확인합니다</p></div>
+    <div class="prog" data-page="3"></div>
+  </div>
+  <div class="slide c5 dark">
+    <h1>검증 수치</h1><div class="pno">07 / 10</div>
+    <div class="card" style="left:48px"><div class="num">10,567<em>곳</em></div><b>관광 장소 데이터</b><p>9개 언어로 제공합니다</p></div>
+    <div class="card" style="left:456px"><div class="num">0<em>건</em></div><b>틀린 장소 확정</b><p>48곳 시험에서 36곳 확정</p></div>
+    <div class="card" style="left:864px"><div class="num">8.5<em>초</em></div><b>평균 분석 시간</b><p>글을 넣고 결과가 나오기까지</p></div>
+    <div class="src">출처: 한국관광공사 TourAPI 2026, 서울릿 팀 측정 2026</div>
+    <div class="prog" data-page="7"></div>
+  </div>
+</template>
+
+<script>
+const list = document.getElementById('list');
+const zoom = document.getElementById('zoom');
+const winContent = document.getElementById('win').content;
+const labels = ['표지', '영상 쪽', '숫자 쪽'];
+
+document.querySelectorAll('template[data-concept]').forEach((template, index) => {
+  const section = document.createElement('section');
+  section.className = 'concept';
+  section.innerHTML = `<h3>${index + 1}. ${template.dataset.concept}<small>${template.dataset.desc}</small></h3><div class="row"></div>`;
+  template.content.querySelectorAll('.slide').forEach((source, slideIndex) => {
+    const slide = source.cloneNode(true);
+    slide.querySelectorAll('.win').forEach((win) => win.append(winContent.cloneNode(true)));
+    slide.querySelectorAll('.prog').forEach((bar) => {
+      for (let page = 1; page <= 10; page += 1) {
+        const segment = document.createElement('i');
+        if (page <= Number(bar.dataset.page)) segment.className = 'on';
+        bar.append(segment);
+      }
+    });
+    const frame = document.createElement('div');
+    frame.className = 'frame';
+    frame.title = labels[slideIndex];
+    frame.append(slide);
+    section.querySelector('.row').append(frame);
+  });
+  list.append(section);
+});
+
+const frames = [...document.querySelectorAll('.frame')];
+const observer = new ResizeObserver((entries) => entries.forEach((entry) => {
+  entry.target.style.setProperty('--s', entry.contentRect.width / 1280);
+}));
+frames.forEach((frame) => observer.observe(frame));
+
+let current = 0;
+function show(index) {
+  current = (index + frames.length) % frames.length;
+  zoom.replaceChildren(frames[current].firstElementChild.cloneNode(true));
+  zoom.style.setProperty('--z', Math.min(innerWidth / 1280, innerHeight / 720));
+  zoom.classList.add('open');
+}
+frames.forEach((frame, index) => frame.addEventListener('click', () => show(index)));
+zoom.addEventListener('click', () => zoom.classList.remove('open'));
+addEventListener('keydown', (event) => {
+  if (!zoom.classList.contains('open')) return;
+  if (event.key === 'Escape') zoom.classList.remove('open');
+  if (event.key === 'ArrowRight') show(current + 1);
+  if (event.key === 'ArrowLeft') show(current - 1);
+});
+</script>
+</body>
+</html>

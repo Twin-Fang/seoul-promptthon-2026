@@ -1,23 +1,26 @@
 import type { MatchCandidate, RetrievalMode } from "@/api/seoulitApiTypes";
-import { formatPercent } from "@/core/seoulitFormatters";
-import { Badge } from "@/design/components/Badge";
 import { Collapsible } from "@/design/components/Collapsible";
-import { MeterBar } from "@/design/components/MeterBar";
-import { StatusSeal } from "@/design/components/StatusSeal";
+import { Icon } from "@/design/components/Icon";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import { MatchCandidateRow } from "./MatchCandidateRow";
+import { MatchDecisionSteps } from "./MatchDecisionSteps";
+import { toMatchDecisionStepFacts } from "./toMatchDecisionStepFacts";
 
 interface MatchDecisionProps {
   matchCandidates: MatchCandidate[];
   retrievalMode: RetrievalMode | undefined;
+  // 영상에서 읽은 장소 이름 (4단계 줄 첫 칸)
+  placeName: string;
   // 고른 후보의 화면 언어 공식 제목 (대조된 장소만, 없으면 후보 제목 그대로)
   chosenOfficialTitle: string | null;
   messages: TravelerMessages;
 }
 
-/** AI 판정 과정: 판정 단계에 넘긴 후보 목록(찾은 방법, 유사도 막대, 선택 여부)과 검색 방식 */
+/** AI 판정 과정: 접힌 줄(별 아이콘, 검색 방식) > 4단계 줄 > 후보 목록 */
 export function MatchDecision({
   matchCandidates,
   retrievalMode,
+  placeName,
   chosenOfficialTitle,
   messages,
 }: MatchDecisionProps) {
@@ -26,73 +29,46 @@ export function MatchDecision({
     candidate.isChosen && chosenOfficialTitle !== null
       ? chosenOfficialTitle
       : candidate.title;
-  const hasChosenCandidate = matchCandidates.some(
-    (candidate) => candidate.isChosen,
-  );
+  const stepFacts = toMatchDecisionStepFacts(matchCandidates);
 
   return (
     <Collapsible
       summary={
-        <span className="flex flex-wrap items-center gap-2">
-          {messages.matchDecisionTitle}
+        <span className="flex items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface text-brand ring-1 ring-border">
+            <Icon name="star" isFilled className="size-4" />
+          </span>
+          <span className="shrink-0 whitespace-nowrap">{messages.matchDecisionTitle}</span>
           {retrievalMode && (
-            <Badge tone="neutral">
+            <span className="ml-auto min-w-0 truncate text-xs font-normal text-text-subtle">
               {messages.retrievalModeText[retrievalMode] ?? retrievalMode}
-            </Badge>
+            </span>
           )}
         </span>
       }
     >
-      <ul className="flex flex-col pt-2">
-        {matchCandidates.map((candidate) => (
-          <li
-            key={candidate.contentId}
-            className="grid grid-cols-1 items-center gap-x-4 gap-y-1 border-b border-border py-2.5 text-sm last:border-b-0 sm:grid-cols-[1fr_auto_9rem]"
-          >
-            <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-2 font-semibold break-words text-text">
-                {toCandidateTitle(candidate)}
-                {candidate.isChosen && (
-                  <StatusSeal tone="verified" label={messages.candidateChosenBadge} />
-                )}
-              </p>
-              {toCandidateTitle(candidate) !== candidate.title && (
-                <p className="text-xs break-words text-text-muted">
-                  {candidate.title}
-                </p>
-              )}
-              {candidate.address && (
-                <p className="text-xs break-words text-text-muted">
-                  {candidate.address}
-                </p>
-              )}
-            </div>
-            <Badge tone={candidate.source === "KEYWORD" ? "outline" : "ink"}>
-              {messages.candidateSourceText[candidate.source] ?? candidate.source}
-            </Badge>
-            {candidate.similarity === null ? (
-              <span className="text-xs text-text-muted">
-                {messages.noSimilarityText}
-              </span>
-            ) : (
-              <div className="flex items-center gap-2">
-                <MeterBar
-                  fillRatio={candidate.similarity}
-                  label={`${messages.similarityLabel} ${formatPercent(candidate.similarity)}`}
-                />
-                <span className="w-9 shrink-0 text-right font-mono text-xs font-semibold text-text tabular-nums">
-                  {formatPercent(candidate.similarity)}
-                </span>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-      {!hasChosenCandidate && (
-        <p className="pt-3 text-sm text-text-muted">
-          {messages.noCandidateChosenText}
-        </p>
-      )}
+      <div className="pt-3">
+        <MatchDecisionSteps
+          placeName={placeName}
+          stepFacts={stepFacts}
+          messages={messages}
+        />
+        <ul className="flex flex-col">
+          {matchCandidates.map((candidate) => (
+            <MatchCandidateRow
+              key={candidate.contentId}
+              candidate={candidate}
+              displayTitle={toCandidateTitle(candidate)}
+              messages={messages}
+            />
+          ))}
+        </ul>
+        {!stepFacts.hasChosen && (
+          <p className="pt-3 text-sm text-text-muted">
+            {messages.noCandidateChosenText}
+          </p>
+        )}
+      </div>
     </Collapsible>
   );
 }
