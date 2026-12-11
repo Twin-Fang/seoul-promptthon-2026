@@ -37,6 +37,9 @@ public interface AnalysisRepository extends JpaRepository<Analysis, Long> {
 
     Optional<Analysis> findByShareId(String shareId);
 
+    @Query("select analysis from Analysis analysis join fetch analysis.video where analysis.shareId in :shareIds")
+    List<Analysis> findWithVideoByShareIds(@Param("shareIds") List<String> shareIds);
+
     /**
      * 저장 결과를 여행자가 다시 요청: 요청 수 +1, 방문 의도 신호 켬 (영상당 1번만 점수에 반영)
      */

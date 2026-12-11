@@ -83,6 +83,7 @@ export function PlaceDetail({
           </h2>
           <SaveButton
             placeName={place.displayName}
+            category={["restaurant", "cafe"].includes(place.category ?? "") ? "RESTAURANT" : "ATTRACTION"}
             label={resultMessages.savePlaceLabel}
             className="absolute top-0 right-0"
           />

@@ -1,6 +1,8 @@
 "use client";
 
+import type { SavedPlaceCategory } from "@/api/seoulitSavedPlaceApiClient";
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
+import { useSavedPlaceSync } from "@/core/useSavedPlaceSync";
 import { useSavedPlaces } from "@/core/useSavedPlaces";
 import { HorizontalScroller } from "@/design/components/HorizontalScroller";
 import { Icon } from "@/design/components/Icon";
@@ -8,6 +10,7 @@ import { joinClassNames } from "@/design/joinClassNames";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { toPlaceDotClassName } from "./toPlaceSource";
+import { toSavedPlaceCategory } from "./toSavedPlaceCategory";
 import type { ResultCard } from "./toResultCards";
 
 interface PlaceCardsProps {
@@ -15,18 +18,21 @@ interface PlaceCardsProps {
   messages: TravelerMessages;
 }
 
-// 저장 하트: 카드는 사진 오른쪽 아래, 상세는 제목 오른쪽
+// 저장 하트: 카드는 사진 오른쪽 아래, 상세는 제목 오른쪽 (누르면 서버에도 반영)
 export function SaveButton({
   placeName,
+  category,
   label,
   className = "absolute right-3 bottom-3",
 }: {
   placeName: string;
+  category: SavedPlaceCategory;
   label: string;
   className?: string;
 }) {
   const { isSavedPlace, toggleSavedPlace } = useSavedPlaces();
   const isSaved = isSavedPlace(placeName);
+  useSavedPlaceSync(placeName, category, isSaved);
   return (
     <button
       type="button"
@@ -41,6 +47,10 @@ export function SaveButton({
       <Icon name="heart" isFilled={isSaved} className="size-5" />
     </button>
   );
+}
+
+function CardSaveButton({ card, label }: { card: ResultCard; label: string }) {
+  return <SaveButton placeName={card.title} category={toSavedPlaceCategory(card.iconName)} label={label} />;
 }
 
 function MapLink({ placeName, messages }: { placeName: string; messages: TravelerMessages }) {
@@ -88,7 +98,7 @@ export function SpotCardRow({ cards, messages }: PlaceCardsProps) {
             {/* 사진 아래쪽이 카드 바탕으로 스며듦 */}
             <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-surface-muted to-transparent" />
             <span className={joinClassNames("absolute top-3 left-3", labelChipClassName)}>{card.label}</span>
-            <SaveButton placeName={card.title} label={resultMessages.savePlaceLabel} />
+            <CardSaveButton card={card} label={resultMessages.savePlaceLabel} />
           </div>
           <div className="flex flex-1 flex-col items-start gap-2 p-5">
             <p className="font-display text-lead font-semibold break-words text-text">{card.title}</p>
@@ -113,7 +123,7 @@ export function FoodCardList({ cards, messages }: PlaceCardsProps) {
           <div className="relative m-1 w-32 shrink-0 overflow-hidden rounded-field sm:w-72">
             <CardVisual card={card} cardIndex={cardIndex} />
             <span className={joinClassNames("absolute top-3 left-3", labelChipClassName)}>{card.label}</span>
-            <SaveButton placeName={card.title} label={resultMessages.savePlaceLabel} />
+            <CardSaveButton card={card} label={resultMessages.savePlaceLabel} />
           </div>
           <div className="flex min-h-44 min-w-0 flex-1 flex-col items-start gap-2 p-5">
             <p className="font-display text-lead font-semibold break-words text-text">{card.title}</p>
