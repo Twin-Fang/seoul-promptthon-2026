@@ -1,102 +1,16 @@
-import type { ReactNode } from "react";
-import type { AnalyzedPlace, NearbyInfo, NearbyPlace } from "@/api/seoulitApiTypes";
+import type { AnalyzedPlace } from "@/api/seoulitApiTypes";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { DirectionsDetails } from "./DirectionsDetails";
-import { PlaceMapLinkPills } from "./PlaceMapLinkPills";
 import { NowSection } from "./NowSection";
-import { toResultAnchorId, type ResultSectionId } from "./resultSectionIds";
+import { PlaceMapLinkPills } from "./PlaceMapLinkPills";
+import { getResultExamples, type ExampleCard } from "./resultExamples";
+import { InfoCardGrid, ResultCardSection } from "./ResultCardSection";
 import { toNowModel } from "./toNowModel";
+import { toResultCards } from "./toResultCards";
 import type { PlaceInfo } from "./usePlaceInfo";
-
-interface InfoLine {
-  key: string;
-  name: string;
-  walkMinutes: number | null;
-}
-
-const toPlaceLine = (place: NearbyPlace): InfoLine => ({
-  key: `${place.title}-${place.address}`,
-  name: place.title,
-  walkMinutes: place.walkMinutes,
-});
-
-/** 주변 시설을 이동 수단(지하철·버스·자전거) | 편의(화장실)로 나눔 */
-function toFacilityLines(
-  nearbyInfo: NearbyInfo | null,
-  isTransit: boolean,
-  messages: TravelerMessages,
-): InfoLine[] {
-  return (nearbyInfo?.facilities ?? [])
-    .filter((facility) => (facility.type !== "toilet") === isTransit)
-    .map((facility) => ({
-      key: `${facility.type}-${facility.name}`,
-      name: `${messages.nearbyFacilityTypeText[facility.type]} · ${facility.name}`,
-      walkMinutes: facility.walkMinutes,
-    }));
-}
-
-/** 선택한 장소로 만들 수 있는 구역 (데이터 있는 것만) */
-export function findAvailableSectionIds(
-  place: AnalyzedPlace | undefined,
-  { nearbyInfo, cityNow, transit }: PlaceInfo,
-  hasRouteSection: boolean,
-): Set<ResultSectionId> {
-  const nowModel = toNowModel(cityNow, place?.realtime ?? null, nearbyInfo);
-  const facilities = nearbyInfo?.facilities ?? [];
-  const availability: Array<[ResultSectionId, boolean]> = [
-    ["now", nowModel !== null],
-    ["visit", hasRouteSection],
-    ["food", Boolean(nearbyInfo?.restaurants.length)],
-    ["events", Boolean(nearbyInfo?.events.length || cityNow?.events?.length)],
-    [
-      "directions",
-      Boolean(place?.official?.subwayInfo || place?.mapLinks) ||
-        transit?.status === "ok" ||
-        facilities.some((facility) => facility.type !== "toilet"),
-    ],
-    ["safety", facilities.some((facility) => facility.type === "toilet")],
-  ];
-  return new Set(availability.filter(([, isShown]) => isShown).map(([sectionId]) => sectionId));
-}
-
-function SectionPanel({
-  sectionId,
-  title,
-  children,
-}: {
-  sectionId: ResultSectionId;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      id={toResultAnchorId(sectionId)}
-      className="flex scroll-mt-32 animate-fade flex-col gap-4 rounded-field bg-surface-muted p-6"
-    >
-      <h3 className="text-lg font-semibold text-text">{title}</h3>
-      {children}
-    </section>
-  );
-}
-
-function InfoLines({ lines, messages }: { lines: InfoLine[]; messages: TravelerMessages }) {
-  return (
-    <ul className="flex flex-col gap-2">
-      {lines.map((line) => (
-        <li key={line.key} className="flex justify-between gap-3 text-base">
-          <span className="min-w-0 break-words text-text">{line.name}</span>
-          {line.walkMinutes !== null && (
-            <span className="shrink-0 text-text-muted tabular-nums">
-              {messages.formatWalkMinutes(line.walkMinutes)}
-            </span>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { withNowExamples } from "./withNowExamples";
 
 interface ResultSectionsProps {
   place: AnalyzedPlace;
@@ -104,67 +18,72 @@ interface ResultSectionsProps {
   messages: TravelerMessages;
 }
 
-/** 상세 아래 구역: 지금 가도 괜찮을까요, 맛집·카페, 행사·문화, 가는 방법, 편의와 안전 (선택한 장소 기준) */
+/** 상세 아래 구역: 지금 > 가볼 만한 곳 > 맛집 > 행사 > 가는 방법 > 편의·안전 > 프로그램 > 다른 쇼츠 (실제 값 우선, 없으면 예시) */
 export function ResultSections({ place, placeInfo, messages }: ResultSectionsProps) {
   const { nearbyInfo, cityNow, transit, isLoading, hasFailed } = placeInfo;
-  const { sectionNames } = getResultMessages(messages.uiLanguage);
-  const availableIds = findAvailableSectionIds(place, placeInfo, false);
-  const nowModel = toNowModel(cityNow, place.realtime, nearbyInfo);
-  const restaurantLines = nearbyInfo?.restaurants.map(toPlaceLine) ?? [];
-  const eventLines = [
-    ...(nearbyInfo?.events.map(toPlaceLine) ?? []),
-    ...(cityNow?.events ?? []).map((event) => ({
-      key: `city-${event.name}`,
-      name: [event.name, event.period].filter(Boolean).join(" · "),
-      walkMinutes: null,
-    })),
-  ];
+  const resultMessages = getResultMessages(messages.uiLanguage);
+  const { sectionNames, exampleLabel } = resultMessages;
+  const examples = getResultExamples(messages.uiLanguage);
+  const nowModel = withNowExamples(toNowModel(cityNow, place.realtime, nearbyInfo), examples.cityNow);
+  const realCards = toResultCards(nearbyInfo, cityNow, sectionNames, messages);
+  const hasLiveTransit = transit?.status === "ok";
+
+  // 실제 카드가 있으면 그것, 없으면 조회가 끝난 뒤 예시
+  const cardSection = (
+    sectionId: "food" | "events" | "safety",
+    cards: ExampleCard[],
+    fallbackCards: ExampleCard[],
+  ) => (
+    <ResultCardSection
+      sectionId={sectionId}
+      title={sectionNames[sectionId]}
+      exampleLabel={cards.length === 0 && !isLoading ? exampleLabel : null}
+    >
+      <InfoCardGrid cards={cards.length > 0 || isLoading ? cards : fallbackCards} />
+    </ResultCardSection>
+  );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-16">
       {isLoading && (
         <InlineStatus tone="info" isMuted>
           {messages.nearbyLoadingText}
         </InlineStatus>
       )}
       {hasFailed && <InlineStatus tone="warning">{messages.nearbyErrorText}</InlineStatus>}
-      {nowModel ? (
-        <NowSection model={nowModel} messages={messages} />
-      ) : (
-        place.realtimeUnavailableReason !== null && (
-          <p className="text-sm text-text-muted">
-            <span className="font-semibold">{messages.noLiveDataTitle}</span>
-            {` · ${messages.realtimeUnavailableReasonText[place.realtimeUnavailableReason]}`}
-          </p>
-        )
-      )}
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        {availableIds.has("food") && (
-          <SectionPanel sectionId="food" title={sectionNames.food}>
-            <InfoLines lines={restaurantLines} messages={messages} />
-          </SectionPanel>
+      <NowSection model={nowModel} messages={messages} />
+      <ResultCardSection
+        sectionId="visit"
+        title={resultMessages.nearbySpotsTitle}
+        count={examples.nearbySpots.length}
+        exampleLabel={exampleLabel}
+      >
+        <InfoCardGrid cards={examples.nearbySpots} visual="wide" />
+      </ResultCardSection>
+      {cardSection("food", realCards.restaurants, examples.restaurants)}
+      {cardSection("events", realCards.events, examples.events)}
+      <ResultCardSection
+        sectionId="directions"
+        title={sectionNames.directions}
+        exampleLabel={!hasLiveTransit && !isLoading ? exampleLabel : null}
+      >
+        {place.official?.subwayInfo && (
+          <p className="text-base whitespace-pre-line text-text">{place.official.subwayInfo}</p>
         )}
-        {availableIds.has("events") && (
-          <SectionPanel sectionId="events" title={sectionNames.events}>
-            <InfoLines lines={eventLines} messages={messages} />
-          </SectionPanel>
-        )}
-        {availableIds.has("directions") && (
-          <SectionPanel sectionId="directions" title={sectionNames.directions}>
-            {place.official?.subwayInfo && (
-              <p className="text-base whitespace-pre-line text-text">{place.official.subwayInfo}</p>
-            )}
-            <InfoLines lines={toFacilityLines(nearbyInfo, true, messages)} messages={messages} />
-            {transit?.status === "ok" && <DirectionsDetails transit={transit} messages={messages} />}
-            {place.mapLinks && <PlaceMapLinkPills mapLinks={place.mapLinks} messages={messages} />}
-          </SectionPanel>
-        )}
-        {availableIds.has("safety") && (
-          <SectionPanel sectionId="safety" title={sectionNames.safety}>
-            <InfoLines lines={toFacilityLines(nearbyInfo, false, messages)} messages={messages} />
-          </SectionPanel>
-        )}
-      </div>
+        <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4 *:flex *:flex-col *:gap-2 *:rounded-field *:bg-surface-muted *:p-5">
+          {(hasLiveTransit || !isLoading) && (
+            <DirectionsDetails transit={hasLiveTransit ? transit : examples.transit} messages={messages} />
+          )}
+        </div>
+        {place.mapLinks && <PlaceMapLinkPills mapLinks={place.mapLinks} messages={messages} />}
+      </ResultCardSection>
+      {cardSection("safety", realCards.safety, examples.safety)}
+      <ResultCardSection sectionId="programs" title={sectionNames.programs} exampleLabel={exampleLabel}>
+        <InfoCardGrid cards={examples.programs} />
+      </ResultCardSection>
+      <ResultCardSection sectionId="shorts" title={sectionNames.shorts} exampleLabel={exampleLabel}>
+        <InfoCardGrid cards={examples.shorts} visual="tall" />
+      </ResultCardSection>
     </div>
   );
 }

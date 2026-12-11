@@ -15,8 +15,8 @@ import { orderPlacesByAppearance } from "./orderPlacesByAppearance";
 import { PlaceDetail } from "./PlaceDetail";
 import { PlaceTimelineRow } from "./PlaceTimelineRow";
 import { ResultMenu } from "./ResultMenu";
-import { findAvailableSectionIds, ResultSections } from "./ResultSections";
-import { toResultAnchorId } from "./resultSectionIds";
+import { ResultSections } from "./ResultSections";
+import { RESULT_SECTION_IDS, type ResultSectionId } from "./resultSectionIds";
 import { RouteSection } from "./RouteSection";
 import { toSuspiciousSignalText } from "./toSuspiciousSignalText";
 import { usePlaceInfo } from "./usePlaceInfo";
@@ -72,11 +72,11 @@ export function AnalysisResultCards({
     coordinates?.longitude ?? null,
     messages.uiLanguage,
   );
-  const { nearbyInfo, cityNow, transit, isLoading, hasFailed } = placeInfo;
   const hasRouteSection = !isReadOnly && analysis.places.length > 0;
+  // 장소가 있으면 모든 구역이 있음 (없는 값은 예시)
   const availableSectionIds = useMemo(
-    () => findAvailableSectionIds(selectedPlace, { nearbyInfo, cityNow, transit, isLoading, hasFailed }, hasRouteSection),
-    [selectedPlace, nearbyInfo, cityNow, transit, isLoading, hasFailed, hasRouteSection],
+    () => new Set<ResultSectionId>(selectedPlace ? RESULT_SECTION_IDS : []),
+    [selectedPlace],
   );
   const menu = (
     <ResultMenu
@@ -166,7 +166,6 @@ export function AnalysisResultCards({
       )}
 
       {hasRouteSection && (
-        <div id={toResultAnchorId("visit")} className="scroll-mt-32">
         <RouteSection
           key={analysis.analysisId}
           analysisId={analysis.analysisId}
@@ -175,7 +174,6 @@ export function AnalysisResultCards({
           isLiveCrowdDataConnected={isLiveCrowdDataConnected}
           messages={messages}
         />
-        </div>
       )}
 
       {(analysis.insight || headerActions) && (
