@@ -1,7 +1,10 @@
 import type { UiLanguage } from "@/api/seoulitApiTypes";
 import type { SavedPlaceDetail } from "@/core/savedPlaceDetails";
 import { useLikedPlaceInfo } from "@/core/useLikedPlaceInfo";
+import { toLikedPlaceLinkPath } from "@/core/toLikedPlaceLinkPath";
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
+import { joinClassNames } from "@/design/joinClassNames";
+import { CARD_ACTIONS_LAYER_CLASS_NAME, CARD_LINK_FOCUS_CLASS_NAME, CardTitleLink } from "@/features/shared/CardTitleLink";
 import { cardPlainButtonClassName, PlaceCardPhoto } from "@/features/shared/PlaceCardPhoto";
 import { SaveButton } from "@/features/shared/SaveButton";
 import { likesMessages } from "@/i18n/likesMessages";
@@ -14,7 +17,7 @@ interface LikedPlaceCardProps {
   uiLanguage: UiLanguage;
 }
 
-/** 좋아요 카드 460 (Figma 236:1346): 사진 > 이름 > 출처 > 지도에서 보기 */
+/** 좋아요 카드 460 (Figma 236:1346): 사진 > 이름 > 출처 > 지도에서 보기 (사진·이름은 알맞은 페이지를 새 탭으로 여는 링크) */
 export function LikedPlaceCard({ placeName, detail, uiLanguage }: LikedPlaceCardProps) {
   const resultMessages = getResultMessages(uiLanguage);
   const category = detail?.category ?? "ATTRACTION";
@@ -24,10 +27,12 @@ export function LikedPlaceCard({ placeName, detail, uiLanguage }: LikedPlaceCard
       ? detail.label
       : likesMessages[uiLanguage].categoryNames[detail.category]
     : null;
-  const { photoUrls } = useLikedPlaceInfo(detail, placeName, uiLanguage);
+  const { photoUrls, source } = useLikedPlaceInfo(detail, placeName, uiLanguage);
+  // 영상 장소는 결과 화면의 그 장소, 주변 장소는 장소 페이지 (알 수 없으면 링크 아님)
+  const linkPath = toLikedPlaceLinkPath(detail, source?.placeMentionId ?? null);
   const sourceName = detail?.source ? resultMessages.sourceNameBySource[detail.source] : undefined;
   return (
-    <li className="flex animate-rise flex-col overflow-hidden rounded-field bg-surface-muted">
+    <li className={joinClassNames("flex animate-rise flex-col overflow-hidden rounded-field bg-surface-muted", CARD_LINK_FOCUS_CLASS_NAME)}>
       <PlaceCardPhoto
         imageUrl={photoUrls[0]}
         alternativeImageUrls={photoUrls.slice(1)}
@@ -45,7 +50,9 @@ export function LikedPlaceCard({ placeName, detail, uiLanguage }: LikedPlaceCard
         />
       </PlaceCardPhoto>
       <div className="flex flex-1 flex-col items-start gap-4 p-5 sm:p-6">
-        <p className="font-display text-subhead leading-tight font-semibold tracking-heading break-words text-text">{placeName}</p>
+        <CardTitleLink href={linkPath} className="font-display text-subhead leading-tight font-semibold tracking-heading break-words text-text">
+          {placeName}
+        </CardTitleLink>
         {sourceName && (
           <span className="flex h-6 items-center rounded-full bg-text/5 px-3 text-xs text-text-subtle">{sourceName}</span>
         )}
@@ -53,7 +60,7 @@ export function LikedPlaceCard({ placeName, detail, uiLanguage }: LikedPlaceCard
           href={toMapSearchUrl(placeName, uiLanguage)}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${cardPlainButtonClassName} mt-auto`}
+          className={`${cardPlainButtonClassName} mt-auto ${CARD_ACTIONS_LAYER_CLASS_NAME}`}
         >
           {resultMessages.viewOnMapLabel}
         </a>

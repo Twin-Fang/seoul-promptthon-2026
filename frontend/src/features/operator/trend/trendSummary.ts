@@ -1,18 +1,22 @@
 /**
- * 동향 화면 계산: 핵심 숫자, 급상승 지역 순위, 영상 언어 대 번역 필요 비교
- * 순수 함수 파일 (타입 외에 trendData 만 불러옴)
+ * 한눈에 보기 계산: 핵심 숫자, 먼저 할 일, 뜨는 지역
+ * 순수 함수 파일 (타입과 순수 함수 파일 외에 불러오지 않음)
  */
 import type {
   OperatorAreas,
   OperatorTodos,
+  TodoItem,
   TrendArea,
 } from "@/api/seoulitOperatorApiTypes";
-import { toLanguageShare } from "./trendData.ts";
+import { toMapAreas, toNewlyAppearedRanking, toRisingRanking } from "../areas/areaDisplay.ts";
+import { sortTodoItems, type TodoListKind } from "../todo/todoFilter.ts";
+import { toVisibleTodoKinds } from "../todo/todoLabels.ts";
 
-// 급상승 순위에 보이는 지역 수
-export const RISING_RANKING_LIMIT = 5;
-// 언어 비교에 보이는 언어 수
-export const LANGUAGE_COMPARISON_LIMIT = 5;
+// 한눈에 보기에 보이는 먼저 할 일 수, 뜨는 지역 수
+export const PRIORITY_TODO_LIMIT = 5;
+export const TRENDING_AREA_LIMIT = 5;
+// 같은 영상 수일 때 앞세우는 종류 순서: 새로 만들기 > 번역 > 확인 > 갱신
+const PRIORITY_KIND_ORDER: readonly TodoListKind[] = ["newContent", "translate", "verify", "outdated"];
 
 export interface TrendKeyNumbers {
   videoCount: number;
@@ -23,6 +27,11 @@ export interface TrendKeyNumbers {
   missingFromVisitSeoulCount: number;
 }
 
+/** 4목록 건수 합 (사이드바 배지와 첫 화면 숫자가 같은 값을 씀) */
+export function countTodos(todos: OperatorTodos): number {
+  return todos.newContent.length + todos.verify.length + todos.translate.length + todos.outdated.length;
+}
+
 /** 할 일·뜨는 지역 > 핵심 숫자 4개 (할 일 = 새로 만들기·확인·번역·갱신 4목록 합) */
 export function toTrendKeyNumbers(
   todos: OperatorTodos,
@@ -30,11 +39,7 @@ export function toTrendKeyNumbers(
 ): TrendKeyNumbers {
   return {
     videoCount: todos.totalVideoCount,
-    todoCount:
-      todos.newContent.length +
-      todos.verify.length +
-      todos.translate.length +
-      todos.outdated.length,
+    todoCount: countTodos(todos),
     risingAreaCount:
       areas !== null && areas.isAvailable
         ? areas.areas.filter((area) => area.isRising).length
@@ -43,44 +48,42 @@ export function toTrendKeyNumbers(
   };
 }
 
-/** 급상승 지역만 배수 큰 순으로 최대 limit 곳 */
-export function toRisingAreaRanking(
-  areas: OperatorAreas | null,
-  limit: number = RISING_RANKING_LIMIT,
-): TrendArea[] {
-  if (areas === null || !areas.isAvailable) return [];
-  return areas.areas
-    .filter((area) => area.isRising)
-    .sort((first, second) => second.multiple - first.multiple)
-    .slice(0, limit);
+export interface PriorityTodo {
+  kind: TodoListKind;
+  item: TodoItem;
 }
 
-export interface LanguageComparisonEntry {
-  language: string;
-  videoCount: number;
-  // 전체 영상 중 비중 (0~1)
-  videoRatio: number;
-  // 그 언어 안내가 없어 번역이 필요한 장소 수
-  translateNeededPlaceCount: number;
-}
-
-/** 영상 많은 언어 순 > 영상 비중과 번역 필요 장소 수 (translate 목록의 missingLanguages 기준) */
-export function toLanguageComparison(
+/**
+ * 먼저 할 일: 보이는 목록들을 한데 모아 할 일 화면과 같은 정렬(영상 많은 순, 같으면 조회수 순)로 위에서 limit 곳
+ * 한 장소가 여러 목록에 있으면 앞선 종류로 한 번만
+ */
+export function toPriorityTodos(
   todos: OperatorTodos,
-  limit: number = LANGUAGE_COMPARISON_LIMIT,
-): LanguageComparisonEntry[] {
-  const share = toLanguageShare(todos);
-  const totalVideoCount = share.reduce((sum, entry) => sum + entry.videoCount, 0);
-  const translateCountByLanguage = new Map<string, number>();
-  for (const item of todos.translate) {
-    for (const language of new Set(item.missingLanguages)) {
-      translateCountByLanguage.set(language, (translateCountByLanguage.get(language) ?? 0) + 1);
+  limit: number = PRIORITY_TODO_LIMIT,
+): PriorityTodo[] {
+  const kindByPlaceKey = new Map<string, TodoListKind>();
+  const items: TodoItem[] = [];
+  for (const kind of PRIORITY_KIND_ORDER.filter((orderedKind) => toVisibleTodoKinds(todos.isVisitSeoulCheckAvailable).includes(orderedKind))) {
+    for (const item of todos[kind]) {
+      if (kindByPlaceKey.has(item.placeKey)) continue;
+      kindByPlaceKey.set(item.placeKey, kind);
+      items.push(item);
     }
   }
-  return share.slice(0, limit).map((entry) => ({
-    language: entry.language,
-    videoCount: entry.videoCount,
-    videoRatio: totalVideoCount === 0 ? 0 : entry.videoCount / totalVideoCount,
-    translateNeededPlaceCount: translateCountByLanguage.get(entry.language) ?? 0,
-  }));
+  return sortTodoItems(items, "videoCount")
+    .slice(0, limit)
+    .map((item) => ({ kind: kindByPlaceKey.get(item.placeKey) as TodoListKind, item }));
+}
+
+/**
+ * 뜨는 지역: 급상승(서버 기준) 먼저, 모자라면 새로 등장(이전 4주 0)으로 채움 (뜨는 지역 화면 순위와 같은 기준)
+ * 새로 등장은 급상승으로 세지 않고 줄마다 "새로 등장"으로 구분해 보임
+ */
+export function toTrendingAreas(
+  areas: OperatorAreas | null,
+  limit: number = TRENDING_AREA_LIMIT,
+): TrendArea[] {
+  if (areas === null || !areas.isAvailable) return [];
+  const mapAreas = toMapAreas(areas.areas);
+  return [...toRisingRanking(mapAreas, limit), ...toNewlyAppearedRanking(mapAreas, limit)].slice(0, limit);
 }

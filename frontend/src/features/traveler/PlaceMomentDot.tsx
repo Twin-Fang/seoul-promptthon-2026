@@ -118,16 +118,22 @@ export function PlaceMomentDot({
         </span>
       )}
       <span className="relative mt-2 flex h-7.5 w-full items-center justify-center">
+        {/* 고른 점만 빛남 (선 번짐 + 둥근 그림자) */}
+        {isSelected && (
+          <>
+            <span
+              className={joinClassNames(
+                "absolute h-1 w-28 [mask-image:linear-gradient(to_right,transparent,black,transparent)]",
+                dotClassName,
+              )}
+            />
+            <span className={joinClassNames("absolute size-9.5 rounded-full blur-lg", dotClassName)} />
+          </>
+        )}
         <span
           className={joinClassNames(
-            "absolute h-1 w-28 [mask-image:linear-gradient(to_right,transparent,black,transparent)]",
-            dotClassName,
-          )}
-        />
-        {isSelected && <span className={joinClassNames("absolute size-9.5 rounded-full blur-lg", dotClassName)} />}
-        <span
-          className={joinClassNames(
-            "relative size-7.5 rounded-full transition-transform duration-(--seoulit-duration-base) group-hover:scale-125",
+            "relative rounded-full transition-[width,height,transform] duration-(--seoulit-duration-base) group-hover:scale-125",
+            isSelected ? "size-7.5" : "size-5.5",
             isPending && "animate-pulse-dot",
             dotClassName,
           )}

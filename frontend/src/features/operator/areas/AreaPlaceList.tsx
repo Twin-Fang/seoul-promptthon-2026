@@ -40,7 +40,7 @@ export function AreaPlaceList({ places, todos }: AreaPlaceListProps) {
           <li key={place.placeKey} className="flex items-start justify-between gap-3 rounded-notice border border-border px-4 py-3">
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="truncate text-base font-bold text-text">{place.displayName}</span>
-              <span className="flex flex-wrap items-center gap-x-2 text-sm text-text-muted"><OperatorCategoryLabel category={place.category ?? "기타"} /><span className="tabular-nums">영상 {formatCount(place.videoCount)}개 · 조회 {formatCount(place.viewCount)}회</span></span>
+              <span className="flex flex-wrap items-center gap-x-2 text-sm text-text-muted"><OperatorCategoryLabel category={place.category ?? "기타"} /><span className="tabular-nums">영상 {formatCount(place.videoCount)}개 · 조회 {place.viewCount > 0 ? `${formatCount(place.viewCount)}회` : "-"}</span></span>
             </div>
             {statusLabel !== null && (
               <VisitSeoulStatusBadge status={statusByStatusLabel[statusLabel] ?? "checking"} label={statusLabel} />

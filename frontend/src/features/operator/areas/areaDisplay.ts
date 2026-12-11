@@ -48,23 +48,23 @@ export function toMapAreas(areas: readonly TrendArea[]): TrendArea[] {
   return areas.filter((area) => area.videoCount >= 1);
 }
 
-/** 급상승 지역 순위: 급상승만, 배수 높은 순(같으면 영상 수·지역 이름 순), 최대 4곳 */
-export function toRisingRanking(areas: readonly TrendArea[]): TrendArea[] {
+/** 급상승 지역 순위: 급상승만, 배수 높은 순(같으면 영상 수·지역 이름 순), 기본 최대 4곳 */
+export function toRisingRanking(areas: readonly TrendArea[], limit: number = RANKING_AREA_COUNT): TrendArea[] {
   return areas
     .filter((area) => area.isRising)
     .sort(
       (first, second) =>
         second.multiple - first.multiple || second.videoCount - first.videoCount || first.name.localeCompare(second.name, "ko"),
     )
-    .slice(0, RANKING_AREA_COUNT);
+    .slice(0, limit);
 }
 
-/** 새로 등장 지역 순위: 이전 4주 0이고 최근 4주 3개 이상, 최근 영상 많은 순, 최대 4곳 */
-export function toNewlyAppearedRanking(areas: readonly TrendArea[]): TrendArea[] {
+/** 새로 등장 지역 순위: 이전 4주 0이고 최근 4주 3개 이상, 최근 영상 많은 순, 기본 최대 4곳 */
+export function toNewlyAppearedRanking(areas: readonly TrendArea[], limit: number = RANKING_AREA_COUNT): TrendArea[] {
   return areas
     .filter(isNewlyAppearedForRanking)
     .sort((first, second) => second.recentVideoCount - first.recentVideoCount || second.videoCount - first.videoCount || first.name.localeCompare(second.name, "ko"))
-    .slice(0, RANKING_AREA_COUNT);
+    .slice(0, limit);
 }
 
 /** 전체 지역 표 순서: 급상승이 먼저, 같은 무리에서는 배수 높은 순(같으면 영상 많은 순) */

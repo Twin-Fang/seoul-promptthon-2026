@@ -7,11 +7,13 @@ import { Skeleton } from "@/design/components/Skeleton";
 import { joinClassNames } from "@/design/joinClassNames";
 import { toDashboardErrorText } from "@/features/dashboard/dashboardLabels";
 import { OperatorPageHeader } from "../OperatorPageHeader";
-import { TodoContent } from "./TodoContent";
+import { TodoContent, type TodoFocus } from "./TodoContent";
 import { todoListKinds } from "./todoLabels";
 
 interface TodoViewProps {
   todosResource: RemoteResource<OperatorTodos>;
+  // 한눈에 보기에서 눌러 온 항목 (바로 열어 보임)
+  initialFocus: TodoFocus | null;
 }
 
 /** 할 일 화면의 불러오는 중 표시: 최대 1분쯤 걸릴 수 있다는 안내와 뼈대 */
@@ -37,7 +39,7 @@ function TodoLoading() {
 }
 
 /** 할 일 화면: 값이 오면 본문(머리 포함), 그 전에는 머리 + 불러오는 중·실패 (다시 불러오는 동안·실패해도 마지막 값 유지) */
-export function TodoView({ todosResource }: TodoViewProps) {
+export function TodoView({ todosResource, initialFocus }: TodoViewProps) {
   const { data, error, isFetching, reload } = todosResource;
 
   return (
@@ -69,7 +71,7 @@ export function TodoView({ todosResource }: TodoViewProps) {
             isFetching && "opacity-60",
           )}
         >
-          <TodoContent todos={data} onReloadRequested={reload} />
+          <TodoContent todos={data} initialFocus={initialFocus} onReloadRequested={reload} />
         </div>
       )}
     </>

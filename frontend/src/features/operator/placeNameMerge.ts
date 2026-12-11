@@ -1,8 +1,8 @@
 /**
- * 같은 이름 장소 합치기: 이름 정규화(공백·기호·대소문자 무시) 후 같은 이름은 한 줄로, 영상 수는 합산
+ * 같은 이름 장소 합치기: 이름 정규화(공백·기호·대소문자 무시) 후 같은 이름은 한 줄로, 영상은 중복 없이 합산
  * 순수 함수 파일 (타입 외에 다른 파일을 불러오지 않음)
  */
-import type { TopPlace } from "@/api/seoulitApiTypes";
+import type { EvidenceVideo, TopPlace } from "@/api/seoulitApiTypes";
 import type { AreaPlace } from "@/api/seoulitOperatorApiTypes";
 
 /** 지역 대표 장소 한 줄: 합친 장소들의 키를 모두 가짐 (상태 칩을 찾을 때 씀) */
@@ -55,22 +55,55 @@ function mergeLanguageShare(group: readonly TopPlace[]): Record<string, number> 
   return weightedShare;
 }
 
-/** 콘텐츠 분석 TOP 장소: 같은 이름은 관심 점수·영상·제출 합산, 근거 영상은 중복 없이 이어 붙임 (관심 점수 높은 장소가 대표) */
+/** 근거 영상 > 같은 영상 판별 값 (주소가 있으면 주소, 없으면 언급 번호라 따로 센다) */
+export function toEvidenceVideoKey(evidenceVideo: Pick<EvidenceVideo, "videoUrl" | "placeMentionId">): string {
+  return evidenceVideo.videoUrl ?? `mention:${evidenceVideo.placeMentionId}`;
+}
+
+/**
+ * 콘텐츠 분석 TOP 장소: 같은 이름은 한 줄로 합침 (관심 점수 높은 장소가 대표)
+ * 관심 점수·제출 수 합산, 근거 영상은 같은 영상을 한 번만 두고 영상 수에서도 겹친 만큼 뺌
+ * 비짓서울 상태는 등록이 확인된 쪽 기준 (한쪽이라도 등록이면 등록, 빠진 언어도 그 쪽 값)
+ */
 export function mergeTopPlacesByName(places: readonly TopPlace[]): TopPlace[] {
   return groupByNormalizedName(places).map((group) => {
     if (group.length === 1) return group[0];
-    const [leadPlace] = [...group].sort((first, second) => second.interestScore - first.interestScore);
-    const evidenceVideoById = new Map(
-      group.flatMap((place) => place.evidenceVideos).map((evidenceVideo) => [evidenceVideo.placeMentionId, evidenceVideo]),
+    const byInterestScore = (first: TopPlace, second: TopPlace) => second.interestScore - first.interestScore;
+    const [leadPlace] = [...group].sort(byInterestScore);
+    // 등록이 확인된 쪽 중 대표 (없으면 비짓서울에 없음)
+    const [registeredPlace] = group.filter((place) => place.isInVisitSeoul).sort(byInterestScore);
+    // 같은 영상 걸러내기 (겹친 영상은 영상 수·제출 수에서도 뺌, 오매칭 표시된 영상은 원래 수에 없음)
+    const evidenceVideoByKey = new Map<string, EvidenceVideo>();
+    let duplicatedVideoCount = 0;
+    let duplicatedSubmittedCount = 0;
+    for (const evidenceVideo of group.flatMap((place) => place.evidenceVideos)) {
+      const videoKey = toEvidenceVideoKey(evidenceVideo);
+      if (!evidenceVideoByKey.has(videoKey)) {
+        evidenceVideoByKey.set(videoKey, evidenceVideo);
+        continue;
+      }
+      if (!evidenceVideo.isMarkedMismatch) {
+        duplicatedVideoCount += 1;
+        duplicatedSubmittedCount += evidenceVideo.source === "SUBMITTED" ? 1 : 0;
+      }
+    }
+    const evidenceVideos = [...evidenceVideoByKey.values()];
+    const videoCount = Math.max(
+      group.reduce((total, place) => total + place.videoCount, 0) - duplicatedVideoCount,
+      0,
     );
     return {
       ...leadPlace,
       interestScore: group.reduce((total, place) => total + place.interestScore, 0),
-      videoCount: group.reduce((total, place) => total + place.videoCount, 0),
-      submittedCount: group.reduce((total, place) => total + place.submittedCount, 0),
+      videoCount,
+      submittedCount: Math.min(
+        Math.max(group.reduce((total, place) => total + place.submittedCount, 0) - duplicatedSubmittedCount, 0),
+        videoCount,
+      ),
       languageShare: mergeLanguageShare(group),
-      missingLanguages: [...new Set(group.flatMap((place) => place.missingLanguages))],
-      evidenceVideos: [...evidenceVideoById.values()],
+      isInVisitSeoul: registeredPlace !== undefined,
+      missingLanguages: registeredPlace === undefined ? [] : registeredPlace.missingLanguages,
+      evidenceVideos,
     };
   });
 }

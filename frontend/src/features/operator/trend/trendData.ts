@@ -1,12 +1,13 @@
 /**
- * 동향 그래프용 데이터 계산: 할 일 응답 > 그래프에 그릴 값
- * 순수 함수 파일 (타입 외에 다른 파일을 불러오지 않음)
+ * 한눈에 보기·콘텐츠 분석 그래프용 데이터 계산: 할 일 응답 > 그래프에 그릴 값
+ * 순수 함수 파일 (타입과 조회수 표시 판정 함수 외에 불러오지 않음)
  */
 import type {
   OperatorTodos,
   TodoItem,
   TodoVideo,
 } from "@/api/seoulitOperatorApiTypes";
+import { hasNoViewCountData } from "../todo/todoFormatters.ts";
 
 const TODO_KEYS = ["newContent", "verify", "translate", "outdated"] as const;
 const MILLISECONDS_PER_DAY = 86_400_000;
@@ -90,30 +91,13 @@ export function toWeeklyVideoSeries(
   return { weekStarts, countsByLanguage };
 }
 
-export interface LanguageShareEntry {
-  language: string;
-  videoCount: number;
-}
-
-/** 장소별 언어별 영상 수 합계 > 많은 순 (언어를 모르면 other) */
-export function toLanguageShare(todos: OperatorTodos): LanguageShareEntry[] {
-  const totals = new Map<string, number>();
-  for (const item of collectUniqueItems(todos)) {
-    for (const [language, count] of Object.entries(item.videoCountByLanguage)) {
-      totals.set(language, (totals.get(language) ?? 0) + count);
-    }
-  }
-  return [...totals.entries()]
-    .map(([language, videoCount]) => ({ language, videoCount }))
-    .sort((first, second) => second.videoCount - first.videoCount);
-}
-
-/** 조회수 많은 장소 상위 N곳 (여러 목록에 있어도 한 번) */
+/** 조회수 많은 장소 상위 N곳 (여러 목록에 있어도 한 번, 조회수를 하나도 못 받은 곳은 0 이 아니라 모르는 것이라 뺌) */
 export function toTopPlacesByViews(
   todos: OperatorTodos,
   limit: number,
 ): TodoItem[] {
   return collectUniqueItems(todos)
+    .filter((item) => !hasNoViewCountData(item))
     .sort((first, second) => second.viewCount - first.viewCount)
     .slice(0, limit);
 }

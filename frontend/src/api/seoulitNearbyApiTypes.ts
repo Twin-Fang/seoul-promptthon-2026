@@ -37,8 +37,6 @@ export interface NearbyInfo {
 
 // 주변 장소 1곳의 추가 정보 (GET /api/places/nearby-detail)
 export interface NearbyDetail {
-  // 상세 조회가 사진을 주면 좋아요 카드가 사용 (현재 응답에는 없을 수 있음)
-  imageUrl?: string | null;
   summary: string | null;
   closedDays: string | null;
   phone: string | null;
@@ -46,7 +44,32 @@ export interface NearbyDetail {
   reservationStatus: string | null;
   subway: Array<{ name: string; lines: string[]; distanceMeters: number; walkMinutes: number }>;
   accessibility: Record<string, string | null> | null;
+  // 장소 기본 값 (조회 실패·없는 장소면 null): 상세 페이지와 좋아요 카드 사진
+  place: NearbyBasicPlace | null;
   raw?: unknown;
+}
+
+// 상세 조회가 주는 장소 기본 값 (없는 값은 null, 사진은 https 주소)
+export interface NearbyBasicPlace {
+  title: string;
+  imageUrl: string | null;
+  address: string | null;
+  // 행사·프로그램이 열리는 곳 이름
+  venue: string | null;
+  // 표시용 분류명 (모르는 분류는 null)
+  // 큰 분류: restaurant, event, program, attraction 등
+  categoryCode: string | null;
+  categoryName: string | null;
+  isFree: boolean | null;
+  source: string | null;
+  homepage: string | null;
+  startsOn: string | null;
+  endsOn: string | null;
+  priceText: string | null;
+  openingHours: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  openStatus: { state: "open" | "break" | "closed"; opensAt: string | null; closesAt: string | null } | null;
 }
 
 export interface NearbyPlace {

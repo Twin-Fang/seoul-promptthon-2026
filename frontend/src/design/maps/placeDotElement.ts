@@ -1,6 +1,6 @@
 /**
  * 지도 장소 원 요소 (Leaflet 과 Google 이 공유): 생성, 선택 표시, 깜빡임 박자 맞춤
- * 모양은 routeMap.css 의 .seoulit-place-dot 이 정함 (크기 고정, 그림자만 깜빡임)
+ * 모양은 routeMap.css 의 .seoulit-place-dot 이 정함 (고른 원만 크고 그림자가 깜빡임)
  */
 
 export interface PlaceDotElementOptions {
@@ -23,7 +23,7 @@ export function createPlaceDotElement({ colorClassName, label, onSelected }: Pla
   return element;
 }
 
-/** 선택 표시: 그림자 한 겹 더 (크기·테두리는 그대로) */
+/** 선택 표시: 고른 원만 크게 + 그림자 */
 export function setPlaceDotSelected(element: HTMLElement, isSelected: boolean) {
   element.dataset.isSelected = String(isSelected);
   element.setAttribute("aria-pressed", String(isSelected));

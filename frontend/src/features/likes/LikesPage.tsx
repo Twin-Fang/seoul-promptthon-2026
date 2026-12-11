@@ -12,11 +12,7 @@ import { useSavedPlaces } from "@/core/useSavedPlaces";
 import { useUiLanguage } from "@/core/useUiLanguage";
 import { EmptyState } from "@/design/components/EmptyState";
 import { LinkButton } from "@/design/components/LinkButton";
-import { SeoulitLogo } from "@/design/components/SeoulitLogo";
-import { floatingPillSurfaceClassName } from "@/design/floatingBarSurface";
-import { joinClassNames } from "@/design/joinClassNames";
-import { HeaderActions } from "@/features/shared/HeaderActions";
-import { TravelerHomeLink } from "@/features/shared/TravelerHomeLink";
+import { FloatingPageHeader } from "@/features/shared/FloatingPageHeader";
 import { TravelerFooter } from "@/features/traveler/TravelerFooter";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
 import { likesMessages } from "@/i18n/likesMessages";
@@ -45,14 +41,7 @@ export function LikesPage() {
 
   return (
     <div lang={uiLanguage} data-prepaint-hidden className="flex min-h-full flex-1 flex-col">
-      <div className="sticky top-3 z-40 mx-auto mt-3 w-full max-w-result px-2 lg:top-8 lg:mt-8 lg:px-10">
-        <header className={joinClassNames("flex h-18 items-center justify-between gap-4 px-4 sm:px-8", floatingPillSurfaceClassName)}>
-          <TravelerHomeLink>
-            <SeoulitLogo className="h-5 text-text lg:h-6" />
-          </TravelerHomeLink>
-          <HeaderActions />
-        </header>
-      </div>
+      <FloatingPageHeader />
       <main className="mx-auto w-full max-w-result flex-1 px-4 pt-10 pb-16 sm:px-8 lg:px-20 lg:pt-18.5">
         <h1 className="font-display text-[2.375rem] leading-none font-bold! tracking-heading text-text">{messages.title}</h1>
         {hasMounted && savedKeys.length === 0 && (

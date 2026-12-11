@@ -4,15 +4,16 @@ import { OpeningHoursText } from "./OpeningHoursText";
 import { useState } from "react";
 import { Icon } from "@/design/components/Icon";
 import { joinClassNames } from "@/design/joinClassNames";
+import { toPlacePagePath } from "@/core/routes";
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
 import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
 import { HorizontalScroller } from "@/design/components/HorizontalScroller";
 import { cardButtonClassName, cardPlainButtonClassName, PlaceCardPhoto } from "@/features/shared/PlaceCardPhoto";
+import { CARD_ACTIONS_LAYER_CLASS_NAME, CARD_LINK_FOCUS_CLASS_NAME, CardTitleLink } from "@/features/shared/CardTitleLink";
 import { SaveButton } from "@/features/shared/SaveButton";
 import { listFoldMessages } from "@/i18n/listFoldMessages";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
-import { PlaceDetailDialog } from "./PlaceDetailDialog";
 import { RawDataList } from "./RawDataList";
 import { SourceTag } from "./SourceTag";
 import { toPlaceDotClassName } from "./toPlaceSource";
@@ -50,7 +51,10 @@ function CardSaveButton({ card, messages }: { card: ResultCard; messages: Travel
   );
 }
 
-// 카드 아래 행동: 상세 정보(상세 창, 시안은 가볼 만한 곳만), 홈페이지, 지도
+/** 카드 > 장소 페이지 주소 (식별자가 없는 카드는 null: 링크가 아님) */
+export const toCardPlacePagePath = (card: ResultCard) => (card.place?.id ? toPlacePagePath(card.place.id) : null);
+
+// 카드 아래 행동: 상세 정보(장소 페이지 새 탭, 시안은 가볼 만한 곳만), 홈페이지, 지도
 export function CardActions({
   card,
   messages,
@@ -60,28 +64,20 @@ export function CardActions({
   messages: TravelerMessages;
   isDetailButtonShown?: boolean;
 }) {
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const resultMessages = getResultMessages(messages.uiLanguage);
   const linkUrl = toSafeExternalUrl(card.linkUrl ?? null);
+  const placePagePath = toCardPlacePagePath(card);
   return (
-    <span className="flex flex-wrap gap-2">
-      {card.place && isDetailButtonShown && (
-        <>
-          <button
-            type="button"
-            onClick={() => setIsDetailOpen(true)}
-            className={`${cardButtonClassName} bg-brand text-on-photo hover:bg-accent-hover`}
-          >
-            {resultMessages.viewDetailLabel}
-          </button>
-          <PlaceDetailDialog
-            card={card}
-            place={card.place}
-            isOpen={isDetailOpen}
-            messages={messages}
-            onCloseRequested={() => setIsDetailOpen(false)}
-          />
-        </>
+    <span className={joinClassNames("flex flex-wrap gap-2", CARD_ACTIONS_LAYER_CLASS_NAME)}>
+      {placePagePath !== null && isDetailButtonShown && (
+        <a
+          href={placePagePath}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${cardButtonClassName} bg-brand text-on-photo hover:bg-accent-hover`}
+        >
+          {resultMessages.viewDetailLabel}
+        </a>
       )}
       {linkUrl !== null && (
         <a href={linkUrl} target="_blank" rel="noopener noreferrer" className={cardPlainButtonClassName}>
@@ -102,7 +98,7 @@ export function CardActions({
 
 // 시안 줄 높이: 제목 24, 본문 16
 const cardTitleClassName = "font-display text-subhead leading-none font-semibold tracking-heading break-words text-text line-clamp-2";
-// 카드에 보일 영업시간 최대 줄 수 (전체는 상세 창)
+// 카드에 보일 영업시간 최대 줄 수 (전체는 장소 페이지)
 const MAXIMUM_OPENING_HOURS_CARD_LINES = 2;
 const cardTextClassName = "text-base leading-none break-words text-text-subtle";
 
@@ -118,7 +114,10 @@ export function SpotCardRow({ cards, messages, isDetailButtonShown }: SpotCardRo
       {cards.map((card, cardIndex) => (
         <li
           key={`${card.title}-${cardIndex}`}
-          className="flex w-72 shrink-0 snap-start flex-col overflow-hidden rounded-field bg-surface-muted sm:w-96 2xl:w-115"
+          className={joinClassNames(
+            "flex w-72 shrink-0 snap-start flex-col overflow-hidden rounded-field bg-surface-muted sm:w-96 2xl:w-115",
+            CARD_LINK_FOCUS_CLASS_NAME,
+          )}
         >
           <PlaceCardPhoto
             imageUrl={card.imageUrl}
@@ -130,7 +129,9 @@ export function SpotCardRow({ cards, messages, isDetailButtonShown }: SpotCardRo
             <CardSaveButton card={card} messages={messages} />
           </PlaceCardPhoto>
           <div className="flex flex-1 flex-col items-start gap-3 p-5 sm:p-6">
-            <p className={cardTitleClassName}>{card.title}</p>
+            <CardTitleLink href={toCardPlacePagePath(card)} className={cardTitleClassName}>
+              {card.title}
+            </CardTitleLink>
             {card.description && <p className={cardTextClassName}>{card.description}</p>}
             <span className="mt-1 empty:hidden">
               <SourceTag source={card.place?.source} messages={messages} appearance="chip" />
@@ -183,7 +184,10 @@ function FoodCardItems({ cards, messages }: PlaceCardsProps) {
   return (
     <ul className="grid gap-4 lg:grid-cols-2">
       {cards.map((card, cardIndex) => (
-        <li key={`${card.title}-${cardIndex}`} className="flex flex-col overflow-hidden rounded-field bg-surface-muted p-1 sm:flex-row">
+        <li
+          key={`${card.title}-${cardIndex}`}
+          className={joinClassNames("flex flex-col overflow-hidden rounded-field bg-surface-muted p-1 sm:flex-row", CARD_LINK_FOCUS_CLASS_NAME)}
+        >
           <PlaceCardPhoto
             imageUrl={card.imageUrl}
             iconName={card.iconName}
@@ -194,7 +198,9 @@ function FoodCardItems({ cards, messages }: PlaceCardsProps) {
             <CardSaveButton card={card} messages={messages} />
           </PlaceCardPhoto>
           <div className="flex min-w-0 flex-1 flex-col items-start gap-3 p-4 sm:pt-5 sm:pr-5 sm:pb-5 sm:pl-6">
-            <p className={cardTitleClassName}>{card.title}</p>
+            <CardTitleLink href={toCardPlacePagePath(card)} className={cardTitleClassName}>
+              {card.title}
+            </CardTitleLink>
             <OpeningHoursText openingHoursText={card.place?.openingHours} maximumLineCount={MAXIMUM_OPENING_HOURS_CARD_LINES} className={cardTextClassName} />
             {card.description && <p className={cardTextClassName}>{card.description}</p>}
             <span className="mt-1 empty:hidden">

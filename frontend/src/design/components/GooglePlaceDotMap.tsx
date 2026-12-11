@@ -10,7 +10,8 @@ import {
   type GoogleOverlayView,
 } from "../maps/loadGoogleMaps";
 import { createPlaceDotElement, setPlaceDotSelected, syncPlaceDotGlowPhase } from "../maps/placeDotElement";
-import type { PlaceDotMapProps } from "./PlaceDotMap";
+import { joinClassNames } from "../joinClassNames";
+import { DEFAULT_MAP_HEIGHT_CLASS_NAME, type PlaceDotMapProps } from "./PlaceDotMap";
 
 // 지도 가장자리 여백 (픽셀), 확대 상한
 const BOUNDS_PADDING_PIXELS = 56;
@@ -34,6 +35,7 @@ export function GooglePlaceDotMap({
   mapLabel,
   language,
   onMapUnavailable,
+  heightClassName = DEFAULT_MAP_HEIGHT_CLASS_NAME,
 }: PlaceDotMapProps & { apiKey: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mapState, setMapState] = useState<{ overlays: Map<number, PlaceDotOverlay> } | null>(null);
@@ -110,7 +112,7 @@ export function GooglePlaceDotMap({
     };
   }, [apiKey, language, dots]);
 
-  // 선택 반영: 그림자 한 겹과 맨 위 순서만 바꿈
+  // 선택 반영: 크기·그림자와 맨 위 순서만 바꿈
   useEffect(() => {
     if (mapState === null) return;
     for (const dot of dots) {
@@ -124,7 +126,7 @@ export function GooglePlaceDotMap({
 
   return (
     <div className="isolate overflow-hidden rounded-field">
-      <div ref={containerRef} role="application" aria-label={mapLabel} className="h-80 w-full sm:h-96 lg:h-211" />
+      <div ref={containerRef} role="application" aria-label={mapLabel} className={joinClassNames("w-full", heightClassName)} />
     </div>
   );
 }

@@ -46,7 +46,7 @@ export function TodoListPanel({
         description={
           totalCount === 0
             ? "새로 올라오는 곳이 생기면 이 목록에 나타납니다."
-            : "거르기 조건을 바꾸거나 지워 보세요."
+            : "검색어나 필터를 바꿔 보세요."
         }
       />
     );

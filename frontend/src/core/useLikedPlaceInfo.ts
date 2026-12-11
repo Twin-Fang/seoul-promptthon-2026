@@ -80,7 +80,7 @@ export function useLikedPlaceInfo(detail: SavedPlaceDetail | undefined, placeNam
   return {
     source,
     nearbyDetail,
-    photoUrls: toLikedPlacePhotoUrls(detail, source, toSecureImageUrl(nearbyDetail?.imageUrl)),
+    photoUrls: toLikedPlacePhotoUrls(detail, source, toSecureImageUrl(nearbyDetail?.place?.imageUrl)),
     isLoading: requestKey !== "" && currentLookup === null,
   };
 }
