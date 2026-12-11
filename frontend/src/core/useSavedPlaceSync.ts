@@ -3,24 +3,12 @@
 import { useContext, useEffect } from "react";
 import { sendSavedPlace, type SavedPlaceCategory } from "@/api/seoulitSavedPlaceApiClient";
 import { SavedPlaceOriginContext } from "./savedPlaceOrigin";
-import { SAVED_PLACE_CLIENT_TOKEN_STORAGE_KEY, SYNCED_SAVED_PLACES_STORAGE_KEY } from "./storageKeys";
+import { readClientToken } from "./savedPlaceClientToken";
+import { SYNCED_SAVED_PLACES_STORAGE_KEY } from "./storageKeys";
 import { useStoredNameList, writeStoredNameList, readStoredNameList } from "./storedNameList";
 
 // 전송 중인 장소 이름 (같은 장소 카드가 여러 개여도 1번만 보냄)
 const sendingNames = new Set<string>();
-
-// 익명 구분용 무작위 값: 처음 보낼 때 만들어 이 브라우저에 보관 (저장소를 못 쓰면 예외 > 전송 안 함)
-function readClientToken(): string {
-  const storedToken = window.localStorage.getItem(SAVED_PLACE_CLIENT_TOKEN_STORAGE_KEY);
-  if (storedToken !== null) {
-    return storedToken;
-  }
-  const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
-  window.localStorage.setItem(SAVED_PLACE_CLIENT_TOKEN_STORAGE_KEY, token);
-  return token;
-}
 
 /**
  * 화면의 하트와 서버 맞추기: 다르면 전송 > 성공하면 보낸 목록에 반영

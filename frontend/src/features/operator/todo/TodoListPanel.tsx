@@ -53,14 +53,17 @@ export function TodoListPanel({
   }
   return (
     <div className="overflow-hidden rounded-input border border-border">
-      <TodoTable
-        kind={kind}
-        items={pageItems}
-        selectedPlaceKey={selectedPlaceKey}
-        referenceDate={referenceDate}
-        relatedContentEntries={relatedContentEntries}
-        onItemSelected={onItemSelected}
-      />
+      {/* 좁은 화면에서는 표를 가로로 밀어 봄 */}
+      <div className="overflow-x-auto">
+        <TodoTable
+          kind={kind}
+          items={pageItems}
+          selectedPlaceKey={selectedPlaceKey}
+          referenceDate={referenceDate}
+          relatedContentEntries={relatedContentEntries}
+          onItemSelected={onItemSelected}
+        />
+      </div>
       <TodoPagination
         visibleCount={visibleCount}
         page={page}

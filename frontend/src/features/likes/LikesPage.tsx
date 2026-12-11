@@ -6,6 +6,7 @@ import { useStoredNameList, useStoredText } from "@/core/storedNameList";
 import { useDocumentLanguage } from "@/core/useDocumentLanguage";
 import { useHasMounted } from "@/core/useHasMounted";
 import { usePrepaintRelease } from "@/core/usePrepaintRelease";
+import { useSavedPlaceOriginFill } from "@/core/useSavedPlaceOriginFill";
 import { useSavedPlaceSync } from "@/core/useSavedPlaceSync";
 import { useSavedPlaces } from "@/core/useSavedPlaces";
 import { useUiLanguage } from "@/core/useUiLanguage";
@@ -38,6 +39,7 @@ export function LikesPage() {
   // 저장 키 > 카드에 쓸 이름 (식별자 키는 표시 값의 이름, 예전 이름 키는 키 자체)
   const toPlaceName = (savedKey: string) => details[savedKey]?.placeName ?? savedKey;
   const savedPlaceNames = savedKeys.map(toPlaceName);
+  useSavedPlaceOriginFill(savedKeys, details, hasMounted);
   useDocumentLanguage(uiLanguage);
   usePrepaintRelease();
 
@@ -64,7 +66,7 @@ export function LikesPage() {
           </div>
         )}
         {hasMounted && savedKeys.length > 0 && (
-          <ul className="mt-8 grid grid-cols-[repeat(auto-fill,min(100%,28.75rem))] gap-4 lg:mt-36">
+          <ul className="mt-8 grid grid-cols-[repeat(auto-fill,min(100%,28.75rem))] gap-4">
             {savedKeys.map((savedKey) => (
               <LikedPlaceCard key={savedKey} placeName={toPlaceName(savedKey)} detail={details[savedKey]} uiLanguage={uiLanguage} />
             ))}

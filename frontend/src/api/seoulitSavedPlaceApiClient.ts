@@ -15,6 +15,12 @@ export interface SavedPlaceBody {
   isSaved: boolean;
 }
 
+/** 내 하트 1건의 출처 (공유 ID 를 아는 것만 옴) */
+export interface SavedPlaceOrigin {
+  placeName: string;
+  shareId: string;
+}
+
 export interface SavedPlaceStatistics {
   totalCount: number;
   visitorCount: number;
@@ -57,6 +63,11 @@ export async function sendSavedPlace(body: SavedPlaceBody): Promise<void> {
     return;
   }
   await sendRequest({ method: "POST", path: "/api/saved-places", requestBody: body });
+}
+
+/** 내 하트의 출처 조회: 토큰은 본문으로만 보냄 (예전 항목 채우기용) */
+export function fetchSavedPlaceOrigins(clientToken: string): Promise<SavedPlaceOrigin[]> {
+  return requestJson({ method: "POST", path: "/api/saved-places/origins", requestBody: { clientToken } });
 }
 
 function toQuery({ days, category }: SavedPlaceFilter, page?: number): string {

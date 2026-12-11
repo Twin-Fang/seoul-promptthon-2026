@@ -88,6 +88,19 @@ class SavedPlaceServiceTest {
         assertRejected(request("경복궁", "ATTRACTION", null, true));
     }
 
+    @Test
+    void 내_하트의_출처는_내_해시로만_조회() {
+        String clientHash = kr.twinfang.seoulit.common.ClientKeyResolver.hash(CLIENT_TOKEN);
+        when(savedPlaceRepository.findByClientHashAndShareIdIsNotNullOrderByIdAsc(clientHash)).thenReturn(List.of(
+                SavedPlace.create(clientHash, "경복궁", SavedPlaceCategory.ATTRACTION, "share1", "ko", Instant.now())));
+
+        assertThat(savedPlaceService.findOrigins(new SavedPlaceOriginsRequest(CLIENT_TOKEN)))
+                .containsExactly(new SavedPlaceOriginResponse("경복궁", "share1"));
+        assertThatThrownBy(() -> savedPlaceService.findOrigins(new SavedPlaceOriginsRequest("short")))
+                .isInstanceOf(SeoulitException.class);
+        assertThatThrownBy(() -> savedPlaceService.findOrigins(null)).isInstanceOf(SeoulitException.class);
+    }
+
     private void assertRejected(SavedPlaceRequest request) {
         assertThatThrownBy(() -> savedPlaceService.apply(request)).isInstanceOf(SeoulitException.class);
     }

@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon } from "@/design/components/Icon";
+
 import { useState } from "react";
 import type { WeeklyReport } from "@/api/seoulitApiTypes";
 import { toCategoryName } from "@/core/categoryLabels";
@@ -17,6 +19,7 @@ import {
 import { mergeTopPlacesByName } from "../placeNameMerge";
 import { WeekControls } from "@/features/dashboard/WeekControls";
 import { FilterChipGroup, OperatorFilterBar } from "../OperatorFilterBar";
+import { toDottedDate } from "../todo/todoFormatters";
 import { OperatorPageHeader } from "../OperatorPageHeader";
 import {
   ALL_FILTER_VALUE,
@@ -96,7 +99,7 @@ export function AnalysisView({
     <>
       <OperatorPageHeader
         title="콘텐츠 분석"
-        subtitle={`${weekLabel} · 외국인이 쇼츠로 보는 서울 · 어떤 장소·주제·채널이 반응을 얻는지`}
+        subtitle={`${toDottedDate(weekLabel)} · 외국인이 쇼츠로 보는 서울 · 어떤 장소·주제·채널이 반응을 얻는지`}
         actions={
           <WeekControls
             report={report}
@@ -154,12 +157,12 @@ export function AnalysisView({
         {report !== null && !isReportEmpty && (
           <>
             <AnalysisKeyNumbers report={report} />
-            <InterestScoreExplainer interestScoreFormula={report.interestScoreFormula} />
-            <section className="flex flex-col gap-3 rounded-notice border border-border bg-surface p-5">
+            <section className="flex min-w-0 flex-col gap-4">
               <div className="flex flex-col gap-0.5">
-                <h2 className="text-base font-extrabold text-text">외국인 관심 장소 TOP {placeRows.length}</h2>
-                <p className="text-xs text-text-muted">관심 지수 순입니다. 행을 누르면 근거 영상을 볼 수 있습니다.</p>
+                <h2 className="inline-flex items-center gap-2 text-lg font-extrabold text-text"><Icon name="barChart" className="size-5 text-accent-text" />외국인 관심 장소 TOP {placeRows.length}</h2>
+                <p className="text-xs text-text-muted">관심 지수 순입니다. 장소를 선택하면 근거 영상을 볼 수 있습니다.</p>
               </div>
+              <InterestScoreExplainer interestScoreFormula={report.interestScoreFormula} />
               {placeRows.length === 0 ? (
                 <p className="py-6 text-center text-sm text-text-muted">고른 조건에 맞는 장소가 없습니다</p>
               ) : (

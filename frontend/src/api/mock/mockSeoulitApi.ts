@@ -17,13 +17,15 @@ import {
   mockOperatorTodos,
   resolveMockRelatedContent,
 } from "./mockOperatorFixture";
-import { buildMockTimelineResponse } from "./mockTimelineFixture";
+import { buildMockLikedAnalysis, buildMockTimelineResponse } from "./mockTimelineFixture";
 
 // 분석 호출 대기 흉내 (진행 표시 확인용)
 const MOCK_ANALYSIS_DELAY_MILLISECONDS = 4000;
 const MOCK_DEFAULT_DELAY_MILLISECONDS = 400;
 const MOCK_TIMELINE_DELAY_MILLISECONDS = 30_000;
 
+// 좋아요 화면 확인용 공유 결과 (mockGone 으로 시작하는 공유 ID 는 지워진 결과)
+const MOCK_LIKED_SHARE_ID = "mockLikesVideo";
 // 타임라인·공유 조회가 이어 쓰는 마지막 분석
 let latestAnalysis: AnalysisResponse | null = null;
 // 링크에 timeline-fail 이 있으면 타임라인 실패 화면 확인
@@ -81,6 +83,19 @@ export async function resolveMockJson<ResponseBody>(
   if (pathWithoutQuery.endsWith("/feedback")) {
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
     return undefined as ResponseBody;
+  }
+  if (pathWithoutQuery === "/api/saved-places/origins") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    // 예전에 누른 하트의 출처 (좋아요 화면 채우기 확인용)
+    return [{ placeName: "Gwangjang Market", shareId: MOCK_LIKED_SHARE_ID }] as ResponseBody;
+  }
+  if (pathWithoutQuery === `/api/analyses/shared/${MOCK_LIKED_SHARE_ID}`) {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return buildMockLikedAnalysis(buildMockAnalysisResponse(false, true)) as ResponseBody;
+  }
+  if (pathWithoutQuery.startsWith("/api/analyses/shared/mockGone")) {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    throw new SeoulitApiError("NOT_FOUND", "mock shared analysis removed", 404);
   }
   if (pathWithoutQuery.startsWith("/api/analyses/shared/")) {
     const analysis = latestAnalysis ?? buildMockAnalysisResponse(false, true);

@@ -19,5 +19,5 @@ export function formatAppearanceTime(appearanceSeconds: number): string {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-/** 영상 ID > 유튜브 기본 썸네일 */
-export const toYouTubeThumbnailUrl = (videoId: string) => `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
+// 원본은 core (좋아요 화면과 공용), 기존 불러오는 곳 유지용
+export { toYouTubeThumbnailUrl } from "../../core/youtubeVideoId.ts";

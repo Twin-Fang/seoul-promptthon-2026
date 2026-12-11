@@ -2,6 +2,7 @@ package kr.twinfang.seoulit.savedplace;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,6 +27,14 @@ public class SavedPlaceController {
     public void applySavedPlace(@RequestBody SavedPlaceRequest savedPlaceRequest, HttpServletRequest request) {
         savedPlaceRateLimiter.checkRequestAllowed(request);
         savedPlaceService.apply(savedPlaceRequest);
+    }
+
+    // 좋아요 화면: 예전에 눌러 출처가 비어 있는 하트를 채우기 위한 조회 (토큰은 본문으로만)
+    @PostMapping("/api/saved-places/origins")
+    public List<SavedPlaceOriginResponse> findOrigins(
+            @RequestBody SavedPlaceOriginsRequest originsRequest, HttpServletRequest request) {
+        savedPlaceRateLimiter.checkRequestAllowed(request);
+        return savedPlaceService.findOrigins(originsRequest);
     }
 
     // days: 최근 며칠 (없으면 전체), category: ATTRACTION, RESTAURANT, EVENT (없으면 전체)

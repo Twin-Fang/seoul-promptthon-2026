@@ -29,6 +29,9 @@ export interface EvidenceVideo {
   evidence: string | null;
   source: VideoSource;
   viewCount: number | null;
+  // 이전 배포 백엔드에는 두 항목이 없을 수 있음
+  likeCount?: number | null;
+  commentCount?: number | null;
   // 오매칭 표시된 건 (점수·영상 수에서 제외, 목록에는 남음)
   isMarkedMismatch: boolean;
   // 이 영상의 언급이 자동 대조됐는지 (false: 이름이 같아 이 곳으로 합쳐진 미대조 언급)
@@ -115,6 +118,8 @@ export interface ProcessingSummary {
 
 export interface WeeklyReportSummary {
   summaryLines: string[];
+  // Claude 가 실패해 고정 문형으로 만든 요약이면 true (AI 가 쓴 글이 아님)
+  isTemplateSummary?: boolean;
 }
 
 export type CollectionSource = "SAMPLE" | "YOUTUBE";

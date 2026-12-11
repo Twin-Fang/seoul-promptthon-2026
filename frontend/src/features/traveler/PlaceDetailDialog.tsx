@@ -134,9 +134,17 @@ export function PlaceDetailDialog({ card, place, isOpen, messages, onCloseReques
             </div>
             <SaveButton
               placeName={card.title}
+              placeId={place.id}
               category={toSavedPlaceCategory(card.iconName)}
               label={resultMessages.savePlaceLabel}
-              details={{ label: card.label, labelLanguage: messages.uiLanguage, imageUrl: card.imageUrl ?? null, source: place.source ?? null }}
+              details={{
+                label: card.label,
+                labelLanguage: messages.uiLanguage,
+                imageUrl: card.imageUrl ?? null,
+                source: place.source ?? null,
+                placeMentionId: null,
+                placeOriginKind: "NEARBY",
+              }}
               className="shrink-0"
             />
           </div>
