@@ -7,7 +7,8 @@ import {
   loadGoogleMaps,
   subscribeGoogleMapsFailure,
   type GoogleLatLng,
-  type GoogleMapsApi,
+  type GoogleOverlayView,
+  type GoogleMapsWithOverlay,
 } from "@/design/maps/loadGoogleMaps";
 import { isInsideSeoulBounds, SEOUL_MAP_BOUNDS, SEOUL_MAP_MINIMUM_ZOOM_LEVEL } from "@/design/maps/seoulMapBounds";
 import type { BubbleElement } from "./areaBubbleElement";
@@ -23,21 +24,6 @@ const MAXIMUM_FIT_ZOOM_LEVEL = 15;
 const PIXELS_PER_REM = 16;
 // 지도 글자 언어
 const MAP_LANGUAGE = "ko";
-
-// 공용 타입에 없는 지도 겹침 기능 (원 조각을 지도 위 좌표에 붙임)
-interface GoogleOverlayView {
-  getPanes: () => { overlayMouseTarget: HTMLElement } | null;
-  getProjection: () => { fromLatLngToDivPixel: (position: unknown) => { x: number; y: number } | null } | undefined;
-  setMap: (map: unknown) => void;
-  onAdd: () => void;
-  draw: () => void;
-  onRemove: () => void;
-}
-interface GoogleMapsWithOverlay extends GoogleMapsApi {
-  OverlayView: new () => GoogleOverlayView;
-  LatLng: new (latitude: number, longitude: number) => unknown;
-  event: GoogleMapsApi["event"] & { addListener: (target: unknown, eventName: "idle", handler: () => void) => void };
-}
 
 /** 이름 후보: 고른 지역 먼저, 그다음 쇼츠 많은 순 (좌표를 아직 모르는 지역은 뺌) */
 function toLabelCandidates(
