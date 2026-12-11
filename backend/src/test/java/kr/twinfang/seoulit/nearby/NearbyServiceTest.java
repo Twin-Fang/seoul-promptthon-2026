@@ -55,7 +55,7 @@ class NearbyServiceTest {
                 + "{\"title\": \"나\", \"imageUrl\": \"https://tong.visitkorea.or.kr/b.jpg\"},"
                 + "{\"title\": \"다\", \"imageUrl\": null}]}";
 
-        assertThat(NearbyService.toPlaces(Optional.of(new ObjectMapper().readTree(responseJson))))
+        assertThat(NearbyService.toPlaces(Optional.of(new ObjectMapper().readTree(responseJson)), "ko"))
                 .extracting(NearbyResponse.NearbyPlace::imageUrl)
                 .containsExactly("https://tong.visitkorea.or.kr/a.jpg", "https://tong.visitkorea.or.kr/b.jpg", null);
     }
