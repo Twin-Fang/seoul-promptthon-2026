@@ -4,7 +4,9 @@ import { Badge } from "@/design/components/Badge";
 import { toButtonClassName } from "@/design/components/Button";
 import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { ThemeToggle } from "@/design/components/ThemeToggle";
+import { toFloatingBarSurfaceClassName } from "@/design/floatingBarSurface";
 import { joinClassNames } from "@/design/joinClassNames";
+import { useHasScrolledPastTop } from "@/core/useHasScrolledPastTop";
 import { TravelerHomeLink } from "./TravelerHomeLink";
 
 type ScreenName = "traveler" | "admin";
@@ -20,7 +22,7 @@ interface AppTopBarProps {
   onTravelerHomeRequested?: () => void;
 }
 
-/** 상단 바: 72 높이 면 + 아래 가는 선, SEOULIT 로고, 여행자 화면 이동(넓은 화면: 글자 링크, 좁은 관리자 화면: 버튼 1개) */
+/** 상단 바: 맨 위는 투명, 스크롤하면 반투명 블러 알약(12 아래, 64 높이)으로 전환, SEOULIT 로고, 여행자 화면 이동(넓은 화면: 글자 링크, 좁은 관리자 화면: 버튼 1개) */
 export function AppTopBar({
   currentScreen,
   themeToggleLabel,
@@ -29,10 +31,18 @@ export function AppTopBar({
   onTravelerHomeRequested,
 }: AppTopBarProps) {
   const isTravelerScreen = currentScreen === "traveler";
+  const isScrolled = useHasScrolledPastTop();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-canvas">
-      <div className="mx-auto flex h-18 w-full max-w-dashboard items-center justify-between gap-3 px-4 sm:px-6">
+    // 바깥은 72 고정 높이: 알약이 줄어도 아래 본문이 밀리지 않게
+    <header className="sticky top-0 z-40 h-18 px-2 sm:px-4">
+      <div
+        className={joinClassNames(
+          "mx-auto flex w-full max-w-dashboard items-center justify-between gap-3 px-4 sm:px-6",
+          toFloatingBarSurfaceClassName(isScrolled),
+          isScrolled ? "mt-3 h-16" : "mt-0 h-18",
+        )}
+      >
         <TravelerHomeLink
           className="flex items-center gap-2.5"
           onTravelerHomeRequested={onTravelerHomeRequested}
