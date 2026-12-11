@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/design/components/Icon";
+import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import { CardActions } from "./PlaceCards";
+import { SourceTag } from "./SourceTag";
 import { toResultAnchorId, type ResultSectionId } from "./resultSectionIds";
 import type { ResultCard } from "./toResultCards";
 
@@ -29,7 +32,7 @@ export function ResultCardSection({ sectionId, title, count, asideText, children
 }
 
 /** 카드 격자: 아이콘 알약 > 이름 > 한 줄 설명 */
-export function InfoCardGrid({ cards }: { cards: ResultCard[] }) {
+export function InfoCardGrid({ cards, messages }: { cards: ResultCard[]; messages: TravelerMessages }) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((card, cardIndex) => (
@@ -41,6 +44,10 @@ export function InfoCardGrid({ cards }: { cards: ResultCard[] }) {
             </p>
             <p className="mt-1 font-display text-lead font-semibold break-words text-text">{card.title}</p>
             <p className="text-sm break-words text-text-muted">{card.description}</p>
+            <SourceTag source={card.place?.source} messages={messages} />
+            <span className="mt-auto pt-2">
+              <CardActions card={card} messages={messages} />
+            </span>
           </div>
         </li>
       ))}

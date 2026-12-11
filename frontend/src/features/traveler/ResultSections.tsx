@@ -7,6 +7,7 @@ import { DirectionsDetails } from "./DirectionsDetails";
 import { NowSection } from "./NowSection";
 import { FoodCardList, SpotCardRow } from "./PlaceCards";
 import { PlaceShortsSection } from "./PlaceShortsSection";
+import { RawDataList } from "./RawDataList";
 import { PlaceMapLinkPills } from "./PlaceMapLinkPills";
 import { SafetyCardGrid } from "./SafetyCardGrid";
 import { InfoCardGrid, ResultCardSection } from "./ResultCardSection";
@@ -26,7 +27,7 @@ interface ResultSectionsProps {
 export function ResultSections({ place, content, isLoading, hasFailed, currentVideoId = null, messages }: ResultSectionsProps) {
   const resultMessages = getResultMessages(messages.uiLanguage);
   const { sectionNames } = resultMessages;
-  const { nowModel, cards, safetyCards, transitCards, transitFetchedAt, hasTransitHint, availableSectionIds } = content;
+  const { nowModel, cards, safetyCards, transitCards, transitFetchedAt, hasTransitHint, availableSectionIds, rawData } = content;
 
   // 데스크톱 시안에 맞춰 지금 카드 바로 뒤의 가볼 만한 곳에만 간격을 추가한다.
   return (
@@ -72,9 +73,11 @@ export function ResultSections({ place, content, isLoading, hasFailed, currentVi
       )}
       {cards.programs.length > 0 && (
         <ResultCardSection sectionId="programs" title={sectionNames.programs}>
-          <InfoCardGrid cards={cards.programs} />
+          <InfoCardGrid cards={cards.programs} messages={messages} />
         </ResultCardSection>
       )}
+      {/* 지금 상황, 교통, 주변 시설 응답 원본 */}
+      <RawDataList data={rawData} messages={messages} />
     </div>
   );
 }

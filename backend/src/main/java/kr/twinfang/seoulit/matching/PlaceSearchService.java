@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.matching;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,12 +57,18 @@ public class PlaceSearchService {
         IntStream.range(0, answers.size())
                 .forEach(placeIndex -> verifiedSourcesByPlaceIndex.put(
                         placeIndex, answers.get(placeIndex).verifiedSources()));
+        Map<Integer, JsonNode> matchResultByPlaceIndex = new HashMap<>();
+        IntStream.range(0, answers.size())
+                .filter(placeIndex -> answers.get(placeIndex).matchResult() != null)
+                .forEach(placeIndex -> matchResultByPlaceIndex.put(
+                        placeIndex, answers.get(placeIndex).matchResult()));
         return new PlaceSearchResult(
                 answers.stream().map(PlaceSearchService::toMatchCandidates).toList(),
                 findDefaultRetrievalMode(),
                 confirmedContentIdByPlaceIndex,
                 locatedPlaceByPlaceIndex,
-                verifiedSourcesByPlaceIndex);
+                verifiedSourcesByPlaceIndex,
+                matchResultByPlaceIndex);
     }
 
     /**

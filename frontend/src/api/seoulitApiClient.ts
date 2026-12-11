@@ -13,6 +13,7 @@ import {
 import type {
   AnalysisRequest,
   AnalysisResponse,
+  NearbyDetail,
   NearbyInfo,
   UiLanguage,
   RouteResponse,
@@ -142,6 +143,12 @@ export function fetchNearbyInfo(
     method: "GET",
     path: `/api/places/nearby?${query.toString()}`,
   });
+}
+
+/** 주변 장소 1곳의 추가 정보 */
+export function fetchNearbyDetail(placeId: string, uiLanguage: UiLanguage): Promise<NearbyDetail> {
+  const query = new URLSearchParams({ placeId, language: uiLanguage });
+  return requestJson({ method: "GET", path: `/api/places/nearby-detail?${query.toString()}` });
 }
 
 /** 공식 장소의 지금 영업 상태 */

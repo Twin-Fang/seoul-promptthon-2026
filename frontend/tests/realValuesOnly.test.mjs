@@ -5,7 +5,7 @@ import { toNowModel } from "../src/features/traveler/toNowModel.ts";
 import { toResultCards } from "../src/features/traveler/toResultCards.ts";
 import { toSafetyCards } from "../src/features/traveler/toSafetyCards.ts";
 
-const labels = { visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", programs: "프로그램", free: "무료" };
+const labels = { visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", programs: "프로그램", free: "무료", paid: "유료" };
 const messages = { formatWalkMinutes: (minutes) => `걸어서 ${minutes}분`, nearbyFacilityTypeText: {} };
 
 const realtime = (dataSource) => ({
@@ -65,8 +65,9 @@ test("safety cards come only from the toilets and tourist information the data s
   ];
   const safetyMessages = { ...messages, nearbyFacilityTypeText: { toilet: "공중화장실", touristInformation: "관광안내소" } };
   const sources = { toilet: "서울시 공중화장실", touristInformation: "카카오 지도" };
-  assert.deepEqual(toSafetyCards([], safetyMessages, sources), []);
-  assert.deepEqual(toSafetyCards(facilities, safetyMessages, sources), [
-    { tone: "ok", kindLabel: "공중화장실", title: "광장시장 공중화장실", detailText: "걸어서 1분", sourceText: "서울시 공중화장실" },
+  const details = { formatDistance: (meters) => `${meters}m`, labels: {} };
+  assert.deepEqual(toSafetyCards([], safetyMessages, sources, details), []);
+  assert.deepEqual(toSafetyCards(facilities, safetyMessages, sources, details), [
+    { tone: "ok", kindLabel: "공중화장실", title: "광장시장 공중화장실", detailText: "걸어서 1분 · 60m", infoLines: [], sourceText: "서울시 공중화장실" },
   ]);
 });
