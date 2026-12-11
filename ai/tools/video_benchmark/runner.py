@@ -36,6 +36,12 @@ def call_timeline(base_url: str, video_url: str, ui_language: str) -> dict[str, 
         return {"response": None, "wallSeconds": round(time.monotonic() - started_at, 1), "error": str(error)}
 
 
+def select_scorable_videos(videos: list[dict[str, Any]], include_draft: bool) -> list[dict[str, Any]]:
+    """채점 대상: confirmed 만 (점검용 include_draft 일 때만 draft 추가, rejected 는 항상 제외)"""
+    allowed = ("confirmed", "draft") if include_draft else ("confirmed",)
+    return [video for video in videos if video.get("labelStatus") in allowed]
+
+
 def collect_raw_responses(
         videos: list[dict[str, Any]], raw_directory: Path, base_url: str, max_calls: int, refresh: bool
 ) -> int:
@@ -110,9 +116,11 @@ def main() -> None:
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--max-calls", type=int, default=DEFAULT_MAX_CALLS)
     parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--include-draft", action="store_true", help="점검용: draft 영상도 호출·채점")
     arguments = parser.parse_args()
 
-    videos = json.loads(arguments.answer_key.read_text(encoding="utf-8"))["videos"]
+    all_videos = json.loads(arguments.answer_key.read_text(encoding="utf-8"))["videos"]
+    videos = select_scorable_videos(all_videos, arguments.include_draft)
     raw_directory = arguments.output_directory / "raw"
     collect_raw_responses(videos, raw_directory, arguments.base_url, arguments.max_calls, arguments.refresh)
     scored = score_all(videos, raw_directory)

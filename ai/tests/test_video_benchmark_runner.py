@@ -30,3 +30,17 @@ def test_summary_renders_timing(tmp_path):
     (tmp_path / "v1.json").write_text(json.dumps({"response": {"places": []}, "wallSeconds": 12.5, "error": None}))
 
     assert "p50 12.5" in runner.render_summary([], tmp_path)
+
+
+def test_draft_and_rejected_videos_are_not_selected_for_scoring():
+    videos = [{"videoId": "a", "labelStatus": "confirmed"}, {"videoId": "b", "labelStatus": "draft"},
+              {"videoId": "c", "labelStatus": "rejected"}]
+
+    assert [v["videoId"] for v in runner.select_scorable_videos(videos, include_draft=False)] == ["a"]
+
+
+def test_include_draft_flag_adds_draft_videos_but_never_rejected():
+    videos = [{"videoId": "a", "labelStatus": "confirmed"}, {"videoId": "b", "labelStatus": "draft"},
+              {"videoId": "c", "labelStatus": "rejected"}]
+
+    assert [v["videoId"] for v in runner.select_scorable_videos(videos, include_draft=True)] == ["a", "b"]
