@@ -28,6 +28,7 @@ export const timelineMessagesKorean: TimelineMessages = {
   noPlaceInSegment: "이 장면에는 장소가 없어요",
   noPlacesFound: "이 영상에서 장소를 찾지 못했어요",
   speechLabel: "들린 말",
+  sceneSummaryLabel: "장면에 보인 것",
   onScreenTextLabel: "화면 글자",
   officialBadge: "공식 데이터",
   locatedBadge: "위치 확인",
