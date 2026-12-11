@@ -1,15 +1,36 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T16:28:10Z",
-    "currentVersion": "0.24.0",
+    "lastUpdated": "2026-12-11T16:44:10Z",
+    "currentVersion": "0.24.1",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 38
+    "totalReleases": 39
   },
   "releases": [
+    {
+      "version": "0.24.1",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 198,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **개선**\n  * 결과 화면 \"가는 방법\" 카드를 시안대로 정리: 지하철 호선 배지와 거리 줄, 모든 카드 맨 아래 출처 줄 정렬, 따릉이 제목 번호 제거\n  * 라이트·다크 전환 버튼을 화면에서 제거(기능은 유지)",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "결과 화면 \"가는 방법\" 카드를 시안대로 정리: 지하철 호선 배지와 거리 줄, 모든 카드 맨 아래 출처 줄 정렬, 따릉이 제목 번호 제거",
+            "라이트·다크 전환 버튼을 화면에서 제거(기능은 유지)"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.24.0",
       "project_type": "spring",
