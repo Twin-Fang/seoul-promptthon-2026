@@ -75,7 +75,7 @@ export function OfficialPlaceFacts({
 
   return (
     <div className="flex flex-col gap-6">
-      <h3 className="text-lg leading-none font-semibold tracking-compact text-text-muted">{resultMessages.officialPanelTitle}</h3>
+      <h3 className="text-lg leading-none font-semibold tracking-compact text-text-panel-title">{resultMessages.officialPanelTitle}</h3>
       <dl className="grid grid-cols-[minmax(4.875rem,auto)_1fr] gap-x-6 gap-y-5 text-lg leading-none font-medium">
         {rows.map((row) => (
           <div key={row.label} className="contents">

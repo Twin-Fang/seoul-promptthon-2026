@@ -105,7 +105,7 @@ export function GooglePlaceDotMap({
 
   return (
     <div className="overflow-hidden rounded-field">
-      <div ref={containerRef} role="application" aria-label={mapLabel} className="h-80 w-full sm:h-96 lg:h-[52rem]" />
+      <div ref={containerRef} role="application" aria-label={mapLabel} className="h-80 w-full sm:h-96 lg:h-211" />
     </div>
   );
 }

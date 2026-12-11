@@ -39,6 +39,8 @@ export function PlaceFeedback({ shareId, placeMentionId, messages }: PlaceFeedba
           disabled={answer !== null}
           onClick={() => send(isCorrect)}
           className={joinClassNames(
+            // 시안 폭: 맞아요 92, 달라요 90
+            isCorrect ? "min-w-23" : "min-w-22.5",
             "h-14 cursor-pointer rounded-field px-6 text-base font-medium tracking-heading transition-colors disabled:cursor-default",
             answer === isCorrect
               ? "border-2 border-brand bg-brand/5 text-selected-text"

@@ -39,7 +39,7 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
       title={resultMessages.nowTitle}
       asideText={asOfTime ? resultMessages.formatAsOf(asOfTime) : undefined}
     >
-      <div className={joinClassNames("grid items-stretch gap-4", isSplit && "lg:grid-cols-[698fr_1046fr]")}>
+      <div className={joinClassNames("grid items-start gap-4", isSplit && "lg:grid-cols-[698fr_1046fr]")}>
         {hasCards && (
           <div className={joinClassNames("grid gap-x-4.5 gap-y-4 sm:grid-cols-2", !isSplit && "lg:grid-cols-4")}>
             {model.crowd && (

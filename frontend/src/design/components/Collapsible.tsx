@@ -7,6 +7,8 @@ import { Icon } from "./Icon";
 interface CollapsibleProps {
   // 접힌 상태에서도 보이는 한 줄
   summary: ReactNode;
+  // 펼쳤을 때 머리 줄 (없으면 summary 유지)
+  openSummary?: ReactNode;
   isInitiallyOpen?: boolean;
   // 머리 줄 글자 크기·굵기 클래스
   summaryClassName?: string;
@@ -16,6 +18,7 @@ interface CollapsibleProps {
 /** 접이식 패널: 머리 줄을 누르면 높이가 부드럽게 열림 (grid 0fr > 1fr) */
 export function Collapsible({
   summary,
+  openSummary,
   isInitiallyOpen = false,
   summaryClassName = "text-sm font-semibold",
   children,
@@ -35,7 +38,7 @@ export function Collapsible({
           summaryClassName,
         )}
       >
-        <span className="min-w-0 flex-1">{summary}</span>
+        <span className="min-w-0 flex-1">{isOpen && openSummary !== undefined ? openSummary : summary}</span>
         <Icon
           name="chevronRight"
           className={joinClassNames(

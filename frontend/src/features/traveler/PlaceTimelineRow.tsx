@@ -117,7 +117,7 @@ export function PlaceTimelineRow({
                   )}
                 >
                   {moment.startSeconds !== null && (
-                    <span className="absolute top-5.5 right-5.5 text-base leading-4 font-medium tracking-compact text-text-faint tabular-nums">
+                    <span className="absolute top-5.5 right-5.5 text-base leading-4 font-medium tracking-compact text-text-timestamp tabular-nums">
                       {formatTimestampText(moment.startSeconds)}
                     </span>
                   )}

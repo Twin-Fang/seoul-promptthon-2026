@@ -1,15 +1,53 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T19:19:04Z",
-    "currentVersion": "0.29.2",
+    "lastUpdated": "2026-12-11T19:35:43Z",
+    "currentVersion": "0.29.3",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 58
+    "totalReleases": 59
   },
   "releases": [
+    {
+      "version": "0.29.3",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 287,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n### 결과 화면\n- 근처 가볼 만한 곳 카드 높이를 시안(508)에 맞춤\n- 맛집·행사 카드에서 상세 정보 버튼 제거\n- 혼잡 그래프 패널 아래 빈 공간 제거\n- 지도 높이 844, 패널 제목·시각 색, 맞아요/달라요 폭을 시안에 맞춤\n- 영업시간 \" - \" 연결 형식을 줄 단위로 분리\n- 펼친 가는 방법 버튼 라벨을 \"접기\"로 변경",
+      "parsed_changes": {
+        "근처_가볼_만한_곳_카드_높이를_시안_508_에_맞춤": {
+          "title": "근처 가볼 만한 곳 카드 높이를 시안(508)에 맞춤",
+          "items": []
+        },
+        "맛집_행사_카드에서_상세_정보_버튼_제거": {
+          "title": "맛집·행사 카드에서 상세 정보 버튼 제거",
+          "items": []
+        },
+        "혼잡_그래프_패널_아래_빈_공간_제거": {
+          "title": "혼잡 그래프 패널 아래 빈 공간 제거",
+          "items": []
+        },
+        "지도_높이_844__패널_제목_시각_색__맞아요_달라요_폭을_시안에_맞춤": {
+          "title": "지도 높이 844, 패널 제목·시각 색, 맞아요/달라요 폭을 시안에 맞춤",
+          "items": []
+        },
+        "영업시간_______연결_형식을_줄_단위로_분리": {
+          "title": "영업시간 \" - \" 연결 형식을 줄 단위로 분리",
+          "items": []
+        },
+        "펼친_가는_방법_버튼_라벨을__접기_로_변경": {
+          "title": "펼친 가는 방법 버튼 라벨을 \"접기\"로 변경",
+          "items": []
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.29.2",
       "project_type": "spring",
