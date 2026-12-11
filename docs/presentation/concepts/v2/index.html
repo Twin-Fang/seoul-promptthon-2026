@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>서울릿 덱 디자인 2차 시안</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Apple SD Gothic Neo", sans-serif; background: #8c8f94; color: #fff; padding: 32px; }
+h1 { font-size: 28px; margin-bottom: 4px; }
+p { font-size: 16px; margin-bottom: 28px; }
+h2 { font-size: 22px; margin-bottom: 10px; }
+.row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 36px; }
+.frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.28); }
+iframe { width: 1280px; height: 720px; border: 0; pointer-events: none; }
+.frame iframe { position: absolute; top: 0; left: 0; transform-origin: 0 0; transform: scale(var(--s, .4)); }
+.frame button { position: absolute; inset: 0; background: transparent; border: 0; cursor: zoom-in; }
+.frame button:focus-visible { outline: 4px solid #ffd60a; outline-offset: -4px; }
+#zoom { position: fixed; inset: 0; background: #000; display: none; cursor: zoom-out; }
+#zoom.open { display: block; }
+#zoom iframe { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(var(--z, 1)); }
+</style>
+</head>
+<body>
+<h1>서울릿 덱 디자인 2차 시안</h1>
+<p>왼쪽부터 표지, 영상 쪽, 숫자 쪽입니다. 누르면 크게 보고, 좌우 화살표로 넘기고, Esc로 닫습니다.</p>
+<main id="list"></main>
+<div id="zoom" tabindex="-1"></div>
+<script>
+const concepts = [['spacex', 'A. SpaceX'], ['arc', 'B. Arc'], ['prisma', 'C. Prisma'], ['apple', 'D. Apple']];
+const labels = ['표지', '영상 쪽', '숫자 쪽'];
+const list = document.getElementById('list');
+const zoom = document.getElementById('zoom');
+const sources = [];
+
+concepts.forEach(([file, name]) => {
+  const title = document.createElement('h2');
+  title.textContent = name;
+  const row = document.createElement('div');
+  row.className = 'row';
+  labels.forEach((label, slide) => {
+    const source = `${file}.html#s${slide + 1}`;
+    const index = sources.push(source) - 1;
+    const frame = document.createElement('div');
+    frame.className = 'frame';
+    frame.innerHTML = `<iframe src="${source}" title="${name} ${label}" tabindex="-1"></iframe><button aria-label="${name} ${label} 크게 보기"></button>`;
+    frame.querySelector('button').addEventListener('click', () => show(index));
+    row.append(frame);
+  });
+  list.append(title, row);
+});
+
+const observer = new ResizeObserver((entries) => entries.forEach((entry) => {
+  entry.target.style.setProperty('--s', entry.contentRect.width / 1280);
+}));
+document.querySelectorAll('.frame').forEach((frame) => observer.observe(frame));
+
+let current = 0;
+function show(index) {
+  current = (index + sources.length) % sources.length;
+  const view = document.createElement('iframe');
+  view.src = sources[current];
+  zoom.replaceChildren(view);
+  zoom.style.setProperty('--z', Math.min(innerWidth / 1280, innerHeight / 720));
+  zoom.classList.add('open');
+  zoom.focus();
+}
+zoom.addEventListener('click', () => zoom.classList.remove('open'));
+addEventListener('keydown', (event) => {
+  if (!zoom.classList.contains('open')) return;
+  if (event.key === 'Escape') zoom.classList.remove('open');
+  if (event.key === 'ArrowRight') show(current + 1);
+  if (event.key === 'ArrowLeft') show(current - 1);
+});
+</script>
+</body>
+</html>
