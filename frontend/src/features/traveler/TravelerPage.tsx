@@ -28,13 +28,15 @@ import { TravelerHomeLink } from "@/features/shared/TravelerHomeLink";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
 import { AnalysisResultView } from "./AnalysisResultView";
 import { isYouTubeLink } from "./isYouTubeLink";
-import { toSearchBoxFormValues } from "./toSearchBoxFormValues";
 import { toSharedInput, type SharedInput } from "./toSharedInput";
 import { TravelerFooter } from "./TravelerFooter";
 import { useAnalysisRunner, type SubmittedInput } from "./useAnalysisRunner";
 import { VideoSearchForm, type VideoSearchFormValues } from "./VideoSearchForm";
 
 /** 공유 시트·딥링크로 들어온 입력 (?url=, ?text=, ?title=), 없으면 null */
+// 검색칸 빈 값
+const EMPTY_FORM_VALUES: VideoSearchFormValues = { videoUrl: "", captionText: "" };
+
 function readSharedInputFromLocation(): SharedInput | null {
   const query = new URLSearchParams(window.location.search);
   return toSharedInput(
@@ -63,9 +65,8 @@ function TravelerScreen({
     mergeTimeline,
   } = useAnalysisRunner();
   const [sharedInput] = useState(readSharedInputFromLocation);
-  const [formValues, setFormValues] = useState<VideoSearchFormValues>(() =>
-    toSearchBoxFormValues(sharedInput ?? runnerState.completed?.submittedInput),
-  );
+  // 검색칸은 항상 빈 칸으로 시작 (제출한 링크를 다시 채워 넣지 않음)
+  const [formValues, setFormValues] = useState<VideoSearchFormValues>(EMPTY_FORM_VALUES);
 
   // 공유·딥링크 입력이 있으면 들어오자마자 1회 시작 (주소의 쿼리는 지워 새로고침 재실행 방지)
   const hasAutoStartedRef = useRef(false);
@@ -99,8 +100,8 @@ function TravelerScreen({
   }, [resultAddressPath]);
 
   const onAnalysisRequested = (submittedInput: SubmittedInput) => {
-    // 어느 경로(머리줄·홈·예시·다시 시도)로 시작해도 검색칸에 제출한 입력이 남게 (편집 중 값은 새 제출 때만 교체)
-    setFormValues(toSearchBoxFormValues(submittedInput));
+    // 제출하면 검색칸 비우기 (다음 검색을 바로 입력)
+    setFormValues(EMPTY_FORM_VALUES);
     window.scrollTo({ top: 0 });
     void startAnalysis(submittedInput);
   };
@@ -138,7 +139,7 @@ function TravelerScreen({
   return hasResultView ? (
     <>
       {/* 바깥: 내용 폭 기준 양옆 여백(내용보다 넓게), 안쪽: 알약 면 한 겹 */}
-      <div className="z-40 mx-auto w-full max-w-result px-2 py-3 lg:sticky lg:top-3 lg:px-10 lg:py-0">
+      <div className="z-40 mx-auto w-full max-w-result px-4 py-3 sm:px-10 lg:sticky lg:top-3 lg:py-0">
         <div
           className={joinClassNames(
             "w-full px-4 py-3 sm:px-8 lg:py-0",
