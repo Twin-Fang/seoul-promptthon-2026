@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createAnalysisTimeline } from "@/api/seoulitApiClient";
 import {
   NETWORK_ERROR_CODE,
+  SeoulitApiError,
   toSeoulitApiError,
   UNEXPECTED_RESPONSE_CODE,
 } from "@/api/SeoulitApiError";
@@ -14,6 +15,9 @@ const DROPPED_CONNECTION_CODES = new Set([
   NETWORK_ERROR_CODE,
   UNEXPECTED_RESPONSE_CODE,
 ]);
+
+// 결과를 숨기고 기다리는 한도 (6분: 분석 서버 대기 3분 + 구간 읽기)
+const TIMELINE_WAIT_LIMIT_MILLISECONDS = 360_000;
 
 export interface VideoTimelineStatus {
   isPending: boolean;
@@ -47,6 +51,22 @@ async function requestTimelineWithOneReconnect(
   }
 }
 
+/** 한도를 넘으면 실패 처리 (대기 화면에 갇히지 않게) */
+async function requestTimelineWithinLimit(shareId: string): Promise<AnalysisResponse> {
+  let limitTimerId: ReturnType<typeof setTimeout> | undefined;
+  const limitExceeded = new Promise<never>((_, reject) => {
+    limitTimerId = setTimeout(
+      () => reject(new SeoulitApiError(NETWORK_ERROR_CODE, "Timeline wait limit exceeded", null)),
+      TIMELINE_WAIT_LIMIT_MILLISECONDS,
+    );
+  });
+  try {
+    return await Promise.race([requestTimelineWithOneReconnect(shareId), limitExceeded]);
+  } finally {
+    clearTimeout(limitTimerId);
+  }
+}
+
 /** 결과가 나오면 타임라인 분석을 이어서 1회 실행 (대상이 아니면 null) */
 export function useVideoTimeline(
   analysis: AnalysisResponse | null,
@@ -63,7 +83,7 @@ export function useVideoTimeline(
     async (targetShareId: string) => {
       requestedShareIdRef.current = targetShareId;
       try {
-        const response = await requestTimelineWithOneReconnect(targetShareId);
+        const response = await requestTimelineWithinLimit(targetShareId);
         onTimelineArrived(targetShareId, response);
       } catch (caughtError) {
         setFailure({
