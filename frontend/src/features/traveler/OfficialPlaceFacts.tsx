@@ -1,4 +1,5 @@
 import type { OfficialPlace } from "@/api/seoulitApiTypes";
+import { OpeningHoursText } from "./OpeningHoursText";
 import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
 import { ExternalLink } from "@/design/components/ExternalLink";
 import { getPlaceFactMessages } from "@/i18n/PlaceFactMessages";
@@ -37,7 +38,7 @@ export function OfficialPlaceFacts({
   const { lineNumber, stationText } = toNearestStation(joinSubwayInfo(official, foundationSubwayInfo));
   const rows = [
     { label: messages.addressLabel, content: official.address },
-    { label: resultMessages.operatingInfoLabel, content: official.operatingHours },
+    { label: resultMessages.operatingInfoLabel, content: official.operatingHours && <OpeningHoursText openingHoursText={official.operatingHours} /> },
     {
       label: resultMessages.nearestStationLabel,
       content: stationText && (

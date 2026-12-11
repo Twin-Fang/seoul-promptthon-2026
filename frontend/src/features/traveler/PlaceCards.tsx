@@ -1,5 +1,6 @@
 "use client";
 
+import { OpeningHoursText } from "./OpeningHoursText";
 import { useState } from "react";
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
 import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
@@ -81,6 +82,8 @@ export function CardActions({ card, messages }: { card: ResultCard; messages: Tr
 }
 
 const cardTitleClassName = "font-display text-subhead leading-tight font-semibold tracking-heading break-words text-text";
+// 카드에 보일 영업시간 최대 줄 수 (전체는 상세 창)
+const MAXIMUM_OPENING_HOURS_CARD_LINES = 2;
 const cardTextClassName = "text-base leading-tight break-words text-text-subtle";
 
 /** 가볼 만한 곳, 행사와 문화: 가로 줄 사진 카드 460 (넘치면 화살표) */
@@ -142,7 +145,7 @@ export function FoodCardList({ cards, messages }: PlaceCardsProps) {
           </PlaceCardPhoto>
           <div className="flex min-w-0 flex-1 flex-col items-start gap-3 p-4 sm:pt-5 sm:pr-5 sm:pb-5 sm:pl-6">
             <p className={cardTitleClassName}>{card.title}</p>
-            {card.place?.openingHours && <p className={cardTextClassName}>{card.place.openingHours}</p>}
+            <OpeningHoursText openingHoursText={card.place?.openingHours} maximumLineCount={MAXIMUM_OPENING_HOURS_CARD_LINES} className={cardTextClassName} />
             {card.description && <p className={cardTextClassName}>{card.description}</p>}
             <span className="mt-1 empty:hidden">
               <SourceTag source={card.place?.source} messages={messages} appearance="chip" />

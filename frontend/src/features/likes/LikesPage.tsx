@@ -53,6 +53,7 @@ export function LikesPage() {
         {hasMounted && savedNames.length === 0 && (
           <div className="mt-10">
             <EmptyState
+              iconName="heart"
               title={messages.emptyTitle}
               description={messages.emptyDescription}
               action={<LinkButton href="/" variant="primary">{messages.findPlacesButton}</LinkButton>}
