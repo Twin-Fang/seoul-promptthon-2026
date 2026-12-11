@@ -1,10 +1,10 @@
-import type { TimelineResponse } from "@/api/seoulitTimelineApiTypes";
 import { formatClockText, toPercentOfDuration } from "@/core/timelineMath";
+import type { TimelineTrackData } from "@/core/videoTimelineData";
 import { PlaceFlower, toPlaceColorVariable } from "@/design/components/PlaceFlower";
 import { joinClassNames } from "@/design/joinClassNames";
 
 interface TimelineTrackProps {
-  timeline: TimelineResponse;
+  timeline: TimelineTrackData;
   currentSeconds: number;
   activeSegmentIndex: number;
   scenesLabel: string;
@@ -41,7 +41,7 @@ export function TimelineTrack({
   scenesLabel,
   onSeekRequested,
 }: TimelineTrackProps) {
-  const durationSeconds = timeline.video.durationSeconds;
+  const durationSeconds = timeline.durationSeconds;
   const playheadPercent = toPercentOfDuration(currentSeconds, durationSeconds);
   const rulerStepSeconds = pickRulerStepSeconds(durationSeconds);
   const rulerMarkSeconds = Array.from(
@@ -84,13 +84,23 @@ export function TimelineTrack({
                 width: `${toPercentOfDuration(segment.endSeconds - segment.startSeconds, durationSeconds)}%`,
               }}
             >
-              {/* 서버가 보낸 base64 화면이라 최적화 대상이 아님 */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                alt=""
-                src={`data:image/jpeg;base64,${segment.thumbnailBase64}`}
-                className="size-full object-cover"
-              />
+              {/* 저장된 결과에는 화면 이미지가 없어 번갈아 칠한 칸으로 */}
+              {segment.thumbnailBase64 ? (
+                // 서버가 보낸 base64 화면이라 최적화 대상이 아님
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  alt=""
+                  src={`data:image/jpeg;base64,${segment.thumbnailBase64}`}
+                  className="size-full object-cover"
+                />
+              ) : (
+                <span
+                  className={joinClassNames(
+                    "block size-full",
+                    segmentIndex % 2 === 0 ? "bg-surface-muted" : "bg-border",
+                  )}
+                />
+              )}
             </button>
           ))}
           <PlayheadLine percent={playheadPercent} />
@@ -118,7 +128,7 @@ function PlaceLane({
   playheadPercent,
   onSeekRequested,
 }: {
-  place: TimelineResponse["places"][number];
+  place: TimelineTrackData["places"][number];
   placeIndex: number;
   durationSeconds: number;
   playheadPercent: number;

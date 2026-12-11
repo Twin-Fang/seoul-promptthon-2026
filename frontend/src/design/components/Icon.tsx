@@ -26,6 +26,9 @@ export type IconName =
   | "cutlery"
   | "stroller"
   | "info"
+  | "video"
+  | "people"
+  | "sun"
   | "search";
 
 interface IconProps {
@@ -63,6 +66,9 @@ const pathByIconName: Record<IconName, string> = {
   cutlery: "M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-2.500 1.500-3.500 4.500-3.500 9H17",
   stroller: "M11 14V4a8 8 0 018 8v2H8L5 5H3M9.5 20a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17.5 20a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
   info: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.5v.5",
+  video: "M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM10 9l5 3-5 3z",
+  people: "M8 8a2 2 0 100-4 2 2 0 000 4zM16 8a2 2 0 100-4 2 2 0 000 4zM5 20l1.500-9h3l1.500 9M13 20l1.500-9h3l1.500 9",
+  sun: "M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
   search: "M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4",
 };
 

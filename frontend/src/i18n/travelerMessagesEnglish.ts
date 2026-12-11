@@ -3,11 +3,13 @@ import { toEnglishLanguageName } from "@/core/languageLabels";
 import { landingMessagesEnglish } from "./landingMessagesEnglish";
 import { stepDetailMessagesEnglish } from "./stepDetailMessagesEnglish";
 import type { TravelerMessages } from "./TravelerMessages";
+import { videoTimelineMessagesEnglish } from "./videoTimelineMessagesEnglish";
 
 /** 여행자 화면 문구: 영어 (기본) */
 export const travelerMessagesEnglish: TravelerMessages = {
   uiLanguage: "en",
   landing: landingMessagesEnglish,
+  videoTimeline: videoTimelineMessagesEnglish,
 
   travelerScreenLinkLabel: "Find places",
   languageToggleLabel: "한국어",

@@ -7,6 +7,7 @@ import type {
 } from "@/api/seoulitApiTypes";
 import type { LandingMessages } from "./LandingMessages";
 import type { StepDetailMessages } from "./StepDetailMessages";
+import type { VideoTimelineMessages } from "./VideoTimelineMessages";
 
 /**
  * 여행자 화면 문구 형태 (en, ko 가 같은 키를 채움)
@@ -17,6 +18,9 @@ export interface TravelerMessages {
 
   // 첫 화면 구역 문구 (별도 파일)
   landing: LandingMessages;
+
+  // 영상 타임라인·대기 화면 문구 (별도 파일)
+  videoTimeline: VideoTimelineMessages;
 
   // 상단 바
   travelerScreenLinkLabel: string;

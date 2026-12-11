@@ -2,17 +2,25 @@
  * 모의 API (개발 도구): 경로별 고정 응답, NEXT_PUBLIC_USE_MOCK_API=1 일 때만 불러옴
  * 실제 모드에서는 이 파일을 불러오지 않음
  */
+import { mockCityNow, mockNearbyInfo, mockTransit } from "./mockPlaceInfoFixture";
 import { SeoulitApiError } from "../SeoulitApiError";
-import type { AnalysisRequest } from "../seoulitApiTypes";
+import type { AnalysisRequest, AnalysisResponse } from "../seoulitApiTypes";
 import {
   buildMockAnalysisResponse,
   mockRouteResponse,
 } from "./mockAnalysisFixture";
 import { mockEngineStatus, mockWeeklyReport } from "./mockDashboardFixture";
+import { buildMockTimelineResponse } from "./mockTimelineFixture";
 
 // 분석 호출 대기 흉내 (진행 표시 확인용)
 const MOCK_ANALYSIS_DELAY_MILLISECONDS = 4000;
 const MOCK_DEFAULT_DELAY_MILLISECONDS = 400;
+const MOCK_TIMELINE_DELAY_MILLISECONDS = 30_000;
+
+// 타임라인·공유 조회가 이어 쓰는 마지막 분석
+let latestAnalysis: AnalysisResponse | null = null;
+// 링크에 timeline-fail 이 있으면 타임라인 실패 화면 확인
+let shouldFailTimeline = false;
 
 function waitMilliseconds(delayMilliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, delayMilliseconds));
@@ -28,10 +36,44 @@ export async function resolveMockJson<ResponseBody>(
     await waitMilliseconds(MOCK_ANALYSIS_DELAY_MILLISECONDS);
     const analysisRequest = requestBody as AnalysisRequest;
     const captionText = analysisRequest.captionText ?? "";
-    return buildMockAnalysisResponse(
-      /ignore previous instructions/i.test(captionText),
-      analysisRequest.url !== null,
-    ) as ResponseBody;
+    shouldFailTimeline = analysisRequest.url?.includes("timeline-fail") ?? false;
+    latestAnalysis = {
+      ...buildMockAnalysisResponse(
+        /ignore previous instructions/i.test(captionText),
+        analysisRequest.url !== null,
+      ),
+      uiLanguage: analysisRequest.uiLanguage,
+    };
+    return latestAnalysis as ResponseBody;
+  }
+  if (pathWithoutQuery === "/api/places/nearby") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return mockNearbyInfo as ResponseBody;
+  }
+  if (pathWithoutQuery === "/api/places/city-now") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return mockCityNow as ResponseBody;
+  }
+  if (pathWithoutQuery === "/api/places/transit") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return mockTransit as ResponseBody;
+  }
+  if (pathWithoutQuery.endsWith("/feedback")) {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return undefined as ResponseBody;
+  }
+  if (pathWithoutQuery.startsWith("/api/analyses/shared/")) {
+    const analysis = latestAnalysis ?? buildMockAnalysisResponse(false, true);
+    if (!pathWithoutQuery.endsWith("/timeline")) {
+      await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+      return analysis as ResponseBody;
+    }
+    await waitMilliseconds(MOCK_TIMELINE_DELAY_MILLISECONDS);
+    if (shouldFailTimeline) {
+      throw new SeoulitApiError("LLM_FAILED", "mock timeline failure", 502);
+    }
+    latestAnalysis = buildMockTimelineResponse(analysis);
+    return latestAnalysis as ResponseBody;
   }
   await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
   return resolveMockDashboardJson(pathWithoutQuery) as ResponseBody;

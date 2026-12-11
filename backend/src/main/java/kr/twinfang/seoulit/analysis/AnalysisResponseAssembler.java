@@ -61,7 +61,9 @@ public class AnalysisResponseAssembler {
                 analysis.getShareId(),
                 SeoulTime.toOffsetDateTime(analysis.getCreatedAt()),
                 false,
-                extractionResult.suspiciousInstructionSignals().stream().map(Enum::name).toList());
+                extractionResult.suspiciousInstructionSignals().stream().map(Enum::name).toList(),
+                null,
+                analysis.getUiLanguage());
     }
 
     private RawModelOutputs toRawModelOutputs(
@@ -82,7 +84,8 @@ public class AnalysisResponseAssembler {
                 hasFullMetadata);
     }
 
-    private PlaceCard toPlaceCard(PlaceMention placeMention, PlaceOutcome placeOutcome, String uiLanguage) {
+    // 타임라인에서 새로 찾은 장소에도 같은 카드 규칙을 씀
+    public PlaceCard toPlaceCard(PlaceMention placeMention, PlaceOutcome placeOutcome, String uiLanguage) {
         String evidenceSource = placeOutcome.extractedPlace().evidenceSource().name();
         List<MatchCandidateView> matchCandidateViews = placeOutcome.matchCandidates().stream()
                 .map(matchCandidate -> toMatchCandidateView(matchCandidate, placeOutcome))

@@ -108,6 +108,11 @@ public class Analysis {
         this.responseJson = responseJson;
     }
 
+    // 타임라인에서 장소를 새로 찾은 경우
+    public void markPlacesFound() {
+        this.status = AnalysisStatus.SUCCEEDED;
+    }
+
     public boolean hasSuspiciousInstruction() {
         return hasSuspiciousInstruction;
     }

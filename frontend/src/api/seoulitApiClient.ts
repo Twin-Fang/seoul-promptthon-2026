@@ -3,10 +3,13 @@
  * 모의 모드(NEXT_PUBLIC_USE_MOCK_API=1)면 src/api/mock 고정 응답 사용
  */
 import {
-  toSeoulitApiError,
-  toSeoulitApiErrorFromResponse,
-} from "./SeoulitApiError";
-import { readAdminToken, saveAdminToken } from "@/core/adminSessionStore";
+  isMockApiEnabled,
+  requestBlob,
+  requestJson,
+  sendRequest,
+  type ApiRequestOptions,
+  ADMIN_LOGIN_PATH,
+} from "./seoulitHttp";
 import type {
   AnalysisRequest,
   AnalysisResponse,
@@ -14,94 +17,19 @@ import type {
   UiLanguage,
   RouteResponse,
 } from "./seoulitApiTypes";
+import type { CityNow, Transit } from "./seoulitLiveInfoApiTypes";
 import type { OfficialInfoResponse } from "./seoulitOfficialInfoApiTypes";
 import type {
   TimelineRequest,
   TimelineResponse,
 } from "./seoulitTimelineApiTypes";
 
-// 개발 도구 전용 (기본 꺼짐): 1 이면 백엔드 없이 고정 응답
-export const isMockApiEnabled = process.env.NEXT_PUBLIC_USE_MOCK_API === "1";
+// 관리자 API 파일(seoulitAdminApiClient)이 함께 씀
+export { ADMIN_LOGIN_PATH, isMockApiEnabled, requestBlob, requestJson, sendRequest };
 
 // 실시간 단계 스트림만 직접 부를 백엔드 주소 (비우면 같은 출처 프록시)
 const STREAM_ORIGIN = process.env.NEXT_PUBLIC_STREAM_ORIGIN ?? "";
 const ANALYSIS_STREAM_PATH = "/api/analyses/stream";
-// 관리자 API: 세션 토큰을 붙이는 경로
-const ADMIN_PATH_PREFIX = "/api/admin/";
-export const ADMIN_LOGIN_PATH = `${ADMIN_PATH_PREFIX}login`;
-
-interface ApiRequestOptions {
-  method: "GET" | "POST";
-  path: string;
-  requestBody?: unknown;
-  // 다른 출처로 보낼 때만 (스트림 직접 호출)
-  origin?: string;
-  signal?: AbortSignal;
-  acceptHeader?: string;
-}
-
-/** 요청 1건: 헤더 구성 > 호출 > 실패 시 공통 오류 변환 */
-export async function sendRequest(options: ApiRequestOptions): Promise<Response> {
-  const headers: Record<string, string> = {};
-  if (options.acceptHeader !== undefined) {
-    headers.Accept = options.acceptHeader;
-  }
-  if (options.requestBody !== undefined) {
-    headers["Content-Type"] = "application/json";
-  }
-
-  const isAdminSessionRequest =
-    options.path.startsWith(ADMIN_PATH_PREFIX) &&
-    options.path !== ADMIN_LOGIN_PATH;
-  const adminToken = isAdminSessionRequest ? readAdminToken() : null;
-  if (adminToken !== null) {
-    headers.Authorization = `Bearer ${adminToken}`;
-  }
-
-  let response: Response;
-  try {
-    response = await fetch(`${options.origin ?? ""}${options.path}`, {
-      method: options.method,
-      headers,
-      body:
-        options.requestBody === undefined
-          ? undefined
-          : JSON.stringify(options.requestBody),
-      cache: "no-store",
-      signal: options.signal,
-    });
-  } catch (caughtError) {
-    throw toSeoulitApiError(caughtError);
-  }
-  // 세션 만료·서버 재시작 > 로그인 화면으로
-  if (response.status === 401 && isAdminSessionRequest) {
-    saveAdminToken(null);
-  }
-  if (!response.ok) {
-    throw await toSeoulitApiErrorFromResponse(response);
-  }
-  return response;
-}
-
-export async function requestJson<ResponseBody>(
-  options: ApiRequestOptions,
-): Promise<ResponseBody> {
-  if (isMockApiEnabled) {
-    const { resolveMockJson } = await import("./mock/mockSeoulitApi");
-    return resolveMockJson<ResponseBody>(options.path, options.requestBody);
-  }
-  const response = await sendRequest(options);
-  return (await response.json()) as ResponseBody;
-}
-
-export async function requestBlob(path: string): Promise<Blob> {
-  if (isMockApiEnabled) {
-    const { resolveMockBlob } = await import("./mock/mockSeoulitApi");
-    return resolveMockBlob(path);
-  }
-  const response = await sendRequest({ method: "GET", path });
-  return response.blob();
-}
 
 // ───── 여행자 ─────
 
@@ -145,6 +73,34 @@ export function createTimeline(
   });
 }
 
+/** 저장된 분석에 영상 타임라인 더하기 (최대 몇 분, 이미 있으면 바로 반환) */
+export function createAnalysisTimeline(
+  shareId: string,
+): Promise<AnalysisResponse> {
+  return requestJson({
+    method: "POST",
+    path: `/api/analyses/shared/${encodeURIComponent(shareId)}/timeline`,
+  });
+}
+
+/** "이 결과가 맞나요?" 답 보내기 (응답 본문 없음) */
+export async function submitPlaceFeedback(
+  shareId: string,
+  placeMentionId: number,
+  isCorrect: boolean,
+): Promise<void> {
+  const options: ApiRequestOptions = {
+    method: "POST",
+    path: `/api/analyses/shared/${encodeURIComponent(shareId)}/places/${placeMentionId}/feedback`,
+    requestBody: { isCorrect },
+  };
+  if (isMockApiEnabled) {
+    await requestJson(options);
+    return;
+  }
+  await sendRequest(options);
+}
+
 /** 공유 주소(/r/{shareId})의 저장된 결과 */
 export function fetchSharedAnalysis(shareId: string): Promise<AnalysisResponse> {
   return requestJson({
@@ -177,6 +133,19 @@ export function fetchNearbyInfo(
     path: `/api/places/nearby?${query.toString()}`,
   });
 }
+
+/** 좌표 근처의 지금 상황: 혼잡도, 날씨, 대기질, 행사 */
+export function fetchCityNow(latitude: number, longitude: number): Promise<CityNow> {
+  return requestJson({ method: "GET", path: `/api/places/city-now?${toPointQuery(latitude, longitude)}` });
+}
+
+/** 좌표 주변 교통: 지하철·버스 도착, 주차장, 따릉이 */
+export function fetchTransit(latitude: number, longitude: number): Promise<Transit> {
+  return requestJson({ method: "GET", path: `/api/places/transit?${toPointQuery(latitude, longitude)}` });
+}
+
+const toPointQuery = (latitude: number, longitude: number) =>
+  new URLSearchParams({ latitude: String(latitude), longitude: String(longitude) }).toString();
 
 /** 서울관광재단 공식 정보 1건 (contentId 는 공식 장소의 데이터 서버 ID) */
 export function fetchOfficialInfo(

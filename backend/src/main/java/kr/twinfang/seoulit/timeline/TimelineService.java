@@ -50,9 +50,9 @@ public class TimelineService {
         Stopwatch stopwatch = Stopwatch.start();
         CallTrace callTrace = new CallTrace();
         try {
-            AnalyzerResult analyzerResult = timelineAnalyzerClient.analyze(canonicalUrl);
-            List<SegmentReading> readings = timelineSegmentReader.readAll(analyzerResult.segments(), callTrace);
-            MergedTimeline mergedTimeline = timelineAssembler.mergeReadings(analyzerResult.segments(), readings);
+            TimelineReading timelineReading = readTimeline(canonicalUrl, uiLanguage, callTrace);
+            AnalyzerResult analyzerResult = timelineReading.analyzerResult();
+            MergedTimeline mergedTimeline = timelineReading.timeline();
             List<PlaceOutcome> placeOutcomes = matchPlaces(mergedTimeline, uiLanguage, callTrace);
             long elapsedMilliseconds = stopwatch.measureElapsedMilliseconds();
             log.info("[timeline] succeeded : video={} segments={} places={} {}ms", videoId,
@@ -65,6 +65,24 @@ public class TimelineService {
             // 호출 기록 저장 (성공·실패 공통)
             analysisResultStore.saveCallsWithoutAnalysis(callTrace);
         }
+    }
+
+    /**
+     * 분석 서버(구간·화면·음성) > 구간별 판독 > 장소 합치기 (uiLanguage: 장면 설명 언어)
+     */
+    TimelineReading readTimeline(String canonicalUrl, String uiLanguage, CallTrace callTrace) {
+        AnalyzerResult analyzerResult = timelineAnalyzerClient.analyze(canonicalUrl);
+        List<SegmentReading> readings =
+                timelineSegmentReader.readAll(analyzerResult.segments(), uiLanguage, callTrace);
+        return new TimelineReading(
+                analyzerResult, timelineAssembler.mergeReadings(analyzerResult.segments(), readings));
+    }
+
+    void saveCalls(CallTrace callTrace) {
+        analysisResultStore.saveCallsWithoutAnalysis(callTrace);
+    }
+
+    record TimelineReading(AnalyzerResult analyzerResult, MergedTimeline timeline) {
     }
 
     // 합친 장소 > 대조 결과 (merged.places()와 같은 순서)
