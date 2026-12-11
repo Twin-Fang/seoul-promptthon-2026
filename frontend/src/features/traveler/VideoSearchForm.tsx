@@ -14,6 +14,7 @@ import {
 } from "./exampleCaptions";
 import { toHeroSearchInput } from "@/features/home/toHeroSearchInput";
 import { isYouTubeLink } from "./isYouTubeLink";
+import { toSubmittedCaptionText } from "./toSubmittedCaptionText";
 
 // 입력 오류 2종: 둘 다 빈 칸, 링크 모양 아님
 type InputErrorKind = "emptyInput" | "invalidLink";
@@ -65,7 +66,8 @@ export function VideoSearchForm({
     formEvent.preventDefault();
     // 한 칸에 링크 대신 장소 설명을 써도 받음
     const typed = toHeroSearchInput(formValues.videoUrl, isYouTubeLink);
-    const trimmedCaption = formValues.captionText.trim();
+    // compact 는 캡션 칸이 없어 이전 값을 입력으로 치지 않음
+    const trimmedCaption = isHero ? formValues.captionText.trim() : "";
     if ("problem" in typed && typed.problem === "unsupportedLink") {
       setInputErrorKind("invalidLink");
       return;
@@ -76,8 +78,14 @@ export function VideoSearchForm({
     }
     setInputErrorKind(null);
     const typedInput = "problem" in typed ? null : typed;
-    const captionText = [typedInput?.captionText, trimmedCaption].filter(Boolean).join("\n");
-    onAnalysisRequested(typedInput?.videoUrl ?? null, captionText || null);
+    onAnalysisRequested(
+      typedInput?.videoUrl ?? null,
+      toSubmittedCaptionText({
+        isHero,
+        typedCaptionText: typedInput?.captionText,
+        fieldCaptionText: formValues.captionText,
+      }),
+    );
   };
 
   const inputErrorText =
