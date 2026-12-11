@@ -28,7 +28,7 @@ export function WeekNavigation({
         지난주
       </Button>
       <span className="px-1 text-sm font-semibold text-text tabular-nums">
-        {weekStart} ~ {weekEnd}
+        {`${weekStart} ~ ${weekEnd}`.replaceAll("-", ".")}
       </span>
       <Button
         variant="outline"

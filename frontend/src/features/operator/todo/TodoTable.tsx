@@ -7,11 +7,12 @@ import {
 import type { TodoListKind } from "./todoFilter";
 import { todoLastColumnHeaderByKind, todoListLabelByKind } from "./todoLabels";
 import { toTodoStatus } from "./todoStatus";
+import { VisitSeoulStatusBadge } from "../VisitSeoulStatusBadge";
 import {
+  AreaCell,
   LastColumnCell,
   LatestVideoCell,
   PlaceCell,
-  TodoStatusBadge,
   VideoCountCell,
   VideoLanguageCell,
   ViewCountCell,
@@ -30,14 +31,14 @@ interface TodoTableProps {
 
 // 열 폭 (합 100%, 가로 스크롤 없이 1280 폭에 들어가게 고정 배분)
 const columnWidthClasses = [
-  "w-[21%]",
-  "w-[8%]",
-  "w-[11%]",
-  "w-[17%]",
-  "w-[7%]",
+  "w-[22%]",
   "w-[8%]",
   "w-[10%]",
-  "w-[18%]",
+  "w-[20%]",
+  "w-[7%]",
+  "w-[7%]",
+  "w-[10%]",
+  "w-[16%]",
 ];
 
 /** 할 일 밀집 표: 행을 누르면 서랍, 행은 차례로 떠오르고 영상 막대는 0에서 자람 */
@@ -61,7 +62,7 @@ export function TodoTable({
     todoLastColumnHeaderByKind[kind],
   ];
   return (
-    <table className="w-full table-fixed border-collapse text-left text-[0.8125rem]">
+    <table className="w-full min-w-[64rem] table-fixed border-collapse text-left text-[0.8125rem]">
       <caption className="sr-only">{todoListLabelByKind[kind]}</caption>
       <colgroup>
         {headers.map((header, columnIndex) => (
@@ -111,7 +112,7 @@ export function TodoTable({
                 <PlaceCell item={item} />
               </td>
               <td className="truncate px-3 py-2.5 align-middle">
-                {item.areaHint ?? "-"}
+                <AreaCell areaHint={item.areaHint} />
               </td>
               <td className="px-3 py-2.5 align-middle">
                 <VideoCountCell
@@ -123,13 +124,13 @@ export function TodoTable({
                 <VideoLanguageCell item={item} />
               </td>
               <td className="px-3 py-2.5 align-middle">
-                <ViewCountCell viewCount={item.viewCount} />
+                <ViewCountCell item={item} />
               </td>
               <td className="px-3 py-2.5 align-middle">
                 <LatestVideoCell item={item} />
               </td>
               <td className="px-3 py-2.5 align-middle">
-                <TodoStatusBadge status={toTodoStatus(kind, item, relatedContentView)} />
+                <VisitSeoulStatusBadge status={toTodoStatus(kind, item, relatedContentView)} />
               </td>
               <td className="px-3 py-2.5 align-middle">
                 <LastColumnCell kind={kind} item={item} referenceDate={referenceDate} />

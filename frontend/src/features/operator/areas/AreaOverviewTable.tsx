@@ -24,8 +24,8 @@ export function AreaOverviewTable({ areas, outsideAreas, selectedName, onAreaSel
   return (
     <section className="flex flex-col gap-4 rounded-notice border border-border bg-surface p-5">
       <header className="flex flex-col gap-0.5">
-        <h2 className="text-lg font-extrabold text-text">전체 지역 한눈에</h2>
-        <p className="text-sm text-text-muted">행을 누르면 지도와 오른쪽 패널이 따라옵니다</p>
+        <h2 className="text-base font-extrabold text-text">전체 지역 한눈에</h2>
+        <p className="text-xs text-text-muted">행을 누르면 지도와 오른쪽 패널이 따라옵니다</p>
       </header>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[40rem] border-collapse">

@@ -1,37 +1,39 @@
-import { CountUpNumber } from "@/design/components/CountUpNumber";
-import { Reveal } from "@/design/components/Reveal";
-import { formatCount } from "@/core/seoulitFormatters";
+import type { IconName } from "@/design/components/Icon";
+import { KeyNumberCard, type KeyNumberTone } from "@/design/components/KeyNumberCard";
 import type { TodoSummaryCard } from "./todoMetrics";
 
 interface TodoSummaryProps {
   cards: readonly TodoSummaryCard[];
 }
 
-// 카운트업 중간값은 소수라 반올림해서 표시
-const formatWholeCount = (count: number) => formatCount(Math.round(count));
+// 요약 카드 종류(summaryKey) > 아이콘·색
+const appearanceBySummaryKey: Record<string, { iconName: IconName; tone: KeyNumberTone }> = {
+  newThisWeek: { iconName: "play", tone: "teal" },
+  manyVideosNotRegistered: { iconName: "landmark", tone: "orange" },
+  japaneseEditionMissing: { iconName: "globe", tone: "purple" },
+  outdatedOverYear: { iconName: "calendar", tone: "neutral" },
+};
+const FALLBACK_APPEARANCE = { iconName: "checkSquare", tone: "accent" } as const;
 
 /** 요약 숫자 카드 (카운트업, 차례로 떠오름) */
 export function TodoSummary({ cards }: TodoSummaryProps) {
   return (
-    <ul
-      aria-label="할 일 요약"
-      className="grid grid-cols-2 gap-3 lg:grid-cols-4"
-    >
-      {cards.map((card, cardIndex) => (
-        <li key={card.summaryKey} className="flex">
-          <Reveal order={cardIndex} className="flex-1">
-            <div className="flex h-full flex-col gap-1.5 rounded-input border border-border bg-surface px-5 py-4">
-              <p className="text-[0.8125rem] font-semibold text-text-muted">
-                {card.label}
-              </p>
-              <p className="text-[2.25rem] leading-tight font-black tracking-tight text-text">
-                <CountUpNumber value={card.count} formatValue={formatWholeCount} />
-              </p>
-              <p className="text-xs text-text-muted">{card.description}</p>
-            </div>
-          </Reveal>
-        </li>
-      ))}
+    <ul aria-label="할 일 요약" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {cards.map((card, cardIndex) => {
+        const { iconName, tone } = appearanceBySummaryKey[card.summaryKey] ?? FALLBACK_APPEARANCE;
+        return (
+          <li key={card.summaryKey}>
+            <KeyNumberCard
+              label={card.label}
+              iconName={iconName}
+              tone={tone}
+              value={card.count}
+              hint={card.description}
+              revealOrder={cardIndex}
+            />
+          </li>
+        );
+      })}
     </ul>
   );
 }

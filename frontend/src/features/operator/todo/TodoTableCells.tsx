@@ -1,48 +1,49 @@
 import type { TodoItem } from "@/api/seoulitOperatorApiTypes";
 import { toCategoryName } from "@/core/categoryLabels";
-import { toKoreanLanguageName } from "@/core/languageLabels";
+import { toKoreanAreaName } from "@/core/areaNames";
 import { formatCount } from "@/core/seoulitFormatters";
-import { Badge, type BadgeTone } from "@/design/components/Badge";
+import { Badge } from "@/design/components/Badge";
+import { Icon } from "@/design/components/Icon";
 import { MeterBar } from "@/design/components/MeterBar";
+import { LanguageChip } from "../LanguageChip";
+import { toPlaceCategoryIconName } from "../placeCategoryIcon";
 import type { TodoListKind } from "./todoFilter";
-import { formatCompactViewCount, toDottedDate } from "./todoFormatters";
+import { toTodoViewCountText, toDottedDate } from "./todoFormatters";
 import {
   countMonthsBetween,
   findLatestPublishedOn,
   toLanguageChipCode,
   toLanguageVideoCounts,
 } from "./todoMetrics";
-import { todoStatusLabel, type TodoStatus } from "./todoStatus";
 
 // 표에서 언어 칩은 이 수까지만 (나머지는 +N)
 const MAXIMUM_LANGUAGE_CHIP_COUNT = 3;
 
-const badgeToneByStatus: Record<TodoStatus, BadgeTone> = {
-  none: "ink",
-  candidate: "alert",
-  registered: "verified",
-  translate: "alert",
-  outdated: "neutral",
-  checking: "outline",
-};
-
-/** 비짓서울 상태 칩 */
-export function TodoStatusBadge({ status }: { status: TodoStatus }) {
-  return <Badge tone={badgeToneByStatus[status]}>{todoStatusLabel[status]}</Badge>;
-}
-
-/** 장소 칸: 굵은 이름 + 분류 */
+/** 장소 칸: 분류 아이콘 + 굵은 이름 + 분류 */
 export function PlaceCell({ item }: { item: TodoItem }) {
   return (
-    <>
-      <span className="block truncate font-bold">{item.displayName}</span>
-      {item.category !== null && (
-        <span className="block truncate text-xs text-text-muted">
-          {toCategoryName(item.category, "ko")}
-        </span>
-      )}
-    </>
+    <span className="flex items-center gap-2.5">
+      <span
+        aria-hidden
+        className="grid size-8 shrink-0 place-items-center rounded-control bg-surface-strong text-text-muted"
+      >
+        <Icon name={toPlaceCategoryIconName(item.category)} className="size-4" />
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate font-bold">{item.displayName}</span>
+        {item.category !== null && (
+          <span className="block truncate text-xs text-text-muted">
+            {toCategoryName(item.category, "ko")}
+          </span>
+        )}
+      </span>
+    </span>
   );
+}
+
+/** 지역 칸: 한국어 이름 (원래 값은 거르기에만 씀), 없으면 - */
+export function AreaCell({ areaHint }: { areaHint: string | null }) {
+  return <>{areaHint === null ? "-" : toKoreanAreaName(areaHint)}</>;
 }
 
 /** 영상 칸: 개수 + 0에서 자라는 막대 (fillRatio: 이 쪽에서 가장 많은 영상 수 기준) */
@@ -71,14 +72,7 @@ export function VideoLanguageCell({ item }: { item: TodoItem }) {
   return (
     <span className="flex flex-wrap gap-1">
       {shownCounts.map(({ languageCode, videoCount }) => (
-        <span
-          key={languageCode}
-          title={toKoreanLanguageName(languageCode)}
-          className="rounded-full border border-border bg-surface-muted px-2 py-px text-xs font-semibold whitespace-nowrap"
-        >
-          {toLanguageChipCode(languageCode)}{" "}
-          <b className="tabular-nums">{videoCount}</b>
-        </span>
+        <LanguageChip key={languageCode} languageCode={languageCode} videoCount={videoCount} />
       ))}
       {hiddenCount > 0 && (
         <span className="px-1 py-px text-xs text-text-muted">+{hiddenCount}</span>
@@ -87,9 +81,9 @@ export function VideoLanguageCell({ item }: { item: TodoItem }) {
   );
 }
 
-/** 조회수 칸 (만 단위) */
-export function ViewCountCell({ viewCount }: { viewCount: number }) {
-  return <b className="tabular-nums">{formatCompactViewCount(viewCount)}</b>;
+/** 조회수 칸 (만 단위, 영상 조회수를 하나도 못 받았으면 -) */
+export function ViewCountCell({ item }: { item: TodoItem }) {
+  return <b className="tabular-nums">{toTodoViewCountText(item)}</b>;
 }
 
 /** 최근 영상 게시일 칸 (월.일) */
@@ -124,7 +118,7 @@ export function LastColumnCell({
       return (
         <span className="flex flex-wrap gap-1">
           {item.missingLanguages.map((languageCode) => (
-            <Badge key={languageCode} tone="alert">
+            <Badge key={languageCode} tone="purple">
               {toLanguageChipCode(languageCode)}
             </Badge>
           ))}

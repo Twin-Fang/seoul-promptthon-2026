@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { TodoItem } from "@/api/seoulitOperatorApiTypes";
+import { toKoreanAreaName } from "@/core/areaNames";
 import { toCategoryName } from "@/core/categoryLabels";
 import { ExternalLink } from "@/design/components/ExternalLink";
 import { Icon } from "@/design/components/Icon";
@@ -9,9 +10,9 @@ import { joinClassNames } from "@/design/joinClassNames";
 import { DetailSection } from "./DetailSection";
 import type { RelatedContentView } from "./relatedContentQueue";
 import { RelatedContentList, SameContentNote } from "./RelatedContentSection";
-import { TodoStatusBadge } from "./TodoTableCells";
+import { VisitSeoulStatusBadge } from "../VisitSeoulStatusBadge";
 import { EvidenceVideos, LanguageBars } from "./TodoDetailLists";
-import { formatCompactViewCount, toDottedDate } from "./todoFormatters";
+import { toDottedDate, toTodoViewCountText } from "./todoFormatters";
 import { findLatestPublishedOn } from "./todoMetrics";
 import type { TodoStatus } from "./todoStatus";
 
@@ -89,7 +90,7 @@ export function TodoDrawer({
             <div className="min-w-0 flex-1">
               <p className="text-xs text-text-muted">
                 {[
-                  content.areaHint,
+                  content.areaHint === null ? null : toKoreanAreaName(content.areaHint),
                   content.category === null
                     ? null
                     : toCategoryName(content.category, "ko"),
@@ -101,7 +102,7 @@ export function TodoDrawer({
                 {content.displayName}
               </h2>
               <div className="mt-2">
-                <TodoStatusBadge status={status} />
+                <VisitSeoulStatusBadge status={status} />
               </div>
             </div>
             <button
@@ -126,7 +127,7 @@ export function TodoDrawer({
             <dl className="mt-4.5 flex border-y border-border">
               <DetailFact
                 label="총 조회수"
-                value={formatCompactViewCount(content.viewCount)}
+                value={toTodoViewCountText(content)}
               />
               <DetailFact label="나온 영상" value={`${content.videoCount}개`} />
               {latestPublishedOn !== null && (

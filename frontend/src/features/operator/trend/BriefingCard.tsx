@@ -1,8 +1,10 @@
 import type { CSSProperties } from "react";
 import type { OperatorBriefing } from "@/api/seoulitOperatorApiTypes";
 import { formatSeoulDateTime } from "@/core/seoulitFormatters";
+import { AiBadge } from "@/design/components/AiBadge";
 import { Icon } from "@/design/components/Icon";
 import type { OperatorView } from "../operatorNavigation";
+import { toDottedDate } from "../todo/todoFormatters";
 
 interface BriefingCardProps {
   briefing: OperatorBriefing;
@@ -25,15 +27,11 @@ export function BriefingCard({ briefing, onViewSelected }: BriefingCardProps) {
       className="flex flex-col gap-5 rounded-notice border border-border bg-surface-muted px-6 py-5"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2
-          id="briefing-title"
-          className="inline-flex items-center gap-1.5 rounded-full bg-inverse px-3 py-1 text-xs font-extrabold text-on-inverse"
-        >
-          <Icon name="sparkles" className="size-3.5" />
-          AI 브리핑
+        <h2 id="briefing-title">
+          <AiBadge label="AI 요약" />
         </h2>
         <span className="text-xs text-text-muted">
-          {formatSeoulDateTime(briefing.generatedAt)} 기준
+          {toDottedDate(formatSeoulDateTime(briefing.generatedAt))} 기준
         </span>
       </div>
       <p className="seoulit-stagger animate-rise text-lead font-extrabold text-text">

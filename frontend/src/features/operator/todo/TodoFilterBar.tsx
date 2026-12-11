@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toKoreanAreaName } from "@/core/areaNames";
 import { toCategoryName } from "@/core/categoryLabels";
 import { Icon } from "@/design/components/Icon";
 import {
@@ -100,7 +101,7 @@ export function TodoFilterBar({
       />
       <ExpandableChipGroup
         groupLabel="지역"
-        options={options.areas.map((area) => ({ value: area, label: area }))}
+        options={options.areas.map((area) => ({ value: area, label: toKoreanAreaName(area) }))}
         selectedValue={filter.area}
         onValueSelected={(area) => onFilterChanged({ ...filter, area })}
       />

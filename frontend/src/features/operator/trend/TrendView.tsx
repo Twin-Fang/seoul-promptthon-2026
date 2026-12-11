@@ -11,6 +11,7 @@ import { ErrorState } from "@/design/components/ErrorState";
 import { Skeleton } from "@/design/components/Skeleton";
 import { toDashboardErrorText } from "@/features/dashboard/dashboardLabels";
 import { OperatorPageHeader } from "../OperatorPageHeader";
+import { toDottedDate } from "../todo/todoFormatters";
 import type { OperatorView } from "../operatorNavigation";
 import { BriefingCard } from "./BriefingCard";
 import { KeyNumbers } from "./KeyNumbers";
@@ -37,7 +38,7 @@ export function TrendView({ todosResource, areasResource, briefing, onViewSelect
     <>
       <OperatorPageHeader
         title="동향"
-        subtitle={todos === null ? undefined : `${todos.periodStart} ~ ${todos.periodEnd} · 분석한 쇼츠 ${formatCount(todos.totalVideoCount)}개`}
+        subtitle={todos === null ? undefined : `${toDottedDate(todos.periodStart)} ~ ${toDottedDate(todos.periodEnd)} · 분석한 쇼츠 ${formatCount(todos.totalVideoCount)}개`}
       />
       <div className="flex flex-col gap-5 px-4 pt-5.5 pb-14 sm:px-7">
         {error !== null && todos === null && (

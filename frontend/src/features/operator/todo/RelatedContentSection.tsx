@@ -1,3 +1,4 @@
+import { AiBadge } from "@/design/components/AiBadge";
 import { ExternalLink } from "@/design/components/ExternalLink";
 import { Skeleton } from "@/design/components/Skeleton";
 import type { RelatedItem } from "@/api/seoulitOperatorApiTypes";
@@ -76,7 +77,8 @@ export function RelatedContentList({
     return null;
   }
   return (
-    <DetailSection title="AI가 찾은 비슷한 비짓서울 콘텐츠">
+    <DetailSection title="비슷한 비짓서울 콘텐츠">
+      <AiBadge label="AI 추천" className="mb-2" />
       <p className="mb-2 text-xs text-text-muted">
         같은 곳이라고 단정하지 않습니다. 담당자가 직접 확인해 주세요.
       </p>

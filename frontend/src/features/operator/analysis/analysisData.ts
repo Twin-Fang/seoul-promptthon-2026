@@ -49,6 +49,20 @@ export function sumPlaceViewCount(place: TopPlace): number {
     .reduce((sum, evidenceVideo) => sum + (evidenceVideo.viewCount ?? 0), 0);
 }
 
+/** 오매칭이 아닌 근거 영상의 조회수를 하나도 못 받았나 (모두 null 이고 합이 0, 실제 0과 구분) */
+export function hasNoPlaceViewCountData(place: TopPlace): boolean {
+  return place.evidenceVideos
+    .filter((evidenceVideo) => !evidenceVideo.isMarkedMismatch)
+    .every((evidenceVideo) => evidenceVideo.viewCount === null);
+}
+
+/** 장소 조회수 > 만 단위 글자, 못 받았으면 - */
+export function toPlaceViewCountText(place: TopPlace): string {
+  return hasNoPlaceViewCountData(place) && sumPlaceViewCount(place) === 0
+    ? "-"
+    : formatViewCount(sumPlaceViewCount(place));
+}
+
 /** 전체 장소 근거 영상 조회수 합 */
 export function sumTotalViewCount(topPlaces: readonly TopPlace[]): number {
   return topPlaces.reduce((sum, place) => sum + sumPlaceViewCount(place), 0);

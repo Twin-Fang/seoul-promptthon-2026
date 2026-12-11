@@ -1,5 +1,6 @@
 import type { AreaPlace, OperatorTodos } from "@/api/seoulitOperatorApiTypes";
-import { Badge, type BadgeTone } from "@/design/components/Badge";
+import type { TodoStatus } from "../todo/todoStatus";
+import { VisitSeoulStatusBadge } from "../VisitSeoulStatusBadge";
 import { toAreaCategoryLabel } from "./areaCategoryName";
 import { NO_ISSUE_STATUS_LABEL, toPlaceStatusLabel } from "./areaDisplay";
 
@@ -9,12 +10,13 @@ interface AreaPlaceListProps {
   todos: OperatorTodos | null;
 }
 
-const toneByStatusLabel: Record<string, BadgeTone> = {
-  "비짓서울 없음": "alertSolid",
-  "확인 필요": "alert",
-  "번역 필요": "alert",
-  "정보 오래됨": "ink",
-  [NO_ISSUE_STATUS_LABEL]: "verified",
+// 상태 이름 > 할 일 화면과 같은 상태 (같은 색·아이콘), 확인 필요는 사람이 봐야 하는 "후보 있음" 모양
+const statusByStatusLabel: Record<string, TodoStatus> = {
+  "비짓서울 없음": "none",
+  "확인 필요": "candidate",
+  "번역 필요": "translate",
+  "정보 오래됨": "outdated",
+  [NO_ISSUE_STATUS_LABEL]: "registered",
 };
 
 /** 대표 장소 목록: 이름, 분류·영상 수, 할 일 목록에서 찾은 상태 칩 */
@@ -32,7 +34,9 @@ export function AreaPlaceList({ places, todos }: AreaPlaceListProps) {
               <span className="truncate text-base font-bold text-text">{place.displayName}</span>
               <span className="text-sm text-text-muted">{toAreaCategoryLabel(place.category)} · 영상 {place.videoCount}개</span>
             </div>
-            {statusLabel !== null && <Badge tone={toneByStatusLabel[statusLabel] ?? "neutral"}>{statusLabel}</Badge>}
+            {statusLabel !== null && (
+              <VisitSeoulStatusBadge status={statusByStatusLabel[statusLabel] ?? "checking"} label={statusLabel} />
+            )}
           </li>
         );
       })}
