@@ -33,7 +33,7 @@ export function HeroSearchBar({
 
   return (
     <form onSubmit={onFormSubmitted} noValidate className="w-full max-w-226.75">
-      <div className="flex items-center gap-2 rounded-field border border-field-on-photo-border bg-field-on-photo p-0.75 shadow-float transition-transform duration-(--seoulit-duration-base) ease-spring hover:scale-[1.01] focus-within:scale-[1.025]">
+      <div className="seoulit-hero-field flex items-center gap-2 rounded-field border border-field-on-photo-border bg-field-on-photo p-0.75 shadow-float transition-transform duration-(--seoulit-duration-base) ease-spring hover:scale-[1.01] focus-within:scale-[1.025]">
         <input
           ref={inputRef}
           type="text"

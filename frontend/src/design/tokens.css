@@ -76,6 +76,8 @@
 
   /* 그림자 2개만: 떠 있는 검색창, 분홍 번짐(링크 예시 판) */
   --seoulit-shadow-float: 0 0.25rem 0.625rem rgb(0 0 0 / 0.15);
+  /* 머리줄(GNB) 알약 그림자: 시안 4 4 10 검정 3% */
+  --seoulit-shadow-bar: 0.25rem 0.25rem 0.625rem rgb(0 0 0 / 0.03);
   --seoulit-shadow-glow: 0 -0.25rem 1.25rem rgb(255 215 229 / 0.5);
 
   /* 공식 확인 초록: 도장 선·글자 */
@@ -262,8 +264,10 @@
   --radius-card: 3rem;
   --radius-tile: 3.75rem;
   --radius-hero: 5rem;
+  --radius-bar: 6.25rem;
   --radius-full: 9999px;
   --shadow-float: var(--seoulit-shadow-float);
+  --shadow-bar: var(--seoulit-shadow-bar);
   --shadow-glow: var(--seoulit-shadow-glow);
 
   --ease-spring: var(--seoulit-ease-spring);
