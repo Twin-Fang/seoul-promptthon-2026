@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.nearby;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 
 /**
@@ -7,7 +8,9 @@ import java.util.List;
  */
 public record NearbyDetailResponse(
         String summary, String closedDays, String phone, String audience, String reservationStatus,
-        List<Station> subway, Accessibility accessibility) {
+        List<Station> subway, Accessibility accessibility,
+        // get_place 원본 (화면의 "전체 데이터")
+        JsonNode raw) {
 
     public record Station(String name, List<String> lines, int distanceMeters, int walkMinutes) {
     }

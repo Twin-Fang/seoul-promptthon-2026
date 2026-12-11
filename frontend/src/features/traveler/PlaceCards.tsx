@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { SavedPlaceCategory } from "@/api/seoulitSavedPlaceApiClient";
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
+import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
 import { useSavedPlaceSync } from "@/core/useSavedPlaceSync";
 import { useSavedPlaces } from "@/core/useSavedPlaces";
 import { HorizontalScroller } from "@/design/components/HorizontalScroller";
@@ -11,6 +12,7 @@ import { joinClassNames } from "@/design/joinClassNames";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { toPlaceDotClassName } from "./toPlaceSource";
+import { RawDataList } from "./RawDataList";
 import { toSavedPlaceCategory } from "./toSavedPlaceCategory";
 import { PlaceDetailDialog } from "./PlaceDetailDialog";
 import { SourceTag } from "./SourceTag";
@@ -97,8 +99,9 @@ function CardVisual({ card, cardIndex }: { card: ResultCard; cardIndex: number }
 }
 
 // 카드 아래 행동: 자세히 보기(상세 창), 지도
-function CardActions({ card, messages }: { card: ResultCard; messages: TravelerMessages }) {
+export function CardActions({ card, messages }: { card: ResultCard; messages: TravelerMessages }) {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const linkUrl = toSafeExternalUrl(card.linkUrl ?? null);
   return (
     <span className="flex flex-wrap gap-2">
       {card.place && (
@@ -118,6 +121,16 @@ function CardActions({ card, messages }: { card: ResultCard; messages: TravelerM
             onCloseRequested={() => setIsDetailOpen(false)}
           />
         </>
+      )}
+      {linkUrl !== null && (
+        <a
+          href={linkUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-button bg-surface px-5 py-2.5 text-sm font-semibold text-text hover:text-brand"
+        >
+          {getResultMessages(messages.uiLanguage).detailLabels.homepage}
+        </a>
       )}
       <MapLink placeName={card.title} messages={messages} />
     </span>
@@ -150,6 +163,9 @@ export function SpotCardRow({ cards, messages }: PlaceCardsProps) {
             <p className="font-display text-lead font-semibold break-words text-text">{card.title}</p>
             <p className="text-sm break-words text-text-muted">{card.description}</p>
             <SourceTag source={card.place?.source} messages={messages} />
+            <div className="w-full">
+              <RawDataList data={card.rawData} messages={messages} />
+            </div>
             <span className="mt-auto pt-2">
               <CardActions card={card} messages={messages} />
             </span>

@@ -12,6 +12,9 @@ export interface ResultCard {
   imageUrl?: string | null;
   // 상세 창에 보일 주변 장소 원본 값 (없으면 상세 창 없음)
   place?: NearbyPlace;
+  // 주변 장소가 아닌 카드(도시데이터 행사)의 홈페이지와 원본
+  linkUrl?: string | null;
+  rawData?: unknown;
 }
 
 const toWalkText = (walkMinutes: number | null, messages: TravelerMessages) =>
@@ -44,7 +47,7 @@ const toPlaceCard =
 export function toResultCards(
   nearbyInfo: NearbyInfo | null,
   cityNow: CityNow | null,
-  labels: { visit: string; food: string; events: string; programs: string; free: string },
+  labels: { visit: string; food: string; events: string; programs: string; free: string; paid: string },
   messages: TravelerMessages,
   // 지금 보고 있는 장소의 이름들 (가볼 만한 곳에서 제외)
   currentPlaceNames: string[],
@@ -57,8 +60,16 @@ export function toResultCards(
     ...(nearbyInfo?.events ?? []).map(toPlaceCard("ticket", labels.events, labels.free, messages)),
     ...(cityNow?.events ?? []).map((event) => ({
       iconName: "ticket" as const,
-      label: labels.events,
+      label: [
+        labels.events,
+        event.isPaid === "N" && labels.free,
+        event.isPaid === "Y" && labels.paid,
+      ].filter(Boolean).join(", "),
       title: event.name,
+      // https 화면에서 http 사진은 차단됨
+      imageUrl: event.thumbnailUrl?.replace(/^http:/, "https:"),
+      linkUrl: event.url,
+      rawData: event,
       description: [event.period, event.place].filter(Boolean).join(" · "),
     })),
   ];

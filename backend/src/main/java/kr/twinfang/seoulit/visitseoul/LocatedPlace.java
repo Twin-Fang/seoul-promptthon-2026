@@ -12,5 +12,7 @@ public record LocatedPlace(
         Double latitude,
         Double longitude,
         String phone,
-        String mapUrl) {
+        String mapUrl,
+        // 영업 신고일 (publicData만)
+        String licensedOn) {
 }

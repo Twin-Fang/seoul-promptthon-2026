@@ -18,7 +18,10 @@ class DataServerResponseMapperTest {
                  "address":"서울특별시 종로구 창경궁로 88","location":{"latitude":37.5701,"longitude":126.9998},
                  "openingHours":null,"availableLanguages":["en","ja","ko"],
                  "subway":[{"name":"종로5가","lines":["1호선"],"distanceMeters":202,"walkMinutes":3}],
-                 "updatedAt":"2026-12-10T08:15:22.794Z"}""";
+                 "updatedAt":"2026-12-10T08:15:22.794Z","phone":"02-2267-0291","closedDays":"일요일",
+                 "imageUrl":"http://tong.visitkorea.or.kr/a.jpg","price":{"isFree":true,"text":null},"period":null,
+                 "accessibility":{"wheelchair":"대여 가능","elevator":null},
+                 "titles":[{"language":"en","title":"Gwangjang Market"}]}""";
 
         OfficialPlaceView view = OfficialPlaceView.fromDetail(mapper.toDetail(objectMapper.readTree(placeDetail)));
 
@@ -31,6 +34,14 @@ class DataServerResponseMapperTest {
         assertThat(view.operatingHours()).isNull();
         assertThat(view.availableLanguages()).containsExactly("ko", "en", "ja");
         assertThat(view.sourceFetchedAt()).isNotNull();
+        assertThat(view.extras().phone()).isEqualTo("02-2267-0291");
+        assertThat(view.extras().closedDays()).isEqualTo("일요일");
+        assertThat(view.extras().imageUrl()).isEqualTo("https://tong.visitkorea.or.kr/a.jpg");
+        assertThat(view.extras().isFree()).isTrue();
+        assertThat(view.extras().startsOn()).isNull();
+        assertThat(view.extras().accessibility()).containsOnlyKeys("wheelchair");
+        assertThat(view.extras().titles()).extracting(OfficialPlaceExtras.LocalizedTitle::title)
+                .containsExactly("Gwangjang Market");
     }
 
     // status official > 첫 번째 장소가 확정

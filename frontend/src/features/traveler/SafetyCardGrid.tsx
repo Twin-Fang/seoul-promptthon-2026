@@ -24,6 +24,9 @@ export function SafetyCardGrid({ cards }: { cards: SafetyCard[] }) {
             <p className="text-lg leading-none font-medium tracking-compact text-text-subtitle">{card.kindLabel}</p>
             <p className="mt-2 font-display text-subhead font-bold tracking-heading break-words text-text">{card.title}</p>
             <p className="mt-3.5 -mb-0.5 text-lg leading-5.5 font-medium tracking-compact break-words text-text">{card.detailText}</p>
+            {card.infoLines.map((line) => (
+              <p key={line} className="mt-1.5 text-base break-words text-text-muted">{line}</p>
+            ))}
             <p className="mt-auto -mb-0.5 pt-3.5 text-base leading-5 tracking-compact text-text-subtitle">{card.sourceText}</p>
           </div>
         </li>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import type { AnalyzedPlace, RetrievalMode } from "@/api/seoulitApiTypes";
+import type { OfficialInfo } from "@/api/seoulitOfficialInfoApiTypes";
 import { formatSeoulDateTime } from "@/core/seoulitFormatters";
+import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
 import { Badge } from "@/design/components/Badge";
 import { Collapsible } from "@/design/components/Collapsible";
 import { Icon } from "@/design/components/Icon";
@@ -18,6 +19,7 @@ import { OfficialPlaceFacts } from "./OfficialPlaceFacts";
 import { OpenStatusLine } from "./OpenStatusLine";
 import { hasPlaceDots, PlaceDetailMap } from "./PlaceDetailMap";
 import { PlaceFeedback } from "./PlaceFeedback";
+import { RawDataList } from "./RawDataList";
 import { SaveButton } from "./PlaceCards";
 import { toAnalyzedPlaceKind } from "./toAnalyzedPlaceKind";
 
@@ -30,6 +32,9 @@ interface PlaceDetailProps {
   shareId: string | null | undefined;
   retrievalMode: RetrievalMode | undefined;
   messages: TravelerMessages;
+  // 이 장소의 재단 공식 정보 (아직 없으면 null)
+  foundationInfo: OfficialInfo | null;
+  onFoundationInfoFound: (contentId: string, info: OfficialInfo) => void;
 }
 
 /** 선택한 장소 상세: 왼쪽(이름·저장, 공식 정보, 교차 확인, 의견, 접힌 자세한 정보) + 오른쪽 지도 (좌표 없으면 지도 칸 없음) */
@@ -40,15 +45,15 @@ export function PlaceDetail({
   shareId,
   retrievalMode,
   messages,
+  foundationInfo,
+  onFoundationInfoFound,
 }: PlaceDetailProps) {
-  // 재단 공식 정보 조회에서 받은 안내 페이지 주소 (장소별)
-  const [officialPage, setOfficialPage] = useState<{ contentId: string; url: string } | null>(null);
   const resultMessages = getResultMessages(messages.uiLanguage);
   const isVerified = place.matchStatus === "MATCHED" && place.official !== null;
   const locatedPlace = isVerified ? null : (place.locatedPlace ?? null);
   const matchCandidates = place.matchCandidates ?? [];
   const contentId = isVerified ? (place.official?.contentId ?? null) : null;
-  const officialPageUrl = officialPage?.contentId === contentId ? officialPage?.url : null;
+  const officialPageUrl = toSafeExternalUrl(foundationInfo?.officialPageUrl ?? null);
   // 지도 버튼 1개: 한국어는 카카오, 그 외는 Google (없으면 있는 것)
   const preferredMapUrl =
     (messages.uiLanguage === "ko" ? place.mapLinks?.kakaoMap : place.mapLinks?.googleMaps) ??
@@ -99,7 +104,11 @@ export function PlaceDetail({
 
         <section className="flex flex-col gap-5 rounded-field bg-surface-muted p-6">
           {isVerified && place.official !== null ? (
-            <OfficialPlaceFacts official={place.official} messages={messages} />
+            <OfficialPlaceFacts
+              official={place.official}
+              foundationSubwayInfo={foundationInfo?.subwayInfo}
+              messages={messages}
+            />
           ) : locatedPlace ? (
             <>
               <h3 className="text-lg font-semibold text-text-muted">{resultMessages.locatedPanelTitle}</h3>
@@ -130,14 +139,13 @@ export function PlaceDetail({
         )}
 
         {/* 재단 공식 정보와 판정 과정은 필요할 때만 펼쳐 본다. */}
-        {(contentId || hasCandidates) && (
-          <Collapsible summary={resultMessages.moreInfoTitle}>
+        <Collapsible summary={resultMessages.moreInfoTitle}>
             <div className="flex flex-col gap-4 pt-4">
               {contentId && (
                 <FoundationInfoPanel
                   contentId={contentId}
                   messages={messages}
-                  onOfficialPageFound={(url) => setOfficialPage({ contentId, url })}
+                  onInfoFound={(info) => onFoundationInfoFound(contentId, info)}
                 />
               )}
               {isVerified && place.official?.sourceFetchedAt && (
@@ -153,9 +161,10 @@ export function PlaceDetail({
                   messages={messages}
                 />
               )}
+              {/* 분석 결과(공식 정보, 대조 응답, 후보)와 재단 응답 원본 */}
+              <RawDataList data={{ place, foundation: foundationInfo?.raw ?? foundationInfo }} messages={messages} />
             </div>
           </Collapsible>
-        )}
       </div>
 
       {hasMap && (

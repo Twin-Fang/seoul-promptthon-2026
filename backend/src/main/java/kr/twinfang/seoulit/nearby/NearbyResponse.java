@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.nearby;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 
 /**
@@ -13,7 +14,16 @@ public record NearbyResponse(
         List<NearbyPlace> programs) {
 
     // type: subway, bus, bike, toilet, touristInformation
-    public record NearbyFacility(String type, String name, int walkMinutes, int distanceMeters) {
+    // address, phone, openingHours: 없으면 null
+    public record NearbyFacility(String type, String name, int walkMinutes, int distanceMeters,
+            String address, String phone, String openingHours, FacilityAttributes attributes,
+            // 데이터 서버 원본 (화면의 "전체 데이터")
+            JsonNode raw) {
+    }
+
+    // 시설 종류마다 일부만 채움 (lines 외 해당 없는 값은 null)
+    public record FacilityAttributes(List<String> lines, String stopNumber, Integer availableBikes,
+            Integer totalRacks, Boolean isFree, Boolean accessible, Boolean indoor, String placement, String level) {
     }
 
     // venue: 행사·프로그램이 열리는 곳 이름 (이 둘의 address 는 자치구뿐인 경우가 있음)
@@ -23,6 +33,8 @@ public record NearbyResponse(
             String imageUrl, String subcategory, Boolean isFree,
             // 상세 창 값 (없으면 null). source: tourApi, seoulCulturalEvent, seoulReservation
             String source, String homepage, String startsOn, String endsOn,
-            String priceText, String openingHours, String summary) {
+            String priceText, String openingHours, String summary,
+            // 데이터 서버 원본 (화면의 "전체 데이터")
+            JsonNode raw) {
     }
 }

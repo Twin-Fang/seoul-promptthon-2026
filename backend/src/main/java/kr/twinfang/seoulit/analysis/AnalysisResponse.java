@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.analysis;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -118,24 +119,54 @@ public record AnalysisResponse(
             MapLinks mapLinks,
             LocatedPlace locatedPlace,
             // 데이터 서버가 장소를 확인해 준 출처 (예전 저장 결과는 null)
-            List<String> verifiedSources) {
+            List<String> verifiedSources,
+            // match_place 원본 (저장할 때 지도 검색 결과 제외)
+            JsonNode matchResult) {
+
+        // 저장 JSON의 null은 NullNode로 읽힘 > null로 통일
+        public PlaceCard {
+            matchResult = matchResult == null || matchResult.isNull() ? null : matchResult;
+        }
+
+        public PlaceCard(Long placeMentionId, String nameOriginal, String displayName, String category,
+                String evidence, String confidence, MatchStatus matchStatus, OfficialPlaceView official,
+                RealtimeAreaInfo realtime, RealtimeUnavailableReason realtimeUnavailableReason,
+                String evidenceSource, List<MatchCandidateView> matchCandidates, MapLinks mapLinks,
+                LocatedPlace locatedPlace, List<String> verifiedSources) {
+            this(placeMentionId, nameOriginal, displayName, category, evidence, confidence, matchStatus, official,
+                    realtime, realtimeUnavailableReason, evidenceSource, matchCandidates, mapLinks, locatedPlace,
+                    verifiedSources, null);
+        }
 
         PlaceCard withRealtime(RealtimeAreaInfo currentRealtime, RealtimeUnavailableReason currentReason) {
             return new PlaceCard(
                     placeMentionId, nameOriginal, displayName, category, evidence, confidence, matchStatus, official,
                     currentRealtime, currentReason, evidenceSource, matchCandidates, mapLinks, locatedPlace,
-                    verifiedSources);
+                    verifiedSources, matchResult);
         }
 
         // 지도 링크·확인 출처도 같은 조회에서 나와 함께 제거
         PlaceCard withoutLocatedPlace() {
             if (locatedPlace == null) {
-                return this;
+                return new PlaceCard(
+                        placeMentionId, nameOriginal, displayName, category, evidence, confidence, matchStatus,
+                        official, realtime, realtimeUnavailableReason, evidenceSource, matchCandidates, mapLinks,
+                        null, verifiedSources, withoutMapPlaces(matchResult));
             }
             return new PlaceCard(
                     placeMentionId, nameOriginal, displayName, category, evidence, confidence, matchStatus, official,
                     realtime, realtimeUnavailableReason, evidenceSource, matchCandidates, null, null,
-                    List.of());
+                    List.of(), null);
+        }
+
+        // 카카오 지도 결과는 약관상 저장 금지
+        private static JsonNode withoutMapPlaces(JsonNode matchResult) {
+            if (!(matchResult instanceof ObjectNode objectNode)) {
+                return matchResult;
+            }
+            ObjectNode storableResult = objectNode.deepCopy();
+            storableResult.remove("mapPlaces");
+            return storableResult;
         }
     }
 

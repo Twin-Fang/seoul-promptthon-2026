@@ -22,7 +22,7 @@ class TimelineResponseBuilderTest {
 
     private static OfficialPlaceView officialView(String baseId, String title) {
         return new OfficialPlaceView(
-                "cid-" + baseId, baseId, title, "", "addr", "", "", 37.5, 127.0, List.of(), List.of(), null);
+                "cid-" + baseId, baseId, title, "", "addr", "", "", 37.5, 127.0, List.of(), List.of(), null, null);
     }
 
     private static MergedSegment segment(double start, double end, String... placeKeys) {

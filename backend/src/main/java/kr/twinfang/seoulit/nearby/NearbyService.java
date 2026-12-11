@@ -2,6 +2,8 @@ package kr.twinfang.seoulit.nearby;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.MissingNode;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -9,6 +11,7 @@ import java.util.stream.StreamSupport;
 import kr.twinfang.seoulit.analysis.AnalysisResultStore;
 import kr.twinfang.seoulit.calllog.CallTrace;
 import kr.twinfang.seoulit.common.ErrorCode;
+import kr.twinfang.seoulit.common.SecureImageUrl;
 import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
@@ -37,8 +40,7 @@ public class NearbyService {
     // 데이터 서버 장소 ID 형식: tour-123, event-abc, program-S26...
     private static final Pattern PLACE_ID_PATTERN = Pattern.compile("^(tour|event|program)-[A-Za-z0-9]{1,40}$");
     private static final String MESSAGE_INVALID_PLACE_ID = "Unknown place id.";
-    private static final String SECURE_URL_PREFIX = "https://";
-    private static final String INSECURE_URL_PREFIX = "http://";
+    private static final Pattern ENCODED_BYTE_PATTERN = Pattern.compile("%[0-9A-Fa-f]{2}");
     private static final String MESSAGE_COORDINATES_OUT_OF_RANGE = "Coordinates must be in Seoul.";
 
     private final VisitSeoulMcpClient visitSeoulMcpClient;
@@ -105,7 +107,7 @@ public class NearbyService {
         return new NearbyDetailResponse(
                 toNullableText(place, "summary"), toNullableText(place, "closedDays"),
                 toNullableText(place, "phone"), toNullableText(place, "audience"),
-                toNullableText(place, "reservationStatus"), stations, accessibility);
+                toNullableText(place, "reservationStatus"), stations, accessibility, content.orElse(null));
     }
 
     private List<NearbyResponse.NearbyPlace> searchPlaces(NearbyQuery query, List<String> categories, int placeCount) {
@@ -123,9 +125,50 @@ public class NearbyService {
                                 facility.path("type").asText(),
                                 facility.path("name").asText(),
                                 facility.path("walkMinutes").asInt(),
-                                facility.path("distanceMeters").asInt()))
+                                facility.path("distanceMeters").asInt(),
+                                toNullableText(facility, "address"),
+                                decodePhone(toNullableText(facility, "phone")),
+                                toNullableText(facility, "openingHours"),
+                                toAttributes(facility.path("attributes")),
+                                facility))
                         .toList())
                 .orElse(List.of());
+    }
+
+    private static NearbyResponse.FacilityAttributes toAttributes(JsonNode attributes) {
+        List<String> lines = StreamSupport.stream(attributes.path("lines").spliterator(), false)
+                .map(JsonNode::asText)
+                .toList();
+        return new NearbyResponse.FacilityAttributes(
+                lines,
+                toNullableText(attributes, "stopNumber"),
+                toNullableInteger(attributes, "availableBikes"),
+                toNullableInteger(attributes, "totalRacks"),
+                toNullableBoolean(attributes, "isFree"),
+                toNullableBoolean(attributes, "accessible"),
+                toNullableBoolean(attributes, "indoor"),
+                toNullableText(attributes, "placement"),
+                toNullableText(attributes, "level"));
+    }
+
+    // 일부 화장실 전화번호는 URL 인코딩된 원문 (해석 실패 시 원문 유지)
+    private static String decodePhone(String phone) {
+        if (phone == null || !ENCODED_BYTE_PATTERN.matcher(phone).find()) {
+            return phone;
+        }
+        try {
+            return URLDecoder.decode(phone, StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException exception) {
+            return phone;
+        }
+    }
+
+    private static Integer toNullableInteger(JsonNode node, String fieldName) {
+        return node.hasNonNull(fieldName) ? node.get(fieldName).asInt() : null;
+    }
+
+    private static Boolean toNullableBoolean(JsonNode node, String fieldName) {
+        return node.hasNonNull(fieldName) ? node.get(fieldName).asBoolean() : null;
     }
 
     static List<NearbyResponse.NearbyPlace> toPlaces(Optional<JsonNode> content) {
@@ -136,7 +179,7 @@ public class NearbyService {
                                 toNullableText(place, "address"),
                                 toNullableText(place, "venue"),
                                 place.hasNonNull("walkMinutes") ? place.get("walkMinutes").asInt() : null,
-                                toSecureImageUrl(place.path("imageUrl").asText("")),
+                                SecureImageUrl.from(place.path("imageUrl").asText("")),
                                 toNullableText(place, "subcategory"),
                                 place.path("price").hasNonNull("isFree")
                                         ? place.path("price").get("isFree").asBoolean()
@@ -147,20 +190,13 @@ public class NearbyService {
                                 toNullableText(place.path("period"), "endsOn"),
                                 toNullableText(place.path("price"), "text"),
                                 toNullableText(place, "openingHours"),
-                                toNullableText(place, "summary")))
+                                toNullableText(place, "summary"),
+                                place))
                         .toList())
                 .orElse(List.of());
     }
 
     private static String toNullableText(JsonNode node, String fieldName) {
         return node.hasNonNull(fieldName) ? node.get(fieldName).asText() : null;
-    }
-
-    // 원본 사진 주소 > https 주소 (https 화면에서 http 사진은 차단됨, 그 외 형식은 null)
-    private static String toSecureImageUrl(String imageUrl) {
-        if (imageUrl.startsWith(INSECURE_URL_PREFIX)) {
-            return SECURE_URL_PREFIX + imageUrl.substring(INSECURE_URL_PREFIX.length());
-        }
-        return imageUrl.startsWith(SECURE_URL_PREFIX) ? imageUrl : null;
     }
 }

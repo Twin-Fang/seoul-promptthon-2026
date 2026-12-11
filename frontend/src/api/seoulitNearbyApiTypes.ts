@@ -2,6 +2,19 @@
  * 주변 정보 응답 형태 (GET /api/places/nearby)
  */
 
+// 시설 종류마다 일부만 채움
+export interface FacilityAttributes {
+  lines: string[];
+  stopNumber: string | null;
+  availableBikes: number | null;
+  totalRacks: number | null;
+  isFree: boolean | null;
+  accessible: boolean | null;
+  indoor: boolean | null;
+  placement: string | null;
+  level: string | null;
+}
+
 // 장소 주변 정보 (실패한 묶음은 빈 목록)
 export interface NearbyInfo {
   facilities: Array<{
@@ -9,6 +22,12 @@ export interface NearbyInfo {
     name: string;
     walkMinutes: number;
     distanceMeters: number;
+    address?: string | null;
+    phone?: string | null;
+    openingHours?: string | null;
+    attributes?: FacilityAttributes;
+    // 데이터 서버 원본
+    raw?: unknown;
   }>;
   restaurants: NearbyPlace[];
   events: NearbyPlace[];
@@ -25,6 +44,7 @@ export interface NearbyDetail {
   reservationStatus: string | null;
   subway: Array<{ name: string; lines: string[]; distanceMeters: number; walkMinutes: number }>;
   accessibility: Record<string, string | null> | null;
+  raw?: unknown;
 }
 
 export interface NearbyPlace {
@@ -47,4 +67,6 @@ export interface NearbyPlace {
   priceText?: string | null;
   openingHours?: string | null;
   summary?: string | null;
+  // 데이터 서버 원본
+  raw?: unknown;
 }

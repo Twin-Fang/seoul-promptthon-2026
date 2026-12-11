@@ -8,7 +8,9 @@ import type { NearbyDetail, NearbyPlace } from "@/api/seoulitApiTypes";
 import { Modal } from "@/design/components/Modal";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import { RawDataList } from "./RawDataList";
 import { SourceTag } from "./SourceTag";
+import { toAccessibilityText } from "./toAccessibilityText";
 import type { ResultCard } from "./toResultCards";
 
 interface PlaceDetailDialogProps {
@@ -47,10 +49,7 @@ export function PlaceDetailDialog({ card, place, isOpen, messages, onCloseReques
   const subwayText = detail?.subway
     .map((station) => `${station.name} (${station.lines.join(", ")}) ${messages.formatWalkMinutes(station.walkMinutes)}`)
     .join("\n");
-  const accessibilityText = Object.entries(detail?.accessibility ?? {})
-    .filter(([, text]) => text)
-    .map(([key, text]) => `${labels[key as keyof typeof labels] ?? key}: ${text}`)
-    .join("\n");
+  const accessibilityText = toAccessibilityText(detail?.accessibility, labels);
   const summary = detail?.summary ?? place.summary;
   const homepageUrl = toSafeExternalUrl(place.homepage ?? null);
   const periodText = place.startsOn === place.endsOn ? place.startsOn : [place.startsOn, place.endsOn].join(" ~ ");
@@ -111,6 +110,8 @@ export function PlaceDetailDialog({ card, place, isOpen, messages, onCloseReques
             </div>
           ))}
         </dl>
+        {/* 목록 응답과 상세 응답 원본 */}
+        <RawDataList data={{ list: place.raw ?? place, detail: detail?.raw ?? detail }} messages={messages} />
       </div>
     </Modal>
   );
