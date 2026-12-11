@@ -14,9 +14,6 @@ const ICON_NAME_BY_TRANSIT_KIND: Record<TransitKind, IconName> = {
   parking: "parking",
 };
 
-// 카드 하나에 보이는 도착 줄 수 (나머지는 전체 데이터)
-const MAXIMUM_ARRIVAL_ROW_COUNT = 2;
-
 // 머리 알약 아이콘 크기 (수단별 가로폭, 높이 통일)
 const ICON_SIZE_CLASS_BY_TRANSIT_KIND: Record<TransitKind, string> = {
   subway: "h-4 w-4",
@@ -25,16 +22,7 @@ const ICON_SIZE_CLASS_BY_TRANSIT_KIND: Record<TransitKind, string> = {
   parking: "h-4 w-4",
 };
 
-// 서울시가 보낸 버스 유형이 있을 때만 그 유형의 노선색을 사용한다.
-const BUS_ROUTE_TONE: Record<string, string> = {
-  간선: "bg-bus-trunk text-on-photo",
-  지선: "bg-bus-village text-on-photo",
-  마을: "bg-bus-village text-on-photo",
-  광역: "bg-bus-wide text-on-photo",
-  순환: "bg-bus-circular text-field-on-photo-text",
-};
-
-/** "가는 방법" 카드에는 도착과 수용량을 각 수단에 맞는 단위로 보여 준다. */
+/** "가는 방법" 카드에는 이름·거리와 수용량을 각 수단에 맞는 단위로 보여 준다. */
 export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; messages: TravelerMessages }) {
   const resultMessages = getResultMessages(messages.uiLanguage);
   const factMessages = getPlaceFactMessages(messages.uiLanguage);
@@ -94,28 +82,6 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
               <p className="mt-1 text-sm break-words text-text-subtitle">
                 {[card.stopNumber && `${factMessages.stopNumberLabel} ${card.stopNumber}`, card.address].filter(Boolean).join(" · ")}
               </p>
-            )}
-            {card.rows.length > 0 && (
-              <ul className="mt-3 flex w-full flex-col gap-1.5">
-                {card.rows.slice(0, MAXIMUM_ARRIVAL_ROW_COUNT).map((row, rowIndex) => (
-                  <li key={rowIndex} className="flex min-h-10 items-center justify-between gap-3 rounded-notice bg-surface px-3 text-sm leading-none tracking-compact">
-                    {card.kind === "bus" && row.label ? (
-                      <span className="flex shrink-0 items-center gap-3">
-                        <span className={`flex h-6 min-w-14 shrink-0 items-center justify-center rounded-sm px-2 font-medium ${BUS_ROUTE_TONE[row.routeType ?? ""] ?? "bg-surface-muted text-text"}`}>
-                          {row.label}
-                        </span>
-                        {row.routeType && <span className="font-medium whitespace-nowrap text-text-subtitle">{row.routeType}</span>}
-                      </span>
-                    ) : (
-                      <span className="min-w-0 font-medium break-keep text-text-subtitle">{row.label}</span>
-                    )}
-                    <span className="flex min-w-0 flex-col items-end gap-1 py-1.5 text-right">
-                      <span className="max-w-full truncate font-semibold text-text">{row.valueText}</span>
-                      {row.directionText && <span className="max-w-full truncate text-xs text-text-subtitle">{factMessages.formatToward(row.directionText)}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
             )}
             {/* 출처 줄 (재단 공식 정보에서 온 카드는 공식 출처) */}
             <p className="mt-auto pt-3 text-xs leading-none tracking-compact text-text-subtitle">

@@ -1,0 +1,36 @@
+{
+ "videos": [
+  {
+   "videoId": "mTJthPoV_mc",
+   "url": "https://www.youtube.com/shorts/mTJthPoV_mc",
+   "language": "zh-Hans",
+   "title": "首尔夜景",
+   "channel": "嘻嘻哈哈",
+   "durationSeconds": 14,
+   "viewCountBand": "<1k",
+   "searchQuery": "首尔 夜景 shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  },
+  {
+   "videoId": "-2etq5JOSyw",
+   "url": "https://www.youtube.com/shorts/-2etq5JOSyw",
+   "language": "zh-Hans",
+   "title": "韩国 夜景",
+   "channel": "金春姬춘희",
+   "durationSeconds": 31,
+   "viewCountBand": "<1k",
+   "searchQuery": "首尔 夜景 shorts",
+   "collectedAt": "2026-12-12",
+   "status": "fetch_blocked",
+   "labelStatus": "draft",
+   "labeledBy": [],
+   "places": [],
+   "needsReview": false
+  }
+ ]
+}
