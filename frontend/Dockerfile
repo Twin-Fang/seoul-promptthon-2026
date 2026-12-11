@@ -17,9 +17,11 @@ COPY . .
 # 빌드 인자를 주면 .env 보다 우선 (비우면 .env 값, 그것도 없으면 next.config.ts 기본값)
 ARG BACKEND_ORIGIN=""
 ARG NEXT_PUBLIC_EXAMPLE_VIDEO_URL=""
+ARG NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=""
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN if [ -n "$BACKEND_ORIGIN" ]; then export BACKEND_ORIGIN; else unset BACKEND_ORIGIN; fi \
     && if [ -n "$NEXT_PUBLIC_EXAMPLE_VIDEO_URL" ]; then export NEXT_PUBLIC_EXAMPLE_VIDEO_URL; else unset NEXT_PUBLIC_EXAMPLE_VIDEO_URL; fi \
+    && if [ -n "$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY" ]; then export NEXT_PUBLIC_GOOGLE_MAPS_API_KEY; else unset NEXT_PUBLIC_GOOGLE_MAPS_API_KEY; fi \
     && npm run build
 
 # 3단계: 실행 이미지 (standalone 서버만, root 아님)

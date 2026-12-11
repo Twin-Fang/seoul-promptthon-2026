@@ -1,4 +1,4 @@
-/* Leaflet 지도 위 번호 마커, 타일 영역, 경로 선 그리기 (토큰만 사용) */
+/* Leaflet 지도 위 번호 마커와 타일 영역 (토큰만 사용) */
 
 /* leaflet.css 의 .leaflet-marker-icon { display: block } 보다 우선하도록 클래스 2개로 지정 */
 .leaflet-marker-icon.seoulit-route-marker {
@@ -48,12 +48,4 @@
 .seoulit-route-map .leaflet-control-attribution a {
   color: var(--color-text);
   text-decoration: underline;
-}
-
-/* pathLength=1 로 맞춘 선을 처음부터 끝까지 그림 */
-.seoulit-route-line {
-  stroke: var(--seoulit-accent);
-  fill: none;
-  stroke-dasharray: 1;
-  animation: seoulit-draw-line 1.1s var(--seoulit-ease-spring) both;
 }

@@ -8,6 +8,8 @@ export interface ResultCard {
   label: string;
   title: string;
   description: string;
+  // 장소 사진 (없으면 색 판 + 아이콘)
+  imageUrl?: string | null;
 }
 
 // 편의 구역에 두는 시설 (나머지는 이동 수단)
@@ -21,6 +23,7 @@ const toPlaceCard = (iconName: IconName, label: string, messages: TravelerMessag
   iconName,
   label,
   title: place.title,
+  imageUrl: place.imageUrl,
   description: [toWalkText(place.walkMinutes, messages), place.venue ?? place.address].filter(Boolean).join(" · "),
 });
 
