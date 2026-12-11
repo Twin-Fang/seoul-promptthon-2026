@@ -17,6 +17,7 @@ import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { ThemeToggle } from "@/design/components/ThemeToggle";
 import { HomeLanding } from "@/features/home/HomeLanding";
 import { ProfileDialog } from "@/features/profile/ProfileDialog";
+import { hasAnsweredProfileDialog } from "@/features/profile/travelerProfileStorage";
 import { TravelerHomeLink } from "@/features/shared/TravelerHomeLink";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
 import { AnalysisResultView } from "./AnalysisResultView";
@@ -96,19 +97,30 @@ function TravelerScreen({
     void startAnalysis(submittedInput);
   };
 
-  // 홈에서 누른 검색: 내 정보 창을 거친 뒤 시작 (null 이면 창 닫힘)
+  // 홈에서 누른 검색: 처음 한 번만 내 정보 창을 거친 뒤 시작 (null 이면 창 닫힘)
   const [pendingSearch, setPendingSearch] = useState<SubmittedInput | null>(null);
+  const startHomeSearch = (search: SubmittedInput) => {
+    // 결과 화면 입력 줄에 같은 값이 남게
+    setFormValues({
+      videoUrl: search.videoUrl ?? "",
+      captionText: search.captionText ?? "",
+    });
+    onAnalysisRequested(search);
+  };
+  // 내 정보 창에 이미 답했으면 바로 시작
+  const onHomeSearchRequested = (search: SubmittedInput) => {
+    if (hasAnsweredProfileDialog()) {
+      startHomeSearch(search);
+    } else {
+      setPendingSearch(search);
+    }
+  };
   const onProfileConfirmed = () => {
     if (pendingSearch === null) {
       return;
     }
     setPendingSearch(null);
-    // 결과 화면 입력 줄에 같은 값이 남게
-    setFormValues({
-      videoUrl: pendingSearch.videoUrl ?? "",
-      captionText: pendingSearch.captionText ?? "",
-    });
-    onAnalysisRequested(pendingSearch);
+    startHomeSearch(pendingSearch);
   };
 
   // 결과 구역 메뉴가 그려질 머리줄 자리
@@ -165,7 +177,7 @@ function TravelerScreen({
         messages={messages}
         onLanguageToggleRequested={onLanguageToggleRequested}
         onSearchRequested={(videoUrl, captionText) =>
-          setPendingSearch({ videoUrl, captionText, uiLanguage })
+          onHomeSearchRequested({ videoUrl, captionText, uiLanguage })
         }
       />
       <TravelerFooter messages={messages} hasSiteQrCode />
