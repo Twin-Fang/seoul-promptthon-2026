@@ -22,14 +22,17 @@ const toPlaceLine = (place: NearbyPlace): InfoLine => ({
   walkMinutes: place.walkMinutes,
 });
 
-/** 주변 시설을 이동 수단(지하철·버스·자전거) | 편의(화장실)로 나눔 */
+// 편의 구역에 두는 시설 (나머지는 이동 수단)
+const COMFORT_FACILITY_TYPES = ["toilet", "touristInformation"];
+
+/** 주변 시설을 이동 수단(지하철·버스·자전거) | 편의(화장실·관광안내소)로 나눔 */
 function toFacilityLines(
   nearbyInfo: NearbyInfo | null,
   isTransit: boolean,
   messages: TravelerMessages,
 ): InfoLine[] {
   return (nearbyInfo?.facilities ?? [])
-    .filter((facility) => (facility.type !== "toilet") === isTransit)
+    .filter((facility) => !COMFORT_FACILITY_TYPES.includes(facility.type) === isTransit)
     .map((facility) => ({
       key: `${facility.type}-${facility.name}`,
       name: `${messages.nearbyFacilityTypeText[facility.type]} · ${facility.name}`,
@@ -54,9 +57,9 @@ export function findAvailableSectionIds(
       "directions",
       Boolean(place?.official?.subwayInfo || place?.mapLinks) ||
         transit?.status === "ok" ||
-        facilities.some((facility) => facility.type !== "toilet"),
+        facilities.some((facility) => !COMFORT_FACILITY_TYPES.includes(facility.type)),
     ],
-    ["safety", facilities.some((facility) => facility.type === "toilet")],
+    ["safety", facilities.some((facility) => COMFORT_FACILITY_TYPES.includes(facility.type))],
   ];
   return new Set(availability.filter(([, isShown]) => isShown).map(([sectionId]) => sectionId));
 }

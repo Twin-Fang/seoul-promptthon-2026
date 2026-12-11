@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 장소 좌표의 실시간 정보 API (조회 전용)
+ * 장소의 실시간 정보 API (조회 전용)
  */
 @RestController
 @RequestMapping("/api/places")
@@ -18,6 +18,12 @@ public class LiveInfoController {
 
     private final LiveInfoService liveInfoService;
     private final LiveInfoRateLimiter liveInfoRateLimiter;
+
+    @GetMapping("/open-status")
+    public OpenStatusResponse findOpenStatus(@RequestParam String contentId, HttpServletRequest request) {
+        liveInfoRateLimiter.checkRequestAllowed(request);
+        return liveInfoService.findOpenStatus(contentId);
+    }
 
     @GetMapping("/city-now")
     public JsonNode findCityNow(

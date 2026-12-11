@@ -26,8 +26,14 @@ function toCheckItems(
   const items: CheckItem[] = [];
   const official = place.matchStatus === "MATCHED" ? place.official : null;
 
+  const verifiedSources = place.verifiedSources ?? [];
+  // 출처 목록이 있는데 비짓서울이 없으면 비짓서울 확인이라고 하지 않음
+  const isVisitSeoulConfirmed = verifiedSources.length === 0 || verifiedSources.includes("visitSeoul");
+
   if (official !== null) {
-    items.push({ title: "Visit Seoul", description: result.visitSeoulCheck, isConfirmed: true });
+    if (isVisitSeoulConfirmed) {
+      items.push({ title: "Visit Seoul", description: result.visitSeoulCheck, isConfirmed: true });
+    }
     if (official.availableLanguages.length > 0) {
       items.push({
         title: result.languageCheckTitle,
@@ -40,6 +46,16 @@ function toCheckItems(
   } else {
     items.push({ title: "Visit Seoul", description: result.visitSeoulMissing, isConfirmed: false });
   }
+  // 위치 확인 항목과 겹치는 출처는 제외
+  verifiedSources.forEach((source) => {
+    const isAlreadyListed =
+      source === "visitSeoul" ||
+      (official === null && source === "businessLicense" && place.locatedPlace?.source === "publicData") ||
+      (official === null && source === "mapSearch" && place.locatedPlace?.source === "mapData");
+    if (!isAlreadyListed) {
+      items.push({ ...result.verifiedSourceChecks[source], isConfirmed: true });
+    }
+  });
   if (place.realtime && place.realtime.dataSource !== "DEMO") {
     items.push({
       title: result.realtimeCheckTitle,

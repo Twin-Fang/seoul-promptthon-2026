@@ -80,7 +80,12 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
               label={resultMessages.weatherLabel}
               valueText={`${model.weather.temperature}°C`}
               valueClassName="text-weather"
-              description={toSourceSentence(model.weather.message)}
+              description={[
+                toSourceSentence(model.weather.message),
+                model.weather.sunsetTime && resultMessages.formatSunset(model.weather.sunsetTime),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
               sourceText={toSourceText(model.weather.measuredTime)}
             />
           )}

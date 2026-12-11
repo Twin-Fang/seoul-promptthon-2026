@@ -18,6 +18,7 @@ export interface CityNow {
     observedAt: string | null;
     temperature: string | null;
     precipitationMessage: string | null;
+    sunset?: string | null;
   } | null;
   air?: {
     grade: string | null;
@@ -38,4 +39,9 @@ export interface Transit {
   }>;
   parkingLots?: Array<{ name: string; capacity: number | null; parkedCount: number | null }>;
   bikeStations?: Array<{ name: string; distanceMeters: number; availableBikes: number | null }>;
+}
+
+/** 영업 상태 (GET /api/places/open-status): openStatus 가 null 이면 모름 */
+export interface OpenStatusResponse {
+  openStatus: { state: "open" | "break" | "closed"; opensAt: string | null; closesAt: string | null } | null;
 }

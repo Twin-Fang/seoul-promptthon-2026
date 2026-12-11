@@ -15,10 +15,11 @@ public record PlaceSearchResult(
         List<List<MatchCandidate>> candidatesByPlaceIndex,
         RetrievalMode retrievalMode,
         Map<Integer, String> confirmedContentIdByPlaceIndex,
-        Map<Integer, LocatedPlace> locatedPlaceByPlaceIndex) {
+        Map<Integer, LocatedPlace> locatedPlaceByPlaceIndex,
+        Map<Integer, List<String>> verifiedSourcesByPlaceIndex) {
 
     public PlaceSearchResult(List<List<MatchCandidate>> candidatesByPlaceIndex, RetrievalMode retrievalMode) {
-        this(candidatesByPlaceIndex, retrievalMode, Map.of(), Map.of());
+        this(candidatesByPlaceIndex, retrievalMode, Map.of(), Map.of(), Map.of());
     }
 
     /**

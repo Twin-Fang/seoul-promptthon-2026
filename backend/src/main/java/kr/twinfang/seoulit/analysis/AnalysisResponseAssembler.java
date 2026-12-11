@@ -105,7 +105,8 @@ public class AnalysisResponseAssembler {
                     evidenceSource,
                     matchCandidateViews,
                     buildLocatedPlaceLinks(placeOutcome.locatedPlace()),
-                    placeOutcome.locatedPlace());
+                    placeOutcome.locatedPlace(),
+                    placeOutcome.verifiedSources());
         }
         OfficialPlaceView officialPlaceView = placeOutcome.resolvedOfficialPlace().officialPlaceView();
         return new PlaceCard(
@@ -126,7 +127,8 @@ public class AnalysisResponseAssembler {
                         officialPlaceView.title(),
                         officialPlaceView.latitude(),
                         officialPlaceView.longitude()),
-                null);
+                null,
+                placeOutcome.verifiedSources());
     }
 
     // 위치만 확인한 가게의 지도 링크 (카카오가 준 장소 주소가 있으면 우선)
