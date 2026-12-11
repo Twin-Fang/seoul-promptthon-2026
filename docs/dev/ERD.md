@@ -26,7 +26,7 @@ erDiagram
         bigint like_count
         bigint comment_count
         timestamp published_at
-        varchar source "SUBMITTED, COLLECTED, SAMPLE"
+        varchar source "SUBMITTED, COLLECTED"
         timestamp created_at
     }
 

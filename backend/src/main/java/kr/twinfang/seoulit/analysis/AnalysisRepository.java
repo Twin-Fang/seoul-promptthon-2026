@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import kr.twinfang.seoulit.rag.RetrievalMode;
+import kr.twinfang.seoulit.video.VideoPlatform;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,25 +17,25 @@ import org.springframework.data.repository.query.Param;
 public interface AnalysisRepository extends JpaRepository<Analysis, Long> {
 
     /**
-     * 기간 안의 완료된 분석 (영상 함께 조회, FAILED 제외)
+     * 기간 안의 완료된 분석 (영상 함께 조회, FAILED·글 붙여 넣기 입력 제외)
      */
     @Query("""
             select analysis from Analysis analysis
-            join fetch analysis.video
+            join fetch analysis.video video
             where analysis.createdAt >= :rangeStart and analysis.createdAt < :rangeEnd
               and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
-            """)
+              and\s""" + VideoPlatform.LINKED_VIDEO_CONDITION)
     List<Analysis> findCompletedInRange(@Param("rangeStart") Instant rangeStart, @Param("rangeEnd") Instant rangeEnd);
 
     /**
-     * 영상 게시일(없으면 분석일)이 기준 시각 이후인 완료된 분석의 서로 다른 영상 수
+     * 영상 게시일(없으면 분석일)이 기준 시각 이후인 완료된 분석의 서로 다른 영상 수 (글 붙여 넣기 입력 제외)
      */
     @Query("""
             select count(distinct video.id) from Analysis analysis
             join analysis.video video
             where coalesce(video.publishedAt, analysis.createdAt) >= :since
               and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
-            """)
+              and\s""" + VideoPlatform.LINKED_VIDEO_CONDITION)
     long countDistinctVideosSince(@Param("since") Instant since);
 
     long countByStatusNot(AnalysisStatus status);

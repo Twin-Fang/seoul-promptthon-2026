@@ -43,7 +43,7 @@ function place(placeKey, overrides = {}) {
 }
 
 function video(id, channelTitle, viewCount, extra = {}) {
-  return { placeMentionId: id, videoTitle: null, videoUrl: null, channelTitle, evidence: null, source: "SAMPLE", viewCount, isMarkedMismatch: false, analyzedAt: null, ...extra };
+  return { placeMentionId: id, videoTitle: null, videoUrl: null, channelTitle, evidence: null, source: "COLLECTED", viewCount, isMarkedMismatch: false, analyzedAt: null, ...extra };
 }
 
 const allFilter = { category: "all", language: "all", visitSeoul: "all" };

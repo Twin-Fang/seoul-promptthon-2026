@@ -1,6 +1,5 @@
 package kr.twinfang.seoulit.analysis;
 
-import kr.twinfang.seoulit.video.CollectedVideo;
 import kr.twinfang.seoulit.video.VideoCollectRequest;
 import kr.twinfang.seoulit.video.VideoSource;
 
@@ -21,10 +20,5 @@ public record AnalysisCommand(
         return new AnalysisCommand(
                 VideoCollectRequest.createForSubmission(url, null), uiLanguage, VideoSource.COLLECTED, false,
                 collectionQuery);
-    }
-
-    public static AnalysisCommand createForSampleVideo(CollectedVideo sampleVideo, String uiLanguage) {
-        return new AnalysisCommand(VideoCollectRequest.createForPreset(sampleVideo), uiLanguage, VideoSource.SAMPLE, false,
-                null);
     }
 }

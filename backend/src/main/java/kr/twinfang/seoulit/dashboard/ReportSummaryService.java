@@ -159,7 +159,6 @@ public class ReportSummaryService {
         Map<String, Object> videoCountRow = new LinkedHashMap<>();
         videoCountRow.put("total", videoCounts.total());
         videoCountRow.put("collected", videoCounts.collected());
-        videoCountRow.put("sample", videoCounts.sample());
         videoCountRow.put("submitted", videoCounts.submitted());
         videoCountRow.put("byLanguage", toKoreanLanguageKeys(videoCounts.byLanguage()));
         return videoCountRow;
