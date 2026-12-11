@@ -2,7 +2,6 @@ package kr.twinfang.seoulit.timeline;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -31,8 +30,7 @@ public class TimelineAssembler {
         List<MergedPlace> mergedPlaces = new ArrayList<>();
         for (PlaceGroup placeGroup : placeGroups) {
             ExtractedPlace representative = placeGroup.selectRepresentative();
-            String placeKey = PlaceKeyBuilder.buildNameKey(
-                    representative.nameEn(), representative.nameKo(), representative.nameOriginal());
+            String placeKey = buildUniqueKey(representative, mergedPlaces);
             List<TimeRange> appearances = new ArrayList<>();
             for (int segmentIndex : placeGroup.segmentIndexes) {
                 AnalyzerSegment segment = segments.get(segmentIndex);
@@ -53,6 +51,13 @@ public class TimelineAssembler {
         return new MergedTimeline(mergedSegments, mergedPlaces);
     }
 
+    // 번역 이름이 겹쳐 키가 같아지는 다른 장소는 원문으로 구분
+    private String buildUniqueKey(ExtractedPlace place, List<MergedPlace> mergedPlaces) {
+        String placeKey = PlaceKeyBuilder.buildNameKey(place.nameEn(), place.nameKo(), place.nameOriginal());
+        boolean isUsedKey = mergedPlaces.stream().anyMatch(mergedPlace -> mergedPlace.placeKey().equals(placeKey));
+        return isUsedKey ? PlaceKeyBuilder.buildNameKey(place.nameOriginal()) : placeKey;
+    }
+
     // 처음 나온 순서 유지, 두 묶음에 걸치는 이름이 나오면 앞 묶음으로 합침
     private List<PlaceGroup> groupSimilarPlaces(int segmentCount, List<SegmentReading> readings) {
         List<PlaceGroup> placeGroups = new ArrayList<>();
@@ -61,9 +66,9 @@ public class TimelineAssembler {
                 if (isUnnamed(place)) {
                     continue;
                 }
-                Set<String> names = SimilarPlaceNames.buildComparisonNames(place);
                 List<PlaceGroup> sameGroups = placeGroups.stream()
-                        .filter(group -> SimilarPlaceNames.isSamePlace(group.names, names))
+                        .filter(group -> group.readPlaces.stream()
+                                .anyMatch(readPlace -> SimilarPlaceNames.isSamePlace(readPlace, place)))
                         .toList();
                 PlaceGroup placeGroup = sameGroups.isEmpty() ? new PlaceGroup() : sameGroups.get(0);
                 if (sameGroups.isEmpty()) {
@@ -73,7 +78,7 @@ public class TimelineAssembler {
                     placeGroup.absorb(otherGroup);
                     placeGroups.remove(otherGroup);
                 });
-                placeGroup.add(place, names, index);
+                placeGroup.add(place, index);
             }
         }
         return placeGroups;
@@ -101,18 +106,15 @@ public class TimelineAssembler {
     private static final class PlaceGroup {
 
         private final List<ExtractedPlace> readPlaces = new ArrayList<>();
-        private final Set<String> names = new HashSet<>();
         private final Set<Integer> segmentIndexes = new TreeSet<>();
 
-        private void add(ExtractedPlace place, Set<String> comparisonNames, int segmentIndex) {
+        private void add(ExtractedPlace place, int segmentIndex) {
             readPlaces.add(place);
-            names.addAll(comparisonNames);
             segmentIndexes.add(segmentIndex);
         }
 
         private void absorb(PlaceGroup other) {
             readPlaces.addAll(other.readPlaces);
-            names.addAll(other.names);
             segmentIndexes.addAll(other.segmentIndexes);
         }
 

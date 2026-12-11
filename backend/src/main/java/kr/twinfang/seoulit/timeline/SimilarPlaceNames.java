@@ -9,7 +9,7 @@ import kr.twinfang.seoulit.extraction.ExtractedPlace;
 
 /**
  * 한 영상 안에서 같은 곳을 다르게 읽은 이름 판정
- * 같은 곳 2가지: 일반어·지점명을 뺀 이름 일치, 한글 4자 이상에서 자모 1개 차이 (블란서 <-> 불란서)
+ * 비교 전 일반어·지점명·동네 제거, 한글 4자 이상은 자모 1개 차이까지 같은 이름 (블란서 <-> 불란서)
  */
 final class SimilarPlaceNames {
 
@@ -19,14 +19,31 @@ final class SimilarPlaceNames {
     // 띄어 쓴 마지막 지점 표기: 성수점, 弘大店
     private static final Pattern BRANCH_SUFFIX_PATTERN = Pattern.compile("\\s+\\S{1,10}(점|店)$");
     private static final int MINIMUM_FUZZY_HANGUL_LENGTH = 4;
+    private static final int MINIMUM_FUZZY_LATIN_LENGTH = 8;
 
     private SimilarPlaceNames() {
     }
 
     /**
-     * 비교용 이름 묶음: 원문, 한글, 영어 이름을 정리한 값 (빈 값 제외)
+     * 원문 표기가 같으면 같은 곳. 번역 이름(한글·영어)만 겹치면 원문의 문자 종류가 다르거나 한 글자 차이일 때만
+     * (판독이 "가회동 한옥길"의 번역 이름을 "북촌한옥마을"로 적는 경우를 분리)
      */
-    static Set<String> buildComparisonNames(ExtractedPlace place) {
+    static boolean isSamePlace(ExtractedPlace first, ExtractedPlace second) {
+        String firstOriginal = simplify(first.nameOriginal(), first.areaHintKo(), first.areaHint());
+        String secondOriginal = simplify(second.nameOriginal(), second.areaHintKo(), second.areaHint());
+        if (isSameName(firstOriginal, secondOriginal)) {
+            return true;
+        }
+        Set<String> secondNames = buildComparisonNames(second);
+        boolean hasCommonName = buildComparisonNames(first).stream()
+                .anyMatch(firstName -> secondNames.stream().anyMatch(secondName -> isSameName(firstName, secondName)));
+        return hasCommonName
+                && (findScript(firstOriginal) != findScript(secondOriginal)
+                        || isOneLetterReplaced(firstOriginal, secondOriginal));
+    }
+
+    // 원문, 한글, 영어 이름을 정리한 값 (빈 값 제외)
+    private static Set<String> buildComparisonNames(ExtractedPlace place) {
         Set<String> names = new HashSet<>();
         for (String name : new String[] {place.nameOriginal(), place.nameKo(), place.nameEn()}) {
             String simplified = simplify(name, place.areaHintKo(), place.areaHint());
@@ -37,10 +54,35 @@ final class SimilarPlaceNames {
         return names;
     }
 
-    static boolean isSamePlace(Set<String> first, Set<String> second) {
-        return first.stream().anyMatch(firstName ->
-                second.stream().anyMatch(secondName ->
-                        firstName.equals(secondName) || isOneHangulLetterApart(firstName, secondName)));
+    private static boolean isSameName(String first, String second) {
+        return !first.isEmpty() && (first.equals(second) || isOneHangulLetterApart(first, second));
+    }
+
+    // 글자 하나만 바뀐 오독: hanuk <-> hanok
+    private static boolean isOneLetterReplaced(String first, String second) {
+        return first.length() == second.length() && first.length() >= MINIMUM_FUZZY_LATIN_LENGTH
+                && countDifferentLetters(first, second) == 1;
+    }
+
+    private static int countDifferentLetters(String first, String second) {
+        int differentLetterCount = 0;
+        for (int index = 0; index < first.length(); index++) {
+            if (first.charAt(index) != second.charAt(index)) {
+                differentLetterCount++;
+            }
+        }
+        return differentLetterCount;
+    }
+
+    // 이름의 첫 글자 문자 종류 (가나·한자는 일본어 하나로 취급)
+    private static Character.UnicodeScript findScript(String name) {
+        if (name.isEmpty()) {
+            return Character.UnicodeScript.UNKNOWN;
+        }
+        Character.UnicodeScript script = Character.UnicodeScript.of(name.codePointAt(0));
+        return script == Character.UnicodeScript.KATAKANA || script == Character.UnicodeScript.HIRAGANA
+                ? Character.UnicodeScript.HAN
+                : script;
     }
 
     private static String simplify(String name, String... areaHints) {
@@ -72,13 +114,7 @@ final class SimilarPlaceNames {
         if (firstLetters.length() != secondLetters.length()) {
             return false;
         }
-        int differentLetterCount = 0;
-        for (int index = 0; index < firstLetters.length(); index++) {
-            if (firstLetters.charAt(index) != secondLetters.charAt(index)) {
-                differentLetterCount++;
-            }
-        }
-        return differentLetterCount == 1;
+        return countDifferentLetters(firstLetters, secondLetters) == 1;
     }
 
     private static boolean isHangul(String text) {

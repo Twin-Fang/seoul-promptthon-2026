@@ -95,4 +95,17 @@ class TimelineAssemblerTest {
 
         assertThat(merged.places()).hasSize(3);
     }
+
+    @Test
+    void keepsPlacesApartWhenOnlyTheirTranslatedNamesCollide() {
+        MergedTimeline merged = timelineAssembler.mergeReadings(
+                List.of(segment(0, 1), segment(1, 2)),
+                List.of(
+                        reading("", place("Bukchon Hanok Village", "Bukchon Hanok Village")),
+                        reading("", place("Gahoe-dong Hanok Street", "Bukchon Hanok Village"),
+                                place("Bukchon Hanuk Village", "Bukchon Hanok Village"))));
+
+        assertThat(merged.places()).hasSize(2);
+        assertThat(merged.places()).extracting(MergedTimeline.MergedPlace::placeKey).doesNotHaveDuplicates();
+    }
 }
