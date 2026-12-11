@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 3. 한눈에 보기</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  main { max-width: 1800px; margin: 0 auto; padding: 72px 40px 120px; }
+  .head { text-align: center; margin-bottom: 64px; }
+  .head .flowers { display: flex; justify-content: center; margin-bottom: 24px; }
+  .head .flowers svg { margin: 0 -6px; }
+  .head h1 { font-size: 56px; }
+  .head p { margin-top: 16px; font-size: 22px; color: var(--sub); }
+  .head .chips { justify-content: center; margin-top: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { position: relative; min-height: 440px; display: flex; flex-direction: column; text-align: left; padding: 40px; border-radius: 60px; background: var(--panel); border: 2px solid transparent; transition: transform 0.28s var(--ease), border-color 0.18s; }
+  button.card:hover { transform: translateY(-6px); border-color: var(--pink); }
+  .card .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card .bloom { transition: transform 0.42s var(--ease); }
+  button.card:hover .bloom { transform: rotate(30deg) scale(1.06); }
+  .card h2 { margin-top: auto; font-size: 40px; }
+  .card .what { margin-top: 10px; color: var(--sub); }
+  .card .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .card.unverified { background: var(--white); border: 2px dashed #d5d5d5; }
+  .card.course { background: var(--pink); color: var(--white); }
+  .card.course h2 { margin-top: 0; font-size: 36px; }
+  .card.course p { margin-top: 12px; }
+  .card.course ol { margin: 28px 0; display: flex; flex-direction: column; gap: 10px; }
+  .card.course li { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 20px; background: rgb(255 255 255 / 0.16); font-weight: 600; }
+  .card.course li span:last-child { margin-left: auto; font-weight: 500; }
+  .card.course .btn { margin-top: auto; background: var(--white); color: var(--pink-deep); height: 64px; }
+  #map { height: 520px; margin-top: 20px; border-radius: 60px; overflow: hidden; }
+  .sheet { position: fixed; top: 16px; right: 16px; bottom: 16px; z-index: 41; width: min(760px, calc(100vw - 32px)); overflow-y: auto; background: var(--white); border-radius: 60px; padding: 52px; transform: translateX(calc(100% + 40px)); visibility: hidden; transition: transform 0.42s var(--ease), visibility 0s 0.42s; }
+  .sheet.open { transform: none; visibility: visible; transition: transform 0.42s var(--ease); }
+  .sheet header { display: flex; gap: 24px; align-items: center; margin-bottom: 28px; }
+  .sheet h2 { font-size: 40px; margin-bottom: 8px; }
+  .sheet section { margin-top: 32px; }
+  .sheet h3 { font-size: 20px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <div class="flowers" id="flowers"></div>
+    <h1 id="title"></h1>
+    <p id="summary"></p>
+    <div class="chips" id="themes"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div id="map" aria-label="지도"></div>
+</main>
+<aside class="sheet" id="sheet" aria-label="장소 상세"></aside>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  UI.mountChrome();
+  document.getElementById("flowers").innerHTML = PLACES.map((p) => UI.flower(p, 64)).join("");
+  document.getElementById("title").textContent = `“${VIDEO.title}”에서 찾은 ${PLACES.length}곳`;
+  document.getElementById("summary").textContent = VIDEO.summary;
+  document.getElementById("themes").innerHTML = VIDEO.themes.map((t, i) => `<span class="chip theme-${i}">${t}</span>`).join("");
+
+  const card = (p) => {
+    const foot = p.status === "official" ? UI.crowdLabel(p) : `<span class="sub">${p.status === "store" ? p.address : "자세히 보기"}</span>`;
+    return `<button class="card ${p.status}" data-place-card="${p.id}"><div class="top"><span class="bloom">${UI.flower(p, 140)}</span>${UI.badge(p)}</div><h2>${p.name}</h2><p class="what">${p.summary}</p><div class="foot">${foot}<span class="sub num">영상 ${UI.clock(p.appearsAt)}</span></div></button>`;
+  };
+
+  const courseCard = () => {
+    const stops = COURSE.stops
+      .map((s, i) => { const p = UI.byId(s.id); return `<li>${UI.flower(p, 36)}<span>${i + 1}. ${p.name}</span><span class="num">${s.time ?? "시각 미정"}</span></li>`; })
+      .join("");
+    return `<div class="card course"><h2>하루 코스로 걸어 보기</h2><p>공식 확인 장소 3곳, 전체 ${COURSE.total}</p><ol>${stops}</ol><button class="btn">${UI.icons.route}Google 지도로 길찾기</button></div>`;
+  };
+
+  document.getElementById("grid").innerHTML = PLACES.map(card).join("") + courseCard();
+
+  const section = (title, body) => (body ? `<section><h3>${title}</h3>${body}</section>` : "");
+
+  function openSheet(id) {
+    const p = UI.byId(id);
+    const sheet = document.getElementById("sheet");
+    sheet.innerHTML = `<button class="close" data-close aria-label="닫기">×</button><header>${UI.flower(p, 104)}<div><h2>${p.name}</h2>${UI.badge(p)}</div></header>${UI.quote(p)}${section("장소 정보", UI.facts(p))}${section("지금 혼잡도", UI.crowd(p))}${section("주변", UI.nearby(p))}${section("지도 앱에서 열기", UI.mapLinks(p))}`;
+    sheet.scrollTop = 0;
+    sheet.classList.add("open");
+    document.getElementById("scrim").classList.add("open");
+  }
+
+  document.getElementById("grid").addEventListener("click", (event) => {
+    const target = event.target.closest("[data-place-card]");
+    if (target) openSheet(target.dataset.placeCard);
+  });
+  UI.drawMap(document.getElementById("map"), { showRoute: true, onPick: openSheet });
+</script>
+</body>
+</html>

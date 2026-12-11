@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 1. 지도에서 찾기</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { position: relative; top: 0; flex: none; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 640px 1fr; gap: 24px; padding: 24px 40px 32px; }
+  .list { overflow-y: auto; padding-right: 8px; }
+  .head h1 { font-size: 40px; }
+  .head p { margin: 10px 0 16px; color: var(--sub); }
+  .filters { display: flex; gap: 8px; margin: 28px 0 14px; }
+  .filters button { height: 40px; padding: 0 18px; border-radius: 100px; border: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+  .filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+  .item { border-radius: 32px; background: var(--panel); margin-bottom: 12px; border: 2px solid transparent; transition: border-color 0.18s, background 0.18s; }
+  .item.active { background: var(--white); border-color: var(--pink); }
+  .row { width: 100%; display: grid; grid-template-columns: 64px 1fr auto; gap: 18px; align-items: center; padding: 20px 24px; text-align: left; }
+  .row h2 { font-size: 24px; margin-bottom: 4px; }
+  .row p { font-size: 15px; color: var(--sub); }
+  .row .side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .detail { display: flex; flex-direction: column; gap: 22px; padding: 4px 24px 26px; }
+  .mapwrap { position: relative; border-radius: 48px; overflow: hidden; }
+  #map { position: absolute; inset: 0; }
+  .course { position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 24px; padding: 18px 20px 18px 28px; background: var(--white); border-radius: 32px; box-shadow: var(--shadow-float); }
+  .course > div { flex: 1; min-width: 0; }
+  .course strong { display: block; font-size: 20px; }
+  .course span.sub { font-size: 15px; }
+  .course ol { display: flex; align-items: center; gap: 28px; margin-top: 4px; }
+  .course li { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .course li small { display: block; font-size: 13px; font-weight: 500; color: var(--sub); }
+</style>
+</head>
+<body>
+<main>
+  <section class="list" aria-label="찾은 장소">
+    <div class="head">
+      <h1 id="title"></h1>
+      <p id="summary"></p>
+      <div class="chips" id="themes"></div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div id="items"></div>
+  </section>
+  <section class="mapwrap" aria-label="지도">
+    <div id="map"></div>
+    <div class="course" id="course"></div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  UI.mountChrome();
+  const state = { active: "gamkkot", filter: "all", showRoute: false };
+
+  document.getElementById("title").textContent = `이 영상에서 장소 ${PLACES.length}곳을 찾았어요`;
+  document.getElementById("summary").textContent = VIDEO.summary;
+  document.getElementById("themes").innerHTML = VIDEO.themes.map((t, i) => `<span class="chip theme-${i}">${t}</span>`).join("");
+
+  const FILTERS = [["all", `전체 ${PLACES.length}`], ["official", `공식 확인 ${UI.countByStatus("official")}`], ["store", `가게 ${UI.countByStatus("store")}`], ["unverified", `미확인 ${UI.countByStatus("unverified")}`]];
+
+  const item = (p) => {
+    const isActive = p.id === state.active;
+    const detail = isActive
+      ? `<div class="detail">${UI.quote(p)}${UI.facts(p)}${UI.crowd(p)}${UI.nearby(p)}${UI.mapLinks(p)}</div>`
+      : "";
+    return `<article class="item${isActive ? " active" : ""}" id="item-${p.id}"><button class="row" data-pick="${p.id}" aria-expanded="${isActive}">${UI.flower(p, 64)}<div><h2>${p.name}</h2><p>${p.category}, ${p.area}</p></div><div class="side">${UI.badge(p)}${p.status === "official" ? UI.crowdLabel(p) : ""}</div></button>${detail}</article>`;
+  };
+
+  function renderList() {
+    document.getElementById("filters").innerHTML = FILTERS.map(([key, label]) => `<button data-filter="${key}" aria-pressed="${state.filter === key}">${label}</button>`).join("");
+    document.getElementById("items").innerHTML = PLACES.filter((p) => state.filter === "all" || p.status === state.filter).map(item).join("");
+  }
+
+  function renderMap() {
+    UI.drawMap(document.getElementById("map"), { active: state.active, showRoute: state.showRoute, onPick: (id) => pick(id, true) });
+  }
+
+  function renderCourse() {
+    const stops = COURSE.stops
+      .map((s, i) => { const p = UI.byId(s.id); return `<li>${UI.flower(p, 40)}<span>${i + 1}. ${p.name}<small>${s.time ? `${s.time} 추천` : s.fromPrevious + " 이동"}</small></span></li>`; })
+      .join("");
+    document.getElementById("course").innerHTML = state.showRoute
+      ? `<div><span class="sub">전체 ${COURSE.total}</span><ol>${stops}</ol></div><button class="btn btn-line btn-small" data-route>코스 접기</button><button class="btn btn-dark">Google 지도로 길찾기</button>`
+      : `<div><strong>공식 확인 장소 3곳을 하루 코스로 묶을 수 있어요</strong><span class="sub">가까운 순서로 잇고, 덜 붐비는 시각을 알려드려요</span></div><button class="btn btn-primary" data-route>${UI.icons.route}코스로 묶기</button>`;
+  }
+
+  function pick(id, shouldScroll) {
+    state.active = state.active === id && !shouldScroll ? null : id;
+    if (shouldScroll) state.filter = "all";
+    renderList();
+    renderMap();
+    if (shouldScroll) document.getElementById(`item-${id}`).scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  document.querySelector("main").addEventListener("click", (event) => {
+    const row = event.target.closest("[data-pick]");
+    if (row) pick(row.dataset.pick, false);
+    const filter = event.target.closest("[data-filter]");
+    if (filter) { state.filter = filter.dataset.filter; renderList(); }
+    if (event.target.closest("[data-route]")) { state.showRoute = !state.showRoute; renderCourse(); renderMap(); }
+  });
+
+  renderList();
+  renderMap();
+  renderCourse();
+</script>
+</body>
+</html>
