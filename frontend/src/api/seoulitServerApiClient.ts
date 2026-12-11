@@ -1,7 +1,7 @@
 /**
  * 서버(Next) 쪽 Spring 호출: 공유 결과 페이지의 제목·미리보기용 (브라우저 호출은 seoulitApiClient)
  */
-import type { AnalysisResponse } from "./seoulitApiTypes";
+import type { AnalysisResponse, NearbyDetail } from "./seoulitApiTypes";
 
 // next.config.ts 의 rewrites 와 같은 백엔드 주소
 const BACKEND_ORIGIN = process.env.BACKEND_ORIGIN ?? "http://localhost:8080";
@@ -41,6 +41,26 @@ export async function fetchSharedAnalysisOnServer(
       },
     );
     return response.ok ? ((await response.json()) as AnalysisResponse) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 주변 장소 상세 조회 (서버에서, 탭 제목·미리보기용): 실패·없음이면 null */
+export async function fetchNearbyDetailOnServer(
+  placeId: string,
+  language: string,
+): Promise<NearbyDetail | null> {
+  try {
+    const query = new URLSearchParams({ placeId, language });
+    const response = await fetch(
+      `${BACKEND_ORIGIN}/api/places/nearby-detail?${query.toString()}`,
+      {
+        cache: "no-store",
+        signal: AbortSignal.timeout(SHARED_ANALYSIS_TIMEOUT_MILLISECONDS),
+      },
+    );
+    return response.ok ? ((await response.json()) as NearbyDetail) : null;
   } catch {
     return null;
   }

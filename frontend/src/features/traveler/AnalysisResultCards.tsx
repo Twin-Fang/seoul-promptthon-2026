@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { AnalysisResponse } from "@/api/seoulitApiTypes";
 import type { OfficialInfo } from "@/api/seoulitOfficialInfoApiTypes";
 import { Badge } from "@/design/components/Badge";
+import { readLinkedPlaceMentionId } from "@/core/resultAddress";
 import { SavedPlaceOriginContext } from "@/core/savedPlaceOrigin";
 import { EmptyState } from "@/design/components/EmptyState";
 import { Icon } from "@/design/components/Icon";
@@ -17,6 +18,7 @@ import { ResultSections } from "./ResultSections";
 import { toResultSectionContent } from "./toResultSectionContent";
 import { toSuspiciousSignalText } from "./toSuspiciousSignalText";
 import { usePlaceInfo } from "./usePlaceInfo";
+import { useScrollToLinkedPlace } from "./useScrollToLinkedPlace";
 import { VideoHeader } from "./VideoHeader";
 import type { VideoTimelineStatus } from "./useVideoTimeline";
 
@@ -40,13 +42,20 @@ export function AnalysisResultCards({
   timelineStatus = null,
 }: AnalysisResultCardsProps) {
   const [chosenPlaceId, setChosenPlaceId] = useState<number | null>(null);
+  // 링크(?place=번호)가 가리킨 장소 (결과에 없는 번호면 null: 보통처럼 첫 장소·맨 위)
+  const [linkedPlaceId] = useState(() => {
+    const linkedId = typeof window === "undefined" ? null : readLinkedPlaceMentionId();
+    return analysis.places.some((place) => place.placeMentionId === linkedId) ? linkedId : null;
+  });
   // 지도가 매번 다시 만들어지지 않게 고정
   const places = useMemo(() => orderPlacesByAppearance(analysis), [analysis]);
-  // 고른 장소가 없거나 사라졌으면 첫 장소
+  // 고른 장소 > 링크의 장소, 둘 다 없거나 사라졌으면 첫 장소 (교통 조회는 사용자가 직접 고른 장소만)
   const selectedIndex = Math.max(
-    places.findIndex((place) => place.placeMentionId === chosenPlaceId),
+    places.findIndex((place) => place.placeMentionId === (chosenPlaceId ?? linkedPlaceId)),
     0,
   );
+  const placeDetailRef = useRef<HTMLDivElement>(null);
+  useScrollToLinkedPlace(placeDetailRef, linkedPlaceId !== null);
   const selectedPlace = places.at(selectedIndex);
   const isVerifiedSelection = selectedPlace?.matchStatus === "MATCHED" && selectedPlace.official !== null;
   const coordinates = isVerifiedSelection ? selectedPlace.official : selectedPlace?.locatedPlace;
@@ -100,7 +109,8 @@ export function AnalysisResultCards({
       />
       </div>
 
-      <div className="mt-10 lg:mt-27.5">
+      {/* scroll-mt: 고정 머리줄(위 메뉴 줄)에 이름이 가리지 않게 */}
+      <div ref={placeDetailRef} className="mt-10 scroll-mt-6 lg:mt-27.5">
       {selectedPlace ? (
         <SavedPlaceOriginContext value={{ shareId: analysis.shareId ?? null, uiLanguage: messages.uiLanguage }}>
           <PlaceDetail

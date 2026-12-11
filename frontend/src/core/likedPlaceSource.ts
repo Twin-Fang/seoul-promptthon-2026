@@ -8,6 +8,8 @@ import { toYouTubeThumbnailUrl, toYouTubeWatchUrlAt } from "./youtubeVideoId.ts"
 
 /** 영상에서 나온 장소의 상세에 쓸 값 (없는 값은 null) */
 export interface LikedPlaceSource {
+  // 결과 안의 장소 번호 (결과 화면 /r/{shareId}?place= 로 이동할 때 사용)
+  placeMentionId: number;
   officialImageUrl: string | null;
   // 그 장소가 나온 첫 장면 캡처
   sceneImageUrl: string | null;
@@ -68,6 +70,7 @@ export function toLikedPlaceSource(analysis: AnalysisResponse, detail: SavedPlac
   const videoId = analysis.video.platform === "YOUTUBE" ? analysis.video.externalVideoId : null;
   const extras = place.official?.extras;
   return {
+    placeMentionId: place.placeMentionId,
     officialImageUrl: toSecureImageUrl(extras?.imageUrl),
     sceneImageUrl,
     videoThumbnailUrl: videoId ? toYouTubeThumbnailUrl(videoId) : null,
