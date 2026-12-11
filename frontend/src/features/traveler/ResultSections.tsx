@@ -28,8 +28,9 @@ export function ResultSections({ place, content, isLoading, hasFailed, currentVi
   const { sectionNames } = resultMessages;
   const { nowModel, cards, safetyCards, transitCards, transitFetchedAt, hasTransitHint, availableSectionIds } = content;
 
+  // 데스크톱 시안에 맞춰 지금 카드 바로 뒤의 가볼 만한 곳에만 간격을 추가한다.
   return (
-    <div className="flex flex-col gap-16">
+    <div className="flex flex-col gap-16 lg:[&>#result-now+#result-visit]:mt-25">
       {isLoading && (
         <InlineStatus tone="info" isMuted>
           {messages.nearbyLoadingText}
