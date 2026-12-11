@@ -64,8 +64,8 @@ export const travelerMessagesChineseTraditional: TravelerMessages = {
   noPlaceDescription:
     "這段文字中沒有提到首爾的景點。請試著貼上完整的文案或說明。",
 
-  resultLanguageNotice:
-    "這些結果是以韓文找到的，所以景點名稱和地址仍為韓文。",
+  formatResultLanguageNotice: (resultLanguageName) =>
+    `這些結果是以${resultLanguageName}找到的，所以景點名稱和地址仍為${resultLanguageName}。`,
   searchAgainInThisLanguageButton: "改用繁體中文重新搜尋",
 
   suspiciousInstructionBadge: "已忽略指令",

@@ -7,7 +7,7 @@ export const judgeStepMessagesFrench: JudgeStepMessages = {
   videoPlaceTitle: "Lieu dans la vidéo",
   findCandidatesTitle: "Recherche de candidats",
   formatCandidateCount: toPlaceCountText,
-  aiJudgeTitle: "Verdict de l'IA",
+  aiJudgeTitle: "Verdict de l’IA",
   aiJudgeDetail: "Comparaison des preuves",
   chosenTitle: "Choisi",
   formatChosenCount: toPlaceCountText,

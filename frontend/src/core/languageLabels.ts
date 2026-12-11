@@ -88,10 +88,7 @@ export function toLanguageName(
     return toEnglishLanguageName(languageCode);
   }
   if (languageCode === "other" || languageCode === "unknown") {
-    return (
-      unspecifiedLanguageNameByTranslatedLanguage[uiLanguage]?.[languageCode] ??
-      toEnglishLanguageName(languageCode)
-    );
+    return unspecifiedLanguageNameByTranslatedLanguage[uiLanguage][languageCode];
   }
   try {
     return (

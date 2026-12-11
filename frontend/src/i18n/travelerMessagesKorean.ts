@@ -65,8 +65,8 @@ export const travelerMessagesKorean: TravelerMessages = {
   noPlaceDescription:
     "이 글에는 서울의 장소 이름이 없습니다. 캡션이나 설명 글 전체를 붙여 넣어 보세요.",
 
-  resultLanguageNotice:
-    "아래 결과는 영어로 찾은 것이라 장소 이름과 주소가 영어로 남아 있습니다.",
+  formatResultLanguageNotice: (resultLanguageName) =>
+    `아래 결과의 검색 언어는 ${resultLanguageName}입니다. 장소 이름과 주소도 같은 언어로 보여요.`,
   searchAgainInThisLanguageButton: "한국어로 다시 찾기",
 
   suspiciousInstructionBadge: "명령 무시됨",

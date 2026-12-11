@@ -42,9 +42,9 @@ const englishCategoryNameByCode: Record<string, string> = {
   place: "Place",
 };
 
-// 번역이 없는 화면 언어는 영어 이름
-const categoryNameByCodeByLanguage: Partial<
-  Record<UiLanguage, Record<string, string>>
+const categoryNameByCodeByLanguage: Record<
+  UiLanguage,
+  Record<string, string>
 > = {
   ...categoryNameByCodeByTranslatedLanguage,
   ko: koreanCategoryNameByCode,
@@ -57,9 +57,7 @@ export function toCategoryName(
   uiLanguage: UiLanguage,
 ): string {
   return (
-    (categoryNameByCodeByLanguage[uiLanguage] ?? englishCategoryNameByCode)[
-      categoryCode.toLowerCase()
-    ] ??
+    categoryNameByCodeByLanguage[uiLanguage][categoryCode.toLowerCase()] ??
     categoryCode
   );
 }
