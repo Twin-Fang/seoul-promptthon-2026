@@ -8,34 +8,27 @@
 | 백엔드 | `.github/workflows/PROJECT-SPRING-SIMPLE-CICD.yaml` | `deploy` push 중 `backend/**` 변경, 또는 수동 실행 |
 | 프론트 | `.github/workflows/PROJECT-REACT-CICD.yaml` | `deploy` push 중 `frontend/**` 변경, 또는 수동 실행 |
 
-## 1. 서버 구성
+## 1. 서버 구성 (Traefik blue/green, #199)
 
 ```
 브라우저
-  │ https://seoulit.suhsaechan.kr  (DSM 역방향 프록시, Let's Encrypt)
+  │ https://seoulit.suhsaechan.kr  (DSM 역방향 프록시 > localhost:8079)
   ▼
-NAS 호스트 :3011 ──▶ 컨테이너 seoul-promptthon-2026-front-deploy (Next.js :3000)
-                        │ /api/*, /mcp  →  http://172.17.0.1:8097  (빌드할 때 굳는 주소)
-                        ▼
-NAS 호스트 :8097 ──▶ 컨테이너 seoul-promptthon-2026 (Spring :8080)
-                        │ jdbc:postgresql://172.17.0.1:5430/seoulit
-                        ▼
-                     컨테이너 postgres (호스트 :5430, pgvector, 기존 공용 DB)
+Traefik (traefik-network)
+  ├─ /api/*, /mcp  >  seoulit-back-{blue|green}  (Spring :8080)
+  └─ 그 외         >  seoulit-front-{blue|green} (Next.js :3000)
+                         └─ 서버 렌더링의 공유 결과 조회: http://traefik/api/analyses/shared/*
 ```
 
 | 항목 | 값 |
 |---|---|
 | 서버 | `suh-project.synology.me`, SSH 포트 2022, docker 는 sudo |
-| 백엔드 컨테이너 / 이미지 | `seoul-promptthon-2026` / `{DOCKERHUB_USERNAME}/seoul-promptthon-2026:deploy` |
-| 프론트 컨테이너 / 이미지 | `seoul-promptthon-2026-front-deploy` / `{DOCKERHUB_USERNAME}/seoul-promptthon-2026-front-container:deploy` |
-| 호스트 포트 | 백엔드 8097, 프론트 3011 |
-| 네트워크 | 두 컨테이너 모두 docker 기본 bridge (템플릿 고정). 서로와 DB는 bridge 게이트웨이 `172.17.0.1` 의 호스트 포트로 접근 |
-| 서버 폴더 | `/volume1/projects/seoul-promptthon-2026` → 백엔드 컨테이너의 `/mnt/seoul-promptthon-2026` |
-| 공개 주소 | `https://seoulit.suhsaechan.kr` 하나 (프론트). 백엔드는 공개 주소 없음, `/api/*` 와 `/mcp` 는 프론트가 넘김 |
-| 재시작 정책 | `unless-stopped` (NAS 재부팅 후 자동 복구) |
+| 컨테이너 | `seoulit-back-{blue,green}`, `seoulit-front-{blue,green}` (평소 색 하나씩, 호스트 포트 없음) |
+| DB | `172.17.0.1:5430/seoulit` (기존 공용 postgres) |
+| 서버 폴더 | `/volume1/projects/seoul-promptthon-2026` → 백엔드 `/mnt/seoul-promptthon-2026` |
 
-- 백엔드 포트 8097 은 호스트 전체 주소로 열린다 (템플릿 고정). 공유기가 그 포트를 밖으로 넘기지 않는 한 외부에서는 닿지 않는다.
-- `172.17.0.1` 과 `suh-project.synology.me` 둘 다 NAS 컨테이너 안에서 DB(5430)에 닿는 것을 확인했다. 공인 주소·DDNS에 기대지 않도록 `172.17.0.1` 을 쓴다.
+배포 순서: 새 색 기동 > healthy + Traefik 200 확인 > 구 색에 `/tmp/drain` > 40초 대기 > 제거.
+실패하면 새 색만 지우고 구 색이 계속 서비스한다. 1분 넘는 작업(수집)은 배포와 겹치면 끊길 수 있다.
 
 ## 2. 설정이 들어가는 경로
 
@@ -71,16 +64,15 @@ seoulit:
 | `SERVER_HOST`, `SERVER_USER`, `SERVER_PASSWORD` | 둘 다 | NAS SSH 접속과 sudo |
 | `APPLICATION_PROD_YML` | 백엔드 | 2절의 운영 설정 |
 | `ENV_FILE` | 프론트 | 2절의 빌드 값 |
-| `PROJECT_DEPLOY_PORT` | 프론트 | 호스트 포트 (3011) |
 | `_GITHUB_PAT_TOKEN` | 릴리스 자동화 | 조직 Secret 으로 이미 있음 |
 
-백엔드 호스트 포트(8097), 볼륨 경로, 헬스체크는 Secret 이 아니라 Spring 워크플로의 `env` 에 있다.
+도메인, 볼륨 경로, 대기 시간은 Secret 이 아니라 Spring 워크플로의 `env` 에 있다.
 
 ## 4. 서버에서 사람이 관리하는 것
 
 | 항목 | 방법 |
 |---|---|
-| `backend.env` 값 변경 | NAS에서 파일 수정 (sudo) 후 `sudo docker restart seoul-promptthon-2026`. 재배포는 필요 없음 |
+| `backend.env` 값 변경 | NAS에서 파일 수정 (sudo) 후 Actions 에서 백엔드 워크플로를 수동 실행 (재시작 대신 새 색으로 교체해야 끊기지 않음) |
 | `backend.env` 소유·권한 | 컨테이너 실행 계정 번호 10001 (`backend/Dockerfile` 의 `APPLICATION_USER_ID`) 소유, 권한 400. 새로 만들면 `chown 10001:10001`, `chmod 400` |
 | 도메인·인증서 | 5절. 한 번만 설정, Let's Encrypt 갱신은 DSM이 자동 |
 
@@ -94,7 +86,7 @@ NAS의 docker 는 PATH에 없다: `/var/packages/ContainerManager/target/usr/bin
    - `*.suhsaechan.kr` 와일드카드가 없어 레코드를 새로 만들어야 한다.
    - `DNS only` 여야 한다: 기존 서비스와 같은 방식이고, Cloudflare 프록시를 켜면 실시간 단계 스트림(SSE)이 모여서 올 수 있다.
 2. **DSM 역방향 프록시** (제어판 > 로그인 포털 > 고급 > 역방향 프록시) 규칙 2개:
-   - `seoulit-front 443→3011`: 소스 `HTTPS seoulit.suhsaechan.kr:443` (HSTS 켬) → 대상 `HTTP localhost:3011`. 고급 설정의 프록시 연결·전송·읽기 제한 시간을 모두 `300` 초로 (수집 실행이 1분 넘게 걸림, 프론트 프록시 한도와 같은 값).
+   - `seoulit-front 443→8079`: 소스 `HTTPS seoulit.suhsaechan.kr:443` (HSTS 켬) → 대상 `HTTP localhost:8079`. 고급 설정의 프록시 연결·전송·읽기 제한 시간을 모두 `300` 초로 (수집 실행이 1분 넘게 걸림, 프론트 프록시 한도와 같은 값).
    - `seoulit-front 80→443`: 소스 `HTTP seoulit.suhsaechan.kr:80` → 대상 `HTTPS seoulit.suhsaechan.kr:443`.
    - WebSocket 을 쓰지 않으므로 사용자 지정 머리글은 필요 없다.
 3. **인증서** (제어판 > 보안 > 인증서): Let's Encrypt 로 `seoulit.suhsaechan.kr` 발급 → 설정에서 위 443 규칙에 연결. 같은 도메인은 168시간에 5회까지만 발급된다.
@@ -115,7 +107,7 @@ NAS의 docker 는 PATH에 없다: `/var/packages/ContainerManager/target/usr/bin
 | | 백엔드 | 프론트 |
 |---|---|---|
 | 빌드 | `backend/` 에서 `./gradlew clean build -x test` → `backend/Dockerfile` 이 jar 를 이미지로 | `frontend/Dockerfile` 이 이미지 안에서 `npm ci` · `next build` (standalone) |
-| 교체 | 이미지 pull → 기존 컨테이너 제거 → 새 컨테이너 시작 (수 초 끊김) | 같음 |
+| 교체 | 새 색 기동 > 확인 > 구 색 제거 (끊김 없음) | 같음 |
 | 성공 판정 | `http://localhost:8097/api/admin/auth-status` 가 200 (20초 대기 후 3초 간격 20회), 안 되면 로그의 `Tomcat started on port` | 시작 10초 뒤에도 실행 중 |
 
 첫 배포는 백엔드가 먼저 떠 있지 않아도 프론트가 뜬다. 프론트는 요청이 올 때 백엔드를 부른다.

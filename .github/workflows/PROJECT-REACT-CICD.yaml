@@ -22,7 +22,7 @@ on:
   push:
     branches:
       - deploy
-    paths: ['frontend/**']
+    paths: ['frontend/**', '.github/workflows/PROJECT-REACT-CICD.yaml']
   workflow_dispatch:
 
 permissions:
@@ -30,7 +30,16 @@ permissions:
   # even if the repo default later changes to write (#595).
   contents: read
 
+concurrency:
+  group: seoulit-front-deploy
+  cancel-in-progress: false
+
 env:
+  # Traefik blue/green (#199): DSM 443 > Traefik 8079 > 컨테이너
+  SERVICE_DOMAIN: "seoulit.suhsaechan.kr"
+  TRAEFIK_NETWORK: "traefik-network"
+  TRAEFIK_PORT: "8079"
+  IN_FLIGHT_WAIT: "40"
   PROJECT_NAME: "seoul-promptthon-2026"
   DOCKER_IMAGE_PREFIX: "front-container"
   NODE_VERSION: "20.15.0"
@@ -229,145 +238,66 @@ jobs:
           envs: SERVER_PASSWORD
           script: |
             set -e
-
-            # ============================================================
-            # Deploy environment variables
-            # ============================================================
-            echo "🔧 Setting environment variables.."
             export PATH=$PATH:/usr/local/bin
-            export PW="${SERVER_PASSWORD}"
-            SUDO() { echo "$PW" | sudo -S "$@"; }
+            SUDO() { echo "$SERVER_PASSWORD" | sudo -S "$@"; }
 
-            # Branch name passed from GitHub
-            BRANCH=${{ github.ref_name }}
+            SERVICE="seoulit-front"
+            IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/${{ env.PROJECT_NAME }}-${{ env.DOCKER_IMAGE_PREFIX }}:${{ github.ref_name }}"
+            DOMAIN="${{ env.SERVICE_DOMAIN }}"
 
-            # Project settings
-            PROJECT_NAME="${{ env.PROJECT_NAME }}"
+            echo "📥 이미지 pull: ${IMAGE}"
+            SUDO docker pull "${IMAGE}"
 
-            # ============================================================
-            # Port and container name per branch
-            # ============================================================
-            # Defaults
-            PORT=3000
-            CONTAINER_NAME="${PROJECT_NAME}-front"
+            # 서비스 중인 색 확인 (healthy 컨테이너 기준) > 반대 색이 새 색
+            ACTIVE=$(SUDO docker ps --filter "name=^${SERVICE}-(blue|green)$" --filter health=healthy --format '{{.Names}}' | head -1)
+            if [ "$ACTIVE" = "${SERVICE}-blue" ]; then NEW_NAME="${SERVICE}-green"; OLD_NAME="${SERVICE}-blue"; else NEW_NAME="${SERVICE}-blue"; OLD_NAME="${SERVICE}-green"; fi
+            echo "🎨 active=${ACTIVE:-none} → new=${NEW_NAME}"
+            SUDO docker rm -f "${NEW_NAME}" >/dev/null 2>&1 || true
 
-            # Settings per branch
-            if [ "$BRANCH" == "deploy" ]; then
-              # 🚀 Deploy environment (main branch)
-              # Uses the PROJECT_DEPLOY_PORT value from GitHub Secrets
-              # Defaults to 3000 if unset
-              PORT=${{ secrets.PROJECT_DEPLOY_PORT || '3000' }}
-              CONTAINER_NAME="${PROJECT_NAME}-front-deploy"
-              echo "🚀 Deploying to the deploy environment (branch: $BRANCH)"
+            # 새 색 기동 (/tmp/drain 표식이 있으면 unhealthy > Traefik 이 새 요청을 보내지 않음)
+            SUDO docker run -d \
+              --name "${NEW_NAME}" \
+              --restart unless-stopped \
+              --network "${{ env.TRAEFIK_NETWORK }}" \
+              --log-opt max-size=20m --log-opt max-file=5 \
+              --health-cmd '[ ! -f /tmp/drain ] && wget -q -O /dev/null http://127.0.0.1:3000/' \
+              --health-interval 5s --health-timeout 4s --health-retries 3 --health-start-period 120s \
+              --label traefik.enable=true \
+              --label "traefik.http.routers.${SERVICE}.rule=Host(\`${DOMAIN}\`)" \
+              --label "traefik.http.routers.${SERVICE}.entrypoints=web" \
+              --label "traefik.http.routers.${SERVICE}.priority=10" \
+              --label "traefik.http.services.${SERVICE}.loadbalancer.server.port=3000" \
+              --label "traefik.http.services.${SERVICE}.loadbalancer.sticky.cookie.name=seoulit_color" \
+              -e TZ=Asia/Seoul \
+              -v /etc/localtime:/etc/localtime:ro \
+              -e NODE_ENV=production \
+              -e BACKEND_ORIGIN=http://traefik \
+              "${IMAGE}"
 
-            else
-              # ⚠️ Other branches (unexpected branch)
-              echo "⚠️ Unsupported branch: $BRANCH"
-              echo "This workflow supports the main branch only."
-              echo "Set the branches to support in on.push.branches."
+            # 새 색 healthy + Traefik 경유 200 확인 (실패 시 새 색만 제거, 구 색은 계속 서비스)
+            IS_READY=false
+            for attempt in $(seq 1 60); do
+              sleep 3
+              STATE=$(SUDO docker inspect --format '{{.State.Status}}/{{.State.Health.Status}}' "${NEW_NAME}" || echo missing/)
+              CODE=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H "Host: ${DOMAIN}" -H "X-Forwarded-Proto: https" "http://localhost:${{ env.TRAEFIK_PORT }}/" || true)
+              if [ "$STATE" = "running/healthy" ] && [ "$CODE" = "200" ]; then IS_READY=true; break; fi
+              echo "⏳ ${attempt}/60 state=${STATE} http=${CODE}"
+            done
+            if [ "$IS_READY" != "true" ]; then
+              echo "❌ 헬스체크 실패: ${NEW_NAME} 로그"
+              SUDO docker logs --tail 100 "${NEW_NAME}" || true
+              SUDO docker rm -f "${NEW_NAME}" || true
               exit 1
             fi
 
-            # Print settings
-            echo "📋 Deploy settings:"
-            echo "  - Branch: $BRANCH"
-            echo "  - Project: $PROJECT_NAME"
-            echo "  - Container name: $CONTAINER_NAME"
-            echo "  - Port: $PORT"
-            echo "  - Docker image: ${{ secrets.DOCKERHUB_USERNAME }}/${PROJECT_NAME}-${{ env.DOCKER_IMAGE_PREFIX }}:${BRANCH}"
-
-            # ============================================================
-            # Pull the Docker image
-            # ============================================================
-            echo "⬇️ Pulling Docker image: ${{ secrets.DOCKERHUB_USERNAME }}/${PROJECT_NAME}-${{ env.DOCKER_IMAGE_PREFIX }}:${BRANCH}"
-            echo $PW | sudo -S docker pull ${{ secrets.DOCKERHUB_USERNAME }}/${PROJECT_NAME}-${{ env.DOCKER_IMAGE_PREFIX }}:${BRANCH}
-
-            # Container start lives in a function so a failed deploy can restore the previous image with the same options (#730)
-            start_container() {
-              # Also covers Next.js SSR containers (next type merged in — includes NODE_ENV/restart policy)
-              SUDO docker run -d \
-                -p ${PORT}:3000 \
-                --name $CONTAINER_NAME \
-                -e TZ=Asia/Seoul \
-                -e NODE_ENV=production \
-                -v /etc/localtime:/etc/localtime:ro \
-                --restart unless-stopped \
-                "$1"
-            }
-
-            # If the swap fails, remove the failed container and restore the previous image (#730)
-            PREV_IMAGE=""
-            REPLACING=false
-            DEPLOY_OK=false
-            rollback_on_failure() {
-              status=$?
-              if [ "$REPLACING" = "true" ] && [ "$DEPLOY_OK" != "true" ]; then
-                echo "⚠️ Deploy failed: removing the failed container"
-                SUDO docker rm -f $CONTAINER_NAME >/dev/null 2>&1 || true
-                if [ -n "$PREV_IMAGE" ]; then
-                  echo "↩️ Restoring the previous version: $PREV_IMAGE"
-                  if start_container "$PREV_IMAGE"; then
-                    echo "✅ Previous version restored (this deploy is still marked as failed)"
-                  else
-                    echo "❌ Failed to restore the previous version"
-                  fi
-                else
-                  echo "ℹ️ No container was running before, so there is no version to restore"
-                fi
-              fi
-              exit $status
-            }
-            trap rollback_on_failure EXIT
-
-            # ============================================================
-            # Clean up the existing container
-            # ============================================================
-            echo "🧹 Checking whether container $CONTAINER_NAME exists..."
-
-            # Check whether a container with the same name exists
-            # Remember the previous image ID (it can be restored by ID even after the tag moves to the new image)
-            PREV_IMAGE=$(SUDO docker inspect --format '{{.Image}}' $CONTAINER_NAME 2>/dev/null || true)
-            REPLACING=true
-            if sudo docker ps -a --format '{{.Names}}' | grep -Eq "^${CONTAINER_NAME}\$"; then
-              echo "⚠️ Container $CONTAINER_NAME exists. Stopping and removing it..."
-              echo $PW | sudo -S docker rm -f $CONTAINER_NAME
-              echo "✅ Container $CONTAINER_NAME removed."
-            else
-              echo "ℹ️ No existing container $CONTAINER_NAME."
+            # 구 색 정리: drain 표식 > 진행 중 요청 대기 > 정상 종료 > 제거
+            if SUDO docker ps -a --format '{{.Names}}' | grep -qx "${OLD_NAME}"; then
+              SUDO docker exec "${OLD_NAME}" touch /tmp/drain || true
+              sleep ${{ env.IN_FLIGHT_WAIT }}
+              SUDO docker stop -t 30 "${OLD_NAME}" || true
+              SUDO docker rm -f "${OLD_NAME}"
             fi
-
-            # ============================================================
-            # Run the new container
-            # ============================================================
-            echo "🚀 Starting new container $CONTAINER_NAME..."
-
-            start_container ${{ secrets.DOCKERHUB_USERNAME }}/${PROJECT_NAME}-${{ env.DOCKER_IMAGE_PREFIX }}:${BRANCH}
-
-            # Startup check: if the container dies at once or keeps restarting, mark the deploy failed and restore (#730)
-            echo "⏳ Checking that the container started... (10s)"
-            sleep 10
-            if [ "$(SUDO docker inspect -f '{{.State.Running}}' $CONTAINER_NAME 2>/dev/null)" != "true" ] \
-               || [ "$(SUDO docker inspect -f '{{.State.Restarting}}' $CONTAINER_NAME 2>/dev/null)" = "true" ]; then
-              echo "❌ Container $CONTAINER_NAME did not start correctly"
-              SUDO docker logs --tail 50 $CONTAINER_NAME || true
-              exit 1
-            fi
-            echo "✅ Container is running"
-
-            # ============================================================
-            # Confirm the deploy
-            # ============================================================
-            DEPLOY_OK=true
-            echo "✅ Deploy completed successfully!"
-            echo ""
-            echo "📋 Deploy summary:"
-            echo "  🎯 Project: $PROJECT_NAME"
-            echo "  🌿 Branch: $BRANCH"
-            echo "  🐳 Container: $CONTAINER_NAME"
-            echo "  🌐 Port: $PORT"
-            echo "  ⏰ Deployed at: $(date '+%Y-%m-%d %H:%M:%S')"
-            echo ""
-            echo "🔗 URL: http://${{ secrets.SERVER_HOST }}:${PORT}"
+            echo "✅ 무중단 배포 완료: ${NEW_NAME}"
 
 # ===================================================================
 # Usage example - main branch
