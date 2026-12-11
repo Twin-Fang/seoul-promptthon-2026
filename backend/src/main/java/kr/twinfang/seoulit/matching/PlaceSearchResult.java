@@ -10,7 +10,7 @@ import kr.twinfang.seoulit.visitseoul.LocatedPlace;
 import kr.twinfang.seoulit.visitseoul.OfficialCandidate;
 
 /**
- * S3 결과: 장소별 후보 목록(입력과 같은 순서, 최대 5건씩), 검색 방식, 데이터 서버가 확정한 장소 번호 > 콘텐츠 ID, 장소 번호 > 관광 데이터 밖 가게
+ * S3 결과: 장소별 후보 목록(입력과 같은 순서, 최대 10건씩), 검색 방식, 데이터 서버가 확정한 장소 번호 > 콘텐츠 ID, 장소 번호 > 관광 데이터 밖 가게
  */
 public record PlaceSearchResult(
         List<List<MatchCandidate>> candidatesByPlaceIndex,

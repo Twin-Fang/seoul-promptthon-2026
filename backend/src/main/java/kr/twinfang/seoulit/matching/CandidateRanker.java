@@ -13,13 +13,14 @@ import kr.twinfang.seoulit.visitseoul.OfficialCandidate;
 import org.springframework.stereotype.Component;
 
 /**
- * 검색 후보 정렬: 장소 이름과 후보 제목의 닮은 정도로 점수 > 상위 5건
+ * 검색 후보 정렬: 장소 이름과 후보 제목의 닮은 정도로 점수 > 상위 10건
  * 검색 결과가 제목순 20건이라 이름이 같은 후보가 뒤에 묻히는 것 방지
  */
 @Component
 public class CandidateRanker {
 
-    public static final int MAXIMUM_CANDIDATE_COUNT = 5;
+    // 판정에 보내는 후보 수 (부속 시설 제목이 짧아 점수가 높아도 정식 명칭이 긴 본체가 잘리지 않도록, #322)
+    public static final int MAXIMUM_CANDIDATE_COUNT = 10;
     // 이 점수 이상이면 "이름이 닮은 후보"로 보고 재검색을 멈춤
     public static final double STRONG_SIMILARITY_SCORE = 60.0;
     private static final double EXACT_MATCH_SCORE = 100.0;
@@ -31,7 +32,7 @@ public class CandidateRanker {
     private static final int MINIMUM_CONTAINMENT_LENGTH = 2;
 
     /**
-     * 후보 정렬 (같은 장소의 언어판 중복 제거 > 점수순 > 상위 5건)
+     * 후보 정렬 (같은 장소의 언어판 중복 제거 > 점수순 > 상위 10건)
      */
     public List<OfficialCandidate> rankCandidates(ExtractedPlace extractedPlace, List<OfficialCandidate> candidates) {
         Map<String, OfficialCandidate> candidateByBaseId = new LinkedHashMap<>();
