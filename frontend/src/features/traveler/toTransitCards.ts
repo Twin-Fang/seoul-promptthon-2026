@@ -3,7 +3,7 @@ import type { Transit } from "@/api/seoulitLiveInfoApiTypes";
 
 export type TransitKind = "subway" | "bus" | "bike" | "parking";
 
-/** "가는 방법" 카드 1장 (없는 값은 빈 목록·null > 그 요소 생략) */
+/** "가는 방법" 카드 1장 (없는 값은 빈 목록·null > 그 요소 생략, 지하철·버스 실시간 도착정보는 담지 않음) */
 export interface TransitCard {
   kind: TransitKind;
   // 지하철 노선 번호 (원 배지)
@@ -12,15 +12,13 @@ export interface TransitCard {
   exitNumber: string | null;
   walkMinutes: number | null;
   distanceMeters: number | null;
-  // 실시간 도착·잔여 (왼쪽 설명, 오른쪽 값)
-  rows: Array<{ label: string; valueText: string; routeType?: string; directionText?: string }>;
   // 숫자가 아닌 노선 이름 (예: 경의중앙선)
   lineNames?: string[];
   stopNumber?: string;
   address?: string;
   // 재단 안내의 출구까지 거리
   exitDistanceMeters?: number;
-  // 실시간 값이 있는 카드 (출처: 서울시 실시간 정보)
+  // 실시간 값이 있는 카드 (따릉이 대수, 주차 대수만)
   isLive: boolean;
   // 재단 공식 정보(주변 시설, 지하철 안내)에서 온 카드 (출처: 재단 공식 정보)
   isOfficialSource: boolean;
@@ -41,7 +39,6 @@ const emptyCard = (kind: TransitKind, name: string): TransitCard => ({
   exitNumber: null,
   walkMinutes: null,
   distanceMeters: null,
-  rows: [],
   isLive: false,
   isOfficialSource: false,
 });
@@ -120,7 +117,7 @@ function mergeOfficialSubways(subways: TransitCard[], subwayInfo: string | null)
   }, subways);
 }
 
-/** 실시간 교통 + 주변 시설 + 재단 지하철 안내 > 카드 전부 (수단별 첫 장: 지하철, 버스, 따릉이, 주차장 > 나머지) */
+/** 교통 정보 + 주변 시설 + 재단 지하철 안내 > 카드 전부 (수단별 첫 장: 지하철, 버스, 따릉이, 주차장 > 나머지) */
 export function toTransitCards(
   transit: Transit | null,
   facilities: Facility[],
@@ -139,16 +136,13 @@ export function toTransitCards(
     isOfficialSource: true,
   });
 
-  // 지하철: 역마다 1장 (노선 모음, 도착 전부)
+  // 지하철: 역마다 1장 (노선 모음, 도착정보는 쓰지 않음)
   const subwayByStation = new Map<string, TransitCard>();
   for (const arrival of transit?.subwayArrivals ?? []) {
     const key = toStationKey(arrival.station);
-    const card = subwayByStation.get(key) ?? { ...emptyCard("subway", arrival.station), isLive: true };
+    const card = subwayByStation.get(key) ?? emptyCard("subway", arrival.station);
     const lineNumber = toLineNumber(arrival.line);
     if (lineNumber && !card.lineNumbers.includes(lineNumber)) card.lineNumbers.push(lineNumber);
-    if (arrival.message) {
-      card.rows.push({ label: arrival.direction ?? "", valueText: arrival.message });
-    }
     subwayByStation.set(key, card);
   }
   const subwayFacilities = facilitiesOfType("subway");
@@ -165,16 +159,6 @@ export function toTransitCards(
     ...withFacility(emptyCard("bus", stop.name), facilitiesOfType("bus").find(({ name }) => name === stop.name)),
     distanceMeters: stop.distanceMeters,
     stopNumber: stop.stopNumber ?? undefined,
-    rows: stop.arrivals.flatMap((arrival) => {
-      const valueText = [arrival.firstArrival, arrival.secondArrival].filter(Boolean).join(" · ");
-      return valueText ? [{
-        label: arrival.route,
-        valueText,
-        routeType: arrival.routeType?.trim() || undefined,
-        directionText: arrival.direction ?? undefined,
-      }] : [];
-    }),
-    isLive: stop.arrivals.some((arrival) => Boolean(arrival.firstArrival)),
   }));
   const bikeStations = transit?.bikeStations ?? [];
   const liveBikes = bikeStations.map((station) => ({

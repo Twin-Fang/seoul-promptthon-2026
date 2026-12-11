@@ -85,34 +85,47 @@ export interface OperatorUpdates {
   updates: VisitSeoulUpdate[];
 }
 
-/** 조사 지역 1곳의 뜨는 정도 (visitRate·shortsRate는 %, multiple = shortsRate ÷ visitRate) */
+/** 지역에 나온 장소 1곳 (영상 많은 순, placeKey는 할 일 항목과 같은 값) */
+export interface AreaPlace {
+  placeKey: string;
+  displayName: string;
+  category: string | null;
+  videoCount: number;
+  viewCount: number;
+}
+
+/**
+ * 지역 1곳의 최근 8주 쇼츠 현황 (지역 이름·좌표는 데이터 서버 값, 영상은 지역마다 중복 없이 셈)
+ * weeklyVideoCounts: 오래된 주부터 8개, recent = 마지막 4주, previous = 그 앞 4주
+ * multiple = recent ÷ max(previous, 1) (소수 1자리), categoryVideoCounts: 분류 이름 > 영상 수 (분류 없음은 "기타")
+ */
 export interface TrendArea {
   name: string;
   latitude: number;
   longitude: number;
-  visitRate: number;
   videoCount: number;
-  shortsRate: number;
+  weeklyVideoCounts: number[];
+  recentVideoCount: number;
+  previousVideoCount: number;
   multiple: number;
   isRising: boolean;
+  categoryVideoCounts: Record<string, number>;
+  places: AreaPlace[];
   aiEstimatedPlaceCount: number;
   // 할 일 항목의 placeKey와 같은 값
   placeKeys: string[];
 }
 
-/** 실태조사에 없는 지역 1곳 (방문율이 없어 배수를 계산하지 않음) */
+/** 지도에 없는 지역 1곳 (좌표가 없어 지도에 그리지 않음) */
 export interface OutsideArea {
   name: string;
   videoCount: number;
   placeKeys: string[];
 }
 
-/** 뜨는 지역. isAvailable이 false면 숫자는 0, 문자열은 빈 값, 목록은 비어 있음 */
+/** 뜨는 지역. isAvailable이 false면 숫자는 0, 목록은 비어 있음 (급상승 = 영상 minimumVideoCount개 이상이고 recent가 previous의 risingMultiple배 이상) */
 export interface OperatorAreas {
   isAvailable: boolean;
-  source: string;
-  sourceUrl: string;
-  sampleSize: number;
   totalVideoCount: number;
   minimumVideoCount: number;
   risingMultiple: number;

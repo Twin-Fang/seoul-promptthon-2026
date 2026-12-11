@@ -1,20 +1,23 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { OperatorTodos, TodoItem } from "@/api/seoulitOperatorApiTypes";
 import { Button } from "@/design/components/Button";
 import { EmptyState } from "@/design/components/EmptyState";
 import { InlineStatus } from "@/design/components/InlineStatus";
-import { joinClassNames } from "@/design/joinClassNames";
 import { DownloadButton, OperatorPageHeader } from "../OperatorPageHeader";
 import { downloadTodoList } from "./downloadTodoList";
-import { toDottedDate } from "./todoFormatters";
 import { toRelatedContentView } from "./relatedContentQueue";
-import { TodoDetailPanel } from "./TodoDetailPanel";
+import { TodoDrawer } from "./TodoDrawer";
+import { TodoFilterBar } from "./TodoFilterBar";
 import { TodoListPanel } from "./TodoListPanel";
-import { TodoSummaryTabs } from "./TodoSummaryTabs";
+import { TodoSummary } from "./TodoSummary";
+import { TodoTabs } from "./TodoTabs";
 import type { TodoListKind } from "./todoFilter";
+import { toDottedDate } from "./todoFormatters";
 import { todoListKinds } from "./todoLabels";
+import { buildTodoSummaryCards } from "./todoMetrics";
+import { toTodoStatus } from "./todoStatus";
 import { useRelatedContent } from "./useRelatedContent";
 import { useTodoListState } from "./useTodoListState";
 
@@ -27,7 +30,7 @@ function toTodoSubtitle(todos: OperatorTodos): string {
   return `${period} · 분석한 쇼츠 ${todos.totalVideoCount}개`;
 }
 
-/** 닫은 상세의 행으로 초점을 돌려줌 (표가 다시 그려진 뒤) */
+/** 닫은 서랍의 행으로 초점을 돌려줌 */
 function focusTableRow(placeKey: string) {
   window.requestAnimationFrame(() => {
     document
@@ -39,12 +42,10 @@ function focusTableRow(placeKey: string) {
 interface TodoContentProps {
   todos: OperatorTodos;
   onReloadRequested: () => void;
-  // 표 아래에 붙는 요약 블록
-  children?: ReactNode;
 }
 
-/** 할 일 본문: 머리(내려받기) > 건수 요약 > 거르기·표 + 오른쪽에 붙는 상세 패널 */
-export function TodoContent({ todos, onReloadRequested, children }: TodoContentProps) {
+/** 할 일 본문: 머리(내려받기) > 필터 줄 > 요약 숫자 > 탭 > 표 + 오른쪽 서랍 */
+export function TodoContent({ todos, onReloadRequested }: TodoContentProps) {
   const visibleKinds = todos.isVisitSeoulCheckAvailable
     ? todoListKinds
     : KINDS_WITHOUT_VISIT_SEOUL_CHECK;
@@ -59,9 +60,8 @@ export function TodoContent({ todos, onReloadRequested, children }: TodoContentP
   const selectedItem: TodoItem | null =
     todos[selectedKind].find((item) => item.placeKey === selectedPlaceKey) ??
     null;
-  const isDetailOpen = selectedItem !== null;
 
-  // 관련 콘텐츠는 새로 만들 콘텐츠의 지금 쪽만 (열어 둔 항목이 먼저), 한 번에 하나씩
+  // 후보 조회는 새로 만들기만 (열어 둔 항목이 먼저), 한 번에 하나씩
   const relatedContentNames =
     selectedKind === "newContent"
       ? [
@@ -72,22 +72,25 @@ export function TodoContent({ todos, onReloadRequested, children }: TodoContentP
         ]
       : [];
   const relatedContentEntries = useRelatedContent(relatedContentNames);
+  const selectedRelatedContentView =
+    selectedKind === "newContent" && selectedItem !== null
+      ? toRelatedContentView(relatedContentEntries[selectedItem.displayName])
+      : null;
 
-  const downloadActions = (["csv", "md"] as const).map((format) => (
-    <DownloadButton
-      key={format}
-      label={format === "csv" ? "CSV" : "Markdown"}
-      isDisabled={list.visibleItems.length === 0}
-      onDownloadRequested={() =>
-        downloadTodoList(selectedKind, list.visibleItems, format)
-      }
-    />
-  ));
   const header = (
     <OperatorPageHeader
       title="할 일"
       subtitle={toTodoSubtitle(todos)}
-      actions={downloadActions}
+      actions={(["csv", "md"] as const).map((format) => (
+        <DownloadButton
+          key={format}
+          label={format === "csv" ? "CSV" : "Markdown"}
+          isDisabled={list.visibleItems.length === 0}
+          onDownloadRequested={() =>
+            downloadTodoList(selectedKind, list.visibleItems, format)
+          }
+        />
+      ))}
     />
   );
 
@@ -108,11 +111,7 @@ export function TodoContent({ todos, onReloadRequested, children }: TodoContentP
     );
   }
 
-  const selectKind = (kind: TodoListKind) => {
-    setRequestedKind(kind);
-    setSelectedPlaceKey(null);
-  };
-  const closeDetail = () => {
+  const closeDrawer = () => {
     if (selectedPlaceKey !== null) {
       focusTableRow(selectedPlaceKey);
     }
@@ -120,32 +119,34 @@ export function TodoContent({ todos, onReloadRequested, children }: TodoContentP
   };
 
   return (
-    <div className={joinClassNames(isDetailOpen && "lg:mr-102")}>
+    <>
       {header}
-      <div className="flex flex-col px-4 pt-5.5 pb-14 sm:px-7">
+      <TodoFilterBar
+        filter={list.filter}
+        options={list.filterOptions}
+        onFilterChanged={list.changeFilter}
+      />
+      <div className="flex flex-col gap-5 px-4 pt-5.5 pb-14 sm:px-7">
         {!todos.isVisitSeoulCheckAvailable && (
-          <div className="mb-4">
-            <InlineStatus tone="warning">
-              비짓서울과 비교하는 기능을 지금 쓸 수 없어 “확인 필요” 목록만
-              보여 드립니다.
-            </InlineStatus>
-          </div>
+          <InlineStatus tone="warning">
+            비짓서울과 비교하는 기능을 지금 쓸 수 없어 “확인 필요” 목록만 보여
+            드립니다.
+          </InlineStatus>
         )}
         {todos.uncheckedPlaceCount > 0 && (
-          <div className="mb-4">
-            <InlineStatus
-              tone="info"
-              action={
-                <Button variant="outline" size="small" onClick={onReloadRequested}>
-                  다시 불러오기
-                </Button>
-              }
-            >
-              {todos.uncheckedPlaceCount}곳은 확인하지 못했습니다.
-            </InlineStatus>
-          </div>
+          <InlineStatus
+            tone="info"
+            action={
+              <Button variant="outline" size="small" onClick={onReloadRequested}>
+                다시 불러오기
+              </Button>
+            }
+          >
+            {todos.uncheckedPlaceCount}곳은 확인하지 못했습니다.
+          </InlineStatus>
         )}
-        <TodoSummaryTabs
+        <TodoSummary cards={buildTodoSummaryCards(todos)} />
+        <TodoTabs
           kinds={visibleKinds}
           countByKind={{
             newContent: todos.newContent.length,
@@ -154,8 +155,10 @@ export function TodoContent({ todos, onReloadRequested, children }: TodoContentP
             outdated: todos.outdated.length,
           }}
           selectedKind={selectedKind}
-          isCompact={isDetailOpen}
-          onKindSelected={selectKind}
+          onKindSelected={(kind) => {
+            setRequestedKind(kind);
+            setSelectedPlaceKey(null);
+          }}
         />
         <TodoListPanel
           kind={selectedKind}
@@ -164,31 +167,23 @@ export function TodoContent({ todos, onReloadRequested, children }: TodoContentP
           pageItems={list.pageItems}
           page={list.page}
           pageCount={list.pageCount}
-          filter={list.filter}
-          filterOptions={list.filterOptions}
-          isFiltered={list.isFiltered}
+          referenceDate={todos.periodEnd}
           selectedPlaceKey={selectedItem?.placeKey ?? null}
           relatedContentEntries={relatedContentEntries}
-          onFilterChanged={list.changeFilter}
-          onFilterCleared={list.clearFilter}
           onPageChanged={list.changePage}
           onItemSelected={(item) => setSelectedPlaceKey(item.placeKey)}
         />
-        {children}
       </div>
-      {selectedItem !== null && (
-        <TodoDetailPanel
-          key={selectedItem.placeKey}
-          kind={selectedKind}
-          item={selectedItem}
-          relatedContentView={
-            selectedKind === "newContent"
-              ? toRelatedContentView(relatedContentEntries[selectedItem.displayName])
-              : null
-          }
-          onCloseRequested={closeDetail}
-        />
-      )}
-    </div>
+      <TodoDrawer
+        item={selectedItem}
+        status={
+          selectedItem === null
+            ? "none"
+            : toTodoStatus(selectedKind, selectedItem, selectedRelatedContentView)
+        }
+        relatedContentView={selectedRelatedContentView}
+        onCloseRequested={closeDrawer}
+      />
+    </>
   );
 }

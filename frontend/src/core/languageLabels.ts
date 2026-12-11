@@ -2,6 +2,8 @@
  * 언어 코드 표시 이름 단일 지점 (재단 언어판 9개 + 수집 영상에서 나오는 언어)
  */
 import type { UiLanguage } from "@/api/seoulitApiTypes";
+import { unspecifiedLanguageNameByTranslatedLanguage } from "@/i18n/featureCategoryMessages";
+import { toIntlLocale } from "./uiLanguages";
 
 // 언어 공백 계산 기준 언어판 9개
 export const officialLanguageEditionCodes = [
@@ -74,12 +76,26 @@ export function toEnglishLanguageName(languageCode: string): string {
   return englishLanguageNameByCode[languageCode] ?? languageCode;
 }
 
-/** 언어 코드 > 화면 언어의 이름 */
+/** 언어 코드 > 화면 언어의 이름 (한국어·영어는 위 표, 그 밖의 화면 언어는 Intl 언어 이름, 모르는 코드는 코드 그대로) */
 export function toLanguageName(
   languageCode: string,
   uiLanguage: UiLanguage,
 ): string {
-  return uiLanguage === "ko"
-    ? toKoreanLanguageName(languageCode)
-    : toEnglishLanguageName(languageCode);
+  if (uiLanguage === "ko") {
+    return toKoreanLanguageName(languageCode);
+  }
+  if (uiLanguage === "en") {
+    return toEnglishLanguageName(languageCode);
+  }
+  if (languageCode === "other" || languageCode === "unknown") {
+    return unspecifiedLanguageNameByTranslatedLanguage[uiLanguage][languageCode];
+  }
+  try {
+    return (
+      new Intl.DisplayNames([toIntlLocale(uiLanguage)], { type: "language" }).of(languageCode) ??
+      languageCode
+    );
+  } catch {
+    return languageCode;
+  }
 }

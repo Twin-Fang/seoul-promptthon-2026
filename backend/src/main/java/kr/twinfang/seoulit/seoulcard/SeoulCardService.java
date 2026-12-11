@@ -80,10 +80,11 @@ public class SeoulCardService {
     }
 
     /**
-     * 화면 언어(ko면 한국어, 그 밖은 영어)의 서울 소식 카드, 행사가 앞 (찾지 못하면 빈 목록)
+     * 화면 언어의 서울 소식 카드, 행사가 앞 (찾지 못하면 빈 목록)
+     * 카드 이름은 한국어·영어 이름으로 찾으므로 한국어 이외 언어는 모두 영어판으로 조회
      */
     public List<SeoulCard> findCards(String uiLanguage) {
-        String language = VisitSeoulLanguages.KOREAN.equals(uiLanguage)
+        String language = VisitSeoulLanguages.KOREAN.equals(VisitSeoulLanguages.toDataServerLanguage(uiLanguage))
                 ? VisitSeoulLanguages.KOREAN
                 : VisitSeoulLanguages.ENGLISH;
         List<SeoulCard> cachedCards = findCachedCards(language);

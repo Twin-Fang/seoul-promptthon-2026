@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import type { OperatorTodos } from "@/api/seoulitOperatorApiTypes";
 import type { RemoteResource } from "@/core/useRemoteResource";
 import { ErrorState } from "@/design/components/ErrorState";
@@ -13,8 +12,6 @@ import { todoListKinds } from "./todoLabels";
 
 interface TodoViewProps {
   todosResource: RemoteResource<OperatorTodos>;
-  // 표 아래에 붙는 요약 블록 (떠오르는 지역, 새 소식)
-  overview?: ReactNode;
 }
 
 /** 할 일 화면의 불러오는 중 표시: 최대 1분쯤 걸릴 수 있다는 안내와 뼈대 */
@@ -40,7 +37,7 @@ function TodoLoading() {
 }
 
 /** 할 일 화면: 값이 오면 본문(머리 포함), 그 전에는 머리 + 불러오는 중·실패 (다시 불러오는 동안·실패해도 마지막 값 유지) */
-export function TodoView({ todosResource, overview }: TodoViewProps) {
+export function TodoView({ todosResource }: TodoViewProps) {
   const { data, error, isFetching, reload } = todosResource;
 
   return (
@@ -72,9 +69,7 @@ export function TodoView({ todosResource, overview }: TodoViewProps) {
             isFetching && "opacity-60",
           )}
         >
-          <TodoContent todos={data} onReloadRequested={reload}>
-            {overview}
-          </TodoContent>
+          <TodoContent todos={data} onReloadRequested={reload} />
         </div>
       )}
     </>

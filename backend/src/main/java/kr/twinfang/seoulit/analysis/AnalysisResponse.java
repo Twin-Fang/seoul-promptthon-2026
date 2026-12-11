@@ -138,6 +138,14 @@ public record AnalysisResponse(
                     verifiedSources, null);
         }
 
+        // 합친 카드의 근거 (같은 장소의 다른 근거 합집합)
+        PlaceCard withEvidence(String mergedEvidence) {
+            return new PlaceCard(
+                    placeMentionId, nameOriginal, displayName, category, mergedEvidence, confidence, matchStatus,
+                    official, realtime, realtimeUnavailableReason, evidenceSource, matchCandidates, mapLinks,
+                    locatedPlace, verifiedSources, matchResult);
+        }
+
         PlaceCard withRealtime(RealtimeAreaInfo currentRealtime, RealtimeUnavailableReason currentReason) {
             return new PlaceCard(
                     placeMentionId, nameOriginal, displayName, category, evidence, confidence, matchStatus, official,

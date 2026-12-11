@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { GOOGLE_MAP_STYLES } from "../maps/googleMapStyles";
 import { loadGoogleMaps, subscribeGoogleMapsFailure, type GoogleMap, type GoogleMapsApi, type GoogleMarker } from "../maps/loadGoogleMaps";
 import type { PlaceDotMapProps } from "./PlaceDotMap";
 
@@ -50,6 +51,8 @@ export function GooglePlaceDotMap({
         const map: GoogleMap = new maps.Map(containerRef.current, {
           center: { lat: dots[0].latitude, lng: dots[0].longitude },
           zoom: MAXIMUM_FIT_ZOOM_LEVEL,
+          styles: GOOGLE_MAP_STYLES,
+          clickableIcons: false,
           mapTypeControl: false,
           streetViewControl: false,
           // 페이지 스크롤을 가로채지 않음

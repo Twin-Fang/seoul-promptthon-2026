@@ -13,7 +13,8 @@ import {
   type TodoListKind,
 } from "./todoFilter";
 
-const PAGE_SIZE = 20;
+// 한 쪽에 보이는 행 수 (가로 스크롤 없는 밀집 표, 한 화면에 들어오는 분량)
+const PAGE_SIZE = 10;
 
 /**
  * 고른 할 일 목록의 거르기·쪽 상태와 그로부터 나온 값
@@ -35,13 +36,13 @@ export function useTodoListState(items: TodoItem[], kind: TodoListKind) {
   const { filter, requestedPage } = currentState;
 
   const filterOptions = useMemo(
-    () => buildTodoFilterOptions(items, kind),
-    [items, kind],
+    () => buildTodoFilterOptions(items),
+    [items],
   );
   // 내려받기는 쪽과 관계없이 걸러진 전체
   const visibleItems = useMemo(
-    () => sortTodoItems(filterTodoItems(items, kind, filter), kind),
-    [items, kind, filter],
+    () => sortTodoItems(filterTodoItems(items, filter), filter.sortKey),
+    [items, filter],
   );
   const { pageItems, pageCount, page } = paginate(
     visibleItems,

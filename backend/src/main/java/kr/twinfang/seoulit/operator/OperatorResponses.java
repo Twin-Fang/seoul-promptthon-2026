@@ -76,18 +76,31 @@ public final class OperatorResponses {
     }
 
     /**
-     * 조사 지역 1곳의 뜨는 정도. visitRate와 shortsRate는 %, multiple = shortsRate ÷ visitRate (소수 1자리)
+     * 지역에 나온 장소 1곳 (최근 8주 영상 기준, placeKey는 할 일 항목과 같은 값)
+     * viewCount: 8주 안 영상의 조회수 합 (조회수를 모르는 영상은 0)
+     */
+    public record AreaPlace(
+            String placeKey, String displayName, String category, int videoCount, long viewCount) {
+    }
+
+    /**
+     * 지역 1곳의 최근 8주 쇼츠 현황. 지역 이름·좌표는 데이터 서버 값, 영상은 지역마다 중복 없이 셈
+     * weeklyVideoCounts: 오래된 주부터 8개, recent = 마지막 4주, previous = 그 앞 4주
+     * multiple = recent ÷ max(previous, 1) (소수 1자리), categoryVideoCounts: 분류 이름 > 영상 수 (분류 없음은 "기타")
      * placeKeys: 이 지역으로 판정된 장소, aiEstimatedPlaceCount: 그중 AI가 추정한 장소 수
      */
     public record TrendArea(
             String name,
             double latitude,
             double longitude,
-            double visitRate,
             int videoCount,
-            double shortsRate,
+            List<Integer> weeklyVideoCounts,
+            int recentVideoCount,
+            int previousVideoCount,
             double multiple,
             boolean isRising,
+            Map<String, Integer> categoryVideoCounts,
+            List<AreaPlace> places,
             int aiEstimatedPlaceCount,
             List<String> placeKeys) {
     }
@@ -110,14 +123,11 @@ public final class OperatorResponses {
     }
 
     /**
-     * 뜨는 지역 API 응답. isAvailable이 false면 방문율이나 지역 판정을 데이터 서버에서 받지 못한 것
-     * (숫자는 0, 문자열은 빈 값, 목록은 비어 있음)
+     * 뜨는 지역 API 응답. isAvailable이 false면 지역 목록이나 지역 판정을 데이터 서버에서 받지 못한 것
+     * (숫자는 0, 목록은 비어 있음). totalVideoCount는 최근 8주 안에 분석한 영상 수
      */
     public record AreaResponse(
             boolean isAvailable,
-            String source,
-            String sourceUrl,
-            int sampleSize,
             long totalVideoCount,
             int minimumVideoCount,
             double risingMultiple,

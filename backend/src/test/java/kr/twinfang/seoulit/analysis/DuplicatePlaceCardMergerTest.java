@@ -1,0 +1,140 @@
+package kr.twinfang.seoulit.analysis;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import kr.twinfang.seoulit.analysis.AnalysisResponse.MatchCandidateView;
+import kr.twinfang.seoulit.analysis.AnalysisResponse.PlaceCard;
+import kr.twinfang.seoulit.timeline.TimeRange;
+import kr.twinfang.seoulit.timeline.VideoTimeline;
+import kr.twinfang.seoulit.visitseoul.OfficialPlaceView;
+import org.junit.jupiter.api.Test;
+
+// 같은 장소 카드 합치기 검사: 중복 2건 > 1건, 다른 장소 유지, 창덕궁 본체가 후보 9번째인 결과
+class DuplicatePlaceCardMergerTest {
+
+    @Test
+    void unverifiedCardsWithSameNameAreMergedAndTimelineIsRemapped() {
+        PlaceCard first = unverifiedCard(179L, "창덕궁", "1. CHANGDEOGGUNG 창덕궁");
+        PlaceCard second = unverifiedCard(180L, "창덕궁", "CHANGDEOGGUNG 창덕궁");
+        VideoTimeline timeline = new VideoTimeline(18.0,
+                List.of(scene(4.0, 179L), scene(5.0, 180L)),
+                List.of(appearance(179L, 4.0), appearance(180L, 5.0)));
+
+        AnalysisResponse merged = DuplicatePlaceCardMerger.mergeDuplicates(response(List.of(first, second), timeline));
+
+        assertThat(merged.places()).hasSize(1);
+        assertThat(merged.places().get(0).placeMentionId()).isEqualTo(179L);
+        assertThat(merged.places().get(0).evidence()).contains("1. CHANGDEOGGUNG 창덕궁", "CHANGDEOGGUNG 창덕궁");
+        assertThat(merged.timeline().segments().get(1).placeMentionIds()).containsExactly(179L);
+        assertThat(merged.timeline().places()).hasSize(1);
+        // 등장 시각은 이른 것부터
+        assertThat(merged.timeline().places().get(0).appearances())
+                .extracting(TimeRange::startSeconds).containsExactly(4.0, 5.0);
+    }
+
+    @Test
+    void confirmedCardIsKeptWhenSameOfficialBaseId() {
+        PlaceCard unverified = unverifiedCard(1L, "창덕궁", "evidence A");
+        PlaceCard matched = matchedCard(2L, "창덕궁과 후원", "tour-127642", 37.5794, 126.9910, "evidence B");
+        PlaceCard sameOfficial = matchedCard(3L, "Changdeokgung", "tour-127642", 37.5794, 126.9910, "evidence C");
+
+        AnalysisResponse merged =
+                DuplicatePlaceCardMerger.mergeDuplicates(response(List.of(unverified, matched, sameOfficial), null));
+
+        assertThat(merged.places()).hasSize(2);
+        // 같은 공식 id는 합치고, 이름이 달라 애매한 미확인 카드는 그대로 둠
+        assertThat(merged.places()).extracting(PlaceCard::placeMentionId).containsExactly(1L, 2L);
+        assertThat(merged.places().get(1).evidence()).contains("evidence B", "evidence C");
+    }
+
+    @Test
+    void differentPlacesAreKept() {
+        PlaceCard oliveYoungOne = matchedCard(1L, "Olive Young A", "tour-1", 37.5613, 126.9844, "a");
+        PlaceCard oliveYoungTwo = matchedCard(2L, "Olive Young A", "tour-2", 37.5631, 126.9845, "b");
+        PlaceCard musinsa = unverifiedCard(3L, "Musinsa Standard Myeongdong Central", "c");
+        PlaceCard musinsaOtherName = unverifiedCard(4L, "Musinsa Standard Myeongdong Jungang", "d");
+
+        AnalysisResponse merged = DuplicatePlaceCardMerger.mergeDuplicates(
+                response(List.of(oliveYoungOne, oliveYoungTwo, musinsa, musinsaOtherName), null));
+
+        // 공식 id가 다르면 이름이 같아도, 이름이 다르면 합치지 않음
+        assertThat(merged.places()).hasSize(4);
+    }
+
+    @Test
+    void sameNameFarApartIsNotMerged() {
+        PlaceCard seoulBranch = matchedCardWithoutBaseId(1L, "Cafe Mong", 37.5612, 126.9844);
+        PlaceCard busanBranch = matchedCardWithoutBaseId(2L, "Cafe Mong", 35.1796, 129.0756);
+        PlaceCard nearbyBranch = matchedCardWithoutBaseId(3L, "Cafe Mong", 37.5615, 126.9846);
+
+        AnalysisResponse merged = DuplicatePlaceCardMerger.mergeDuplicates(
+                response(List.of(seoulBranch, busanBranch, nearbyBranch), null));
+
+        // 200m 이내만 합침 (3번이 1번으로)
+        assertThat(merged.places()).extracting(PlaceCard::placeMentionId).containsExactly(1L, 2L);
+    }
+
+    @Test
+    void changdeokgungOutsideTopFiveCandidatesStaysUnverifiedButCandidateIsKept() {
+        // 본체 tour-127642는 후보 9번째라도(이전 상한 5건이면 누락) 응답 합치기가 후보를 지우거나 엉뚱한 확정을 만들지 않음
+        List<MatchCandidateView> candidates = new java.util.ArrayList<>();
+        for (int index = 0; index < 8; index++) {
+            candidates.add(new MatchCandidateView("tour-" + index, "창덕궁 부속 " + index, "addr", "KEYWORD", null, false));
+        }
+        candidates.add(new MatchCandidateView("tour-127642", "창덕궁과 후원 [유네스코 세계유산]", "addr", "KEYWORD", null, false));
+        PlaceCard first = unverifiedCardWithCandidates(1L, "창덕궁", "a", candidates);
+        PlaceCard second = unverifiedCardWithCandidates(2L, "창덕궁", "b", candidates);
+
+        AnalysisResponse merged = DuplicatePlaceCardMerger.mergeDuplicates(response(List.of(first, second), null));
+
+        assertThat(merged.places()).hasSize(1);
+        assertThat(merged.places().get(0).matchStatus()).isEqualTo(MatchStatus.UNVERIFIED);
+        assertThat(merged.places().get(0).matchCandidates()).hasSize(9)
+                .extracting(MatchCandidateView::contentId).contains("tour-127642");
+    }
+
+    private AnalysisResponse response(List<PlaceCard> placeCards, VideoTimeline timeline) {
+        return new AnalysisResponse(
+                1L, AnalysisStatus.SUCCEEDED, null, false, 0L, placeCards, List.of(), null, "HYBRID", null,
+                "shareId", null, false, List.of(), timeline, "ko");
+    }
+
+    private VideoTimeline.Scene scene(double startSeconds, Long placeMentionId) {
+        return new VideoTimeline.Scene(
+                startSeconds, startSeconds + 1, "", "", List.of(), List.of(placeMentionId), null, null);
+    }
+
+    private VideoTimeline.PlaceAppearance appearance(Long placeMentionId, double startSeconds) {
+        return new VideoTimeline.PlaceAppearance(
+                placeMentionId, List.of(new TimeRange(startSeconds, startSeconds + 1)), true);
+    }
+
+    private PlaceCard unverifiedCard(Long placeMentionId, String displayName, String evidence) {
+        return unverifiedCardWithCandidates(placeMentionId, displayName, evidence, List.of());
+    }
+
+    private PlaceCard unverifiedCardWithCandidates(
+            Long placeMentionId, String displayName, String evidence, List<MatchCandidateView> candidates) {
+        return new PlaceCard(
+                placeMentionId, displayName, displayName, "attraction", evidence, "high", MatchStatus.UNVERIFIED,
+                null, null, null, "TEXT", candidates, null, null, List.of());
+    }
+
+    private PlaceCard matchedCard(
+            Long placeMentionId, String title, String baseId, double latitude, double longitude, String evidence) {
+        return new PlaceCard(
+                placeMentionId, title, title, "attraction", evidence, "high", MatchStatus.MATCHED,
+                officialView(title, baseId, latitude, longitude), null, null, "TEXT", List.of(), null, null,
+                List.of());
+    }
+
+    private PlaceCard matchedCardWithoutBaseId(Long placeMentionId, String title, double latitude, double longitude) {
+        return matchedCard(placeMentionId, title, null, latitude, longitude, "e" + placeMentionId);
+    }
+
+    private OfficialPlaceView officialView(String title, String baseId, double latitude, double longitude) {
+        return new OfficialPlaceView(
+                baseId, baseId, title, null, null, null, null, latitude, longitude, List.of(), List.of(), null, null);
+    }
+}

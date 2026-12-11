@@ -1,15 +1,186 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T20:00:34Z",
-    "currentVersion": "0.29.8",
+    "lastUpdated": "2026-12-11T21:53:35Z",
+    "currentVersion": "0.31.5",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 64
+    "totalReleases": 71
   },
   "releases": [
+    {
+      "version": "0.31.5",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 341,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **버그 수정**\n  * 결과 언어가 화면 언어와 다를 때 안내문이 항상 한국어나 영어로 나오던 문제를 고쳤습니다.\n  * 일본어, 중국어, 러시아어 등에서 서울 명소 카드가 사라지던 문제를 고쳤습니다.\n  * 러시아어에서 분석 버튼 글자가 잘리던 문제와 언어 메뉴 첫 항목이 가려지던 문제를 고쳤습니다.\n\n* **개선**\n  * 스페인어, 프랑스어, 중국어, 러시아어 일부 번역을 바로잡았습니다.\n  * 스페인어, 프랑스어, 독일어의 공식 정보 언어 선택을 통일했습니다.",
+      "parsed_changes": {
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "결과 언어가 화면 언어와 다를 때 안내문이 항상 한국어나 영어로 나오던 문제를 고쳤습니다.",
+            "일본어, 중국어, 러시아어 등에서 서울 명소 카드가 사라지던 문제를 고쳤습니다.",
+            "러시아어에서 분석 버튼 글자가 잘리던 문제와 언어 메뉴 첫 항목이 가려지던 문제를 고쳤습니다."
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "스페인어, 프랑스어, 중국어, 러시아어 일부 번역을 바로잡았습니다.",
+            "스페인어, 프랑스어, 독일어의 공식 정보 언어 선택을 통일했습니다."
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.31.4",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 336,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **개선**\n  * 지도에서 기본 장소와 지하철역 표시를 숨겼습니다.",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "지도에서 기본 장소와 지하철역 표시를 숨겼습니다."
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.31.3",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 333,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **버그 수정**\n  * 영상 속 유명 장소(예: 창덕궁)가 지도에서만 찾아져 공식 관광정보와 연결되지 않던 문제를 고쳤어요",
+      "parsed_changes": {
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "영상 속 유명 장소(예: 창덕궁)가 지도에서만 찾아져 공식 관광정보와 연결되지 않던 문제를 고쳤어요"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.31.2",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 328,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **버그 수정**\n  * 영상 속 유명 장소(예: 창덕궁)가 공식 관광정보와 연결되지 않던 문제를 개선했어요",
+      "parsed_changes": {
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "영상 속 유명 장소(예: 창덕궁)가 공식 관광정보와 연결되지 않던 문제를 개선했어요"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.31.1",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 324,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **개선**\n  * 홈과 결과 화면 머리줄을 같은 모양으로 통일\n  * 프로그램 카드에 사진이 없어도 다른 카드와 같은 모양으로 표시\n  * 로딩 화면 행사 카드 오른쪽을 부드럽게 흐리게 처리\n\n* **버그 수정**\n  * 입력창을 선택할 때 생기던 검은 테두리 제거",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "홈과 결과 화면 머리줄을 같은 모양으로 통일",
+            "프로그램 카드에 사진이 없어도 다른 카드와 같은 모양으로 표시",
+            "로딩 화면 행사 카드 오른쪽을 부드럽게 흐리게 처리"
+          ]
+        },
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "입력창을 선택할 때 생기던 검은 테두리 제거"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.31.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 319,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 관광객 화면과 분석 결과를 9개 언어(한국어, 영어, 일본어, 중국어 간체·번체, 스페인어, 프랑스어, 독일어, 러시아어)로 볼 수 있습니다.\n  * 언어 메뉴에서 각 언어를 해당 언어 이름으로 고를 수 있습니다.\n\n* **개선**\n  * 선택한 언어에 맞춰 날짜, 숫자, 카테고리 이름이 표시됩니다.\n  * 일본어와 중국어에 맞는 글꼴이 적용됩니다.",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "관광객 화면과 분석 결과를 9개 언어(한국어, 영어, 일본어, 중국어 간체·번체, 스페인어, 프랑스어, 독일어, 러시아어)로 볼 수 있습니다.",
+            "언어 메뉴에서 각 언어를 해당 언어 이름으로 고를 수 있습니다."
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "선택한 언어에 맞춰 날짜, 숫자, 카테고리 이름이 표시됩니다.",
+            "일본어와 중국어에 맞는 글꼴이 적용됩니다."
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
+    {
+      "version": "0.30.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 315,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **개선**\n  * 결과 화면 \"가는 방법\"에서 지하철·버스 실시간 도착정보 표시를 제외\n\n* **문서**\n  * 다국어 서울 쇼츠 분석기 벤치마크와 정답지 작성 도구 추가",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "결과 화면 \"가는 방법\"에서 지하철·버스 실시간 도착정보 표시를 제외"
+          ]
+        },
+        "문서": {
+          "title": "문서",
+          "items": [
+            "다국어 서울 쇼츠 분석기 벤치마크와 정답지 작성 도구 추가"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.29.8",
       "project_type": "spring",

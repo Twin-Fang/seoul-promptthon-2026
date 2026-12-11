@@ -1,15 +1,10 @@
 import type { TodoItem } from "@/api/seoulitOperatorApiTypes";
 import { EmptyState } from "@/design/components/EmptyState";
 import type { RelatedContentEntries } from "./relatedContentQueue";
-import { TodoFilterBar } from "./TodoFilterBar";
 import { TodoPagination } from "./TodoPagination";
 import { TodoTable } from "./TodoTable";
-import {
-  type TodoFilter,
-  type TodoFilterOptions,
-  type TodoListKind,
-} from "./todoFilter";
-import { todoListEmptyTextByKind, todoListLabelByKind } from "./todoLabels";
+import type { TodoListKind } from "./todoFilter";
+import { todoListEmptyTextByKind } from "./todoLabels";
 
 interface TodoListPanelProps {
   kind: TodoListKind;
@@ -19,18 +14,14 @@ interface TodoListPanelProps {
   pageItems: TodoItem[];
   page: number;
   pageCount: number;
-  filter: TodoFilter;
-  filterOptions: TodoFilterOptions;
-  isFiltered: boolean;
+  referenceDate: string;
   selectedPlaceKey: string | null;
   relatedContentEntries: RelatedContentEntries;
-  onFilterChanged: (filter: TodoFilter) => void;
-  onFilterCleared: () => void;
   onPageChanged: (page: number) => void;
   onItemSelected: (item: TodoItem) => void;
 }
 
-/** 할 일 목록 1개: 거르기 한 줄 + 표(지금 쪽) + 쪽 이동, 비어 있으면 안내 */
+/** 할 일 목록 1개: 둥근 테두리 판 안에 표 + 아래 줄(건수·쪽 이동), 비어 있으면 안내 */
 export function TodoListPanel({
   kind,
   totalCount,
@@ -38,61 +29,44 @@ export function TodoListPanel({
   pageItems,
   page,
   pageCount,
-  filter,
-  filterOptions,
-  isFiltered,
+  referenceDate,
   selectedPlaceKey,
   relatedContentEntries,
-  onFilterChanged,
-  onFilterCleared,
   onPageChanged,
   onItemSelected,
 }: TodoListPanelProps) {
-  return (
-    <section
-      aria-label={todoListLabelByKind[kind]}
-      className="mt-5 flex flex-col gap-2.5"
-    >
-      <TodoFilterBar
-        kind={kind}
-        filter={filter}
-        options={filterOptions}
-        totalCount={totalCount}
-        visibleCount={visibleCount}
-        isFiltered={isFiltered}
-        onFilterChanged={onFilterChanged}
-        onFilterCleared={onFilterCleared}
+  if (visibleCount === 0) {
+    return (
+      <EmptyState
+        title={
+          totalCount === 0
+            ? todoListEmptyTextByKind[kind]
+            : "조건에 맞는 곳이 없습니다."
+        }
+        description={
+          totalCount === 0
+            ? "새로 올라오는 곳이 생기면 이 목록에 나타납니다."
+            : "거르기 조건을 바꾸거나 지워 보세요."
+        }
       />
-      {visibleCount === 0 ? (
-        <EmptyState
-          title={
-            totalCount === 0
-              ? todoListEmptyTextByKind[kind]
-              : "조건에 맞는 곳이 없습니다."
-          }
-          description={
-            totalCount === 0
-              ? "새로 올라오는 곳이 생기면 이 목록에 나타납니다."
-              : "거르기 조건을 바꾸거나 지워 보세요."
-          }
-        />
-      ) : (
-        <>
-          <TodoTable
-            kind={kind}
-            items={pageItems}
-            selectedPlaceKey={selectedPlaceKey}
-            isDetailOpen={selectedPlaceKey !== null}
-            relatedContentEntries={relatedContentEntries}
-            onItemSelected={onItemSelected}
-          />
-          <TodoPagination
-            page={page}
-            pageCount={pageCount}
-            onPageChanged={onPageChanged}
-          />
-        </>
-      )}
-    </section>
+    );
+  }
+  return (
+    <div className="overflow-hidden rounded-input border border-border">
+      <TodoTable
+        kind={kind}
+        items={pageItems}
+        selectedPlaceKey={selectedPlaceKey}
+        referenceDate={referenceDate}
+        relatedContentEntries={relatedContentEntries}
+        onItemSelected={onItemSelected}
+      />
+      <TodoPagination
+        visibleCount={visibleCount}
+        page={page}
+        pageCount={pageCount}
+        onPageChanged={onPageChanged}
+      />
+    </div>
   );
 }

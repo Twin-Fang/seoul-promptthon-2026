@@ -1,4 +1,5 @@
 import { formatCount, formatDuration } from "@/core/seoulitFormatters";
+import { toIntlLocale } from "@/core/uiLanguages";
 import { Stepper, type StepperStep } from "@/design/components/Stepper";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import type { PipelineStepView } from "./pipelineStepViews";
@@ -30,8 +31,8 @@ function toStepMetaText(
   if (stepView.inputTokens !== null || stepView.outputTokens !== null) {
     metaParts.push(
       messages.formatStepTokens(
-        formatCount(stepView.inputTokens),
-        formatCount(stepView.outputTokens),
+        formatCount(stepView.inputTokens, toIntlLocale(messages.uiLanguage)),
+        formatCount(stepView.outputTokens, toIntlLocale(messages.uiLanguage)),
       ),
     );
   }

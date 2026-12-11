@@ -2,22 +2,34 @@
 
 import { useState } from "react";
 import type { WeeklyReport } from "@/api/seoulitApiTypes";
+import { toCategoryName } from "@/core/categoryLabels";
+import { toKoreanLanguageName } from "@/core/languageLabels";
 import type { RemoteResource } from "@/core/useRemoteResource";
-import { InlineStatus } from "@/design/components/InlineStatus";
-import { TopPlacesInterestChart } from "@/features/dashboard/charts/AnalysisCharts";
+import { EmptyState } from "@/design/components/EmptyState";
+import { ErrorState } from "@/design/components/ErrorState";
+import { Skeleton } from "@/design/components/Skeleton";
 import { isWeeklyReportEmpty } from "@/features/dashboard/dashboardChartData";
-import { DashboardSection } from "@/features/dashboard/DashboardSection";
+import { toDashboardErrorText } from "@/features/dashboard/dashboardLabels";
 import {
   EvidenceVideosDrawer,
   type EvidencePlace,
 } from "@/features/dashboard/EvidenceVideosDrawer";
-import { MismatchMarkedPlaces } from "@/features/dashboard/MismatchMarkedPlaces";
-import { SavedPlacesSection } from "@/features/dashboard/SavedPlacesSection";
-import { ThemesAndFoodsBody } from "@/features/dashboard/ThemesAndFoodsBody";
-import { TopPlacesTable } from "@/features/dashboard/TopPlacesTable";
 import { WeekControls } from "@/features/dashboard/WeekControls";
-import { WeeklySummaryBody } from "@/features/dashboard/WeeklySummaryBody";
+import { FilterChipGroup, OperatorFilterBar } from "../OperatorFilterBar";
 import { OperatorPageHeader } from "../OperatorPageHeader";
+import {
+  ALL_FILTER_VALUE,
+  findHighestInterestScore,
+  listCategoryCodes,
+  selectTopPlaceRows,
+  type AnalysisFilter,
+  type VisitSeoulFilter,
+} from "./analysisData";
+import { AnalysisInsightCards } from "./AnalysisInsightCards";
+import { AnalysisKeyNumbers } from "./AnalysisKeyNumbers";
+import { CollectionToolsSection } from "./CollectionToolsSection";
+import { InterestScoreExplainer } from "./InterestScoreExplainer";
+import { TopPlacesAnalysisTable } from "./TopPlacesAnalysisTable";
 
 interface AnalysisViewProps {
   reportResource: RemoteResource<WeeklyReport>;
@@ -25,18 +37,27 @@ interface AnalysisViewProps {
   onWeekShiftRequested: (weekOffset: number) => void;
 }
 
-/** 콘텐츠 분석 화면: 주간 요약 > 인기 장소 TOP(그래프 + 표) > 주제와 음식 > 하트 받은 장소 */
+const visitSeoulFilterOptions = [
+  { value: "all", label: "전체" },
+  { value: "missingOnly", label: "없는 곳만" },
+];
+
+/** 콘텐츠 분석 화면: 필터 > 숫자 4개 > 관심 지수 설명 > TOP 장소 표 > 아래 카드 3개 > 접힌 수집·연동 도구 */
 export function AnalysisView({
   reportResource,
   weekLabel,
   onWeekShiftRequested,
 }: AnalysisViewProps) {
+  const [filter, setFilter] = useState<AnalysisFilter>({
+    category: ALL_FILTER_VALUE,
+    language: ALL_FILTER_VALUE,
+    visitSeoul: "all",
+  });
   const [selectedPlace, setSelectedPlace] = useState<EvidencePlace | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   // 패널을 열 때마다 새로 그림 (이전 장소에서 바꾼 표시 상태 초기화)
   const [drawerOpenCount, setDrawerOpenCount] = useState(0);
-  const report = reportResource.data;
-  const isReportEmpty = report !== null && isWeeklyReportEmpty(report);
+  const { data: report, error, reload } = reportResource;
 
   const onPlaceSelected = (place: EvidencePlace) => {
     setSelectedPlace(place);
@@ -47,15 +68,32 @@ export function AnalysisView({
   const onDrawerCloseRequested = (hasMismatchChanged: boolean) => {
     setIsDrawerOpen(false);
     if (hasMismatchChanged) {
-      reportResource.reload();
+      reload();
     }
   };
+
+  const categoryOptions = [
+    { value: ALL_FILTER_VALUE, label: "전체" },
+    ...(report === null ? [] : listCategoryCodes(report.topPlaces)).map((categoryCode) => ({
+      value: categoryCode,
+      label: toCategoryName(categoryCode, "ko"),
+    })),
+  ];
+  const languageOptions = [
+    { value: ALL_FILTER_VALUE, label: "전체" },
+    ...Object.keys(report?.videoCounts.byLanguage ?? {}).map((languageCode) => ({
+      value: languageCode,
+      label: toKoreanLanguageName(languageCode),
+    })),
+  ];
+  const isReportEmpty = report !== null && isWeeklyReportEmpty(report);
+  const placeRows = report === null ? [] : selectTopPlaceRows(report.topPlaces, filter);
 
   return (
     <>
       <OperatorPageHeader
         title="콘텐츠 분석"
-        subtitle={`${weekLabel} · 외국인이 쇼츠로 보는 서울`}
+        subtitle={`${weekLabel} · 외국인이 쇼츠로 보는 서울 · 어떤 장소·주제·채널이 반응을 얻는지`}
         actions={
           <WeekControls
             report={report}
@@ -64,60 +102,77 @@ export function AnalysisView({
           />
         }
       />
-      <div className="mx-auto flex w-full max-w-dashboard flex-col gap-7 px-4 py-7 sm:px-6">
-        <DashboardSection title="주간 요약" resource={reportResource}>
-          {(loadedReport) => <WeeklySummaryBody report={loadedReport} />}
-        </DashboardSection>
-
-        <DashboardSection
-          sectionId="places"
-          title="외국인 관심 장소 TOP 20"
-          description="행을 누르면 근거 영상과 근거 구절을 볼 수 있습니다."
-          resource={reportResource}
-        >
-          {(loadedReport) =>
-            isReportEmpty ? (
-              <InlineStatus tone="info" isMuted>
-                이 주에는 아직 분석한 영상이 없습니다
-              </InlineStatus>
-            ) : (
-              <div className="flex flex-col gap-6">
-                <TopPlacesInterestChart topPlaces={loadedReport.topPlaces} />
-                <TopPlacesTable
-                  topPlaces={loadedReport.topPlaces}
-                  onPlaceSelected={onPlaceSelected}
-                />
-                <p className="text-sm text-text-muted">
-                  관심점수 ={" "}
-                  <code className="font-mono text-xs break-words text-text">
-                    {loadedReport.interestScoreFormula}
-                  </code>{" "}
-                  · 점수와 순위는 서버가 계산합니다.
-                </p>
-                <MismatchMarkedPlaces
-                  mismatchMarkedPlaces={loadedReport.mismatchMarkedPlaces}
-                  onPlaceSelected={onPlaceSelected}
-                />
+      {report !== null && !isReportEmpty && (
+        <OperatorFilterBar>
+          <FilterChipGroup
+            groupLabel="분류"
+            options={categoryOptions}
+            selectedValue={filter.category}
+            onValueSelected={(category) => setFilter({ ...filter, category })}
+          />
+          <FilterChipGroup
+            groupLabel="언어"
+            options={languageOptions}
+            selectedValue={filter.language}
+            onValueSelected={(language) => setFilter({ ...filter, language })}
+          />
+          <FilterChipGroup
+            groupLabel="비짓서울"
+            options={visitSeoulFilterOptions}
+            selectedValue={filter.visitSeoul}
+            onValueSelected={(visitSeoul) =>
+              setFilter({ ...filter, visitSeoul: visitSeoul as VisitSeoulFilter })
+            }
+          />
+        </OperatorFilterBar>
+      )}
+      <div className="flex flex-col gap-5 px-4 pt-5.5 pb-14 sm:px-7">
+        {error !== null && report === null && (
+          <ErrorState
+            title="콘텐츠 분석을 불러오지 못했습니다"
+            message={toDashboardErrorText(error)}
+            retryLabel="다시 시도"
+            onRetryRequested={reload}
+          />
+        )}
+        {report === null && error === null && (
+          <div role="status" className="flex flex-col gap-4">
+            <p className="text-base text-text">콘텐츠 분석을 불러오는 중입니다.</p>
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-72 w-full" />
+          </div>
+        )}
+        {report !== null && isReportEmpty && (
+          <EmptyState
+            title="이 주에는 아직 분석한 영상이 없습니다"
+            description="다른 주로 옮기거나 아래 수집·연동 도구에서 영상을 모아 보세요."
+          />
+        )}
+        {report !== null && !isReportEmpty && (
+          <>
+            <AnalysisKeyNumbers report={report} />
+            <InterestScoreExplainer interestScoreFormula={report.interestScoreFormula} />
+            <section className="flex flex-col gap-3 rounded-notice border border-border bg-surface p-5">
+              <div className="flex flex-col gap-0.5">
+                <h2 className="text-base font-extrabold text-text">외국인 관심 장소 TOP {placeRows.length}</h2>
+                <p className="text-xs text-text-muted">관심 지수 순입니다. 행을 누르면 근거 영상을 볼 수 있습니다.</p>
               </div>
-            )
-          }
-        </DashboardSection>
-
-        <DashboardSection
-          sectionId="themes"
-          title="주제와 음식"
-          description="영상 글에 적힌 표기 그대로이며 번역하지 않습니다."
-          resource={reportResource}
-        >
-          {(loadedReport) => (
-            <ThemesAndFoodsBody
-              topThemes={loadedReport.topThemes}
-              topFoods={loadedReport.topFoods}
-            />
-          )}
-        </DashboardSection>
-
-        <SavedPlacesSection />
+              {placeRows.length === 0 ? (
+                <p className="py-6 text-center text-sm text-text-muted">고른 조건에 맞는 장소가 없습니다</p>
+              ) : (
+                <TopPlacesAnalysisTable
+                  // 조건이 바뀌면 행이 다시 차례로 나타남
+                  key={`${filter.category}:${filter.language}:${filter.visitSeoul}`}
+                  places={placeRows}
+                  highestInterestScore={findHighestInterestScore(report.topPlaces)}
+                  onPlaceSelected={onPlaceSelected}
+                />
+              )}
+            </section>
+            <AnalysisInsightCards report={report} />
+          </>
+        )}
+        <CollectionToolsSection reportResource={reportResource} weekLabel={weekLabel} />
       </div>
       <EvidenceVideosDrawer
         key={drawerOpenCount}

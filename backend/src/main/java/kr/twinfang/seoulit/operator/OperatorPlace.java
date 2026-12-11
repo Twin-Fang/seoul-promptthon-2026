@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.operator;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -27,8 +28,10 @@ public record OperatorPlace(
 
     /**
      * 장소가 나온 영상 1개 (조회수·언어를 모르면 null, publishedOn은 게시일이 없으면 분석일)
+     * videoId는 지역별 영상 중복 제거용이라 응답에 싣지 않음
      */
     public record OperatorVideo(
+            @JsonIgnore Long videoId,
             String title,
             String url,
             String channelTitle,

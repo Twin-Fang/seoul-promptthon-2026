@@ -76,7 +76,10 @@ export function RelatedContentList({
     return null;
   }
   return (
-    <DetailSection title="관련 비짓서울 콘텐츠">
+    <DetailSection title="AI가 찾은 비슷한 비짓서울 콘텐츠">
+      <p className="mb-2 text-xs text-text-muted">
+        같은 곳이라고 단정하지 않습니다. 담당자가 직접 확인해 주세요.
+      </p>
       {relatedContentView.phase === "loading" && (
         <div
           role="status"

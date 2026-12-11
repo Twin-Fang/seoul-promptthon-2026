@@ -7,15 +7,15 @@ import { AreaBubbleMapGoogle } from "./AreaBubbleMapGoogle";
 import { AreaBubbleMapLeaflet } from "./AreaBubbleMapLeaflet";
 
 export interface AreaBubbleMapProps {
-  // 영상이 1개 이상인 지역만 넘김
+  // 쇼츠가 1개 이상인 지역만 넘김
   areas: TrendArea[];
   selectedName: string | null;
+  // 고른 분류 (null 이면 전체): 원 크기·숫자가 그 분류의 쇼츠 수로 바뀜
+  categoryName: string | null;
   onAreaSelected: (name: string) => void;
-  // compact: 첫 화면의 작은 지도, large: 뜨는 지역 화면의 큰 지도
-  size: "compact" | "large";
 }
 
-/** 지역 원 지도: 원 크기 = 영상 수, 떠오르는 곳은 강조색. 구글 지도, 키가 없거나 실패하면 OpenStreetMap */
+/** 지역 원 지도: 원 크기 = 쇼츠 수, 급상승은 강조색. 구글 지도, 키가 없거나 실패하면 OpenStreetMap */
 export function AreaBubbleMap(props: AreaBubbleMapProps) {
   const [hasGoogleFailed, setHasGoogleFailed] = useState(false);
   return GOOGLE_MAPS_API_KEY && !hasGoogleFailed ? (

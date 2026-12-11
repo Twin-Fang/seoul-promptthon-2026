@@ -9,6 +9,8 @@ import { formatSeoulDateTime } from "@/core/seoulitFormatters";
 import { useDocumentLanguage } from "@/core/useDocumentLanguage";
 import { usePrepaintRelease } from "@/core/usePrepaintRelease";
 import { useUiLanguage } from "@/core/useUiLanguage";
+import { toFloatingBarSurfaceClassName } from "@/design/floatingBarSurface";
+import { joinClassNames } from "@/design/joinClassNames";
 import { Card } from "@/design/components/Card";
 import { EmptyState } from "@/design/components/EmptyState";
 import { ErrorState } from "@/design/components/ErrorState";
@@ -37,6 +39,8 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
   const [viewState, setViewState] = useState<SharedResultViewState>({
     phase: "loading",
   });
+  // 결과 구역 메뉴가 그려질 머리줄 자리 (본인 결과 화면과 같은 알약 머리줄)
+  const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null);
   const messages = getTravelerMessages(uiLanguage);
   useDocumentLanguage(uiLanguage);
   usePrepaintRelease();
@@ -81,6 +85,17 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
         travelerScreenLinkLabel={messages.travelerScreenLinkLabel}
       />
       <main className="flex-1 bg-canvas">
+        {viewState.phase === "loaded" && (
+          <div className="z-40 mx-auto w-full max-w-result px-2 py-3 lg:sticky lg:top-3 lg:px-10 lg:py-0">
+            <div
+              ref={setMenuSlot}
+              className={joinClassNames(
+                "flex w-full min-w-0 justify-center px-4 py-3 sm:px-8",
+                toFloatingBarSurfaceClassName(true),
+              )}
+            />
+          </div>
+        )}
         <div className="mx-auto flex w-full max-w-result flex-col gap-7 px-4 py-7 sm:px-8 lg:px-20">
           {viewState.phase === "loading" && (
             <ResultSkeleton label={messages.sharedResultLoadingText} />
@@ -118,6 +133,7 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
               <AnalysisResultCards
                 analysis={viewState.analysis}
                 messages={messages}
+                menuSlot={menuSlot}
               />
             </>
           )}

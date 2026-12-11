@@ -1,5 +1,7 @@
 import type { UiLanguage } from "@/api/seoulitApiTypes";
 import type { ResultSectionId } from "@/features/traveler/resultSectionIds";
+import { toIntlLocale } from "@/core/uiLanguages";
+import { resultMessagesOtherLanguages } from "./resultMessagesOtherLanguages";
 
 /** 결과 화면 문구: 머리글, 장소 카드 줄, 상세, 교차 확인 목록 */
 export interface ResultMessages {
@@ -120,7 +122,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     moreInfoTitle: "자세한 정보",
     formatAsOf: (timeText) => `오늘 ${timeText} 기준`,
     formatExit: (exitNumber) => `${exitNumber}번 출구`,
-    transitSourceText: { subway: "서울시 지하철 실시간 도착정보", bus: "서울시 버스 도착정보", bike: "서울시 따릉이 실시간 정보", parking: "서울시 실시간 주차 정보" },
+    transitSourceText: { subway: "서울시 지하철 정보", bus: "서울시 버스 정류소 정보", bike: "서울시 따릉이 실시간 정보", parking: "서울시 실시간 주차 정보" },
     officialTransitSourceText: "서울관광재단 공식 정보",
     nearbyEventLabel: "주변 행사",
     aiGuideLabel: "AI 요약",
@@ -147,7 +149,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     nearbyFoodTitle: "근처 맛집과 카페",
     otherShortsTitle: "이 장소가 나온 다른 쇼츠",
     formatShortStartLabel: (timeText) => `${timeText}부터 보기`,
-    formatViewCount: (viewCount) => `조회수 ${viewCount.toLocaleString("ko-KR")}회`,
+    formatViewCount: (viewCount) => `조회수 ${viewCount.toLocaleString(toIntlLocale("ko"))}회`,
     nearbyCultureTitle: "근처 행사와 문화",
     viewDetailLabel: "상세 정보",
     sourceNameBySource: {
@@ -215,7 +217,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     moreInfoTitle: "More details",
     formatAsOf: (timeText) => `As of ${timeText} today`,
     formatExit: (exitNumber) => `Exit ${exitNumber}`,
-    transitSourceText: { subway: "Seoul Real-time City Data (subway)", bus: "Seoul real-time bus arrivals", bike: "Seoul public bike live data", parking: "Seoul live parking data" },
+    transitSourceText: { subway: "Seoul subway station data", bus: "Seoul bus stop data", bike: "Seoul public bike live data", parking: "Seoul live parking data" },
     officialTransitSourceText: "Seoul Tourism Organization official data",
     nearbyEventLabel: "Nearby events",
     aiGuideLabel: "AI summary",
@@ -242,7 +244,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     nearbyFoodTitle: "Nearby food and cafes",
     otherShortsTitle: "Other Shorts featuring this place",
     formatShortStartLabel: (timeText) => `Watch from ${timeText}`,
-    formatViewCount: (viewCount) => `${viewCount.toLocaleString("en-US")} views`,
+    formatViewCount: (viewCount) => `${viewCount.toLocaleString(toIntlLocale("en"))} views`,
     nearbyCultureTitle: "Nearby events and culture",
     viewDetailLabel: "Details",
     sourceNameBySource: {
@@ -288,6 +290,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
       mapSearch: { title: "Kakao Map", description: "Also found by map search" },
     },
   },
+  ...resultMessagesOtherLanguages,
 };
 
 export function getResultMessages(uiLanguage: UiLanguage): ResultMessages {

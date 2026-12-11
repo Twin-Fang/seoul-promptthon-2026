@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atMost;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -21,6 +22,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -28,10 +30,12 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 import kr.twinfang.seoulit.analysis.AnalysisResultStore;
 import kr.twinfang.seoulit.calllog.CallTrace;
 import kr.twinfang.seoulit.seoulcard.SeoulCardProperties.CardName;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 class SeoulCardServiceTest {
@@ -75,6 +79,24 @@ class SeoulCardServiceTest {
                 eq("행사둘"), eq(List.of("event")), eq(LocalDate.of(2026, 12, 12)), eq("ko"), any(CallTrace.class));
         verify(visitSeoulMcpClient).searchPlacesByName(
                 eq("Attraction"), eq(List.of("attraction")), eq(null), eq("en"), any(CallTrace.class));
+    }
+
+    @Test
+    void looksUpAttractionsInEnglishForEveryLanguageExceptKorean() throws JsonProcessingException {
+        answerSearchesFor(Set.of());
+
+        // 번역된 제목에는 영어 이름이 없으므로 일본어·러시아어 사용자도 영어판으로 찾아 카드가 나옴
+        assertThat(seoulCardService.findCards("ja")).extracting(SeoulCard::name)
+                .containsExactly("Event One", "Event Two", "Attraction");
+        assertThat(seoulCardService.findCards("ru")).extracting(SeoulCard::name)
+                .containsExactly("Event One", "Event Two", "Attraction");
+
+        verify(visitSeoulMcpClient, times(1)).searchPlacesByName(
+                eq("Attraction"), eq(List.of("attraction")), eq(null), eq("en"), any(CallTrace.class));
+        verify(visitSeoulMcpClient, never()).searchPlacesByName(
+                anyString(), anyList(), any(), eq("ja"), any(CallTrace.class));
+        verify(visitSeoulMcpClient, never()).searchPlacesByName(
+                anyString(), anyList(), any(), eq("ru"), any(CallTrace.class));
     }
 
     @Test
@@ -256,4 +278,132 @@ class SeoulCardServiceTest {
             return this;
         }
     }
+
+    
+    @Nested
+    class SeoulCardMatcherTest {
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    @Test
+    void picksExactTitleOverLongerTitles() throws JsonProcessingException {
+        JsonNode searchResult = searchResultWithTitles("경복궁 건청궁", "경복궁");
+
+        Optional<JsonNode> match = SeoulCardMatcher.pickMatch(searchResult, "경복궁");
+
+        assertThat(match).isPresent();
+        assertThat(match.get().path("title").asText()).isEqualTo("경복궁");
+    }
+
+    @Test
+    void picksShortestTitleContainingNameWhenNoExactTitle() throws JsonProcessingException {
+        JsonNode searchResult = searchResultWithTitles(
+                "[서울시] 2026 서울라이트 광화문 [윤슬 : 시간의 수면]", "2026 서울라이트 광화문");
+
+        Optional<JsonNode> match = SeoulCardMatcher.pickMatch(searchResult, "서울라이트 광화문");
+
+        assertThat(match).isPresent();
+        assertThat(match.get().path("title").asText()).isEqualTo("2026 서울라이트 광화문");
+    }
+
+    @Test
+    void ignoresUnrelatedResults() throws JsonProcessingException {
+        JsonNode searchResult = searchResultWithTitles("서울, 소원을 남겨봐 [Seoul XR Festival]", "서울달(SEOULDAL)");
+
+        Optional<JsonNode> match = SeoulCardMatcher.pickMatch(searchResult, "서울달");
+
+        assertThat(match).isPresent();
+        assertThat(match.get().path("title").asText()).isEqualTo("서울달(SEOULDAL)");
+        assertThat(SeoulCardMatcher.pickMatch(searchResultWithTitles("서울, 소원을 남겨봐", "다른 행사"), "서울달")).isEmpty();
+    }
+
+    @Test
+    void matchesIgnoringSpacesAndCase() throws JsonProcessingException {
+        assertThat(SeoulCardMatcher.pickMatch(searchResultWithTitles("서울 달"), "서울달")).isPresent();
+        assertThat(SeoulCardMatcher.pickMatch(searchResultWithTitles("N Seoul Tower"), "n seoul tower")).isPresent();
+    }
+
+    @Test
+    void convertsItemToCardWithDisplayNameAndSecureImage() throws JsonProcessingException {
+        JsonNode item = objectMapper.readTree("""
+                {"title":"2026 서울빛초롱축제","venue":"청계천 일대",
+                 "period":{"startsOn":"2026-12-11","endsOn":"2027-01-31"},
+                 "imageUrl":"http://culture.seoul.go.kr/a.jpg","summary":null,
+                 "homepage":"https://culture.seoul.go.kr/event/1"}""");
+
+        SeoulCard card = SeoulCardMatcher.toCard(item, SeoulCardType.EVENT, "서울빛초롱축제");
+
+        assertThat(card).isEqualTo(new SeoulCard(
+                SeoulCardType.EVENT, "서울빛초롱축제", "2026-12-11", "2027-01-31", "청계천 일대", null,
+                "https://culture.seoul.go.kr/a.jpg", "https://culture.seoul.go.kr/event/1"));
+    }
+
+    @Test
+    void convertsAttractionWithoutPeriod() throws JsonProcessingException {
+        JsonNode item = objectMapper.readTree("""
+                {"title":"경복궁","address":"서울 종로구 사직로 161","summary":"조선의 법궁"}""");
+
+        SeoulCard card = SeoulCardMatcher.toCard(item, SeoulCardType.ATTRACTION, "경복궁");
+
+        assertThat(card).isEqualTo(new SeoulCard(
+                SeoulCardType.ATTRACTION, "경복궁", null, null, "서울 종로구 사직로 161", "조선의 법궁", null, null));
+    }
+
+    @Test
+    void keepsOnlyHttpWebsiteUrl() throws JsonProcessingException {
+        JsonNode unsafeItem = objectMapper.readTree("""
+                {"title":"행사","homepage":"javascript:alert(1)"}""");
+        JsonNode plainItem = objectMapper.readTree("""
+                {"title":"행사","url":"http://example.org/e"}""");
+
+        assertThat(SeoulCardMatcher.toCard(unsafeItem, SeoulCardType.EVENT, "행사").websiteUrl()).isNull();
+        assertThat(SeoulCardMatcher.toCard(plainItem, SeoulCardType.EVENT, "행사").websiteUrl())
+                .isEqualTo("http://example.org/e");
+    }
+
+    private JsonNode searchResultWithTitles(String... titles) throws JsonProcessingException {
+        String items = Arrays.stream(titles)
+                .map(title -> "{\"title\":\"" + title + "\"}")
+                .collect(Collectors.joining(","));
+        return objectMapper.readTree("{\"items\":[" + items + "]}");
+    }
+}
+
+    
+    @Nested
+    class SeoulCardPropertiesTest {
+
+    @Test
+    void treatsNullListsAsEmpty() {
+        SeoulCardProperties properties = new SeoulCardProperties(null, null);
+
+        assertThat(properties.events()).isEmpty();
+        assertThat(properties.attractions()).isEmpty();
+    }
+
+    @Test
+    void stripsNamesAndFallsBackToKoreanNameWhenEnglishNameIsBlank() {
+        SeoulCardProperties properties = new SeoulCardProperties(
+                List.of(new SeoulCardProperties.CardName("  서울달 ", " Seoul Moon "),
+                        new SeoulCardProperties.CardName("광화문마켓", " ")),
+                null);
+
+        assertThat(properties.events()).containsExactly(
+                new SeoulCardProperties.CardName("서울달", "Seoul Moon"),
+                new SeoulCardProperties.CardName("광화문마켓", "광화문마켓"));
+    }
+
+    @Test
+    void dropsEntriesWithBlankName() {
+        SeoulCardProperties properties = new SeoulCardProperties(
+                List.of(new SeoulCardProperties.CardName(null, "Seoul Moon"),
+                        new SeoulCardProperties.CardName("  ", null),
+                        new SeoulCardProperties.CardName("광화문마켓", null)),
+                List.of(new SeoulCardProperties.CardName("", "Empty")));
+
+        assertThat(properties.events()).containsExactly(
+                new SeoulCardProperties.CardName("광화문마켓", "광화문마켓"));
+        assertThat(properties.attractions()).isEmpty();
+    }
+}
 }

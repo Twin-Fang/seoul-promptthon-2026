@@ -68,7 +68,9 @@ public class SavedAnalysisResultService {
             AnalysisResponse savedResponse = objectMapper.readerFor(AnalysisResponse.class)
                     .without(DeserializationFeature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE)
                     .readValue(analysis.getResponseJson());
-            return Optional.of(new SavedResult(analysis, savedResponse.toCachedResult()));
+            // 옛 결과의 같은 장소 중복은 읽을 때 합침 (저장본은 그대로)
+            return Optional.of(new SavedResult(
+                    analysis, DuplicatePlaceCardMerger.mergeDuplicates(savedResponse).toCachedResult()));
         } catch (JsonProcessingException exception) {
             log.warn("[saved result] failed : snapshot not readable id={}", analysis.getId());
             return Optional.empty();
