@@ -1,15 +1,41 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T14:25:00Z",
-    "currentVersion": "0.23.0",
+    "lastUpdated": "2026-12-11T14:39:45Z",
+    "currentVersion": "0.23.1",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 36
+    "totalReleases": 37
   },
   "releases": [
+    {
+      "version": "0.23.1",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 174,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n### 개선\n\n- 결과 화면은 장소와 주변 정보에 집중하고, 장소 타임라인 점에서 영상 속 근거를 볼 수 있어요.\n- 교통 수단 네 가지를 각 카드 한 장에 표시해요. 도착 시각과 따릉이·주차 수용량은 확인된 값이 있을 때 보여요.\n\n### 버그 수정\n\n- 첫 화면의 공공데이터 목록에 실제 사용 출처와 목록 수가 표시돼요.",
+      "parsed_changes": {
+        "결과_화면은_장소와_주변_정보에_집중하고__장소_타임라인_점에서_영상_속_근거를_볼_수_있어요": {
+          "title": "결과 화면은 장소와 주변 정보에 집중하고, 장소 타임라인 점에서 영상 속 근거를 볼 수 있어요.",
+          "items": []
+        },
+        "교통_수단_네_가지를_각_카드_한_장에_표시해요__도착_시각과_따릉이_주차_수용량은_확인된_값이_있을_때_보여요": {
+          "title": "교통 수단 네 가지를 각 카드 한 장에 표시해요. 도착 시각과 따릉이·주차 수용량은 확인된 값이 있을 때 보여요.",
+          "items": []
+        },
+        "첫_화면의_공공데이터_목록에_실제_사용_출처와_목록_수가_표시돼요": {
+          "title": "첫 화면의 공공데이터 목록에 실제 사용 출처와 목록 수가 표시돼요.",
+          "items": []
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.23.0",
       "project_type": "spring",
