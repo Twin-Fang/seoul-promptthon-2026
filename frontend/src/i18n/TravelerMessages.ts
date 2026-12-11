@@ -63,6 +63,8 @@ export interface TravelerMessages {
   captionLabel: string;
   captionPlaceholder: string;
   eitherInputHint: string;
+  compactInputPlaceholder: string;
+  compactAnalyzeButton: string;
   findButton: string;
   emptyInputMessage: string;
   invalidLinkMessage: string;

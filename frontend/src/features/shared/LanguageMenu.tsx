@@ -84,7 +84,7 @@ export function LanguageMenu({ buttonClassName }: { buttonClassName: string }) {
         onClick={() => setIsOpen((wasOpen) => !wasOpen)}
         className={buttonClassName}
       >
-        <Icon name="globe" className="size-7.5" />
+        <Icon name="globe" strokeWidth={1.5} className="size-7" />
       </button>
       {isOpen && (
         <ul

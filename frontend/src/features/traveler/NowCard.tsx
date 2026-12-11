@@ -59,26 +59,24 @@ export function NowCard({
           <p className="mt-2.5 text-lg leading-6.5 font-medium tracking-compact break-keep text-text">{guideText}</p>
           {trailingText && (
             <p className="mt-2 flex items-center gap-1 text-sm leading-none tracking-compact text-text-subtitle">
-              <Icon name="sparkles" className="h-3.5 w-3.5" />
+              <Icon name="star" className="h-3.5 w-3.5" isFilled />
               {trailingText}
             </p>
           )}
         </>
       )}
       {/* 원본 측정값: 안내가 있으면 작은 보조 줄(여러 줄은 · 로 이음), 없으면 시안대로 첫 줄만 */}
-      {description && (
+      {description && !hasGuide && (
         <p
           title={description}
           className={joinClassNames(
-            hasGuide
-              ? "mt-2.5 line-clamp-2 text-sm leading-5 tracking-compact break-keep text-text-subtitle"
-              : "mt-2.5 -mb-0.5 line-clamp-1 text-lg leading-5.5 font-medium tracking-compact break-all text-text",
+            "mt-2.5 -mb-0.5 line-clamp-1 text-lg leading-5.5 font-medium tracking-compact break-all text-text",
           )}
         >
-          {hasGuide ? description.split("\n").join(" · ") : description.split("\n")[0]}
+          {description.split("\n")[0]}
         </p>
       )}
-      {sourceText && <p className="mt-auto -mb-0.5 pt-3.5 text-base leading-5 tracking-compact text-text-subtitle">{sourceText}</p>}
+      {sourceText && <p className="mt-auto -mb-0.5 pt-3.5 text-sm leading-5 tracking-compact text-text-muted">{sourceText}</p>}
     </div>
   );
 }

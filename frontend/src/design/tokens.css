@@ -265,6 +265,7 @@
 
   /* 모서리: 작은 각 2, 언어 버튼 8, 예시 입력 12, 입력창 20, 판 24, 데이터 카드 60(타일), 큰 판 80, 알약 / 그림자는 위 2개만 */
   --radius-sm: 0.125rem;
+  --radius-tag: 0.25rem;
   --radius-control: 0.5rem;
   --radius-notice: 0.625rem;
   --radius-input: 0.75rem;
