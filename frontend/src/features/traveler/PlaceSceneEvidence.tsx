@@ -1,4 +1,6 @@
+import { isRepeatedText } from "@/core/isRepeatedText";
 import { formatTimestampText } from "@/core/timelineMath";
+import { Icon } from "@/design/components/Icon";
 import { joinClassNames } from "@/design/joinClassNames";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import { getTimelineMessages } from "@/i18n/getTimelineMessages";
@@ -18,7 +20,12 @@ export function PlaceSceneEvidence({ placeName, moment, dotClassName, messages }
   const labeledTexts = [
     { label: timelineMessages.onScreenTextLabel, text: moment.visibleTexts.join(" · ") },
     { label: timelineMessages.speechLabel, text: moment.speechText && `“${moment.speechText}”` },
+    { label: timelineMessages.sceneSummaryLabel, text: moment.seenSummary },
   ].filter((item) => item.text);
+  // 근거 문장이 위 항목과 같은 말이면 숨김
+  const isEvidenceRepeated =
+    moment.evidence !== null &&
+    isRepeatedText(moment.evidence, [...moment.visibleTexts, moment.speechText ?? "", moment.seenSummary ?? ""]);
 
   return (
     <>
@@ -36,15 +43,21 @@ export function PlaceSceneEvidence({ placeName, moment, dotClassName, messages }
           </span>
         )}
       </span>
-      <span className="label-caps">{getResultMessages(messages.uiLanguage).momentReasonTitle}</span>
-      {labeledTexts.map((item) => (
-        <span key={item.label} className="flex flex-col">
-          <span className="text-xs text-text-muted">{item.label}</span>
-          <span className="line-clamp-2 text-sm font-semibold break-words text-text">{item.text}</span>
-        </span>
-      ))}
-      {moment.seenSummary && <span className="text-sm break-words text-text">{moment.seenSummary}</span>}
-      {moment.evidence && <span className="text-sm break-words text-text-muted">“{moment.evidence}”</span>}
+      <span className="flex w-fit items-center gap-1 rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-accent-text">
+        <Icon name="video" className="size-3.5" />
+        {getResultMessages(messages.uiLanguage).momentReasonTitle}
+      </span>
+      <span className="flex flex-col divide-y divide-border rounded-field bg-surface-muted px-3">
+        {labeledTexts.map((item) => (
+          <span key={item.label} className="flex flex-col py-1.5">
+            <span className="text-xs text-text-muted">{item.label}</span>
+            <span className="line-clamp-2 text-sm font-medium break-words text-text">{item.text}</span>
+          </span>
+        ))}
+      </span>
+      {moment.evidence && !isEvidenceRepeated && (
+        <span className="text-sm break-words text-text-muted">“{moment.evidence}”</span>
+      )}
     </>
   );
 }

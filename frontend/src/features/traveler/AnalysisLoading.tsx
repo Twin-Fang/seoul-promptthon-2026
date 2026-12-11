@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { paceSteps } from "@/core/loadingPace";
 import { formatTimestampText } from "@/core/timelineMath";
 import { ExternalLink } from "@/design/components/ExternalLink";
 import { Icon } from "@/design/components/Icon";
@@ -24,17 +25,17 @@ interface AnalysisLoadingProps {
 // 꽃 뒤로 퍼지는 원의 시작 시각 차이 (초)
 const RIPPLE_DELAYS_SECONDS = [0, 0.8, 1.6];
 
-/** 화면에 뜬 뒤 지난 초 */
-function useElapsedSeconds(): number {
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+/** 화면에 뜬 뒤 지난 밀리초 */
+function useElapsedMilliseconds(): number {
+  const [elapsedMilliseconds, setElapsedMilliseconds] = useState(0);
   useEffect(() => {
     const startedAtMilliseconds = Date.now();
     const timerId = window.setInterval(() => {
-      setElapsedSeconds(Math.floor((Date.now() - startedAtMilliseconds) / 1000));
-    }, 1000);
+      setElapsedMilliseconds(Date.now() - startedAtMilliseconds);
+    }, 250);
     return () => window.clearInterval(timerId);
   }, []);
-  return elapsedSeconds;
+  return elapsedMilliseconds;
 }
 
 /** 분석 대기 화면: 꽃 > 지금 하는 일 > 어떤 영상 > 걸리는 시간·지난 시간 > 단계 목록 (글 분석부터 장면 판독까지 한 흐름) */
@@ -46,7 +47,7 @@ export function AnalysisLoading({
   hint,
   messages,
 }: AnalysisLoadingProps) {
-  const elapsedSeconds = useElapsedSeconds();
+  const elapsedMilliseconds = useElapsedMilliseconds();
   const sceneMessages = messages.videoTimeline;
   const steps: WaitingStep[] = stepViews.map((stepView) => ({
     stepKey: stepView.stepId,
@@ -63,11 +64,9 @@ export function AnalysisLoading({
       status: sceneStepStatus,
     });
   }
-  const activeStep = steps.find((step) => step.status === "active");
-  const headingText =
-    sceneStepStatus === "active"
-      ? sceneMessages.pendingTitle
-      : (activeStep?.label ?? messages.progressTitle);
+  const pacedSteps = paceSteps(steps, elapsedMilliseconds);
+  const activeStep = pacedSteps.find((step) => step.status === "active");
+  const headingText = activeStep?.label ?? messages.progressTitle;
 
   return (
     <section className="flex animate-fade flex-col items-center gap-3 text-center">
@@ -113,11 +112,11 @@ export function AnalysisLoading({
         )}
         <p className="text-sm text-text-muted">
           {hint} · {sceneMessages.elapsedLabel}{" "}
-          <span className="tabular-nums">{formatTimestampText(elapsedSeconds)}</span>
+          <span className="tabular-nums">{formatTimestampText(Math.floor(elapsedMilliseconds / 1000))}</span>
         </p>
       </div>
 
-      <WaitingStepList steps={steps} listLabel={messages.pipelineTitle} />
+      <WaitingStepList steps={pacedSteps} listLabel={messages.pipelineTitle} />
     </section>
   );
 }
