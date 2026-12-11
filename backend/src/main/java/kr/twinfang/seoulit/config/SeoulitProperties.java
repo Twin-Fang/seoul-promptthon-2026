@@ -16,7 +16,7 @@ public record SeoulitProperties(
         Web web) {
 
     // LLM_MODEL 미지정 시 기본 모델
-    private static final String DEFAULT_LLM_MODEL = "claude-opus-5-5";
+    private static final String DEFAULT_LLM_MODEL = "claude-sonnet-5-5";
 
     public record Llm(String apiKey, String model, int timeoutSeconds) {
 

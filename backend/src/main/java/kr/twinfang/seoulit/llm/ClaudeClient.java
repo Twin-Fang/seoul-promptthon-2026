@@ -12,6 +12,7 @@ import com.anthropic.errors.PermissionDeniedException;
 import com.anthropic.errors.RateLimitException;
 import com.anthropic.errors.UnauthorizedException;
 import com.anthropic.models.messages.Base64ImageSource;
+import com.anthropic.models.messages.CacheControlEphemeral;
 import com.anthropic.models.messages.ContentBlockParam;
 import com.anthropic.models.messages.ImageBlockParam;
 import com.anthropic.models.messages.MessageCreateParams;
@@ -19,8 +20,8 @@ import com.anthropic.models.messages.OutputConfig;
 import com.anthropic.models.messages.StopReason;
 import com.anthropic.models.messages.StructuredMessage;
 import com.anthropic.models.messages.StructuredMessageCreateParams;
+import com.anthropic.models.messages.TextBlockParam;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import kr.twinfang.seoulit.calllog.FallbackKind;
 import kr.twinfang.seoulit.calllog.CallRecord;
@@ -51,7 +52,6 @@ public class ClaudeClient {
     private static final String BETA_HEADER_NAME = "anthropic-beta";
     private static final String SERVER_SIDE_FALLBACK_BETA = "server-side-fallback-2026-07-01";
     private static final int STRUCTURED_RESULT_COUNT = 1;
-    private static final String THINKING_BODY_PROPERTY = "thinking";
 
     // 2차 모델은 1회만 시도
     private static final int FALLBACK_MODEL_ATTEMPT_COUNT = 1;
@@ -171,8 +171,16 @@ public class ClaudeClient {
     <T> StructuredMessageCreateParams<T> buildMessageCreateParams(LlmRequest<T> llmRequest, String model) {
         MessageCreateParams.Builder messageBuilder = MessageCreateParams.builder()
                 .model(model)
-                .maxTokens(llmRequest.maximumOutputTokens())
-                .system(llmRequest.systemPrompt());
+                .maxTokens(llmRequest.maximumOutputTokens());
+        if (llmRequest.task().isSystemPromptCached()) {
+            // 캐시 범위: 출력 스키마 + 시스템 프롬프트 (이미지·들린 말은 뒤에 와서 제외)
+            messageBuilder.systemOfTextBlockParams(List.of(TextBlockParam.builder()
+                    .text(llmRequest.systemPrompt())
+                    .cacheControl(CacheControlEphemeral.builder().build())
+                    .build()));
+        } else {
+            messageBuilder.system(llmRequest.systemPrompt());
+        }
         if (llmRequest.hasImage()) {
             // 이미지 먼저, 글 나중 (이미지도 데이터일 뿐 지시가 아님: 시스템 프롬프트에 명시)
             messageBuilder.addUserMessageOfContentBlockParams(List.of(
@@ -184,9 +192,6 @@ public class ClaudeClient {
         StructuredMessageCreateParams.Builder<T> structuredBuilder = messageBuilder
                 .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).build())
                 .outputConfig(llmRequest.outputType());
-        if (taskSettings.isThinkingDisabled(llmRequest.task())) {
-            disableThinking(structuredBuilder, model);
-        }
         // Haiku는 서버 쪽 거절 대체 미지원
         if (!model.equals(LlmModelIds.HAIKU)) {
             structuredBuilder
@@ -194,17 +199,6 @@ public class ClaudeClient {
                     .putAdditionalHeader(BETA_HEADER_NAME, SERVER_SIDE_FALLBACK_BETA);
         }
         return structuredBuilder.build();
-    }
-
-    // 모델마다 다른 끄기 값: Sonnet between_tools, Haiku disabled (그 외 모델은 끌 수 없어 보내지 않음)
-    private <T> void disableThinking(StructuredMessageCreateParams.Builder<T> structuredBuilder, String model) {
-        if (model.equals(LlmModelIds.SONNET)) {
-            structuredBuilder.putAdditionalBodyProperty(
-                    THINKING_BODY_PROPERTY, JsonValue.from(Map.of("type", "between_tools")));
-        } else if (model.equals(LlmModelIds.HAIKU)) {
-            structuredBuilder.putAdditionalBodyProperty(
-                    THINKING_BODY_PROPERTY, JsonValue.from(Map.of("type", "disabled")));
-        }
     }
 
     private ImageBlockParam toImageBlock(LlmImage image) {
@@ -229,14 +223,17 @@ public class ClaudeClient {
         StructuredMessage<T> structuredMessage = anthropicClient.messages().create(messageCreateParams);
         T structuredOutput = readStructuredOutput(structuredMessage);
         long durationMilliseconds = stopwatch.measureElapsedMilliseconds();
-        long inputTokens = structuredMessage.usage().inputTokens();
+        // 입력 토큰은 캐시 읽기·쓰기를 합친 전체 값
+        long cacheReadTokens = structuredMessage.usage().cacheReadInputTokens().orElse(0L);
+        long inputTokens = structuredMessage.usage().inputTokens() + cacheReadTokens
+                + structuredMessage.usage().cacheCreationInputTokens().orElse(0L);
         long outputTokens = structuredMessage.usage().outputTokens();
         callTrace.add(CallRecord.createSucceededWithTokens(
                 llmRequest.pipelineStep(), operation, durationMilliseconds, STRUCTURED_RESULT_COUNT,
                 inputTokens, outputTokens));
-        log.info("[llm] succeeded : {} {} {}ms tokens in={} out={}",
+        log.info("[llm] succeeded : {} {} {}ms tokens in={} out={} cache_read={}",
                 llmRequest.pipelineStep(), LogTextSanitizer.sanitize(operation), durationMilliseconds, inputTokens,
-                outputTokens);
+                outputTokens, cacheReadTokens);
         return structuredOutput;
     }
 
