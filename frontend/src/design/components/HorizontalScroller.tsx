@@ -65,7 +65,7 @@ export function HorizontalScroller({ children, previousLabel, nextLabel, focused
   ];
 
   return (
-    <div className="relative">
+    <div className="relative -mb-8">
       <ol ref={listRef} onScroll={updateArrows} className="-mx-3 flex snap-x scroll-px-3 gap-6 overflow-x-auto px-3 pb-8">
         {children}
       </ol>

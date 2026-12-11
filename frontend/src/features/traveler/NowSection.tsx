@@ -32,7 +32,12 @@ function NowCard({ iconName, iconSizeClassName, label, valueText, valueClassName
       <p className={joinClassNames("mt-4 text-feature leading-8 font-bold tracking-heading break-keep tabular-nums", valueClassName)}>
         {valueText}
       </p>
-      {description && <p className="mt-2.5 -mb-0.5 text-lg leading-5.5 font-medium tracking-compact break-words whitespace-pre-line text-text">{description}</p>}
+      {/* 시안은 설명 한 줄: 첫 줄만 보이고 전체는 도움말과 전체 데이터에서 확인 */}
+      {description && (
+        <p title={description} className="mt-2.5 -mb-0.5 line-clamp-1 text-lg leading-5.5 font-medium tracking-compact break-all text-text">
+          {description.split("\n")[0]}
+        </p>
+      )}
       {sourceText && <p className="mt-auto -mb-0.5 pt-3.5 text-base leading-5 tracking-compact text-text-subtitle">{sourceText}</p>}
     </div>
   );
@@ -47,7 +52,7 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
   // 서울시 안내 문장은 한국어 원문이라 한국어 화면에서만 표시
   const toSourceSentence = (sentence: string | null) => (messages.uiLanguage === "ko" ? sentence : null);
   const toSourceText = (measuredTime: string | null) =>
-    [resultMessages.realtimeCheckTitle, measuredTime && messages.formatMeasuredAt(measuredTime)]
+    [resultMessages.realtimeCheckTitle, measuredTime]
       .filter(Boolean)
       .join(", ");
   const areaText =
@@ -67,7 +72,7 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
       title={resultMessages.nowTitle}
       asideText={asOfTime ? resultMessages.formatAsOf(asOfTime) : undefined}
     >
-      <div className={joinClassNames("grid items-stretch gap-4", isSplit && "lg:grid-cols-[2fr_3fr]")}>
+      <div className={joinClassNames("grid items-stretch gap-4", isSplit && "lg:grid-cols-[698fr_1046fr]")}>
         {hasCards && (
           <div className={joinClassNames("grid gap-x-4.5 gap-y-4 sm:grid-cols-2", !isSplit && "lg:grid-cols-4")}>
             {model.crowd && (

@@ -23,10 +23,10 @@ export function SafetyCardGrid({ cards }: { cards: SafetyCard[] }) {
           <div className="flex min-h-full min-w-0 flex-1 flex-col self-stretch">
             <p className="text-lg leading-none font-medium tracking-compact text-text-subtitle">{card.kindLabel}</p>
             <p className="mt-2 font-display text-subhead font-bold tracking-heading break-words text-text">{card.title}</p>
-            <p className="mt-3.5 -mb-0.5 text-lg leading-5.5 font-medium tracking-compact break-words text-text">{card.detailText}</p>
-            {card.infoLines.map((line) => (
-              <p key={line} className="mt-1.5 text-base break-words text-text-muted">{line}</p>
-            ))}
+            {/* 시안은 설명 한 줄: 주소·전화 등은 도움말과 전체 데이터에서 확인 */}
+            <p title={[card.detailText, ...card.infoLines].join("\n")} className="mt-3.5 -mb-0.5 line-clamp-1 text-lg leading-5.5 font-medium tracking-compact break-all text-text">
+              {card.detailText}
+            </p>
             <p className="mt-auto -mb-0.5 pt-3.5 text-base leading-5 tracking-compact text-text-subtitle">{card.sourceText}</p>
           </div>
         </li>
