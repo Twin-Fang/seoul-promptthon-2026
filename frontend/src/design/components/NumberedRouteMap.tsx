@@ -25,14 +25,13 @@ const TILE_URL_TEMPLATE = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const MAXIMUM_ZOOM_LEVEL = 19;
-// 마커 지름, 경로 선 굵기, 지도 가장자리 여백 (픽셀)
+// 마커 지름, 지도 가장자리 여백 (픽셀)
 const MARKER_SIZE_PIXELS = 30;
-const ROUTE_LINE_WEIGHT_PIXELS = 4;
 const BOUNDS_PADDING_PIXELS = 48;
 // 타일 실패가 이만큼 쌓이고 성공이 0 이면 지도 사용 불가로 판단
 const TILE_ERROR_COUNT_BEFORE_UNAVAILABLE = 4;
 
-/** 번호 지도: Leaflet 직접 사용, 순번 마커(좌표 중심)와 그려지는 경로 선 */
+/** 번호 지도: Leaflet 직접 사용, 순번 마커(좌표 중심)만 (장소 사이 선은 긋지 않음) */
 export function NumberedRouteMap({
   points,
   mapLabel,
@@ -79,17 +78,9 @@ export function NumberedRouteMap({
         });
         tileLayer.addTo(leafletMap);
 
-        // 경로 선 (색·그리기 움직임은 routeMap.css, 길이 1 로 맞춤)
         const coordinates = points.map(
           (point) => [point.latitude, point.longitude] as [number, number],
         );
-        const routeLine = leaflet
-          .polyline(coordinates, {
-            className: "seoulit-route-line",
-            weight: ROUTE_LINE_WEIGHT_PIXELS,
-          })
-          .addTo(leafletMap);
-        routeLine.getElement()?.setAttribute("pathLength", "1");
 
         // 순번 마커 (html 에는 숫자만, 좌표가 원의 중심)
         for (const point of points) {

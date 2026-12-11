@@ -3,6 +3,8 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap, Marker } from "leaflet";
+import { GOOGLE_MAPS_API_KEY } from "../maps/loadGoogleMaps";
+import { GooglePlaceDotMap } from "./GooglePlaceDotMap";
 
 export interface PlaceDot {
   id: number;
@@ -14,11 +16,13 @@ export interface PlaceDot {
   colorClassName: string;
 }
 
-interface PlaceDotMapProps {
+export interface PlaceDotMapProps {
   dots: PlaceDot[];
   selectedId: number | undefined;
   onDotSelected: (id: number) => void;
   mapLabel: string;
+  // 지도 글자 언어 (Google 지도만 적용)
+  language: string;
   // 지도 타일을 한 장도 못 받았을 때
   onMapUnavailable: () => void;
 }
@@ -34,8 +38,18 @@ const BOUNDS_PADDING_PIXELS = 56;
 const MAXIMUM_FIT_ZOOM_LEVEL = 16;
 const TILE_ERROR_COUNT_BEFORE_UNAVAILABLE = 4;
 
-/** 장소 색 점 지도: 전체 장소가 보이게 맞춤, 선택한 점 강조, 점을 누르면 선택 */
-export function PlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUnavailable }: PlaceDotMapProps) {
+/** 장소 색 점 지도: Google 지도, 키가 없거나 실패하면 Leaflet(OpenStreetMap) */
+export function PlaceDotMap(props: PlaceDotMapProps) {
+  const [hasGoogleFailed, setHasGoogleFailed] = useState(false);
+  return GOOGLE_MAPS_API_KEY && !hasGoogleFailed ? (
+    <GooglePlaceDotMap {...props} apiKey={GOOGLE_MAPS_API_KEY} onMapUnavailable={() => setHasGoogleFailed(true)} />
+  ) : (
+    <LeafletPlaceDotMap {...props} />
+  );
+}
+
+/** Leaflet 지도: 전체 장소가 보이게 맞춤, 선택한 점 강조, 점을 누르면 선택 */
+function LeafletPlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUnavailable }: PlaceDotMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mapState, setMapState] = useState<{
     leaflet: typeof import("leaflet");
@@ -113,7 +127,7 @@ export function PlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUn
 
   return (
     <div className="seoulit-route-map isolate overflow-hidden rounded-field">
-      <div ref={containerRef} role="application" aria-label={mapLabel} className="h-80 w-full sm:h-96 lg:h-[36rem]" />
+      <div ref={containerRef} role="application" aria-label={mapLabel} className="h-80 w-full sm:h-96 lg:h-[52rem]" />
     </div>
   );
 }
