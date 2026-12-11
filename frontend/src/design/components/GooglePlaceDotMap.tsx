@@ -2,23 +2,27 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GOOGLE_MAP_STYLES } from "../maps/googleMapStyles";
-import { loadGoogleMaps, subscribeGoogleMapsFailure, type GoogleMap, type GoogleMapsApi, type GoogleMarker } from "../maps/loadGoogleMaps";
+import {
+  loadGoogleMaps,
+  subscribeGoogleMapsFailure,
+  type GoogleMap,
+  type GoogleMapsWithOverlay,
+  type GoogleOverlayView,
+} from "../maps/loadGoogleMaps";
+import { createPlaceDotElement, setPlaceDotSelected, syncPlaceDotGlowPhase } from "../maps/placeDotElement";
 import type { PlaceDotMapProps } from "./PlaceDotMap";
 
-// 점 반지름, 지도 가장자리 여백 (픽셀), 확대 상한
-const DOT_RADIUS_PIXELS = 11;
-const SELECTED_DOT_RADIUS_PIXELS = 16;
+// 지도 가장자리 여백 (픽셀), 확대 상한
 const BOUNDS_PADDING_PIXELS = 56;
 const MAXIMUM_FIT_ZOOM_LEVEL = 16;
+// 겹침 순서: 고른 원이 맨 위
+const SELECTED_Z_INDEX = 1000;
+const DEFAULT_Z_INDEX = 1;
 
-/** 색 클래스(bg-tag-*) > 실제 색 값 (지도 마커는 클래스를 못 씀) */
-function readBackgroundColor(className: string): string {
-  const probe = document.createElement("span");
-  probe.className = className;
-  document.body.append(probe);
-  const color = getComputedStyle(probe).backgroundColor;
-  probe.remove();
-  return color;
+// 지도 위에 붙은 원: 좌표 기준 칸(anchor) 안에 button 원
+interface PlaceDotOverlay {
+  anchor: HTMLElement;
+  element: HTMLElement;
 }
 
 /** 장소 색 점 지도 (Google): 전체 장소가 보이게 맞춤, 선택한 점 강조, 점을 누르면 선택 */
@@ -32,7 +36,7 @@ export function GooglePlaceDotMap({
   onMapUnavailable,
 }: PlaceDotMapProps & { apiKey: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [mapState, setMapState] = useState<{ maps: GoogleMapsApi; markers: Map<number, GoogleMarker> } | null>(null);
+  const [mapState, setMapState] = useState<{ overlays: Map<number, PlaceDotOverlay> } | null>(null);
   const callbacksRef = useRef({ onDotSelected, onMapUnavailable });
   useEffect(() => {
     callbacksRef.current = { onDotSelected, onMapUnavailable };
@@ -44,10 +48,12 @@ export function GooglePlaceDotMap({
   // 지도와 마커 만들기
   useEffect(() => {
     let isDisposed = false;
-    let markers = new Map<number, GoogleMarker>();
+    const googleOverlays: GoogleOverlayView[] = [];
+    const overlays = new Map<number, PlaceDotOverlay>();
     loadGoogleMaps(apiKey, language)
-      .then((maps) => {
+      .then((loadedMaps) => {
         if (isDisposed || containerRef.current === null || dots.length === 0) return;
+        const maps = loadedMaps as GoogleMapsWithOverlay;
         const map: GoogleMap = new maps.Map(containerRef.current, {
           center: { lat: dots[0].latitude, lng: dots[0].longitude },
           zoom: MAXIMUM_FIT_ZOOM_LEVEL,
@@ -58,17 +64,33 @@ export function GooglePlaceDotMap({
           // 페이지 스크롤을 가로채지 않음
           gestureHandling: "cooperative",
         });
-        markers = new Map(
-          dots.map((dot) => {
-            const marker = new maps.Marker({
-              map,
-              position: { lat: dot.latitude, lng: dot.longitude },
-              title: dot.label,
-            });
-            marker.addListener("click", () => callbacksRef.current.onDotSelected(dot.id));
-            return [dot.id, marker];
-          }),
-        );
+        // 원은 HTML 요소로 지도 위 좌표에 붙임 (Marker 아이콘은 CSS 움직임 불가)
+        for (const dot of dots) {
+          const anchor = document.createElement("div");
+          anchor.className = "seoulit-place-dot-anchor";
+          anchor.style.zIndex = String(DEFAULT_Z_INDEX);
+          const element = createPlaceDotElement({
+            colorClassName: dot.colorClassName,
+            label: dot.label,
+            onSelected: () => callbacksRef.current.onDotSelected(dot.id),
+          });
+          anchor.append(element);
+          overlays.set(dot.id, { anchor, element });
+          const overlay = new maps.OverlayView();
+          overlay.onAdd = () => {
+            overlay.getPanes()?.overlayMouseTarget.append(anchor);
+            syncPlaceDotGlowPhase(element);
+          };
+          overlay.draw = () => {
+            const point = overlay.getProjection()?.fromLatLngToDivPixel(new maps.LatLng(dot.latitude, dot.longitude));
+            if (point === null || point === undefined) return;
+            anchor.style.left = `${point.x}px`;
+            anchor.style.top = `${point.y}px`;
+          };
+          overlay.onRemove = () => anchor.remove();
+          overlay.setMap(map);
+          googleOverlays.push(overlay);
+        }
         if (dots.length > 1) {
           const bounds = new maps.LatLngBounds();
           dots.forEach((dot) => bounds.extend({ lat: dot.latitude, lng: dot.longitude }));
@@ -78,36 +100,30 @@ export function GooglePlaceDotMap({
             if ((map.getZoom() ?? 0) > MAXIMUM_FIT_ZOOM_LEVEL) map.setZoom(MAXIMUM_FIT_ZOOM_LEVEL);
           });
         }
-        setMapState({ maps, markers });
+        setMapState({ overlays });
       })
       .catch(() => callbacksRef.current.onMapUnavailable());
     return () => {
       isDisposed = true;
       setMapState(null);
-      markers.forEach((marker) => marker.setMap(null));
+      googleOverlays.forEach((overlay) => overlay.setMap(null));
     };
   }, [apiKey, language, dots]);
 
-  // 선택 반영: 점 모양만 바꿈
+  // 선택 반영: 그림자 한 겹과 맨 위 순서만 바꿈
   useEffect(() => {
     if (mapState === null) return;
     for (const dot of dots) {
-      const marker = mapState.markers.get(dot.id);
+      const overlay = mapState.overlays.get(dot.id);
+      if (overlay === undefined) continue;
       const isSelected = dot.id === selectedId;
-      marker?.setIcon({
-        path: mapState.maps.SymbolPath.CIRCLE,
-        scale: isSelected ? SELECTED_DOT_RADIUS_PIXELS : DOT_RADIUS_PIXELS,
-        fillColor: readBackgroundColor(dot.colorClassName),
-        fillOpacity: 1,
-        strokeColor: "white",
-        strokeWeight: isSelected ? 4 : 2,
-      });
-      marker?.setZIndex(isSelected ? 1000 : 1);
+      setPlaceDotSelected(overlay.element, isSelected);
+      overlay.anchor.style.zIndex = String(isSelected ? SELECTED_Z_INDEX : DEFAULT_Z_INDEX);
     }
   }, [mapState, dots, selectedId]);
 
   return (
-    <div className="overflow-hidden rounded-field">
+    <div className="isolate overflow-hidden rounded-field">
       <div ref={containerRef} role="application" aria-label={mapLabel} className="h-80 w-full sm:h-96 lg:h-211" />
     </div>
   );

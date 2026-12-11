@@ -86,17 +86,17 @@ export function AreasView({ areasResource, todos }: AreasViewProps) {
             ) : (
               <>
                 <AreaRankingChips risingAreas={risingAreas} newlyAppearedAreas={newlyAppearedAreas} selectedName={shownSelectedName} onAreaSelected={setSelectedName} />
-                <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_26rem]">
+                <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
                   <div className={isFetching ? "flex min-w-0 flex-col gap-5 opacity-60 transition-opacity" : "flex min-w-0 flex-col gap-5 transition-opacity"}>
                     <div className="flex flex-col gap-3 rounded-notice border border-border bg-surface-muted p-4">
                       <AreaCategoryChips categoryNames={categoryNames} categoryName={categoryName} onCategorySelected={setCategoryName} />
                       <AreaBubbleMap areas={mapAreas} selectedName={shownSelectedName} categoryName={categoryName} onAreaSelected={setSelectedName} />
                       <p className="text-xs text-text-muted">원 크기 = 그 지역 쇼츠 수 · 강조색 = 급상승 · 원을 누르면 오른쪽에 자세히</p>
                     </div>
-                    <AreaOverviewTable areas={mapAreas} outsideAreas={data.outsideAreas} selectedName={shownSelectedName} onAreaSelected={setSelectedName} />
                   </div>
                   <AreaDetailPanel area={selectedArea} categoryNames={categoryNames} categoryName={categoryName} onCategorySelected={setCategoryName} todos={todos} />
                 </div>
+                <AreaOverviewTable areas={mapAreas} outsideAreas={data.outsideAreas} selectedName={shownSelectedName} onAreaSelected={setSelectedName} />
               </>
             )}
           </>

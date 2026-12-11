@@ -19,6 +19,8 @@ export interface GoogleMap {
   setZoom: (zoom: number) => void;
   getZoom: () => number | undefined;
   fitBounds: (bounds: unknown, paddingPixels: number) => void;
+  panTo: (position: GoogleLatLng) => void;
+  getBounds: () => { contains: (position: GoogleLatLng) => boolean } | undefined;
 }
 export interface GoogleMarker {
   setIcon: (icon: unknown) => void;
@@ -32,6 +34,21 @@ export interface GoogleMapsApi {
   LatLngBounds: new () => { extend: (position: GoogleLatLng) => void };
   SymbolPath: { CIRCLE: unknown };
   event: { addListenerOnce: (target: GoogleMap, eventName: "idle", handler: () => void) => void };
+}
+
+// 지도 겹침 기능 (HTML 요소를 지도 위 좌표에 붙임)
+export interface GoogleOverlayView {
+  getPanes: () => { overlayMouseTarget: HTMLElement } | null;
+  getProjection: () => { fromLatLngToDivPixel: (position: unknown) => { x: number; y: number } | null } | undefined;
+  setMap: (map: unknown) => void;
+  onAdd: () => void;
+  draw: () => void;
+  onRemove: () => void;
+}
+export interface GoogleMapsWithOverlay extends GoogleMapsApi {
+  OverlayView: new () => GoogleOverlayView;
+  LatLng: new (latitude: number, longitude: number) => unknown;
+  event: GoogleMapsApi["event"] & { addListener: (target: unknown, eventName: "idle", handler: () => void) => void };
 }
 
 type GoogleMapsWindow = Window & {

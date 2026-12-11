@@ -65,6 +65,17 @@
   }
 }
 
+/* 지도 장소 원 그림자: 투명도만 움직임 (원 크기·테두리는 그대로) */
+@keyframes seoulit-place-dot-glow {
+  0%,
+  100% {
+    opacity: var(--seoulit-place-dot-glow-dim-opacity);
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @keyframes seoulit-pop-in {
   from {
     opacity: 0;

@@ -33,7 +33,7 @@ export function AreaPlaceList({ places, todos }: AreaPlaceListProps) {
     return <p className="text-sm text-text-muted">이 분류의 장소가 없습니다.</p>;
   }
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="grid gap-2 @xl:grid-cols-2">
       {mergeAreaPlacesByName(places).map((place) => {
         const statusLabel = todos === null ? null : toMergedStatusLabel(todos, place.placeKeys);
         return (

@@ -18,7 +18,7 @@ export function AreaTrendLine({ weeklyVideoCounts, areaName }: AreaTrendLineProp
   const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"}${point.x} ${point.y}`).join(" ");
   const summary = weeklyVideoCounts.join(", ");
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex max-w-md flex-col gap-1">
       {/* 지역을 바꾸면 선이 처음부터 다시 그려짐 */}
       <svg
         key={areaName}
