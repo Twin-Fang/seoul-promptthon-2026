@@ -19,6 +19,7 @@ import kr.twinfang.seoulit.common.Stopwatch;
 import kr.twinfang.seoulit.config.RestClientFactory;
 import kr.twinfang.seoulit.config.SeoulitProperties;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
+import kr.twinfang.seoulit.operator.ToolCaller;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -31,7 +32,7 @@ import org.springframework.web.client.RestClientException;
  */
 @Slf4j
 @Component
-public class VisitSeoulMcpClient {
+public class VisitSeoulMcpClient implements ToolCaller {
 
     public static final String TOOL_MATCH_PLACE = "match_place";
     public static final String TOOL_FIND_FACILITIES = "find_facilities";
@@ -211,12 +212,37 @@ public class VisitSeoulMcpClient {
                 .map(dataServerResponseMapper::toSyncStatus);
     }
 
-    // 도구 호출: 시도마다 호출 기록, 재시도 불가 오류는 즉시 중단 (실패하면 null)
+    /**
+     * 운영자 화면용 도구 호출: 어떤 도구든 재시도 없음, match_place는 분석과 동시 호출 상한을 함께 씀 (실패하면 빈 값)
+     */
+    @Override
+    public Optional<JsonNode> callTool(String toolName, Map<String, Object> toolArguments) {
+        boolean isMatchCall = TOOL_MATCH_PLACE.equals(toolName);
+        if (isMatchCall) {
+            matchPermits.acquireUninterruptibly();
+        }
+        try {
+            return Optional.ofNullable(callTool(PipelineStep.S7, toolName, toolArguments, new CallTrace(), 1));
+        } finally {
+            if (isMatchCall) {
+                matchPermits.release();
+            }
+        }
+    }
+
+    // 분석 경로의 도구 호출: 도구에 따라 재시도 (실패하면 null)
     private JsonNode callTool(
             PipelineStep pipelineStep, String toolName, Map<String, Object> toolArguments, CallTrace callTrace) {
         // 데이터 서버의 외부 호출 한도를 서버 전체가 함께 씀
         int maximumAttemptCount = TOOLS_WITHOUT_RETRY.contains(toolName) ? 1 : MAXIMUM_ATTEMPT_COUNT;
-        for (int attemptNumber = 1; attemptNumber <= maximumAttemptCount; attemptNumber++) {
+        return callTool(pipelineStep, toolName, toolArguments, callTrace, maximumAttemptCount);
+    }
+
+    // 도구 호출: 시도마다 호출 기록, 재시도 불가 오류는 즉시 중단 (실패하면 null)
+    private JsonNode callTool(
+            PipelineStep pipelineStep, String toolName, Map<String, Object> toolArguments, CallTrace callTrace,
+            int maximumAttemptCount) {
+        for (int attemptNumber = 1;attemptNumber <= maximumAttemptCount; attemptNumber++) {
             Stopwatch stopwatch = Stopwatch.start();
             try {
                 JsonNode content = mcpResponseParser.parseStructuredContent(postToolCall(toolName, toolArguments));
