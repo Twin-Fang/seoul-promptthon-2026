@@ -14,4 +14,6 @@ export interface SeoulCard {
   summary: string | null;
   // 출처가 준 사진 주소 (없으면 null)
   imageUrl: string | null;
+  // 누르면 열 행사·장소 웹사이트 (http(s), 없으면 null)
+  websiteUrl: string | null;
 }

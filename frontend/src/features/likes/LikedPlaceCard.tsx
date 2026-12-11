@@ -35,6 +35,7 @@ export function LikedPlaceCard({ placeName, detail, uiLanguage }: LikedPlaceCard
       >
         <SaveButton
           placeName={placeName}
+          placeId={detail?.placeId}
           category={category}
           label={resultMessages.savePlaceLabel}
           className="absolute right-6 bottom-6 border-0"

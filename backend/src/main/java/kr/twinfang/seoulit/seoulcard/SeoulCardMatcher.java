@@ -29,7 +29,7 @@ public final class SeoulCardMatcher {
     }
 
     /**
-     * 고른 항목 > 카드 (이름은 표시 이름, 장소는 venue, 없으면 address, 사진은 https만)
+     * 고른 항목 > 카드 (이름은 표시 이름, 장소는 venue, 없으면 address, 사진은 https만, 링크는 http(s)만)
      */
     public static SeoulCard toCard(JsonNode item, SeoulCardType type, String displayName) {
         JsonNode period = item.path("period");
@@ -41,7 +41,16 @@ public final class SeoulCardMatcher {
                 readText(period, "endsOn"),
                 venue != null ? venue : readText(item, "address"),
                 readText(item, "summary"),
-                SecureImageUrl.from(readText(item, "imageUrl")));
+                SecureImageUrl.from(readText(item, "imageUrl")),
+                toWebsiteUrl(readText(item, "url")));
+    }
+
+    // 눌러서 열 주소: http(s)만 허용 (javascript: 같은 형식 차단)
+    private static String toWebsiteUrl(String url) {
+        if (url == null) {
+            return null;
+        }
+        return url.startsWith("https://") || url.startsWith("http://") ? url : null;
     }
 
     private static String normalize(String text) {

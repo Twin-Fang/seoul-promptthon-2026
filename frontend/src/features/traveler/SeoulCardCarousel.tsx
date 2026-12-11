@@ -15,8 +15,8 @@ interface SeoulCardCarouselProps {
   messages: WaitingMessages;
 }
 
-// 한 장을 읽을 시간
-const CARD_INTERVAL_MILLISECONDS = 6_000;
+// 한 장을 보여 주는 시간
+const CARD_INTERVAL_MILLISECONDS = 3_000;
 
 /** 카드 아래 한 줄: 행사는 기간, 가볼 만한 곳은 분류 이름 | 장소 (없는 칸은 건너뜀) */
 function toCardMetaParts(card: SeoulCard, uiLanguage: UiLanguage, messages: WaitingMessages): string[] {
@@ -99,6 +99,16 @@ export function SeoulCardCarousel({ cards, uiLanguage, messages }: SeoulCardCaro
             </p>
           )}
         </div>
+        {/* 웹사이트 주소가 있는 카드만: 카드 전체를 눌러 새 탭으로 열기 */}
+        {card.websiteUrl !== null && (
+          <a
+            href={card.websiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={card.name}
+            className="absolute inset-0 cursor-pointer"
+          />
+        )}
       </div>
       <div className="flex h-14.5 min-w-33 items-center justify-center gap-2.5 rounded-full bg-surface-strong px-6">
         {cards.map((dotCard, dotIndex) => (
