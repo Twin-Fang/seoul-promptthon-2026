@@ -5,6 +5,7 @@
 import { requestJson } from "./seoulitApiClient";
 import type {
   FestivalSource,
+  OperatorBriefing,
   OperatorAreas,
   OperatorFestivals,
   OperatorTodos,
@@ -51,4 +52,9 @@ export function fetchOperatorFestivals(options: {
     method: "GET",
     path: `/api/admin/operator/festivals?${query}`,
   });
+}
+
+/** AI 브리핑: 서버가 보관한 이번 주 요약 (없으면 isAvailable false) */
+export function fetchOperatorBriefing(): Promise<OperatorBriefing> {
+  return requestJson({ method: "GET", path: "/api/admin/operator/briefing" });
 }

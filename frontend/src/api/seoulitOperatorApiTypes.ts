@@ -146,3 +146,15 @@ export interface OperatorFestivals {
   totalCount: number | null;
   festivals: Festival[];
 }
+
+/**
+ * AI 브리핑: 이번 주 달라진 점과 먼저 할 일 (서버가 만들어 보관한 글, 화면을 열 때마다 만들지 않음)
+ * isAvailable이 false면 만들지 못한 것 (글은 비어 있음)
+ */
+export interface OperatorBriefing {
+  isAvailable: boolean;
+  generatedAt: string;
+  summary: string;
+  highlights: string[];
+  priorities: string[];
+}

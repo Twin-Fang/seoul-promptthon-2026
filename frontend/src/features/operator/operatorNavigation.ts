@@ -3,9 +3,10 @@
  * 순수 함수 파일 (다른 파일을 불러오지 않음)
  */
 
-export type OperatorView = "todo" | "areas" | "festivals" | "news" | "legacy";
+export type OperatorView = "trend" | "todo" | "areas" | "festivals" | "news" | "legacy";
 
 const OPERATOR_VIEWS: readonly OperatorView[] = [
+  "trend",
   "todo",
   "areas",
   "festivals",
@@ -36,6 +37,7 @@ export interface OperatorMenuEntry {
   label: string;
 }
 
+const trendMenuEntry: OperatorMenuEntry = { view: "trend", label: "동향" };
 const todoMenuEntry: OperatorMenuEntry = { view: "todo", label: "할 일" };
 // 뜨는 지역·축제·행사는 뜨는 지역 값(방문율·지역 판정)을 받아 온 뒤에만 나타남 (축제는 지역 좌표를 씀)
 const areasMenuEntry: OperatorMenuEntry = { view: "areas", label: "뜨는 지역" };
@@ -52,6 +54,7 @@ const legacyMenuEntry: OperatorMenuEntry = { view: "legacy", label: "기존 구�
 
 // 항상 열려 있는 메뉴
 export const operatorMenuEntries: readonly OperatorMenuEntry[] = [
+  trendMenuEntry,
   todoMenuEntry,
   legacyMenuEntry,
 ];
@@ -67,6 +70,7 @@ export function toVisibleMenuEntries({
   isAreasAvailable,
 }: MenuAvailability): readonly OperatorMenuEntry[] {
   return [
+    trendMenuEntry,
     todoMenuEntry,
     ...(isAreasAvailable ? [areasMenuEntry, festivalsMenuEntry] : []),
     ...(isNewsAvailable ? [newsMenuEntry] : []),

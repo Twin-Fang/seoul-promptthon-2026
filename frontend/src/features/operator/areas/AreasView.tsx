@@ -92,7 +92,7 @@ export function AreasView({ areasResource, todos }: AreasViewProps) {
                 </div>
                 <ul className="flex flex-wrap gap-2">
                   {data.outsideAreas.map((outsideArea) => (
-                    <li key={outsideArea.name} className="rounded-card border border-dashed border-border-strong px-4 py-2 text-sm text-text">
+                    <li key={outsideArea.name} className="rounded-notice border border-dashed border-border-strong px-4 py-2 text-sm text-text">
                       <span className="font-bold">{outsideArea.name}</span>
                       <span className="ml-2 text-text-muted">영상 {outsideArea.videoCount}개</span>
                     </li>

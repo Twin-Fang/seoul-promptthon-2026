@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   fetchOperatorAreas,
+  fetchOperatorBriefing,
   fetchOperatorTodos,
   fetchOperatorUpdates,
 } from "@/api/seoulitOperatorApiClient";
@@ -23,6 +24,7 @@ import {
 } from "./operatorNavigation";
 import { NewsView } from "./news/NewsView";
 import { TodoView } from "./todo/TodoView";
+import { TrendView } from "./trend/TrendView";
 
 /** 불러오기 상태 > 쓸 수 있는지: 값이 있으면 그 값, 값 없이 실패했으면 쓸 수 없음, 아니면 아직 모름 */
 function toAvailability(
@@ -76,6 +78,12 @@ export function OperatorShell() {
     [hasTodosFinished],
   );
   const areasResource = useRemoteResource(fetchAreas);
+  // 브리핑은 서버가 아직 없거나 실패해도 화면에 영향이 없음 (값이 올 때만 그림)
+  const fetchBriefing = useMemo(
+    () => (hasTodosFinished ? fetchOperatorBriefing : null),
+    [hasTodosFinished],
+  );
+  const briefingResource = useRemoteResource(fetchBriefing);
   const newsAvailability = toAvailability(updatesResource);
   const areasAvailability = toAvailability(areasResource);
   const isNewsAvailable = newsAvailability === "available";
@@ -188,6 +196,14 @@ export function OperatorShell() {
           <AreasView areasResource={areasResource} todos={todos} />
         )}
         {currentView === "festivals" && <FestivalsView />}
+        {currentView === "trend" && (
+          <TrendView
+            todosResource={todosResource}
+            areas={areasResource.data}
+            updates={updatesResource.data}
+            briefing={briefingResource.data}
+          />
+        )}
         {currentView === "todo" && (
           <TodoView
             todosResource={todosResource}

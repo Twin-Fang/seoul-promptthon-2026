@@ -90,7 +90,7 @@ export function AreaBubbleMapLeaflet({
   }, [mapState, areas, selectedName]);
 
   return (
-    <div className="seoulit-route-map isolate overflow-hidden rounded-card border border-border">
+    <div className="seoulit-route-map isolate overflow-hidden rounded-notice border border-border">
       <div
         ref={containerRef}
         role="application"

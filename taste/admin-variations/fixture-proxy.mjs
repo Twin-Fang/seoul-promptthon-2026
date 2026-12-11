@@ -159,6 +159,9 @@ http
     if (url.pathname === "/api/admin/operator/todos") return send(response, todos);
     if (url.pathname === "/api/admin/operator/updates") return send(response, updates);
     if (url.pathname === "/api/admin/operator/areas") return send(response, areas);
+    // claude -p(Haiku 5.5)로 briefing-prompt.txt 를 돌려 만든 시안용 브리핑
+    if (url.pathname === "/api/admin/operator/briefing")
+      return send(response, JSON.parse(fs.readFileSync(new URL("./briefing.fixture.json", import.meta.url), "utf8")));
     if (url.pathname === "/api/admin/operator/festivals") return send(response, festivalResponse(url.searchParams));
     if (url.pathname === "/api/admin/operator/related") {
       return send(response, related[url.searchParams.get("name")] ?? { status: "notFound", items: [] });

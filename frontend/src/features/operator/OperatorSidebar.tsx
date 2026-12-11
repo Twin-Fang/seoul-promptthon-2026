@@ -12,8 +12,9 @@ import {
 
 // 메뉴 > 선 아이콘
 const iconNameByView: Partial<Record<OperatorView, IconName>> = {
+  trend: "trendingUp",
   todo: "checkSquare",
-  areas: "trendingUp",
+  areas: "mapPin",
   festivals: "calendar",
   news: "bell",
 };

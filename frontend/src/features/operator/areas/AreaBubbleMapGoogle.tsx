@@ -107,7 +107,7 @@ export function AreaBubbleMapGoogle({
   }, [mapState, areas, selectedName]);
 
   return (
-    <div className="overflow-hidden rounded-card border border-border">
+    <div className="overflow-hidden rounded-notice border border-border">
       <div
         ref={containerRef}
         role="application"
