@@ -1,15 +1,43 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T19:44:53Z",
-    "currentVersion": "0.29.4",
+    "lastUpdated": "2026-12-11T19:49:30Z",
+    "currentVersion": "0.29.5",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 60
+    "totalReleases": 61
   },
   "releases": [
+    {
+      "version": "0.29.5",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 299,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 로딩 화면의 서울 소식 카드가 3초마다 넘어가고, 누르면 행사 웹사이트가 열립니다\n  * 근처 장소 상세 창이 새 디자인으로 바뀌었습니다\n\n* **버그 수정**\n  * 좋아요한 장소를 장소 고유 번호로 저장해 같은 이름의 장소와 헷갈리지 않습니다\n  * 좋아요 카드의 사진 주소를 안전하게 처리합니다",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "로딩 화면의 서울 소식 카드가 3초마다 넘어가고, 누르면 행사 웹사이트가 열립니다",
+            "근처 장소 상세 창이 새 디자인으로 바뀌었습니다"
+          ]
+        },
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "좋아요한 장소를 장소 고유 번호로 저장해 같은 이름의 장소와 헷갈리지 않습니다",
+            "좋아요 카드의 사진 주소를 안전하게 처리합니다"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.29.4",
       "project_type": "spring",
