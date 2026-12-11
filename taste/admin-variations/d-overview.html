@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEOULIT 관리자 · 한 화면 현황판</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  :root {
+    --bar-shorts: #4a4a50;
+    --bar-visit: #d6d6db;
+    --gap-bg: #fff0f4;
+    --radius: 14px;
+  }
+  body { font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  button { background: none; border: 0; padding: 0; text-align: left; }
+  svg { flex: none; }
+
+  .app { display: grid; grid-template-rows: 52px 62px minmax(0, 1fr); height: 100vh; min-height: 820px; }
+
+  /* 상단 내비 */
+  .topbar { display: flex; align-items: center; gap: 28px; padding: 0 20px; border-bottom: 1px solid var(--border); }
+  .logo { font-size: 17px; font-weight: 850; letter-spacing: 0.01em; }
+  .logo i { font-style: normal; color: var(--brand); }
+  .nav { display: flex; align-self: stretch; gap: 2px; }
+  .nav-item { position: relative; display: flex; align-items: center; }
+  .nav button { height: 100%; padding: 0 12px; color: var(--text-muted); font-weight: 550; border-bottom: 2px solid transparent; transition: color .15s var(--ease), background .15s var(--ease); }
+  .nav button:hover { color: var(--text); background: var(--surface-muted); }
+  .nav button[aria-current="page"] { color: var(--text); font-weight: 750; border-bottom-color: var(--text); }
+  .nav button:focus-visible { outline-offset: -3px; }
+  .topbar-end { margin-left: auto; display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+  .sample { border: 1px dashed var(--border-strong); border-radius: 999px; padding: 2px 9px; font-size: 11px; }
+
+  .popover { position: absolute; top: calc(100% - 4px); left: 0; z-index: 20; width: 268px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 32px rgba(0,0,0,.12); }
+  .popover h3 { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+  .popover li { display: grid; grid-template-columns: 18px 1fr auto auto; gap: 8px; padding: 5px 0; border-top: 1px solid var(--border); }
+  .popover li span:nth-child(n+3) { color: var(--text-muted); font-size: 12px; }
+
+  /* 숫자 요약 */
+  .summary { display: flex; align-items: center; padding: 0 20px; gap: 0; min-width: 0; }
+  .stat { display: flex; align-items: baseline; gap: 8px; padding: 4px 22px; border-left: 1px solid var(--border); white-space: nowrap; }
+  .stat:first-child { padding-left: 0; border-left: 0; }
+  .stat b { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+  .stat span { color: var(--text-muted); font-size: 12px; }
+  .stat.lead b { font-size: 34px; color: var(--accent-text); }
+  .stat.lead span { color: var(--text); font-size: 13px; font-weight: 700; }
+  .downloads { margin-left: auto; display: flex; gap: 6px; }
+  .dl { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px; font-weight: 600; font-size: 12px; white-space: nowrap; transition: border-color .15s var(--ease), transform .15s var(--ease); }
+  .dl:hover { border-color: var(--text); transform: translateY(-1px); }
+  .dl:active { transform: translateY(0); }
+
+  /* 벤토 */
+  .bento { display: grid; grid-template-columns: minmax(0, 1.46fr) minmax(0, 1.32fr) minmax(0, .84fr); gap: 12px; padding: 0 20px 16px; min-height: 0; }
+  .stack { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; min-height: 0; min-width: 0; }
+  .tile { display: flex; flex-direction: column; min-height: 0; min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .tile.main { border: 1.5px solid var(--text); box-shadow: 0 12px 28px -18px rgba(0,0,0,.35); }
+  .tile.quiet { background: var(--surface-muted); }
+  .tile-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 14px 0; }
+  .tile-head h2 { font-size: 15px; font-weight: 800; }
+  .tile.main .tile-head h2 { font-size: 20px; letter-spacing: -0.03em; }
+  .tile-note { color: var(--text-muted); font-size: 11.5px; }
+  .scroll { overflow: auto; min-height: 0; flex: 1; scrollbar-width: thin; }
+
+  /* 할 일 */
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 10px 14px 12px; }
+  .tab { padding: 8px 10px 7px; border: 1px solid var(--border); border-radius: 11px; transition: border-color .15s var(--ease), background .15s var(--ease); }
+  .tab:hover { border-color: var(--text); }
+  .tab b { display: block; font-size: 24px; line-height: 1.15; font-weight: 800; letter-spacing: -0.03em; }
+  .tab span { display: block; font-size: 11.5px; color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab[aria-selected="true"] { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
+  .tab[aria-selected="true"] span { color: #d0d0d4; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 14px 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; height: 25px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 11.5px; font-weight: 600; white-space: nowrap; transition: border-color .15s var(--ease); }
+  .chip:hover { border-color: var(--text); }
+  .chip[aria-pressed="true"] { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
+  .chip em { font-style: normal; opacity: .6; }
+
+  .cols { display: grid; grid-template-columns: 22px minmax(0, 1fr) 76px 64px 16px; gap: 10px; align-items: center; }
+  .list-head { padding: 6px 16px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface-muted); color: var(--text-muted); font-size: 11px; font-weight: 600; }
+  .right { text-align: right; }
+  .item { border-bottom: 1px solid var(--border); }
+  .row { width: 100%; padding: 10px 16px; transition: background .15s var(--ease); }
+  .row:hover { background: var(--surface-muted); }
+  .row:focus-visible { outline-offset: -3px; }
+  .rank { color: var(--text-muted); font-size: 12px; font-weight: 700; }
+  .name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14.5px; font-weight: 750; }
+  .sub { display: block; color: var(--text-muted); font-size: 11.5px; margin-top: 1px; }
+  .metric { text-align: right; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+  .metric.strong { color: var(--text); font-size: 14.5px; font-weight: 750; }
+  .chev { transition: transform .2s var(--ease); color: var(--text-muted); }
+  .item.open .chev { transform: rotate(180deg); }
+  .item.open .row { background: var(--surface-muted); }
+  .item.open .rank { color: var(--accent-text); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
+  .badge.done { color: var(--verified); }
+  .badge.check { color: var(--accent-text); }
+
+  .detail { padding: 4px 16px 14px 48px; background: var(--surface-muted); animation: reveal .22s var(--ease); }
+  @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .why { font-size: 14px; font-weight: 550; line-height: 1.55; word-break: keep-all; }
+  .flag { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--accent-text); font-weight: 750; font-size: 13px; }
+  .block { margin-top: 11px; }
+  .block h3 { font-size: 11px; color: var(--text-muted); font-weight: 700; margin-bottom: 5px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag { padding: 2px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); font-size: 11.5px; }
+  .tag.missing { border: 1px dashed var(--accent); color: var(--accent-text); font-weight: 700; }
+  .evidence { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .evidence li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 10px; }
+  .evidence li + li { border-top: 1px solid var(--border); }
+  .evidence strong { display: block; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .evidence small { color: var(--text-muted); font-size: 11px; }
+  .evidence .metric { color: var(--text); font-weight: 650; }
+  .related li { margin-bottom: 3px; word-break: keep-all; }
+  .related b { margin-right: 6px; }
+  .related span, .empty { color: var(--text-muted); }
+
+  /* 뜨는 지역 */
+  .rule { padding: 3px 14px 0; font-size: 11.5px; color: var(--text-muted); word-break: keep-all; }
+  .legend { display: flex; gap: 12px; font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .key { width: 14px; height: 7px; border-radius: 2px; background: var(--bar-visit); }
+  .key.shorts { background: linear-gradient(90deg, var(--accent) 50%, var(--bar-shorts) 50%); }
+  .chart { display: flex; flex-direction: column; padding: 6px 8px 0; }
+  .group-label { display: flex; justify-content: space-between; padding: 3px 6px; font-size: 11px; font-weight: 750; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+  .group-label.rising { color: var(--accent-text); }
+  .area { display: grid; grid-template-columns: 80px minmax(0, 1fr) 46px; gap: 8px; align-items: center; width: 100%; flex: 1 0 auto; min-height: 28px; padding: 1px 6px; border-radius: 7px; transition: background .15s var(--ease); }
+  .area:hover { background: var(--surface-muted); }
+  .area:focus-visible { outline-offset: -2px; }
+  .area[aria-pressed="true"] { background: var(--surface-muted); box-shadow: inset 0 0 0 1.5px var(--text); }
+  .area-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rising-row .area-name { font-weight: 800; }
+  .bars { display: grid; gap: 2px; border-left: 1px solid var(--border-strong); }
+  .bar { display: flex; align-items: center; gap: 5px; height: 11px; font-size: 10.5px; line-height: 11px; color: var(--text-muted); }
+  .bar i { flex: none; height: 100%; border-radius: 0 4px 4px 0; background: var(--bar-visit); }
+  .bar.shorts { color: var(--text); font-weight: 700; }
+  .bar.shorts i { background: var(--bar-shorts); }
+  .rising-row .bar.shorts i { background: var(--accent); }
+  .multiple { justify-self: end; font-size: 11.5px; color: var(--text-muted); }
+  .rising-row .multiple { background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 12.5px; border-radius: 7px; padding: 2px 7px; }
+  .outside { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: 5px 14px 0; padding-top: 7px; border-top: 1px dashed var(--border-strong); }
+  .outside b { font-size: 11px; margin-right: 3px; }
+  .outside .tag { font-size: 11px; padding: 1px 7px; }
+  .source { padding: 5px 14px 9px; font-size: 10.5px; color: var(--text-muted); }
+
+  /* 번역 매트릭스 */
+  .matrix { padding: 8px 12px 10px; }
+  .m-row { display: grid; grid-template-columns: minmax(92px, 1.7fr) repeat(7, minmax(0, 1fr)); gap: 3px; align-items: center; margin-top: 3px; }
+  .m-head { height: 24px; border-radius: 6px; text-align: center; font-size: 11px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .m-head:hover { background: var(--surface-muted); color: var(--text); }
+  .m-head[aria-pressed="true"] { background: var(--inverse); color: var(--on-inverse); }
+  .m-name { height: 26px; padding: 0 4px; border-radius: 6px; font-weight: 650; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-name:hover { background: var(--surface-muted); text-decoration: underline; }
+  .cell { display: flex; align-items: center; justify-content: center; height: 26px; width: 100%; border-radius: 6px; background: #efeff1; color: #8a8a90; transition: transform .15s var(--ease), opacity .15s var(--ease); }
+  .cell.missing { background: var(--gap-bg); border: 1.5px dashed var(--accent); color: var(--accent-text); font-size: 10.5px; font-weight: 800; }
+  button.cell.missing:hover { transform: scale(1.1); }
+  .dim { opacity: .28; }
+  .m-total { margin-top: 5px; font-size: 11px; color: var(--text-muted); }
+  .m-total span:not(:first-child) { text-align: center; }
+  .m-total b { color: var(--accent-text); }
+
+  /* 축제·행사 */
+  .tile.quiet .tile-head h2 { font-size: 13.5px; }
+  .fest-filters { padding: 8px 12px 6px; gap: 4px; }
+  .fest-filters .chip { height: 22px; padding: 0 8px; font-size: 11px; }
+  .fest { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 9px; padding: 8px 12px; border-top: 1px solid var(--border); }
+  .date { text-align: center; line-height: 1.2; }
+  .date b { display: block; font-size: 14px; font-weight: 800; }
+  .date small { font-size: 10px; color: var(--text-muted); }
+  .fest strong { display: block; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fest p { font-size: 11px; color: var(--text-muted); }
+  .src { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: var(--blue); }
+  .src::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .src.visit { color: var(--verified); }
+  .fest-empty { padding: 18px 12px; border-top: 1px solid var(--border); color: var(--text-muted); word-break: keep-all; }
+  .fest-empty button { display: block; margin-top: 8px; font-weight: 700; text-decoration: underline; color: var(--text); }
+
+  /* 새 소식 */
+  .news { padding: 6px 0 4px; }
+  .news li { border-top: 1px solid var(--border); }
+  .news-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 7px 12px; }
+  button.news-row:hover { background: var(--surface); }
+  button.news-row:focus-visible { outline-offset: -3px; }
+  .type { font-size: 10.5px; font-weight: 800; text-align: center; border-radius: 5px; padding: 1px 0; background: var(--surface); border: 1px solid var(--border); }
+  .type.removed { text-decoration: line-through; color: var(--text-muted); }
+  .news-title { font-size: 12px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .news-link { display: block; font-size: 10.5px; color: var(--accent-text); font-weight: 700; }
+  .news time { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
+
+  .tip { position: fixed; z-index: 40; pointer-events: none; max-width: 240px; padding: 7px 10px; border-radius: 8px; background: var(--inverse); color: var(--on-inverse); font-size: 11.5px; white-space: pre-line; }
+  .tip[hidden], .popover[hidden] { display: none; }
+
+  @media (max-width: 1360px) {
+    .stat { padding-inline: 14px; }
+  }
+
+  @media (max-width: 1100px) {
+    .app { height: auto; display: block; }
+    .topbar { flex-wrap: wrap; height: auto; padding-block: 8px; }
+    .nav { overflow-x: auto; max-width: 100%; }
+    .nav button { height: 32px; white-space: nowrap; }
+    .summary { flex-wrap: wrap; padding-block: 10px; row-gap: 8px; }
+    .bento { grid-template-columns: minmax(0, 1fr); }
+    .stack { grid-template-rows: auto auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="logo">SEOUL<i>IT</i></div>
+    <nav class="nav" id="nav" aria-label="관리자 구역"></nav>
+    <div class="topbar-end">
+      <span id="period"></span>
+      <span class="sample">예시 데이터</span>
+    </div>
+  </header>
+
+  <section class="summary" id="summary" aria-label="요약"></section>
+
+  <main class="bento">
+    <section class="tile main" id="todo" aria-label="할 일"></section>
+    <div class="stack">
+      <section class="tile" id="areas" aria-label="뜨는 지역"></section>
+      <section class="tile" id="matrix" aria-label="번역 보강 현황"></section>
+    </div>
+    <div class="stack">
+      <section class="tile quiet" id="festivals" aria-label="축제·행사"></section>
+      <section class="tile quiet" id="news" aria-label="비짓서울 새 소식"></section>
+    </div>
+  </main>
+</div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const D = window.DATA;
+  const TODAY = "2026-12-12";
+  const TABS = [
+    { key: "newContent", label: "새로 만들 콘텐츠", columns: ["영상", "조회수"] },
+    { key: "verify", label: "확인 필요", columns: ["영상", "조회수"] },
+    { key: "translate", label: "번역 보강", columns: ["빠진 언어", "조회수"] },
+    { key: "outdated", label: "정보가 오래된 곳", columns: ["마지막 수정", "조회수"] }
+  ];
+  const SHORT_LANG = { ko: "한국어", en: "영어", ja: "일본어", "zh-CN": "간체", "zh-TW": "번체", ru: "러시아", ms: "말레이" };
+
+  let state = { tab: "newContent", openId: D.newContent[0].id, language: null, area: null, menu: null };
+
+  /* ---------- 도우미 ---------- */
+  const $ = (id) => document.getElementById(id);
+  const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const views = (n) => (n >= 1000000 ? Math.round(n / 10000).toLocaleString("ko-KR") : +(n / 10000).toFixed(1)) + "만";
+  const dot = (iso) => iso.replace(/-/g, ".");
+  const monthDay = (iso) => Number(iso.slice(5, 7)) + "." + iso.slice(8, 10);
+  const langLabel = (code) => D.languages.find((l) => l.code === code).label;
+  const multipleOf = (a) => a.shortsRate / a.visitRate;
+  const missingCount = (code) => D.translate.filter((p) => p.missing.includes(code)).length;
+
+  const listFor = (tab, language) =>
+    tab === "translate" && language ? D.translate.filter((p) => p.missing.includes(language)) : D[tab];
+
+  const ICON_CHEVRON = '<svg class="chev" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ICON_ALERT = '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.6v4.1M8 11.2v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const ICON_DOWNLOAD = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L4.8 6.8M8 10l3.2-3.2M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ---------- 상단 ---------- */
+  function renderNav() {
+    const popover = (section) => {
+      if (section !== "인기 장소 순위") {
+        return '<div class="popover"><h3>' + esc(section) + "</h3><p>이 시안에는 현황판만 담았습니다.</p></div>";
+      }
+      return '<div class="popover"><h3>인기 장소 순위 · 점수와 영상 수</h3><ol>' +
+        D.topPlaces.map((p) => "<li><b>" + p.rank + "</b><span>" + esc(p.name) + "</span><span>" + p.score + "점</span><span>영상 " + p.videos + "</span></li>").join("") +
+        "</ol></div>";
+    };
+    $("nav").innerHTML =
+      '<div class="nav-item"><button aria-current="page" data-action="menu" data-value="" data-key="nav-home">현황판</button></div>' +
+      D.otherSections.map((s) =>
+        '<div class="nav-item"><button data-action="menu" data-value="' + esc(s) + '" data-key="nav-' + esc(s) + '" aria-expanded="' + (state.menu === s) + '">' + esc(s) + "</button>" +
+        (state.menu === s ? popover(s) : "") + "</div>"
+      ).join("");
+  }
+
+  function renderSummary() {
+    const total = TABS.reduce((sum, t) => sum + D[t.key].length, 0);
+    const gaps = D.translate.reduce((sum, p) => sum + p.missing.length, 0);
+    const rising = D.areas.filter((a) => a.isRising).length;
+    const stats = [
+      [total + "건", "지금 할 일", "lead"],
+      [D.totalVideos + "개", "분석한 쇼츠"],
+      [rising + "곳", "떠오르는 지역"],
+      [gaps + "칸", "비어 있는 번역"],
+      [D.festivals.length + "건", "3개월 안 축제·행사"],
+      [D.news.length + "건", "비짓서울 새 소식"]
+    ];
+    $("summary").innerHTML =
+      stats.map(([value, label, cls]) => '<div class="stat ' + (cls || "") + '"><b>' + value + "</b><span>" + label + "</span></div>").join("") +
+      '<div class="downloads">' +
+      '<button class="dl" data-action="csv" data-key="csv">' + ICON_DOWNLOAD + "CSV</button>" +
+      '<button class="dl" data-action="md" data-key="md">' + ICON_DOWNLOAD + "Markdown</button></div>";
+  }
+
+  /* ---------- 할 일 ---------- */
+  function videoList(videos) {
+    return '<div class="block"><h3>근거 영상</h3><ul class="evidence">' + videos.map((v) =>
+      "<li><div><strong>" + esc(v.title) + "</strong><small>" + esc(v.channel) + " · " + esc(v.lang) + " · " + dot(v.publishedOn) + '</small></div><span class="metric">' + views(v.views) + "회</span></li>"
+    ).join("") + "</ul></div>";
+  }
+
+  function newContentDetail(item) {
+    const same = item.related.some((r) => r.relation === "same");
+    const related = item.related.length
+      ? '<ul class="related">' + item.related.map((r) => "<li><b>" + esc(r.title) + "</b><span>" + esc(r.reason) + "</span></li>").join("") + "</ul>"
+      : '<p class="empty">관련 콘텐츠를 찾지 못했습니다.</p>';
+    return (same ? '<p class="flag">' + ICON_ALERT + "비짓서울에 있는 것 같음, 확인해 주세요</p>" : "") +
+      '<div class="block"><h3>영상 언어</h3><div class="tags">' +
+      Object.entries(item.videoLanguages).map(([lang, count]) => '<span class="tag">' + esc(lang) + " <b>" + count + "</b></span>").join("") +
+      "</div></div>" + videoList(item.videos) +
+      '<div class="block"><h3>관련 비짓서울 콘텐츠</h3>' + related + "</div>";
+  }
+
+  function translateDetail(item) {
+    const status = (has) => D.languages.filter((l) => item.missing.includes(l.code) !== has);
+    return '<div class="block"><h3>없는 언어</h3><div class="tags">' +
+      status(false).map((l) => '<span class="tag missing">' + l.label + "</span>").join("") +
+      '</div></div><div class="block"><h3>있는 언어</h3><div class="tags">' +
+      status(true).map((l) => '<span class="tag">' + l.label + "</span>").join("") +
+      '</div></div><div class="block"><h3>근거</h3><p>' + esc(item.area) + " · 영상 " + item.videoCount + "개 · 조회수 " + views(item.views) + "</p></div>";
+  }
+
+  function rowParts(tab, item) {
+    if (tab === "newContent") {
+      const badges = (item.registered ? '<span class="badge done">등록됨</span>' : "") +
+        (item.related.some((r) => r.relation === "same") ? '<span class="badge check">있는 것 같음</span>' : "");
+      return { badges, sub: item.area + " · " + item.category, middle: item.videoCount + "개", detail: newContentDetail(item) };
+    }
+    if (tab === "verify") {
+      return { badges: "", sub: "실재 여부를 확인하지 못한 이름", middle: item.videoCount + "개", detail: videoList(item.videos) };
+    }
+    if (tab === "translate") {
+      return { badges: "", sub: item.missing.map(langLabel).join(", "), middle: item.missing.length + "개", detail: translateDetail(item) };
+    }
+    return {
+      badges: "",
+      sub: item.area + " · 영상 " + item.videoCount + "개",
+      middle: dot(item.lastUpdatedOn),
+      detail: '<div class="block"><h3>근거</h3><div class="tags"><span class="tag">마지막 수정 <b>' + dot(item.lastUpdatedOn) + '</b></span><span class="tag">영상 <b>' + item.videoCount + '개</b></span><span class="tag">조회수 <b>' + views(item.views) + "</b></span></div></div>"
+    };
+  }
+
+  function renderTodo() {
+    const current = TABS.find((t) => t.key === state.tab);
+    const items = listFor(state.tab, state.language);
+
+    const tabs = TABS.map((t) =>
+      '<button class="tab" role="tab" aria-selected="' + (t.key === state.tab) + '" data-action="tab" data-value="' + t.key + '" data-key="tab-' + t.key + '"><b>' + D[t.key].length + "</b><span>" + t.label + "</span></button>"
+    ).join("");
+
+    const filters = state.tab !== "translate" ? "" :
+      '<div class="filters" role="group" aria-label="언어로 골라 보기">' +
+      '<button class="chip" aria-pressed="' + !state.language + '" data-action="lang" data-value="" data-key="lang-all">전체 <em>' + D.translate.length + "</em></button>" +
+      D.languages.filter((l) => missingCount(l.code) > 0).map((l) =>
+        '<button class="chip" aria-pressed="' + (state.language === l.code) + '" data-action="lang" data-value="' + l.code + '" data-key="lang-' + l.code + '">' + l.label + " <em>" + missingCount(l.code) + "</em></button>"
+      ).join("") + "</div>";
+
+    const rows = items.map((item, i) => {
+      const open = item.id === state.openId;
+      const p = rowParts(state.tab, item);
+      return '<li class="item' + (open ? " open" : "") + '">' +
+        '<button class="row cols" aria-expanded="' + open + '" data-action="toggle" data-value="' + item.id + '" data-key="row-' + item.id + '">' +
+        '<span class="rank">' + (i + 1) + "</span>" +
+        '<span><span class="name">' + esc(item.name) + p.badges + '</span><span class="sub">' + esc(p.sub) + "</span></span>" +
+        '<span class="metric">' + p.middle + "</span>" +
+        '<span class="metric strong">' + views(item.views) + "</span>" + ICON_CHEVRON + "</button>" +
+        (open ? '<div class="detail"><p class="why">' + esc(item.why) + "</p>" + p.detail + "</div>" : "") +
+        "</li>";
+    }).join("");
+
+    $("todo").innerHTML =
+      '<div class="tile-head"><h2>할 일</h2><span class="tile-note">항목을 누르면 이유와 근거가 펼쳐집니다</span></div>' +
+      '<div class="tabs" role="tablist" aria-label="할 일 종류">' + tabs + "</div>" + filters +
+      '<div class="cols list-head"><span></span><span>장소</span><span class="right">' + current.columns[0] + '</span><span class="right">' + current.columns[1] + "</span><span></span></div>" +
+      '<ul class="scroll" id="todo-list" role="tabpanel">' + rows + "</ul>";
+  }
+
+  /* ---------- 뜨는 지역 ---------- */
+  function renderAreas() {
+    const max = Math.max(...D.areas.map((a) => Math.max(a.shortsRate, a.visitRate)));
+    const width = (rate) => "width: calc((100% - 44px) * " + (rate / max).toFixed(4) + ")";
+    const byMultiple = (rising) => D.areas.filter((a) => a.isRising === rising).sort((a, b) => multipleOf(b) - multipleOf(a));
+
+    const row = (a) => {
+      const multiple = multipleOf(a).toFixed(1) + "배";
+      const tip = a.name + " (" + a.zone + ")\n영상 " + a.videos + "개 / 전체 " + D.totalVideos + "개\n쇼츠 비율 " + a.shortsRate.toFixed(1) + "% · 방문율 " + a.visitRate.toFixed(1) + "%\n누르면 주변 축제·행사를 봅니다";
+      return '<button class="area' + (a.isRising ? " rising-row" : "") + '" aria-pressed="' + (state.area === a.name) + '" data-action="area" data-value="' + esc(a.name) + '" data-key="area-' + esc(a.name) + '" data-tip="' + esc(tip) + '" aria-label="' + esc(a.name + ", 쇼츠 비율 " + a.shortsRate + "%, 방문율 " + a.visitRate + "%, " + multiple) + '">' +
+        '<span class="area-name">' + esc(a.name) + "</span>" +
+        '<span class="bars"><span class="bar shorts"><i style="' + width(a.shortsRate) + '"></i>' + a.shortsRate.toFixed(1) + '%</span><span class="bar"><i style="' + width(a.visitRate) + '"></i>' + a.visitRate.toFixed(1) + "%</span></span>" +
+        '<span class="multiple">' + multiple + "</span></button>";
+    };
+
+    $("areas").innerHTML =
+      '<div class="tile-head"><h2>뜨는 지역</h2><div class="legend"><span><i class="key shorts"></i>쇼츠 비율</span><span><i class="key"></i>방문율</span></div></div>' +
+      '<p class="rule">' + esc(D.risingRule.sentence) + "</p>" +
+      '<div class="chart scroll">' +
+      '<div class="group-label rising"><span>떠오르는 곳</span><span>배수</span></div>' + byMultiple(true).map(row).join("") +
+      '<div class="group-label"><span>그 밖의 지역</span></div>' + byMultiple(false).map(row).join("") +
+      "</div>" +
+      '<div class="outside"><b>실태조사에 없는 지역</b>' + D.outsideAreas.map((a) => '<span class="tag">' + esc(a.name) + " · 영상 " + a.videos + "</span>").join("") + "</div>" +
+      '<p class="source">방문율 출처: ' + esc(D.risingRule.source) + "</p>";
+  }
+
+  /* ---------- 번역 매트릭스 ---------- */
+  function renderMatrix() {
+    const selected = state.language;
+    const dim = (code) => (selected && selected !== code ? " dim" : "");
+
+    const head = '<div class="m-row"><span class="tile-note">장소 \\ 언어</span>' + D.languages.map((l) =>
+      '<button class="m-head" aria-pressed="' + (selected === l.code) + '" title="' + l.label + '만 골라 보기" data-action="lang" data-value="' + l.code + '" data-key="head-' + l.code + '">' + SHORT_LANG[l.code] + "</button>"
+    ).join("") + "</div>";
+
+    const rows = D.translate.map((p) => {
+      const rowDim = selected && !p.missing.includes(selected) ? " dim" : "";
+      return '<div class="m-row"><button class="m-name' + rowDim + '" data-action="place" data-value="' + p.id + '" data-key="place-' + p.id + '">' + esc(p.name) + "</button>" +
+        D.languages.map((l) => {
+          if (p.missing.includes(l.code)) {
+            return '<button class="cell missing' + dim(l.code) + '" aria-label="' + esc(p.name + " " + l.label + " 없음") + '" data-tip="' + esc(p.name + " · " + l.label + "판 없음") + '" data-action="place" data-value="' + p.id + '" data-key="cell-' + p.id + l.code + '">없음</button>';
+          }
+          return '<span class="cell' + dim(l.code) + '" role="img" aria-label="' + esc(p.name + " " + l.label + " 있음") + '" data-tip="' + esc(p.name + " · " + l.label + "판 있음") + '"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+        }).join("") + "</div>";
+    }).join("");
+
+    const totals = '<div class="m-row m-total"><span>빈칸 수</span>' + D.languages.map((l) => {
+      const n = missingCount(l.code);
+      return '<span class="' + dim(l.code).trim() + '">' + (n ? "<b>" + n + "</b>" : "0") + "</span>";
+    }).join("") + "</div>";
+
+    $("matrix").innerHTML =
+      '<div class="tile-head"><h2>번역 보강</h2><span class="tile-note">언어를 누르면 할 일 목록도 같이 걸러집니다</span></div>' +
+      '<div class="matrix">' + head + rows + totals + "</div>";
+  }
+
+  /* ---------- 축제·행사 ---------- */
+  function renderFestivals() {
+    const withEvents = [...new Set(D.festivals.map((f) => f.area))];
+    const choices = state.area && !withEvents.includes(state.area) ? [...withEvents, state.area] : withEvents;
+    const shown = D.festivals
+      .filter((f) => !state.area || f.area === state.area)
+      .sort((a, b) => a.startsOn.localeCompare(b.startsOn));
+
+    const chip = (value, label) =>
+      '<button class="chip" aria-pressed="' + ((state.area || "") === value) + '" data-action="festArea" data-value="' + esc(value) + '" data-key="fest-' + esc(value) + '">' + esc(label) + "</button>";
+
+    const list = shown.length
+      ? "<ul>" + shown.map((f) =>
+        '<li class="fest"><div class="date"><b>' + monthDay(f.startsOn) + "</b><small>~ " + monthDay(f.endsOn) + "</small></div><div>" +
+        '<strong title="' + esc(f.title) + '">' + esc(f.title) + "</strong>" +
+        "<p>" + esc(f.area) + " " + f.distanceMeters + "m" + (f.startsOn <= TODAY ? " · <b>진행 중</b>" : "") + "</p>" +
+        '<span class="src' + (f.source === "비짓서울" ? " visit" : "") + '">' + esc(f.source) + "</span></div></li>"
+      ).join("") + "</ul>"
+      : '<div class="fest-empty">' + esc(state.area) + ' 주변에는 3개월 안에 잡힌 행사가 없습니다.<button data-action="festArea" data-value="" data-key="fest-reset">전체 지역 보기</button></div>';
+
+    $("festivals").innerHTML =
+      '<div class="tile-head"><h2>축제·행사</h2><span class="tile-note">3개월 안 · ' + shown.length + "건</span></div>" +
+      '<div class="filters fest-filters" role="group" aria-label="지역 고르기">' + chip("", "전체") + choices.map((a) => chip(a, a)).join("") + "</div>" +
+      '<div class="scroll">' + list + "</div>";
+  }
+
+  /* ---------- 새 소식 ---------- */
+  function renderNews() {
+    $("news").innerHTML =
+      '<div class="tile-head"><h2>비짓서울 새 소식</h2><span class="tile-note">최근 ' + D.news.length + "건</span></div>" +
+      '<ul class="news">' + D.news.map((n, i) => {
+        const body = '<span class="type' + (n.type === "삭제" ? " removed" : "") + '">' + n.type + '</span><span><span class="news-title">' + esc(n.title) + "</span>" +
+          (n.matchedTodo ? '<span class="news-link">' + esc(n.matchedTodo) + " 항목 보기</span>" : "") +
+          "</span><time>" + esc(n.at) + "</time>";
+        return "<li>" + (n.matchedTodo
+          ? '<button class="news-row" data-action="news" data-value="' + i + '" data-key="news-' + i + '">' + body + "</button>"
+          : '<div class="news-row">' + body + "</div>") + "</li>";
+      }).join("") + "</ul>";
+  }
+
+  /* ---------- 내려받기 ---------- */
+  function todoRecords() {
+    return TABS.flatMap((t) => D[t.key].map((item) => ({
+      kind: t.label,
+      name: item.name,
+      area: item.area || "",
+      views: item.views,
+      videoCount: item.videoCount,
+      why: item.why,
+      note: [
+        item.registered ? "등록됨" : "",
+        (item.related || []).some((r) => r.relation === "same") ? "비짓서울에 있는 것 같음, 확인 필요" : "",
+        item.missing ? "없는 언어: " + item.missing.map(langLabel).join(", ") : "",
+        item.lastUpdatedOn ? "마지막 수정: " + item.lastUpdatedOn : ""
+      ].filter(Boolean).join(" / ")
+    })));
+  }
+
+  function toCsv() {
+    const cell = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+    const header = ["구분", "장소", "지역", "조회수", "영상 수", "이유", "참고"];
+    const lines = todoRecords().map((r) => [r.kind, r.name, r.area, r.views, r.videoCount, r.why, r.note]);
+    return "﻿" + [header, ...lines].map((line) => line.map(cell).join(",")).join("\r\n");
+  }
+
+  function toMarkdown() {
+    const records = todoRecords();
+    return "# SEOULIT 할 일 (예시 데이터)\n\n" + D.periodLabel + "\n" + TABS.map((t) =>
+      "\n## " + t.label + "\n\n" + records.filter((r) => r.kind === t.label).map((r) =>
+        "- **" + r.name + "** (조회수 " + views(r.views) + ", 영상 " + r.videoCount + "개)\n  - " + r.why + (r.note ? "\n  - " + r.note : "")
+      ).join("\n") + "\n"
+    ).join("");
+  }
+
+  function download(filename, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type: type + ";charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  /* ---------- 상태 ---------- */
+  function openTab(tab, openId) {
+    const items = listFor(tab, null);
+    return { tab, language: null, openId: openId || items[0].id };
+  }
+
+  const ACTIONS = {
+    menu: (value) => ({ menu: !value || state.menu === value ? null : value }),
+    tab: (value) => openTab(value),
+    toggle: (value) => ({ openId: state.openId === value ? null : value }),
+    lang: (value) => {
+      const language = !value || (state.language === value && state.tab === "translate") ? null : value;
+      const items = listFor("translate", language);
+      return { tab: "translate", language, openId: items.length ? items[0].id : null };
+    },
+    place: (value) => openTab("translate", value),
+    area: (value) => ({ area: state.area === value ? null : value }),
+    festArea: (value) => ({ area: value || null }),
+    news: (value) => {
+      const entry = D.news[Number(value)];
+      const tab = TABS.find((t) => t.label === entry.matchedTodo).key;
+      const match = D[tab].find((item) => item.name === entry.title);
+      return openTab(tab, match && match.id);
+    }
+  };
+
+  const RENDERERS = [renderNav, renderSummary, renderTodo, renderAreas, renderMatrix, renderFestivals, renderNews];
+
+  /* 다시 그려도 키보드 초점과 목록 스크롤 위치를 유지한다 */
+  function update(patch) {
+    const focusKey = document.activeElement && document.activeElement.getAttribute("data-key");
+    const list = $("todo-list");
+    const scrollTop = list && (!patch.tab || patch.tab === state.tab) ? list.scrollTop : 0;
+    state = { ...state, ...patch };
+    RENDERERS.forEach((render) => render());
+    $("todo-list").scrollTop = scrollTop;
+    if (focusKey) {
+      const target = [...document.querySelectorAll("[data-key]")].find((el) => el.getAttribute("data-key") === focusKey);
+      if (target) target.focus({ preventScroll: true });
+    }
+  }
+
+  function revealOpenItem() {
+    const open = document.querySelector("#todo-list .item.open");
+    if (open && open.scrollIntoView) open.scrollIntoView({ block: "nearest" });
+  }
+
+  document.addEventListener("click", (event) => {
+    const el = event.target.closest("[data-action]");
+    if (!el) {
+      if (state.menu && !event.target.closest(".popover")) update({ menu: null });
+      return;
+    }
+    const { action, value } = el.dataset;
+    if (action === "csv") return download("seoulit-할일.csv", toCsv(), "text/csv");
+    if (action === "md") return download("seoulit-할일.md", toMarkdown(), "text/markdown");
+    const patch = ACTIONS[action](value);
+    update(action === "menu" ? patch : { menu: null, ...patch });
+    if (action === "toggle" || action === "place" || action === "news") revealOpenItem();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.menu) return update({ menu: null });
+    const tab = event.target.closest && event.target.closest('[role="tab"]');
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!tab || !step) return;
+    const index = TABS.findIndex((t) => t.key === state.tab);
+    const next = TABS[(index + step + TABS.length) % TABS.length].key;
+    update(openTab(next));
+    document.querySelector('[data-key="tab-' + next + '"]').focus();
+  });
+
+  const tip = $("tip");
+  const hideTip = () => { tip.hidden = true; };
+  document.addEventListener("mousemove", (event) => {
+    const el = event.target.closest && event.target.closest("[data-tip]");
+    if (!el) return hideTip();
+    tip.textContent = el.getAttribute("data-tip");
+    tip.hidden = false;
+    const x = Math.min(event.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+    const y = Math.min(event.clientY + 14, window.innerHeight - tip.offsetHeight - 8);
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  });
+  document.addEventListener("click", hideTip);
+
+  $("period").textContent = D.periodLabel;
+  RENDERERS.forEach((render) => render());
+})();
+</script>
+</body>
+</html>

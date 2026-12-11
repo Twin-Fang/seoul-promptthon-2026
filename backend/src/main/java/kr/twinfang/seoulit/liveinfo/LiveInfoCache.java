@@ -30,10 +30,15 @@ public class LiveInfoCache {
     }
 
     public void put(String cacheKey, Object value) {
+        put(cacheKey, value, TIME_TO_LIVE);
+    }
+
+    // 보관 시간 지정 (모델이 만든 안내처럼 호출 비용이 드는 값)
+    public void put(String cacheKey, Object value, Duration timeToLive) {
         // 한도 초과: 전체 비우기 (수명이 짧아 손실 작음)
         if (entryByKey.size() >= MAXIMUM_ENTRY_COUNT) {
             entryByKey.clear();
         }
-        entryByKey.put(cacheKey, new Entry(value, clock.instant().plus(TIME_TO_LIVE)));
+        entryByKey.put(cacheKey, new Entry(value, clock.instant().plus(timeToLive)));
     }
 }

@@ -35,7 +35,7 @@ export function Collapsible({
           summaryClassName,
         )}
       >
-        <span className="min-w-0">{summary}</span>
+        <span className="min-w-0 flex-1">{summary}</span>
         <Icon
           name="chevronRight"
           className={joinClassNames(

@@ -1,0 +1,40 @@
+/* 앱의 frontend/src/design/tokens.css 라이트 값을 옮긴 것. 시안 5개가 함께 씀 */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+:root {
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f8f8f8;
+  --border: #e8e8e8;
+  --border-strong: #b3b3b3;
+  --text: #000000;
+  --text-muted: #6e6e73;
+
+  --brand: #ff2266;
+  --accent: #ee1459;
+  --accent-hover: #d10b4b;
+  --accent-soft: #fdb6cc;
+  --accent-text: #d10b4b;
+  --on-accent: #ffffff;
+
+  --verified: #0b7a7d;
+  --teal: #20cfd3;
+  --orange: #ffa300;
+  --purple: #7810dd;
+  --blue: #0083d6;
+
+  --inverse: #111111;
+  --on-inverse: #ffffff;
+
+  --font: "Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--text); font-family: var(--font); letter-spacing: -0.01em; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

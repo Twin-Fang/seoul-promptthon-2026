@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class LiveInfoController {
 
     private final LiveInfoService liveInfoService;
+    private final NowGuideService nowGuideService;
     private final LiveInfoRateLimiter liveInfoRateLimiter;
 
     @GetMapping("/open-status")
@@ -30,6 +31,17 @@ public class LiveInfoController {
             @RequestParam double latitude, @RequestParam double longitude, HttpServletRequest request) {
         liveInfoRateLimiter.checkRequestAllowed(request);
         return liveInfoService.findCityNow(latitude, longitude);
+    }
+
+    // 지금 상황 카드별 친절 안내 (Claude Haiku, 값이 없으면 빈 안내)
+    @GetMapping("/city-now-guide")
+    public NowGuide findCityNowGuide(
+            @RequestParam double latitude,
+            @RequestParam double longitude,
+            @RequestParam(defaultValue = "ko") String language,
+            HttpServletRequest request) {
+        liveInfoRateLimiter.checkRequestAllowed(request);
+        return nowGuideService.findGuide(latitude, longitude, language);
     }
 
     @GetMapping("/transit")

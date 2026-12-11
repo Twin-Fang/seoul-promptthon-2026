@@ -1,3 +1,4 @@
+import { judgeStepMessagesEnglish } from "./judgeStepMessagesEnglish";
 import { toCategoryName } from "@/core/categoryLabels";
 import { toEnglishLanguageName } from "@/core/languageLabels";
 import { landingMessagesEnglish } from "./landingMessagesEnglish";
@@ -160,6 +161,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
     BOTH: "Meaning + keyword",
   },
   candidateChosenBadge: "Chosen",
+  judgeSteps: judgeStepMessagesEnglish,
   similarityLabel: "Similarity",
   noSimilarityText: "keyword match",
   noCandidateChosenText:

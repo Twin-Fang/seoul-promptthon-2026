@@ -20,6 +20,7 @@ import kr.twinfang.seoulit.calllog.PipelineStep;
 import kr.twinfang.seoulit.config.ExpansionPropertiesFixture;
 import kr.twinfang.seoulit.config.SeoulitProperties;
 import kr.twinfang.seoulit.dashboard.ReportSummary;
+import kr.twinfang.seoulit.liveinfo.NowGuide;
 import kr.twinfang.seoulit.extraction.ExtractedPlaceList;
 import kr.twinfang.seoulit.extraction.VideoTextSanitizer;
 import kr.twinfang.seoulit.matching.PlaceMatchJudgementList;
@@ -84,12 +85,14 @@ class LlmModelBenchmarkTest {
             case TIMELINE_READING -> "timeline-segment-system.txt";
             case MATCH_JUDGE -> "place-match-judge-system.txt";
             case REPORT_SUMMARY -> "report-summary-system.txt";
+            case NOW_GUIDE -> "now-guide-system.txt";
         };
         Class<?> outputType = switch (task) {
             case EXTRACTION -> ExtractedPlaceList.class;
             case TIMELINE_READING -> SegmentReading.class;
             case MATCH_JUDGE -> PlaceMatchJudgementList.class;
             case REPORT_SUMMARY -> ReportSummary.class;
+            case NOW_GUIDE -> NowGuide.class;
         };
         long maximumOutputTokens = task == LlmTask.EXTRACTION || task == LlmTask.MATCH_JUDGE ? 4000 : 1500;
         String systemPrompt = promptTemplateLoader.loadPrompt(promptFileName).replace("{{summaryLanguage}}", "한국어");

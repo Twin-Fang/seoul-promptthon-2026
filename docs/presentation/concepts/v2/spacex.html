@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>서울릿 발표 덱 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+@font-face {
+  font-family: "Pretendard";
+  src: url("../../assets/PretendardVariable.woff2") format("woff2");
+  font-weight: 45 920;
+  font-display: block;
+}
+:root {
+  --night: #000000;
+  --white: #ffffff;
+  --cool: #f0f0fa;
+  --hairline: #3a3a3f;
+  --dim: #a2a2ab;
+  --kr: "Pretendard", sans-serif;
+  --din: "Barlow", "Pretendard", Arial, sans-serif;
+  --din-cond: "Barlow Condensed", "Arial Narrow", "Pretendard", sans-serif;
+  --edge: 64px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--white);
+  font-family: var(--kr);
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: var(--night);
+  display: none;
+}
+.slide.on { display: block; }
+.bleed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.page {
+  position: absolute;
+  top: 40px;
+  right: var(--edge);
+  font: 600 22px/1 var(--din);
+  letter-spacing: 0.16em;
+  color: var(--cool);
+}
+h2 {
+  position: absolute;
+  left: var(--edge);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+/* 1. cover */
+#s1 .bleed { object-position: 50% 60%; filter: brightness(0.5) saturate(0.9); }
+.wordmark {
+  position: absolute;
+  top: 44px;
+  left: var(--edge);
+  width: 207px;
+  height: 40px;
+}
+.wordmark img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wordmark img:first-child { filter: brightness(0) invert(1); }
+.wordmark img:last-child { clip-path: inset(0 51.4% 0 28.5%); }
+.hero {
+  position: absolute;
+  left: var(--edge);
+  bottom: 60px;
+}
+.hero h1 {
+  font-size: 184px;
+  font-weight: 850;
+  line-height: 0.95;
+  letter-spacing: 0.015em;
+  margin-left: -8px;
+}
+.hero p {
+  margin-top: 34px;
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+.pill {
+  display: inline-block;
+  border: 1.5px solid var(--white);
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+.hero .pill {
+  margin-top: 36px;
+  padding: 19px 32px;
+  font-size: 22px;
+}
+
+/* 2. video */
+#s2 h2 { top: 28px; font-size: 52px; }
+.browser {
+  position: absolute;
+  top: 94px;
+  left: 223px;
+  width: 834px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0a0a0a;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--hairline);
+}
+.bar i { width: 10px; height: 10px; border-radius: 50%; background: #55555c; }
+.bar b {
+  width: 360px;
+  height: 18px;
+  margin-left: 172px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+}
+.screen { position: relative; width: 832px; height: 470px; }
+.screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.screen .pill {
+  position: absolute;
+  top: 315px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 16px 34px;
+  background: var(--night);
+  font-size: 24px;
+  white-space: nowrap;
+}
+.timeline {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  top: 618px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+}
+.timeline li {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  align-content: start;
+  padding-top: 13px;
+  border-top: 3px solid var(--hairline);
+  color: var(--dim);
+}
+.timeline li + li { padding-left: 24px; }
+.timeline .num { font: 700 30px/30px var(--din-cond); letter-spacing: 0.04em; }
+.timeline strong { font-size: 25px; font-weight: 750; line-height: 30px; letter-spacing: 0.02em; }
+.timeline span:last-child { grid-column: 2; margin-top: 3px; font-size: 20px; line-height: 28px; }
+.timeline li.now { border-top-color: var(--white); color: var(--white); }
+
+/* 3. numbers */
+#s3 .bleed { object-position: 50% 78%; filter: brightness(0.34) saturate(0.85); }
+#s3 h2 { top: 76px; font-size: 84px; }
+.specs {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  top: 270px;
+  display: grid;
+  grid-template-columns: 466px 1fr 1fr;
+}
+.spec { border-top: 1.5px solid var(--white); padding-top: 34px; }
+.spec + .spec { border-left: 1px solid rgba(255, 255, 255, 0.32); padding-left: 36px; }
+.figure {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  height: 166px;
+  white-space: nowrap;
+}
+.figure b {
+  font: 700 176px/166px var(--din-cond);
+  letter-spacing: 0.01em;
+}
+.figure small { font-size: 42px; font-weight: 700; }
+.spec h3 { margin-top: 32px; font-size: 32px; font-weight: 750; letter-spacing: 0.02em; line-height: 1.3; }
+.spec p { margin-top: 10px; font-size: 22px; line-height: 1.45; color: var(--cool); }
+.source {
+  position: absolute;
+  left: var(--edge);
+  bottom: 36px;
+  font-size: 20px;
+  letter-spacing: 0.03em;
+  color: var(--dim);
+}
+</style>
+</head>
+<body>
+
+<section class="slide" id="s1">
+  <img class="bleed" src="../../assets/hero-hangang.jpg" alt="">
+  <div class="wordmark">
+    <img src="../../assets/logo.svg" alt="SEOULIT">
+    <img src="../../assets/logo.svg" alt="">
+  </div>
+  <div class="hero">
+    <h1>서울릿</h1>
+    <p>숏폼에서 본 장소를 공식 관광정보로 잇습니다</p>
+    <div class="pill">팀 룸룸, 2026 서울관광 프롬프톤</div>
+  </div>
+</section>
+
+<section class="slide" id="s2">
+  <h2>장소 찾기</h2>
+  <div class="page">03 / 10</div>
+  <figure class="browser">
+    <div class="bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+    <div class="screen">
+      <img src="../../assets/home-desktop.png" alt="서울릿 PC 화면">
+      <div class="pill">▶ 녹화 영상 자리</div>
+    </div>
+  </figure>
+  <ol class="timeline">
+    <li class="now" aria-current="step">
+      <span class="num">01</span><strong>링크 붙여넣기</strong><span>숏폼 주소 하나면 됩니다</span>
+    </li>
+    <li>
+      <span class="num">02</span><strong>AI 장소 추출</strong><span>영상 정보에서 이름을 찾습니다</span>
+    </li>
+    <li>
+      <span class="num">03</span><strong>공식정보 연결</strong><span>관광 데이터와 맞춰 확인합니다</span>
+    </li>
+  </ol>
+</section>
+
+<section class="slide" id="s3">
+  <img class="bleed" src="../../assets/hero-hangang.jpg" alt="">
+  <h2>검증 수치</h2>
+  <div class="page">07 / 10</div>
+  <div class="specs">
+    <div class="spec">
+      <div class="figure"><b>10,567</b><small>곳</small></div>
+      <h3>관광 장소 데이터</h3>
+      <p>9개 언어로 제공합니다</p>
+    </div>
+    <div class="spec">
+      <div class="figure"><b>0</b><small>건</small></div>
+      <h3>틀린 장소 확정</h3>
+      <p>48곳 시험에서 36곳 확정</p>
+    </div>
+    <div class="spec">
+      <div class="figure"><b>8.5</b><small>초</small></div>
+      <h3>평균 분석 시간</h3>
+      <p>글을 넣고 결과가 나오기까지</p>
+    </div>
+  </div>
+  <div class="source">출처: 한국관광공사 TourAPI 2026, 서울릿 팀 측정 2026</div>
+</section>
+
+<script>
+(function () {
+  var slides = document.querySelectorAll(".slide");
+  function show() {
+    var target = document.getElementById(location.hash.slice(1));
+    var current = target && target.classList.contains("slide") ? target : slides[0];
+    slides.forEach(function (slide) {
+      slide.classList.toggle("on", slide === current);
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+})();
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import type { JudgeStepMessages } from "./JudgeStepMessages";
 import type {
   EvidenceSource,
   MatchCandidateSource,
@@ -147,6 +148,7 @@ export interface TravelerMessages {
   retrievalModeText: Record<RetrievalMode, string>;
   candidateSourceText: Record<MatchCandidateSource, string>;
   candidateChosenBadge: string;
+  judgeSteps: JudgeStepMessages;
   similarityLabel: string;
   noSimilarityText: string;
   noCandidateChosenText: string;

@@ -36,6 +36,13 @@ export interface CityNow {
   events?: Array<{ name: string; period: string | null; place: string | null; url: string | null; isPaid?: string | null; thumbnailUrl?: string | null }>;
 }
 
+/** 지금 상황 카드별 AI 안내 (GET /api/places/city-now-guide): 없는 카드는 null */
+export interface NowGuide {
+  crowd: string | null;
+  weather: string | null;
+  air: string | null;
+}
+
 export interface Transit {
   status: LiveStatus;
   subwayArrivals?: Array<{ station: string; line: string | null; direction: string | null; message: string | null }>;
