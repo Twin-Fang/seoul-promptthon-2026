@@ -13,6 +13,7 @@ import kr.twinfang.seoulit.calllog.CallTrace;
 import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.SecureImageUrl;
 import kr.twinfang.seoulit.common.SeoulitException;
+import kr.twinfang.seoulit.liveinfo.LiveInfoService;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
 import lombok.RequiredArgsConstructor;
@@ -76,14 +77,14 @@ public class NearbyService {
         String language = VisitSeoulLanguages.toDataServerLanguage(uiLanguage);
         CallTrace callTrace = new CallTrace();
         try {
-            return toDetail(visitSeoulMcpClient.fetchPlace(placeId, language, callTrace));
+            return toDetail(visitSeoulMcpClient.fetchPlace(placeId, language, callTrace), language);
         } finally {
             // 호출 기록 저장 (성공·실패 공통)
             analysisResultStore.saveCallsWithoutAnalysis(callTrace);
         }
     }
 
-    static NearbyDetailResponse toDetail(Optional<JsonNode> content) {
+    static NearbyDetailResponse toDetail(Optional<JsonNode> content, String language) {
         JsonNode place = content.orElse(MissingNode.getInstance());
         List<NearbyDetailResponse.Station> stations = StreamSupport.stream(place.path("subway").spliterator(), false)
                 .map(station -> new NearbyDetailResponse.Station(
@@ -100,10 +101,13 @@ public class NearbyService {
                         toNullableText(access, "route"), toNullableText(access, "stroller"),
                         toNullableText(access, "lactationRoom"))
                 : null;
+        // 장소 기본 값: 목록과 같은 변환 (조회 실패면 모두 null)
+        NearbyResponse.NearbyPlace basicPlace = content.map(found -> toPlace(found, language)).orElse(null);
         return new NearbyDetailResponse(
                 toNullableText(place, "summary"), toNullableText(place, "closedDays"),
                 toNullableText(place, "phone"), toNullableText(place, "audience"),
-                toNullableText(place, "reservationStatus"), stations, accessibility, content.orElse(null));
+                toNullableText(place, "reservationStatus"), stations, accessibility, content.orElse(null),
+                toBasicPlace(basicPlace, place));
     }
 
     private List<NearbyResponse.NearbyPlace> searchPlaces(NearbyQuery query, List<String> categories, int placeCount) {
@@ -168,29 +172,49 @@ public class NearbyService {
         return node.hasNonNull(fieldName) ? node.get(fieldName).asBoolean() : null;
     }
 
+    // 목록 변환 결과 + 좌표·영업 상태 > 상세 응답의 장소 기본 값
+    private static NearbyDetailResponse.BasicPlace toBasicPlace(NearbyResponse.NearbyPlace basicPlace, JsonNode place) {
+        if (basicPlace == null) {
+            return null;
+        }
+        JsonNode location = place.path("location");
+        return new NearbyDetailResponse.BasicPlace(
+                basicPlace.title(), basicPlace.imageUrl(), basicPlace.address(), basicPlace.venue(),
+                toNullableText(place, "category"), basicPlace.subcategory(), basicPlace.isFree(), basicPlace.source(), basicPlace.homepage(),
+                basicPlace.startsOn(), basicPlace.endsOn(), basicPlace.priceText(), basicPlace.openingHours(),
+                location.path("latitude").isNumber() ? location.get("latitude").asDouble() : null,
+                location.path("longitude").isNumber() ? location.get("longitude").asDouble() : null,
+                LiveInfoService.toOpenStatus(place));
+    }
+
     static List<NearbyResponse.NearbyPlace> toPlaces(Optional<JsonNode> content, String language) {
         return content.map(found -> StreamSupport.stream(found.path("items").spliterator(), false)
-                        .map(place -> new NearbyResponse.NearbyPlace(
-                                toNullableText(place, "id"),
-                                place.path("title").asText(),
-                                toNullableText(place, "address"),
-                                toNullableText(place, "venue"),
-                                place.hasNonNull("walkMinutes") ? place.get("walkMinutes").asInt() : null,
-                                SecureImageUrl.from(place.path("imageUrl").asText("")),
-                                TourismCategoryNames.toDisplayName(toNullableText(place, "subcategory"), language),
-                                place.path("price").hasNonNull("isFree")
-                                        ? place.path("price").get("isFree").asBoolean()
-                                        : null,
-                                toNullableText(place, "source"),
-                                toNullableText(place, "homepage"),
-                                toNullableText(place.path("period"), "startsOn"),
-                                toNullableText(place.path("period"), "endsOn"),
-                                toNullableText(place.path("price"), "text"),
-                                toNullableText(place, "openingHours"),
-                                toNullableText(place, "summary"),
-                                place))
+                        .map(place -> toPlace(place, language))
                         .toList())
                 .orElse(List.of());
+    }
+
+    // 장소 1건 변환 (목록 항목과 상세 조회 공통)
+    static NearbyResponse.NearbyPlace toPlace(JsonNode place, String language) {
+        return new NearbyResponse.NearbyPlace(
+                toNullableText(place, "id"),
+                place.path("title").asText(),
+                toNullableText(place, "address"),
+                toNullableText(place, "venue"),
+                place.hasNonNull("walkMinutes") ? place.get("walkMinutes").asInt() : null,
+                SecureImageUrl.from(place.path("imageUrl").asText("")),
+                TourismCategoryNames.toDisplayName(toNullableText(place, "subcategory"), language),
+                place.path("price").hasNonNull("isFree")
+                        ? place.path("price").get("isFree").asBoolean()
+                        : null,
+                toNullableText(place, "source"),
+                toNullableText(place, "homepage"),
+                toNullableText(place.path("period"), "startsOn"),
+                toNullableText(place.path("period"), "endsOn"),
+                toNullableText(place.path("price"), "text"),
+                toNullableText(place, "openingHours"),
+                toNullableText(place, "summary"),
+                place);
     }
 
     private static String toNullableText(JsonNode node, String fieldName) {

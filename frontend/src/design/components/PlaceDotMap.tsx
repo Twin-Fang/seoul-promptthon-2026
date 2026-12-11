@@ -3,6 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap, Marker } from "leaflet";
+import { joinClassNames } from "../joinClassNames";
 import { GOOGLE_MAPS_API_KEY } from "../maps/loadGoogleMaps";
 import { createPlaceDotElement, setPlaceDotSelected, syncPlaceDotGlowPhase } from "../maps/placeDotElement";
 import { GooglePlaceDotMap } from "./GooglePlaceDotMap";
@@ -26,7 +27,12 @@ export interface PlaceDotMapProps {
   language: string;
   // 지도 타일을 한 장도 못 받았을 때
   onMapUnavailable: () => void;
+  // 지도 높이 클래스 (없으면 결과 화면 기본: 긴 오른쪽 칸)
+  heightClassName?: string;
 }
+
+// 결과 화면 지도 높이 (폰 320, 태블릿 384, 데스크톱 844)
+export const DEFAULT_MAP_HEIGHT_CLASS_NAME = "h-80 sm:h-96 lg:h-211";
 
 // OpenStreetMap 타일과 출처 표기 (ODbL: 출처 필수)
 const TILE_URL_TEMPLATE = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -48,7 +54,7 @@ export function PlaceDotMap(props: PlaceDotMapProps) {
 }
 
 /** Leaflet 지도: 전체 장소가 보이게 맞춤, 선택한 점 강조, 점을 누르면 선택 */
-function LeafletPlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUnavailable }: PlaceDotMapProps) {
+function LeafletPlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUnavailable, heightClassName = DEFAULT_MAP_HEIGHT_CLASS_NAME }: PlaceDotMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mapState, setMapState] = useState<{
     leaflet: typeof import("leaflet");
@@ -128,7 +134,7 @@ function LeafletPlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUn
 
   return (
     <div className="seoulit-route-map isolate overflow-hidden rounded-field">
-      <div ref={containerRef} role="application" aria-label={mapLabel} className="h-80 w-full sm:h-96 lg:h-211" />
+      <div ref={containerRef} role="application" aria-label={mapLabel} className={joinClassNames("w-full", heightClassName)} />
     </div>
   );
 }
