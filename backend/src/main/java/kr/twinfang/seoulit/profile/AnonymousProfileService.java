@@ -2,6 +2,7 @@ package kr.twinfang.seoulit.profile;
 
 import java.util.List;
 import java.util.Set;
+import kr.twinfang.seoulit.common.DuplicateRequestFilter;
 import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.SeoulitException;
 import lombok.RequiredArgsConstructor;
@@ -9,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 익명 프로필 저장: 동의 확인 > 허용 값 검증 > 저장
+ * 익명 프로필 저장: 동의 확인 > 허용 값 검증 > 반복 요청 제외 > 저장
  */
 @Service
 @RequiredArgsConstructor
@@ -27,10 +28,14 @@ public class AnonymousProfileService {
     static final String LIST_DELIMITER = ",";
 
     private final AnonymousProfileRepository anonymousProfileRepository;
+    private final DuplicateRequestFilter duplicateRequestFilter;
 
     @Transactional
-    public void save(AnonymousProfileRequest profileRequest) {
-        anonymousProfileRepository.save(toAnonymousProfile(profileRequest));
+    public void save(AnonymousProfileRequest profileRequest, String clientKey) {
+        AnonymousProfile anonymousProfile = toAnonymousProfile(profileRequest);
+        if (duplicateRequestFilter.isFirstRequest(clientKey, "profile:" + profileRequest)) {
+            anonymousProfileRepository.save(anonymousProfile);
+        }
     }
 
     // 검증 (동의, 허용 값, 빈 프로필) > 저장 형태

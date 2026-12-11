@@ -34,10 +34,16 @@ seoulit:
     analyzer-base-url: ${TIMELINE_ANALYZER_URL:}
     analyzer-api-key: ${TIMELINE_API_KEY:}
     analyzer-timeout-seconds: 180
-    reading-concurrency: 6
+    reading-concurrency: 12
   mcp-server:
     # 비우면 /mcp가 인증 없이 열림, 값이 있으면 Authorization: Bearer 필수
     token: ${MCP_SERVER_TOKEN:}
+  # 장면 캡처 저장소 (S3 호환, 비우면 캡처를 저장하지 않음)
+  image-storage:
+    endpoint: ${IMAGE_STORAGE_ENDPOINT:}
+    access-key: ${IMAGE_STORAGE_ACCESS_KEY:}
+    secret-key: ${IMAGE_STORAGE_SECRET_KEY:}
+    bucket: ${IMAGE_STORAGE_BUCKET:seoulit}
   # 보존 기간 정리 (매일 04:30 서울 시각)
   retention:
     is-enabled: ${RETENTION_ENABLED:true}
@@ -57,6 +63,12 @@ seoulit:
     password: ${ADMIN_PASSWORD:}
   web:
     allowed-origin: http://localhost:3000
+  # 호출 제한: 분당 요청 수, 새로 분석하는 건의 클라이언트별 1시간·전체 하루 상한, 반복 요청을 1번만 세는 시간
+  rate-limit:
+    analysis-per-minute: ${ANALYSIS_REQUESTS_PER_MINUTE:20}
+    analysis-per-client-hour: ${ANALYSIS_LIMIT_PER_CLIENT_HOUR:40}
+    analysis-per-day: ${ANALYSIS_LIMIT_PER_DAY:500}
+    duplicate-window-seconds: ${DUPLICATE_WINDOW_SECONDS:600}
   # 2차 확장 (DEV-SPEC 11절)
   database:
     # 비우면 H2 파일로 뜨고 RAG 색인은 꺼짐
@@ -94,8 +106,8 @@ seoulit:
   fallback:
     llm-model: ${LLM_FALLBACK_MODEL:}
     analysis-deadline-seconds: 25
-    # 같은 입력을 이 시간 안에 다시 넣으면 방금 끝난 결과를 돌려줌 (0이면 끔)
-    recent-result-reuse-seconds: 120
+    # 같은 입력의 저장 결과를 다시 쓰는 시간 (기본 7일, 0이면 끔)
+    recent-result-reuse-seconds: ${ANALYSIS_CACHE_SECONDS:604800}
     is-saved-result-preferred-for-demo-inputs: false
     demo-input-video-ids: []
 

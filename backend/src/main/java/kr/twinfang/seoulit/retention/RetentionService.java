@@ -7,6 +7,7 @@ import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
 import kr.twinfang.seoulit.calllog.CallLogRepository;
 import kr.twinfang.seoulit.config.SeoulitOperationsProperties;
 import kr.twinfang.seoulit.profile.AnonymousProfileRepository;
+import kr.twinfang.seoulit.sceneimage.SceneImageStorage;
 import kr.twinfang.seoulit.retention.RetentionCutoffCalculator.RetentionCutoff;
 import kr.twinfang.seoulit.video.VideoRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 보존 기간 정리(매일 1회): 기한 지난 분석과 그 장소 언급·호출 기록 삭제 > 분석이 남지 않은 오래된 영상 삭제 > 익명 프로필 삭제(분석과 같은 기한)
+ * 보존 기간 정리(매일 1회): 기한 지난 분석과 그 장소 언급·호출 기록·장면 캡처 삭제 > 분석이 남지 않은 오래된 영상 삭제 > 익명 프로필 삭제(분석과 같은 기한)
  * seoulit.retention.is-enabled가 꺼져 있으면 아무것도 하지 않음. 공식 장소 캐시·색인은 대상 아님
  */
 @Slf4j
@@ -33,6 +34,7 @@ public class RetentionService {
     private final CallLogRepository callLogRepository;
     private final VideoRepository videoRepository;
     private final AnonymousProfileRepository anonymousProfileRepository;
+    private final SceneImageStorage sceneImageStorage;
 
     // 매일 04:30 (서울 시각)
     @Scheduled(cron = "${seoulit.retention.cron:0 30 4 * * *}", zone = "Asia/Seoul")
@@ -61,6 +63,9 @@ public class RetentionService {
         for (int batchStart = 0; batchStart < expiredAnalysisIds.size(); batchStart += DELETE_BATCH_SIZE) {
             List<Long> batchIds = expiredAnalysisIds.subList(
                     batchStart, Math.min(batchStart + DELETE_BATCH_SIZE, expiredAnalysisIds.size()));
+            analysisRepository.findShareIdsByIds(batchIds).stream()
+                    .filter(shareId -> shareId != null)
+                    .forEach(sceneImageStorage::deleteAll);
             callLogRepository.deleteByAnalysisIds(batchIds);
             placeMentionRepository.deleteByAnalysisIds(batchIds);
             analysisRepository.deleteAllByIdInBatch(batchIds);

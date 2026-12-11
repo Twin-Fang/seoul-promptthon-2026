@@ -37,21 +37,24 @@ public class AnalysisStreamService {
         this.analysisStreamExecutor = analysisStreamExecutor;
     }
 
-    public SseEmitter streamAnalysis(AnalysisRequest analysisRequest) {
+    public SseEmitter streamAnalysis(AnalysisRequest analysisRequest, String clientKey) {
         SseEmitter sseEmitter = new SseEmitter(STREAM_TIMEOUT_MILLISECONDS);
         AtomicBoolean isClientConnected = new AtomicBoolean(true);
         sseEmitter.onCompletion(() -> isClientConnected.set(false));
         sseEmitter.onTimeout(() -> isClientConnected.set(false));
         sseEmitter.onError(error -> isClientConnected.set(false));
-        analysisStreamExecutor.execute(() -> runAnalysis(analysisRequest, sseEmitter, isClientConnected));
+        analysisStreamExecutor.execute(() -> runAnalysis(analysisRequest, clientKey, sseEmitter, isClientConnected));
         return sseEmitter;
     }
 
     // 분석 실행 > 마지막 이벤트 1개(result 또는 error) > 연결 종료
-    private void runAnalysis(AnalysisRequest analysisRequest, SseEmitter sseEmitter, AtomicBoolean isClientConnected) {
+    private void runAnalysis(
+            AnalysisRequest analysisRequest, String clientKey, SseEmitter sseEmitter,
+            AtomicBoolean isClientConnected) {
         try {
             AnalysisResponse analysisResponse = analysisService.analyzeTravelerSubmission(
-                    analysisRequest, stepEvent -> sendEvent(sseEmitter, isClientConnected, EVENT_STEP, stepEvent));
+                    analysisRequest,
+                    stepEvent -> sendEvent(sseEmitter, isClientConnected, EVENT_STEP, stepEvent), clientKey);
             sendEvent(sseEmitter, isClientConnected, EVENT_RESULT, analysisResponse);
         } catch (RuntimeException exception) {
             sendEvent(sseEmitter, isClientConnected, EVENT_ERROR, toErrorResponse(exception));

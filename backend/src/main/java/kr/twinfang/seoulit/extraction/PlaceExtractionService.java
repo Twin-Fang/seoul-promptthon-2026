@@ -10,6 +10,7 @@ import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.llm.ClaudeClient;
 import kr.twinfang.seoulit.llm.LlmImage;
 import kr.twinfang.seoulit.llm.LlmRequest;
+import kr.twinfang.seoulit.llm.LlmTask;
 import kr.twinfang.seoulit.llm.PromptTemplateLoader;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -128,7 +129,7 @@ public class PlaceExtractionService {
     private ExtractedPlaceList requestOnce(String userMessage, LlmImage image, CallTrace callTrace) {
         return claudeClient.requestStructuredOutput(
                 new LlmRequest<>(
-                        PipelineStep.S2, image == null ? OPERATION_NAME : OPERATION_NAME_WITH_IMAGE, systemPrompt,
+                        LlmTask.EXTRACTION, PipelineStep.S2, image == null ? OPERATION_NAME : OPERATION_NAME_WITH_IMAGE, systemPrompt,
                         userMessage, ExtractedPlaceList.class, MAXIMUM_OUTPUT_TOKENS, image),
                 callTrace);
     }

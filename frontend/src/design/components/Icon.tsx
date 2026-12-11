@@ -37,10 +37,13 @@ export type IconName =
   | "frame"
   | "tree"
   | "moon"
-  | "bed";
+  | "bed"
+  | "heart";
 
 interface IconProps {
   name: IconName;
+  // 안을 채움 (선택된 하트)
+  isFilled?: boolean;
   // 크기 클래스 (기본 size-4)
   className?: string;
 }
@@ -85,16 +88,17 @@ const pathByIconName: Record<IconName, string> = {
   frame: "M4 5h16v14H4zM7 16l4-5 3 3 2-2 2 4",
   tree: "M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4",
   moon: "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.500z",
+  heart: "M12 20s-8-4.8-8-11a4.5 4.5 0 018-2.800A4.500 4.500 0 0120 9c0 6.200-8 11-8 11z",
   bed: "M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6M7 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 };
 
 /** 선 아이콘: 글자색을 따르는 24x24 SVG (장식용, 보조 기술에는 숨김) */
-export function Icon({ name, className = "size-4" }: IconProps) {
+export function Icon({ name, isFilled = false, className = "size-4" }: IconProps) {
   return (
     <svg
       aria-hidden
       viewBox="0 0 24 24"
-      fill="none"
+      fill={isFilled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth={2}
       strokeLinecap="round"

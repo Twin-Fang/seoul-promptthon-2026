@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import kr.twinfang.seoulit.rag.RetrievalMode;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -35,6 +37,18 @@ public interface AnalysisRepository extends JpaRepository<Analysis, Long> {
 
     Optional<Analysis> findByShareId(String shareId);
 
+    /**
+     * 저장 결과를 여행자가 다시 요청: 요청 수 +1, 방문 의도 신호 켬 (영상당 1번만 점수에 반영)
+     */
+    @Transactional
+    @Modifying
+    @Query("""
+            update Analysis analysis
+            set analysis.requestCount = coalesce(analysis.requestCount, 0) + 1, analysis.isSubmittedByTraveler = true
+            where analysis.id = :analysisId
+            """)
+    void recordTravelerRequest(@Param("analysisId") Long analysisId);
+
     long countByHasSuspiciousInstructionTrue();
 
     @Query("""
@@ -48,4 +62,7 @@ public interface AnalysisRepository extends JpaRepository<Analysis, Long> {
      */
     @Query("select analysis.id from Analysis analysis where analysis.createdAt < :cutoff")
     List<Long> findIdsCreatedBefore(@Param("cutoff") Instant cutoff);
+
+    @Query("select analysis.shareId from Analysis analysis where analysis.id in :analysisIds")
+    List<String> findShareIdsByIds(@Param("analysisIds") List<Long> analysisIds);
 }

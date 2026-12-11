@@ -9,6 +9,7 @@ import type { BadgeTone } from "@/design/components/Badge";
 const errorTextByCode: Record<string, string> = {
   INVALID_INPUT: "요청 값이 올바르지 않습니다.",
   NOT_FOUND: "대상을 찾지 못했습니다.",
+  ANALYSIS_LIMIT_REACHED: "분석 호출 상한에 도달했습니다. 잠시 뒤에 다시 시도해 주세요.",
   RATE_LIMITED: "요청이 너무 많습니다. 1분 뒤에 다시 시도해 주세요.",
   LLM_NOT_CONFIGURED: "Claude 연동 전이라 엔진을 실행할 수 없습니다.",
   LLM_FAILED: "Claude 호출이 실패했습니다. 잠시 뒤 다시 시도해 주세요.",

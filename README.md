@@ -43,8 +43,9 @@ DB를 설정하지 않으면 `backend/data/` 아래 H2 파일로 뜹니다. 키�
 | 이름 | 필수 | 기본값 | 뜻 | 비워 두면 |
 |---|---|---|---|---|
 | `LLM_API_KEY` | 필수 | 없음 | Claude API 키 | 분석 요청이 `LLM_NOT_CONFIGURED`(503) |
-| `LLM_MODEL` | 선택 | `claude-opus-5-5` | 추출·판정·요약 모델 | 기본 모델 사용 |
-| `LLM_FALLBACK_MODEL` | 선택 | `claude-sonnet-5-5` | 1차 모델 실패 시 1회 시도하는 모델 | 기본 2차 모델 사용 |
+| `LLM_MODEL_EXTRACTION`, `_TIMELINE`, `_JUDGE`, `_REPORT` | 선택 | `claude-sonnet-5-5` | 단계별 모델 (예전 `LLM_MODEL`은 읽지 않음) | 단계 기본 모델 사용 |
+| `LLM_THINKING_{단계}` | 선택 | 단계별 | `off`면 사고(thinking) 토큰 끔 | 단계 기본값 |
+| `LLM_FALLBACK_MODEL` | 선택 | `claude-sonnet-5-5` | 1차 모델 실패 시 1회 시도 (1차와 같으면 Haiku/Sonnet 중 다른 쪽) | 기본 2차 모델 사용 |
 | `YOUTUBE_API_KEY` | 선택 | 없음 | YouTube Data API v3 키 | 링크는 제목·채널명만 읽음(oEmbed), YouTube 수집 불가, 샘플 수집은 가능 |
 | `SEOUL_OPENAPI_KEY` | 선택 | 없음 | 서울 열린데이터광장 키 | 혼잡 정보가 "예시 데이터"로 표시됨 (광화문·덕수궁 주변만 실제 값) |
 | `MCP_SERVER_TOKEN` | 선택 | 없음 | `/mcp` 접근 토큰 | `/mcp`가 인증 없이 열림 |
@@ -60,6 +61,10 @@ DB를 설정하지 않으면 `backend/data/` 아래 H2 파일로 뜹니다. 키�
 | `RETENTION_ANALYSIS_DAYS` | 선택 | `90` | 분석·장소 언급·호출 기록·익명 프로필 보존 일수 | 90일 |
 | `RETENTION_ORPHAN_VIDEO_MONTHS` | 선택 | `12` | 분석이 남지 않은 영상 보존 개월 수 | 12개월 |
 | `YOUTUBE_VIDEO_COUNT_PER_LANGUAGE` | 선택 | `10` | YouTube 수집 언어별 영상 수 한도 | 10건 |
+| `ANALYSIS_CACHE_SECONDS` | 선택 | `604800` (7일) | 같은 영상·본문의 분석 결과를 다시 쓰는 시간 | 7일 (`0`이면 끔) |
+| `ANALYSIS_REQUESTS_PER_MINUTE` | 선택 | `20` | 클라이언트별 분당 분석 요청 수 | 20회 |
+| `ANALYSIS_LIMIT_PER_CLIENT_HOUR`, `ANALYSIS_LIMIT_PER_DAY` | 선택 | `40`, `500` | 새로 분석하는 건의 상한 (저장 결과는 세지 않음) | 시간당 40, 하루 500 |
+| `DUPLICATE_WINDOW_SECONDS` | 선택 | `600` | 같은 클라이언트의 같은 요청을 1번만 세는 시간 | 10분 |
 
 ### 환경변수: 프론트 (`frontend/.env.local`)
 
@@ -120,6 +125,6 @@ scripts/check-licenses.sh        # SBOM 재생성 + 라이선스 점검 (GPL·AG
 ---
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## 최신 버전 : v0.16.0 (2026-12-11)
+## 최신 버전 : v0.17.0 (2026-12-11)
 
 [전체 버전 기록 보기](CHANGELOG.md)

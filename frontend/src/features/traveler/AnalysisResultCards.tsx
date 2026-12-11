@@ -11,6 +11,7 @@ import { SectionHeading } from "@/design/components/SectionHeading";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { InsightBlock } from "./InsightBlock";
+import { toPlaceMoment } from "./toPlaceMoment";
 import { orderPlacesByAppearance } from "./orderPlacesByAppearance";
 import { PlaceDetail } from "./PlaceDetail";
 import { PlaceTimelineRow } from "./PlaceTimelineRow";
@@ -71,6 +72,7 @@ export function AnalysisResultCards({
     coordinates?.latitude ?? null,
     coordinates?.longitude ?? null,
     messages.uiLanguage,
+    selectedPlace !== undefined && selectedPlace.placeMentionId === chosenPlaceId,
   );
   const hasRouteSection = !isReadOnly && analysis.places.length > 0;
   // 장소가 있으면 모든 구역이 있음 (없는 값은 예시)
@@ -140,6 +142,7 @@ export function AnalysisResultCards({
           shareId={analysis.shareId}
           retrievalMode={analysis.retrievalMode}
           messages={messages}
+          moment={toPlaceMoment(selectedPlace, analysis.timeline)}
           videoAppearance={analysis.timeline?.places.find(
             (item) => item.placeMentionId === selectedPlace.placeMentionId,
           )}

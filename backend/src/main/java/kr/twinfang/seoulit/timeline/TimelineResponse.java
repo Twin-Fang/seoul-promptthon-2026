@@ -10,6 +10,26 @@ import kr.twinfang.seoulit.visitseoul.OfficialPlaceView;
  */
 public record TimelineResponse(Video video, List<Segment> segments, List<Place> places, long elapsedMilliseconds) {
 
+    /**
+     * 저장용 응답: 영상 화면 이미지와 위치만 확인한 가게 정보(카카오 지도 값) 제거
+     */
+    TimelineResponse toStorableResponse() {
+        return new TimelineResponse(
+                video,
+                segments.stream()
+                        .map(segment -> new Segment(
+                                segment.startSeconds(), segment.endSeconds(), segment.speechText(),
+                                segment.seenSummary(), segment.visibleTexts(), segment.placeKeys(), null))
+                        .toList(),
+                places.stream()
+                        .map(place -> new Place(
+                                place.placeKey(), place.nameOriginal(), place.displayName(), place.category(),
+                                place.evidence(), place.confidence(), place.matchStatus(), place.official(),
+                                place.appearances(), null))
+                        .toList(),
+                elapsedMilliseconds);
+    }
+
     public record Video(String videoId, String url, String title, double durationSeconds) {
     }
 

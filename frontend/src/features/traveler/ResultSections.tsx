@@ -5,6 +5,7 @@ import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { DirectionsDetails } from "./DirectionsDetails";
 import { NowSection } from "./NowSection";
+import { FoodCardList, SpotCardRow } from "./PlaceCards";
 import { PlaceMapLinkPills } from "./PlaceMapLinkPills";
 import { getResultExamples, type ExampleCard } from "./resultExamples";
 import { InfoCardGrid, ResultCardSection } from "./ResultCardSection";
@@ -21,17 +22,19 @@ interface ResultSectionsProps {
 
 /** 상세 아래 구역: 지금 > 가볼 만한 곳 > 맛집 > 행사 > 가는 방법 > 편의·안전 > 프로그램 > 다른 쇼츠 (실제 값 우선, 없으면 예시) */
 export function ResultSections({ place, placeInfo, messages }: ResultSectionsProps) {
-  const { nearbyInfo, cityNow, transit, isLoading, hasFailed } = placeInfo;
+  const { nearbyInfo, cityNow, transit, isTransitRequested, isLoading, hasFailed } = placeInfo;
   const resultMessages = getResultMessages(messages.uiLanguage);
   const { sectionNames, exampleLabel } = resultMessages;
   const examples = getResultExamples(messages.uiLanguage);
   const nowModel = withNowExamples(toNowModel(cityNow, place.realtime, nearbyInfo), examples.cityNow);
   const realCards = toResultCards(nearbyInfo, cityNow, sectionNames, messages);
+  // 실제 가게가 있으면 그것, 없으면 조회가 끝난 뒤 예시
+  const foodCards = realCards.restaurants.length > 0 || isLoading ? realCards.restaurants : examples.restaurants;
   const hasLiveTransit = transit?.status === "ok";
 
   // 실제 카드가 있으면 그것, 없으면 조회가 끝난 뒤 예시
   const cardSection = (
-    sectionId: "food" | "events" | "safety",
+    sectionId: "events" | "safety",
     cards: ExampleCard[],
     fallbackCards: ExampleCard[],
   ) => (
@@ -59,9 +62,16 @@ export function ResultSections({ place, placeInfo, messages }: ResultSectionsPro
         count={examples.nearbySpots.length}
         exampleLabel={exampleLabel}
       >
-        <InfoCardGrid cards={examples.nearbySpots} visual="wide" />
+        <SpotCardRow cards={examples.nearbySpots} messages={messages} />
       </ResultCardSection>
-      {cardSection("food", realCards.restaurants, examples.restaurants)}
+      <ResultCardSection
+        sectionId="food"
+        title={resultMessages.nearbyFoodTitle}
+        count={isLoading ? undefined : foodCards.length}
+        exampleLabel={realCards.restaurants.length === 0 && !isLoading ? exampleLabel : null}
+      >
+        <FoodCardList cards={foodCards} messages={messages} />
+      </ResultCardSection>
       {cardSection("events", realCards.events, examples.events)}
       <ResultCardSection
         sectionId="directions"
@@ -72,13 +82,14 @@ export function ResultSections({ place, placeInfo, messages }: ResultSectionsPro
           <p className="text-base whitespace-pre-line text-text">{place.official.subwayInfo}</p>
         )}
         {realCards.moves.length > 0 && <InfoCardGrid cards={realCards.moves} />}
-        {!hasLiveTransit && !isLoading && (
+        {!isTransitRequested && <p className="text-sm text-text-muted">{resultMessages.chooseForTransitText}</p>}
+        {isTransitRequested && !hasLiveTransit && !isLoading && (
           <p>
             <ExampleTag label={exampleLabel} />
           </p>
         )}
         <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4 *:flex *:flex-col *:gap-2 *:rounded-field *:bg-surface-muted *:p-5">
-          {(hasLiveTransit || !isLoading) && (
+          {isTransitRequested && (hasLiveTransit || !isLoading) && (
             <DirectionsDetails transit={hasLiveTransit ? transit : examples.transit} messages={messages} />
           )}
         </div>
