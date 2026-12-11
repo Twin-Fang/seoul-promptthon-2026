@@ -92,7 +92,6 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
               className={joinClassNames(
                 "flex w-full min-w-0 justify-center px-4 py-3 sm:px-8",
                 toFloatingBarSurfaceClassName(true),
-                "border border-border/60",
               )}
             />
           </div>
