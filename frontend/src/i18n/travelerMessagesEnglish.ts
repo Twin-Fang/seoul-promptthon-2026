@@ -274,6 +274,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
   errorTextByCode: {
     INVALID_INPUT:
       "That input could not be used. Check the link, or paste a caption.",
+    ANALYSIS_LIMIT_REACHED: "The limit for analyzing new videos is reached. Please try again later.",
     RATE_LIMITED: "Too many requests. Try again in a minute.",
     LLM_NOT_CONFIGURED:
       "The analysis engine is not available right now. Please try again later.",

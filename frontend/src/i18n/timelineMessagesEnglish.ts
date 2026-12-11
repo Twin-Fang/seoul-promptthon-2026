@@ -12,6 +12,7 @@ export const timelineMessagesEnglish: TimelineMessages = {
   errorTitle: "Could not analyze this video",
   errorTextByCode: {
     INVALID_INPUT: "This video can't be analyzed. Use a public YouTube video of 3 minutes or less.",
+    ANALYSIS_LIMIT_REACHED: "The limit for analyzing new videos is reached. Please try again later.",
     RATE_LIMITED: "Too many requests. Try again in a minute.",
     NETWORK_ERROR: "The connection dropped. Try again.",
     UNEXPECTED_RESPONSE: "No answer from the server. Try again.",
