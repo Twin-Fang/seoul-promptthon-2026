@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEOULIT 콘텐츠 작업대</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body { font-size: 13px; line-height: 1.45; min-height: 100vh; display: flex; flex-direction: column; }
+  [hidden] { display: none !important; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .muted { color: var(--text-muted); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  svg { flex: none; }
+
+  /* 상단 내비 */
+  .top { background: var(--inverse); color: var(--on-inverse); padding: 0 20px; }
+  .top-line { display: flex; align-items: center; gap: 14px; height: 48px; }
+  .logo { font-size: 17px; font-weight: 850; letter-spacing: 0.02em; }
+  .logo b { color: var(--brand); font-weight: inherit; }
+  .product { padding-left: 14px; border-left: 1px solid #3a3a3a; font-weight: 600; }
+  .meta { margin-left: auto; display: flex; align-items: center; gap: 16px; color: #b9b9be; font-size: 12px; }
+  .meta strong { color: var(--on-inverse); font-weight: 600; }
+  .sample { border: 1px solid #555; border-radius: 99px; padding: 1px 9px; font-size: 11px; }
+  .tabs { display: flex; gap: 4px; align-items: flex-end; }
+  .tab { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; border: 0; border-radius: 12px 12px 0 0; background: transparent; color: #c7c7cc; font-size: 15px; font-weight: 700; transition: background .18s var(--ease), color .18s var(--ease); }
+  .tab:hover { background: #262626; color: var(--on-inverse); }
+  .tab[aria-selected="true"] { background: var(--canvas); color: var(--text); }
+  .tab .count { font: 600 11px var(--mono); padding: 1px 6px; border-radius: 99px; background: #333; color: var(--on-inverse); }
+  .tab[aria-selected="true"] .count { background: var(--accent); color: var(--on-accent); }
+  .tab:focus-visible { outline-offset: -4px; }
+
+  main { flex: 1; padding: 14px 20px 20px; }
+
+  /* 도구 막대 */
+  .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar .push { margin-left: auto; }
+  .title { margin: 0; font-size: 18px; font-weight: 800; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .seg button { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border: 0; border-right: 1px solid var(--border); background: var(--surface); font-weight: 600; white-space: nowrap; }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { background: var(--surface-muted); }
+  .seg button[aria-pressed="true"] { background: var(--inverse); color: var(--on-inverse); }
+  .seg button:focus-visible { outline-offset: -3px; }
+  .seg .n { font: 700 14px var(--mono); }
+  .btn { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); font-weight: 650; white-space: nowrap; transition: background .15s var(--ease), border-color .15s var(--ease), transform .15s var(--ease); }
+  .btn:hover { border-color: var(--text); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 750; padding: 0 18px; box-shadow: 0 6px 16px -8px var(--accent); }
+  .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+  .btn.small { height: 30px; padding: 0 10px; border-color: var(--border); font-size: 12px; }
+
+  .filters { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--surface-muted); border: 1px solid var(--border); border-radius: 10px 10px 0 0; border-bottom: 0; }
+  .field { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
+  .field select, .search { height: 30px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 13px; }
+  .field select { padding: 0 6px; min-width: 150px; }
+  .field select:hover, .search:hover { border-color: var(--border-strong); }
+  .search { display: flex; align-items: center; gap: 6px; padding: 0 9px; width: 290px; color: var(--text-muted); }
+  .search:focus-within { border-color: var(--accent); }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); }
+  .filters .result { margin-left: auto; color: var(--text-muted); font-size: 12px; }
+  .result strong { color: var(--text); }
+
+  /* 표 */
+  .sheet { border: 1px solid var(--border); border-radius: 10px; overflow: clip; }
+  .filters + .sheet { border-radius: 0 0 10px 10px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+  th, td { padding: 0 9px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  th:last-child, td:last-child { border-right: 0; }
+  tbody tr:last-child > td { border-bottom: 0; }
+  thead th { position: sticky; top: 0; z-index: 2; height: 32px; padding: 0; background: var(--surface-muted); border-bottom-color: var(--border-strong); font-size: 12px; }
+  th button { display: flex; align-items: center; gap: 4px; width: 100%; height: 31px; padding: 0 9px; border: 0; background: transparent; font-weight: 700; white-space: nowrap; }
+  th button:hover { background: #eeeeee; }
+  th button:focus-visible { outline-offset: -2px; }
+  th.r button { justify-content: flex-end; }
+  th svg { color: var(--border-strong); }
+  th[aria-sort="ascending"] svg, th[aria-sort="descending"] svg { color: var(--accent); }
+  td { height: 35px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  td.r { text-align: right; }
+  .rn { width: 40px; text-align: center; background: var(--surface-muted); color: var(--text-muted); font: 11px var(--mono); padding: 0; }
+  tr.data:hover > td:not(.rn) { background: #fafafa; }
+  tr.clickable { cursor: pointer; }
+  tr.open > td { background: var(--surface-muted); border-bottom-color: var(--border); }
+  tr.open > td.rn { background: var(--inverse); color: var(--on-inverse); }
+  .name { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .name button { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 0; border: 0; background: transparent; font-weight: 700; border-radius: 4px; }
+  .name button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .name button svg { transition: transform .18s var(--ease); color: var(--text-muted); }
+  .name button[aria-expanded="true"] svg { transform: rotate(90deg); color: var(--accent); }
+  .cat { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 3px; background: var(--dot, var(--text-muted)); flex: none; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 19px; padding: 0 7px; border: 1px solid var(--border-strong); border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .tag.hot { border-color: var(--accent); color: var(--accent-text); }
+  .tag.fill { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .tag.done { border-color: var(--verified); color: var(--verified); }
+
+  /* 펼친 행 */
+  tr.detail > td { height: auto; white-space: normal; background: var(--surface); }
+  tr.detail > td.rn { background: var(--inverse); }
+  tr.detail > td.body { padding: 0; border-bottom: 2px solid var(--inverse); }
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 1fr); animation: drop .22s var(--ease); }
+  .detail-grid.two { grid-template-columns: minmax(0, 1fr) minmax(0, 2.55fr); }
+  @keyframes drop { from { opacity: 0; transform: translateY(-4px); } }
+  .detail-grid section { padding: 12px 16px 14px; border-right: 1px solid var(--border); }
+  .detail-grid section:last-child { border-right: 0; }
+  h4 { margin: 0 0 8px; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .why { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.6; word-break: keep-all; }
+  .note { display: flex; align-items: center; gap: 7px; margin: 10px 0 0; font-weight: 700; }
+  .note.hot { color: var(--accent-text); }
+  .note.done { color: var(--verified); }
+  .videos { list-style: none; margin: 0; padding: 0; }
+  .videos li { display: grid; grid-template-columns: minmax(0, 1fr) 64px 76px 82px; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid var(--border); }
+  .videos li:first-child { border-top: 0; padding-top: 0; }
+  .videos b { display: block; font-weight: 650; }
+  .videos small { color: var(--text-muted); font-size: 11px; }
+  .videos .num { text-align: right; font-size: 12px; }
+  .related { list-style: none; margin: 0; padding: 0; }
+  .related li { margin-bottom: 8px; }
+  .related b { margin-right: 6px; }
+  .related p { margin: 3px 0 0; color: var(--text-muted); }
+  .langs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .langs span { padding: 3px 10px; border: 1px solid var(--border); border-radius: 7px; color: var(--text-muted); }
+  .langs span.miss { border: 1px dashed var(--accent); color: var(--accent-text); font-weight: 700; }
+  .facts { display: flex; gap: 36px; margin: 0; }
+  .facts dt { color: var(--text-muted); font-size: 11px; }
+  .facts dd { margin: 3px 0 0; font-size: 18px; font-weight: 700; }
+
+  .empty { padding: 44px 0; text-align: center; color: var(--text-muted); }
+  .empty .btn { margin-left: 10px; }
+
+  /* 뜨는 지역 */
+  .rule { margin: 0 0 12px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .rule strong { font-size: 14px; }
+  .rule span { color: var(--text-muted); font-size: 12px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: start; }
+  tr.rising > td:not(.rn) { font-weight: 700; }
+  tr.rising > td.rn { background: var(--accent); color: var(--on-accent); }
+  .pair { display: grid; gap: 3px; }
+  .pair i { display: block; height: 6px; border-radius: 0 3px 3px 0; background: var(--border-strong); }
+  .pair i:first-child { background: var(--inverse); }
+  tr.rising .pair i:first-child { background: var(--accent); }
+  .legend { display: flex; gap: 14px; margin-top: 8px; color: var(--text-muted); font-size: 11px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 14px; height: 6px; background: var(--border-strong); }
+  .legend span:first-child i { background: var(--inverse); }
+  .aside h3 { margin: 0 0 4px; font-size: 14px; }
+  .aside > p { margin: 0 0 8px; color: var(--text-muted); font-size: 12px; }
+
+  /* 축제 일정 */
+  .gantt { position: relative; height: 10px; border-radius: 3px; background: var(--surface-muted); }
+  .gantt i { position: absolute; top: 0; bottom: 0; min-width: 4px; border-radius: 3px; background: var(--inverse); }
+
+  /* 기존 구역 */
+  .sections { display: grid; grid-template-columns: 220px minmax(0, 640px); gap: 20px; align-items: start; }
+  .sections nav { display: grid; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .sections nav button { height: 40px; padding: 0 14px; text-align: left; border: 0; border-bottom: 1px solid var(--border); background: var(--surface); font-weight: 600; }
+  .sections nav button:last-child { border-bottom: 0; }
+  .sections nav button:hover { background: var(--surface-muted); }
+  .sections nav button[aria-current="true"] { background: var(--inverse); color: var(--on-inverse); }
+  .sections nav button:focus-visible { outline-offset: -3px; }
+  .sections table th { height: 32px; padding: 0 9px; }
+  .placeholder { padding: 40px; border: 1px dashed var(--border-strong); border-radius: 10px; color: var(--text-muted); }
+
+  .link { padding: 0; border: 0; border-radius: 3px; background: transparent; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+  .link:hover { color: var(--accent-text); }
+
+  /* 상태 표시줄 */
+  .status { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 22px; align-items: center; height: 28px; padding: 0 20px; border-top: 1px solid var(--border); background: var(--surface-muted); color: var(--text-muted); font-size: 11.5px; }
+  .status .said { margin-left: auto; color: var(--text); font-weight: 650; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-line">
+    <span class="logo">SEOUL<b>IT</b></span>
+    <span class="product">콘텐츠 작업대</span>
+    <div class="meta">
+      <span id="period"></span>
+      <span>분석한 쇼츠 <strong class="num" id="total"></strong>개</span>
+      <span class="sample">예시 데이터</span>
+    </div>
+  </div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="화면 전환"></div>
+</header>
+
+<main>
+  <section id="panel-todo" role="tabpanel" aria-labelledby="tab-todo">
+    <h1 class="sr">할 일</h1>
+    <div class="bar">
+      <div class="seg" id="cats" role="group" aria-label="분류"></div>
+      <button class="btn primary push" data-action="export" data-table="todo" data-format="csv" data-focus="csv-todo"></button>
+      <button class="btn" data-action="export" data-table="todo" data-format="md" data-focus="md-todo">Markdown</button>
+    </div>
+    <div class="filters">
+      <label class="field">지역 <select id="f-area" data-filter="area"></select></label>
+      <label class="field">언어 <select id="f-lang" data-filter="lang"></select></label>
+      <label class="search">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.6 3.6"/></svg>
+        <span class="sr">검색</span>
+        <input id="f-q" data-filter="q" type="search" placeholder="장소, 이유, 영상 제목, 채널 검색">
+      </label>
+      <button class="btn small" data-action="reset" data-focus="reset">필터 지우기</button>
+      <span class="result" id="todo-result" aria-live="polite"></span>
+    </div>
+    <div class="sheet" id="todo-table"></div>
+  </section>
+
+  <section id="panel-areas" role="tabpanel" aria-labelledby="tab-areas" hidden>
+    <div class="bar">
+      <h2 class="title">뜨는 지역</h2>
+      <div class="seg" id="rising-seg" role="group" aria-label="보기 범위"></div>
+      <button class="btn primary push" data-action="export" data-table="areas" data-format="csv" data-focus="csv-areas"></button>
+      <button class="btn" data-action="export" data-table="areas" data-format="md" data-focus="md-areas">Markdown</button>
+    </div>
+    <p class="rule"><strong id="rule-text"></strong><span id="rule-source"></span></p>
+    <div class="split">
+      <div>
+        <div class="sheet" id="areas-table"></div>
+        <div class="legend"><span><i></i>쇼츠 비율</span><span><i></i>실태조사 방문율</span><span>배수 = 쇼츠 비율 ÷ 방문율</span></div>
+      </div>
+      <aside class="aside">
+        <h3>실태조사에 없는 지역</h3>
+        <p>방문율이 없어 배수를 비교하지 않습니다.</p>
+        <div class="sheet" id="outside-table"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="panel-fest" role="tabpanel" aria-labelledby="tab-fest" hidden>
+    <div class="bar">
+      <h2 class="title">축제·행사</h2>
+      <span class="muted">지역 주변, 3개월 안에 열리는 행사</span>
+      <button class="btn primary push" data-action="export" data-table="fest" data-format="csv" data-focus="csv-fest"></button>
+      <button class="btn" data-action="export" data-table="fest" data-format="md" data-focus="md-fest">Markdown</button>
+    </div>
+    <div class="bar"><div class="seg" id="fest-areas" role="group" aria-label="지역 선택"></div></div>
+    <div class="filters">
+      <label class="field">출처 <select id="f-source" data-filter="source"></select></label>
+      <span class="result" id="fest-result" aria-live="polite"></span>
+    </div>
+    <div class="sheet" id="fest-table"></div>
+  </section>
+
+  <section id="panel-news" role="tabpanel" aria-labelledby="tab-news" hidden>
+    <div class="bar">
+      <h2 class="title">비짓서울 새 소식</h2>
+      <span class="muted">비짓서울에서 등록·수정·삭제된 콘텐츠</span>
+      <button class="btn primary push" data-action="export" data-table="news" data-format="csv" data-focus="csv-news"></button>
+      <button class="btn" data-action="export" data-table="news" data-format="md" data-focus="md-news">Markdown</button>
+    </div>
+    <div class="sheet" id="news-table"></div>
+  </section>
+
+  <section id="panel-other" role="tabpanel" aria-labelledby="tab-other" hidden>
+    <div class="bar"><h2 class="title">기존 구역</h2></div>
+    <div class="sections">
+      <nav id="section-nav" aria-label="기존 구역"></nav>
+      <div id="section-body"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="status">
+  <span id="status-rows"></span>
+  <span id="status-sort"></span>
+  <span class="said" id="status-said" role="status"></span>
+</footer>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  const D = window.DATA;
+  const AS_OF = "2026-12-12";
+  const NO_AREA = "__none";
+
+  const CATS = [
+    { key: "new", label: "새로 만들 콘텐츠", dot: "var(--accent)", list: D.newContent },
+    { key: "verify", label: "확인 필요", dot: "var(--orange)", list: D.verify },
+    { key: "translate", label: "번역 보강", dot: "var(--blue)", list: D.translate },
+    { key: "outdated", label: "정보가 오래된 곳", dot: "var(--purple)", list: D.outdated }
+  ];
+  const TABS = [
+    { key: "todo", label: "할 일" },
+    { key: "areas", label: "뜨는 지역" },
+    { key: "fest", label: "축제·행사" },
+    { key: "news", label: "새 소식" },
+    { key: "other", label: "기존 구역" }
+  ];
+
+  const langLabel = (code) => D.languages.find((l) => l.code === code)?.label ?? code;
+  const fmt = (n) => n.toLocaleString("ko-KR");
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const $ = (id) => document.getElementById(id);
+
+  const TODOS = CATS.flatMap((cat) => cat.list.map((item) => ({
+    id: item.id,
+    cat,
+    name: item.name,
+    area: item.area ?? null,
+    type: item.category ?? null,
+    views: item.views,
+    videoCount: item.videoCount,
+    videoLangs: item.videoLanguages
+      ? Object.entries(item.videoLanguages).map(([label, count]) => ({ label, count }))
+      : [...new Set((item.videos ?? []).map((v) => v.lang))].map((label) => ({ label, count: null })),
+    missing: item.missing ?? [],
+    updated: item.lastUpdatedOn ?? null,
+    why: item.why,
+    videos: item.videos ?? [],
+    related: item.related ?? null,
+    registered: item.registered === true,
+    looksSame: (item.related ?? []).some((r) => r.relation === "same")
+  })));
+
+  const AREAS = D.areas.map((a) => ({ ...a, multiple: a.shortsRate / a.visitRate }));
+
+  const EMPTY_FILTER = { cat: "all", area: "all", lang: "all", q: "" };
+  let state = {
+    tab: "todo",
+    filter: EMPTY_FILTER,
+    open: [TODOS[0].id],
+    sort: {
+      todo: { key: "cat", dir: 1 },
+      areas: { key: "multiple", dir: -1 },
+      fest: { key: "start", dir: 1 },
+      news: { key: "at", dir: -1 }
+    },
+    risingOnly: false,
+    festArea: "all",
+    festSource: "all",
+    section: D.otherSections[0]
+  };
+
+  /* ---------- 열 정의 ---------- */
+  const chevron = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 2 4 4-4 4"/></svg>';
+  const dash = '<span class="muted">-</span>';
+  const videoLangText = (t) => t.videoLangs.map((l) => (l.count === null ? l.label : `${l.label} ${l.count}`)).join(" · ");
+  const missingText = (t) => t.missing.map(langLabel).join(", ");
+  const flagText = (t) => [t.registered ? "등록됨" : "", t.looksSame ? "비짓서울에 있는 것 같음, 확인해 주세요" : ""].filter(Boolean).join(" / ");
+
+  const COLUMNS = {
+    todo: [
+      { key: "cat", label: "분류", width: 134, value: (t) => CATS.indexOf(t.cat), cell: (t) => `<span class="cat"><span class="dot" style="--dot:${t.cat.dot}"></span>${t.cat.label}</span>` },
+      { key: "name", label: "장소", value: (t) => t.name, cell: (t) => {
+        const open = state.open.includes(t.id);
+        return `<div class="name"><button data-action="toggle" data-id="${t.id}" data-focus="row-${t.id}" aria-expanded="${open}">${chevron}<span>${esc(t.name)}</span></button>` +
+          (t.registered ? '<span class="tag done">등록됨</span>' : "") +
+          (t.looksSame ? '<span class="tag hot" title="비짓서울에 있는 것 같음, 확인해 주세요">비짓서울에 있는 것 같음</span>' : "") + "</div>";
+      } },
+      { key: "area", label: "지역", width: 88, value: (t) => t.area, cell: (t) => (t.area ? esc(t.area) : dash) },
+      { key: "views", label: "조회수", width: 100, num: true, value: (t) => t.views, cell: (t) => fmt(t.views) },
+      { key: "videoCount", label: "영상", width: 60, num: true, value: (t) => t.videoCount, cell: (t) => t.videoCount },
+      { key: "videoLangs", label: "영상 언어", width: 170, value: (t) => videoLangText(t), cell: (t) => (t.videoLangs.length ? esc(videoLangText(t)) : dash) },
+      { key: "missing", label: "없는 번역", width: 206, value: (t) => t.missing.length || null, desc: true, cell: (t) => (t.missing.length ? esc(missingText(t)) : dash) },
+      { key: "updated", label: "마지막 수정", width: 102, value: (t) => t.updated, cell: (t) => (t.updated ? `<span class="num">${t.updated}</span>` : dash) }
+    ],
+    areas: [
+      { key: "name", label: "지역", value: (a) => a.name, cell: (a) => esc(a.name) },
+      { key: "zone", label: "권역", width: 66, value: (a) => a.zone, cell: (a) => esc(a.zone) },
+      { key: "videos", label: "영상", width: 66, num: true, value: (a) => a.videos, cell: (a) => a.videos },
+      { key: "shortsRate", label: "쇼츠 비율", width: 92, num: true, value: (a) => a.shortsRate, cell: (a) => `${a.shortsRate.toFixed(1)}%` },
+      { key: "visitRate", label: "방문율", width: 82, num: true, value: (a) => a.visitRate, cell: (a) => `${a.visitRate.toFixed(1)}%` },
+      { key: "compare", label: "비교", width: 190, desc: true, value: (a) => a.shortsRate - a.visitRate, cell: (a) => {
+        const max = Math.max(...AREAS.flatMap((x) => [x.shortsRate, x.visitRate]));
+        return `<div class="pair" aria-hidden="true"><i style="width:${(a.shortsRate / max) * 100}%"></i><i style="width:${(a.visitRate / max) * 100}%"></i></div>`;
+      } },
+      { key: "multiple", label: "배수", width: 72, num: true, value: (a) => a.multiple, cell: (a) => `${a.multiple.toFixed(1)}배` },
+      { key: "rising", label: "구분", width: 96, desc: true, value: (a) => Number(a.isRising), cell: (a) => (a.isRising ? '<span class="tag fill">떠오르는 곳</span>' : dash) },
+      { key: "events", label: "행사", width: 66, desc: true, value: (a) => festCount(a.name), cell: (a) => {
+        const n = festCount(a.name);
+        return n ? `<button class="link" data-action="goto-fest" data-area="${esc(a.name)}" aria-label="${esc(a.name)} 행사 ${n}건 보기">${n}건</button>` : dash;
+      } }
+    ],
+    fest: [
+      { key: "title", label: "행사 이름", value: (f) => f.title, cell: (f) => `<strong>${esc(f.title)}</strong>` },
+      { key: "area", label: "지역", width: 96, value: (f) => f.area, cell: (f) => esc(f.area) },
+      { key: "source", label: "출처", width: 150, value: (f) => f.source, cell: (f) => `<span class="cat"><span class="dot" style="--dot:${f.source === "비짓서울" ? "var(--verified)" : "var(--blue)"}"></span>${esc(f.source)}</span>` },
+      { key: "start", label: "시작일", width: 108, value: (f) => f.startsOn, cell: (f) => `<span class="num">${f.startsOn}</span>` },
+      { key: "end", label: "종료일", width: 108, value: (f) => f.endsOn, cell: (f) => `<span class="num">${f.endsOn}</span>` },
+      { key: "distance", label: "거리", width: 82, num: true, value: (f) => f.distanceMeters, cell: (f) => `${fmt(f.distanceMeters)}m` },
+      { key: "span", label: "일정", width: 280, value: (f) => f.startsOn, cell: (f) => gantt(f) }
+    ],
+    news: [
+      { key: "at", label: "시각", width: 130, desc: true, value: (n) => n.at, cell: (n) => `<span class="num">${n.at}</span>` },
+      { key: "type", label: "구분", width: 90, value: (n) => n.type, cell: (n) => `<span class="tag">${esc(n.type)}</span>` },
+      { key: "title", label: "콘텐츠", value: (n) => n.title, cell: (n) => `<strong>${esc(n.title)}</strong>` },
+      { key: "todo", label: "관련 할 일", width: 280, value: (n) => n.matchedTodo, cell: (n) => (n.matchedTodo
+        ? `<button class="link" data-action="goto-todo" data-title="${esc(n.title)}">${esc(n.matchedTodo)}에서 보기</button>` : dash) }
+    ]
+  };
+
+  const festCount = (area) => D.festivals.filter((f) => f.area === area).length;
+
+  function gantt(f) {
+    const day = 86400000;
+    const first = Math.min(...D.festivals.map((x) => Date.parse(x.startsOn)));
+    const total = Math.max(...D.festivals.map((x) => Date.parse(x.endsOn))) + day - first;
+    const left = ((Date.parse(f.startsOn) - first) / total) * 100;
+    const width = ((Date.parse(f.endsOn) + day - Date.parse(f.startsOn)) / total) * 100;
+    return `<div class="gantt" title="${f.startsOn} ~ ${f.endsOn}" aria-hidden="true"><i style="left:${left}%;width:${width}%"></i></div>`;
+  }
+
+  /* ---------- 고르기와 정렬 ---------- */
+  function matches(t, filter) {
+    if (filter.cat !== "all" && t.cat.key !== filter.cat) return false;
+    if (filter.area !== "all" && (t.area ?? NO_AREA) !== filter.area) return false;
+    if (filter.lang !== "all") {
+      const [kind, value] = filter.lang.split(":");
+      if (kind === "miss" && !t.missing.includes(value)) return false;
+      if (kind === "vid" && !t.videoLangs.some((l) => l.label === value)) return false;
+    }
+    const q = filter.q.trim().toLowerCase();
+    if (!q) return true;
+    return [t.name, t.area, t.type, t.why, ...t.videos.flatMap((v) => [v.title, v.channel])]
+      .join(" ").toLowerCase().includes(q);
+  }
+
+  function sortRows(table, rows) {
+    const { key, dir } = state.sort[table];
+    const column = COLUMNS[table].find((c) => c.key === key);
+    return [...rows].sort((a, b) => {
+      const x = column.value(a);
+      const y = column.value(b);
+      const xEmpty = x === null || x === "";
+      const yEmpty = y === null || y === "";
+      if (xEmpty || yEmpty) return xEmpty - yEmpty;
+      return (typeof x === "number" ? x - y : x.localeCompare(y, "ko")) * dir;
+    });
+  }
+
+  const visible = {
+    todo: () => sortRows("todo", TODOS.filter((t) => matches(t, state.filter))),
+    areas: () => sortRows("areas", AREAS.filter((a) => !state.risingOnly || a.isRising)),
+    fest: () => sortRows("fest", D.festivals.filter((f) =>
+      (state.festArea === "all" || f.area === state.festArea) && (state.festSource === "all" || f.source === state.festSource))),
+    news: () => sortRows("news", D.news)
+  };
+
+  /* ---------- 표 그리기 ---------- */
+  function sortIcon(active, dir) {
+    const path = !active ? "m3 5 3-3 3 3M3 7l3 3 3-3" : dir > 0 ? "m3 7 3-4 3 4" : "m3 5 3 4 3-4";
+    return `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="${path}"/></svg>`;
+  }
+
+  function tableHTML(table, rows, options = {}) {
+    const columns = COLUMNS[table];
+    const sort = state.sort[table];
+    const cols = '<col style="width:40px">' + columns.map((c) => `<col${c.width ? ` style="width:${c.width}px"` : ""}>`).join("");
+    const head = columns.map((c) => {
+      const active = sort.key === c.key;
+      const ariaSort = active ? (sort.dir > 0 ? "ascending" : "descending") : "none";
+      return `<th scope="col" class="${c.num ? "r" : ""}" aria-sort="${ariaSort}"><button data-action="sort" data-table="${table}" data-key="${c.key}" data-focus="sort-${table}-${c.key}"><span>${c.label}</span>${sortIcon(active, sort.dir)}</button></th>`;
+    }).join("");
+    const body = rows.map((row, i) => {
+      const cells = columns.map((c) => `<td class="${c.num ? "r num" : ""}">${c.cell(row)}</td>`).join("");
+      const open = options.isOpen?.(row) ?? false;
+      const classes = ["data", options.rowClass?.(row) ?? "", open ? "open" : ""].join(" ");
+      const toggle = options.detail ? ` data-action="toggle" data-id="${row.id}"` : "";
+      const main = `<tr class="${classes}${options.detail ? " clickable" : ""}"${toggle}><td class="rn">${i + 1}</td>${cells}</tr>`;
+      return open ? `${main}<tr class="detail"><td class="rn"></td><td class="body" colspan="${columns.length}">${options.detail(row)}</td></tr>` : main;
+    }).join("");
+    return `<table><colgroup>${cols}</colgroup><thead><tr><th class="rn" scope="col"><span class="sr">행 번호</span></th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  /* ---------- 펼친 행 ---------- */
+  function videosHTML(t) {
+    const items = t.videos.map((v) => `<li><div><b>${esc(v.title)}</b><small>${esc(v.channel)}</small></div><span>${esc(v.lang)}</span><span class="num">${fmt(v.views)}</span><span class="num muted">${v.publishedOn}</span></li>`).join("");
+    return `<section><h4>근거 영상 · 전체 ${t.videoCount}개 중 ${t.videos.length}개</h4><ul class="videos">${items}</ul></section>`;
+  }
+
+  function relatedHTML(t) {
+    const items = t.related.map((r) => `<li><b>${esc(r.title)}</b><span class="tag ${r.relation === "same" ? "hot" : ""}">${r.relation === "same" ? "같은 곳으로 보임" : "관련"}</span><p>${esc(r.reason)}</p></li>`).join("");
+    return `<section><h4>관련 비짓서울 콘텐츠</h4>${items ? `<ul class="related">${items}</ul>` : '<p class="muted">관련 콘텐츠가 없습니다.</p>'}</section>`;
+  }
+
+  function detailHTML(t) {
+    const news = D.news.find((n) => n.title === t.name && n.matchedTodo === t.cat.label);
+    const why = `<section><h4>왜 올라왔나${t.type ? ` · ${esc(t.type)}` : ""}</h4><p class="why">${esc(t.why)}</p>` +
+      (t.looksSame ? '<p class="note hot">비짓서울에 있는 것 같음, 확인해 주세요</p>' : "") +
+      (t.registered ? '<p class="note done">비짓서울에 등록됨</p>' : "") +
+      (news ? `<p class="note muted">새 소식: <span class="num">${news.at}</span> ${esc(news.type)}</p>` : "") +
+      "</section>";
+    let rest = "";
+    if (t.videos.length) {
+      rest = videosHTML(t) + (t.related ? relatedHTML(t) : "");
+    } else if (t.missing.length) {
+      const chips = D.languages.map((l) => {
+        const missing = t.missing.includes(l.code);
+        return `<span class="${missing ? "miss" : ""}">${l.label} ${missing ? "없음" : "있음"}</span>`;
+      }).join("");
+      rest = `<section><h4>언어별 비짓서울 콘텐츠</h4><div class="langs">${chips}</div></section>`;
+    } else if (t.updated) {
+      rest = `<section><h4>현재 상태</h4><dl class="facts"><div><dt>비짓서울 마지막 수정</dt><dd class="num">${t.updated}</dd></div><div><dt>이 곳이 나온 영상</dt><dd class="num">${t.videoCount}개</dd></div><div><dt>영상 조회수</dt><dd class="num">${fmt(t.views)}</dd></div></dl></section>`;
+    }
+    const two = !t.related;
+    return `<div class="detail-grid${two ? " two" : ""}">${why}${rest}</div>`;
+  }
+
+  /* ---------- 화면 그리기 ---------- */
+  const segButton = (action, value, label, count, pressed, dot) =>
+    `<button data-action="${action}" data-value="${esc(value)}" data-focus="${action}-${esc(value)}" aria-pressed="${pressed}">${dot ? `<span class="dot" style="--dot:${dot}"></span>` : ""}${esc(label)}<span class="n">${count}</span></button>`;
+
+  function renderTabs() {
+    const counts = { todo: TODOS.length, areas: AREAS.filter((a) => a.isRising).length, fest: D.festivals.length, news: D.news.length };
+    $("tabs").innerHTML = TABS.map((t) => {
+      const on = state.tab === t.key;
+      return `<button class="tab" role="tab" id="tab-${t.key}" aria-controls="panel-${t.key}" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-action="tab" data-value="${t.key}" data-focus="tab-${t.key}">${t.label}${counts[t.key] ? `<span class="count">${counts[t.key]}</span>` : ""}</button>`;
+    }).join("");
+    TABS.forEach((t) => { $(`panel-${t.key}`).hidden = state.tab !== t.key; });
+  }
+
+  function renderTodo() {
+    const rows = visible.todo();
+    const others = TODOS.filter((t) => matches(t, { ...state.filter, cat: "all" }));
+    $("cats").innerHTML = segButton("cat", "all", "전체", others.length, state.filter.cat === "all") +
+      CATS.map((c) => segButton("cat", c.key, c.label, others.filter((t) => t.cat === c).length, state.filter.cat === c.key, c.dot)).join("");
+    $("f-area").value = state.filter.area;
+    $("f-lang").value = state.filter.lang;
+    if ($("f-q").value !== state.filter.q) $("f-q").value = state.filter.q;
+    $("todo-result").innerHTML = `<strong class="num">${rows.length}</strong>행 · 행을 누르면 이유와 근거가 펼쳐집니다`;
+    $("todo-table").innerHTML = tableHTML("todo", rows, { isOpen: (t) => state.open.includes(t.id), detail: detailHTML }) +
+      (rows.length ? "" : '<div class="empty">조건에 맞는 항목이 없습니다.<button class="btn small" data-action="reset">필터 지우기</button></div>');
+  }
+
+  function renderAreas() {
+    const rising = AREAS.filter((a) => a.isRising).length;
+    $("rising-seg").innerHTML = segButton("rising", "all", "전체", AREAS.length, !state.risingOnly) +
+      segButton("rising", "only", "떠오르는 곳만", rising, state.risingOnly);
+    $("areas-table").innerHTML = tableHTML("areas", visible.areas(), { rowClass: (a) => (a.isRising ? "rising" : "") });
+    $("outside-table").innerHTML = '<table><colgroup><col><col style="width:80px"></colgroup><tbody>' +
+      D.outsideAreas.map((a) => `<tr class="data"><td><strong>${esc(a.name)}</strong></td><td class="r num">영상 ${a.videos}</td></tr>`).join("") + "</tbody></table>";
+  }
+
+  function renderFest() {
+    const areas = [...new Set(D.festivals.map((f) => f.area))];
+    const rows = visible.fest();
+    $("fest-areas").innerHTML = segButton("fest-area", "all", "전체 지역", D.festivals.length, state.festArea === "all") +
+      areas.map((a) => segButton("fest-area", a, a, festCount(a), state.festArea === a)).join("");
+    $("f-source").value = state.festSource;
+    $("fest-result").innerHTML = `<strong class="num">${rows.length}</strong>행`;
+    $("fest-table").innerHTML = tableHTML("fest", rows) + (rows.length ? "" : '<div class="empty">조건에 맞는 행사가 없습니다.</div>');
+  }
+
+  function renderNews() {
+    $("news-table").innerHTML = tableHTML("news", visible.news());
+  }
+
+  function renderOther() {
+    $("section-nav").innerHTML = D.otherSections.map((s) => `<button data-action="section" data-value="${esc(s)}" data-focus="section-${esc(s)}" aria-current="${state.section === s}">${esc(s)}</button>`).join("");
+    $("section-body").innerHTML = state.section === "인기 장소 순위"
+      ? '<div class="sheet"><table><colgroup><col style="width:56px"><col><col style="width:100px"><col style="width:80px"></colgroup><thead><tr><th scope="col">순위</th><th scope="col">장소</th><th scope="col">점수</th><th scope="col">영상</th></tr></thead><tbody>' +
+        D.topPlaces.map((p) => `<tr class="data"><td class="num">${p.rank}</td><td><strong>${esc(p.name)}</strong></td><td class="r num">${p.score.toFixed(1)}</td><td class="r num">${p.videos}</td></tr>`).join("") + "</tbody></table></div>"
+      : `<div class="placeholder"><strong>${esc(state.section)}</strong> 구역은 기존 화면의 내용을 그대로 씁니다.</div>`;
+  }
+
+  function renderStatus() {
+    const totals = { todo: TODOS.length, areas: AREAS.length, fest: D.festivals.length, news: D.news.length };
+    const total = totals[state.tab];
+    document.querySelectorAll('[data-action="export"][data-format="csv"]').forEach((button) => {
+      const n = visible[button.dataset.table]().length;
+      button.innerHTML = `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11"/></svg>지금 보이는 ${n}행 CSV 받기`;
+    });
+    document.querySelectorAll('[data-action="export"]').forEach((button) => {
+      button.disabled = visible[button.dataset.table]().length === 0;
+    });
+    if (!total) {
+      $("status-rows").textContent = "";
+      $("status-sort").textContent = "";
+      return;
+    }
+    const sort = state.sort[state.tab];
+    const column = COLUMNS[state.tab].find((c) => c.key === sort.key);
+    $("status-rows").textContent = `전체 ${total}행 중 ${visible[state.tab]().length}행 표시`;
+    $("status-sort").textContent = `정렬: ${column.label} ${sort.dir > 0 ? "오름차순" : "내림차순"}`;
+  }
+
+  function render() {
+    const focusKey = document.activeElement?.dataset?.focus;
+    renderTabs();
+    renderTodo();
+    renderAreas();
+    renderFest();
+    renderNews();
+    renderOther();
+    renderStatus();
+    if (focusKey) document.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
+  }
+
+  function update(patch) {
+    state = { ...state, ...patch };
+    $("status-said").textContent = "";
+    render();
+  }
+
+  /* ---------- 내려받기 ---------- */
+  const EXPORTS = {
+    todo: { name: "할일", columns: [
+      ["분류", (t) => t.cat.label], ["장소", (t) => t.name], ["지역", (t) => t.area], ["업종", (t) => t.type],
+      ["조회수", (t) => t.views], ["영상 수", (t) => t.videoCount], ["영상 언어", videoLangText], ["없는 번역", missingText],
+      ["마지막 수정", (t) => t.updated], ["표시", flagText], ["왜 올라왔나", (t) => t.why],
+      ["근거 영상", (t) => t.videos.map((v) => `${v.title} (${v.channel}, ${v.lang}, 조회 ${v.views}, ${v.publishedOn})`).join(" / ")],
+      ["관련 비짓서울 콘텐츠", (t) => (t.related ?? []).map((r) => `${r.title}: ${r.reason}`).join(" / ")]
+    ] },
+    areas: { name: "뜨는지역", columns: [
+      ["지역", (a) => a.name], ["권역", (a) => a.zone], ["영상 수", (a) => a.videos], ["쇼츠 비율(%)", (a) => a.shortsRate],
+      ["방문율(%)", (a) => a.visitRate], ["배수", (a) => Number(a.multiple.toFixed(2))], ["떠오르는 곳", (a) => (a.isRising ? "예" : "아니오")],
+      ["출처", () => D.risingRule.source]
+    ] },
+    fest: { name: "축제행사", columns: [
+      ["행사 이름", (f) => f.title], ["지역", (f) => f.area], ["출처", (f) => f.source], ["시작일", (f) => f.startsOn],
+      ["종료일", (f) => f.endsOn], ["거리(m)", (f) => f.distanceMeters]
+    ] },
+    news: { name: "새소식", columns: [
+      ["시각", (n) => n.at], ["구분", (n) => n.type], ["콘텐츠", (n) => n.title], ["관련 할 일", (n) => n.matchedTodo]
+    ] }
+  };
+
+  function csvCell(value) {
+    let text = String(value ?? "");
+    // 엑셀이 글자를 수식으로 실행하지 않게 막는다
+    if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  }
+
+  const mdCell = (value) => String(value ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+
+  function exportTable(table, format) {
+    const { name, columns } = EXPORTS[table];
+    const header = columns.map(([label]) => label);
+    const rows = visible[table]().map((row) => columns.map(([, get]) => get(row)));
+    const isCsv = format === "csv";
+    // CSV 앞의 BOM은 엑셀에서 한글이 깨지지 않게 한다
+    const content = isCsv
+      ? "﻿" + [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n")
+      : [`# SEOULIT ${name} (예시 데이터)`, "", D.periodLabel, "", `| ${header.join(" | ")} |`, `|${header.map(() => " --- ").join("|")}|`,
+        ...rows.map((r) => `| ${r.map(mdCell).join(" | ")} |`), ""].join("\n");
+    const fileName = `SEOULIT_${name}_${AS_OF}.${format}`;
+    const url = URL.createObjectURL(new Blob([content], { type: `${isCsv ? "text/csv" : "text/markdown"};charset=utf-8` }));
+    const link = Object.assign(document.createElement("a"), { href: url, download: fileName });
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $("status-said").textContent = `${fileName} 내려받기 · ${rows.length}행`;
+  }
+
+  /* ---------- 조작 ---------- */
+  const ACTIONS = {
+    tab: (el) => update({ tab: el.dataset.value }),
+    cat: (el) => update({ filter: { ...state.filter, cat: el.dataset.value } }),
+    reset: () => update({ filter: EMPTY_FILTER }),
+    toggle: (el) => {
+      const { id } = el.dataset;
+      update({ open: state.open.includes(id) ? state.open.filter((x) => x !== id) : [...state.open, id] });
+    },
+    sort: (el) => {
+      const { table, key } = el.dataset;
+      const current = state.sort[table];
+      const column = COLUMNS[table].find((c) => c.key === key);
+      const dir = current.key === key ? -current.dir : column.num || column.desc ? -1 : 1;
+      update({ sort: { ...state.sort, [table]: { key, dir } } });
+    },
+    export: (el) => exportTable(el.dataset.table, el.dataset.format),
+    rising: (el) => update({ risingOnly: el.dataset.value === "only" }),
+    "fest-area": (el) => update({ festArea: el.dataset.value }),
+    "goto-fest": (el) => update({ tab: "fest", festArea: el.dataset.area, festSource: "all" }),
+    "goto-todo": (el) => {
+      const news = D.news.find((n) => n.title === el.dataset.title);
+      const target = TODOS.find((t) => t.name === news.title && t.cat.label === news.matchedTodo);
+      if (!target) return;
+      update({ tab: "todo", filter: { ...EMPTY_FILTER, cat: target.cat.key, q: target.name }, open: [target.id] });
+    },
+    section: (el) => update({ section: el.dataset.value })
+  };
+
+  document.addEventListener("click", (event) => {
+    const el = event.target.closest("[data-action]");
+    if (el) ACTIONS[el.dataset.action](el);
+  });
+
+  document.addEventListener("input", (event) => {
+    const key = event.target.dataset.filter;
+    if (!key) return;
+    if (key === "source") update({ festSource: event.target.value });
+    else update({ filter: { ...state.filter, [key]: event.target.value } });
+  });
+
+  $("tabs").addEventListener("keydown", (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const index = TABS.findIndex((t) => t.key === state.tab);
+    const next = TABS[(index + step + TABS.length) % TABS.length].key;
+    update({ tab: next });
+    $(`tab-${next}`).focus();
+  });
+
+  /* ---------- 처음 한 번 ---------- */
+  const option = (value, label) => `<option value="${esc(value)}">${esc(label)}</option>`;
+  const countWhere = (filter) => TODOS.filter((t) => matches(t, { ...EMPTY_FILTER, ...filter })).length;
+
+  const todoAreas = [...new Set(TODOS.map((t) => t.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
+  $("f-area").innerHTML = option("all", "모든 지역") +
+    todoAreas.map((a) => option(a, `${a} (${countWhere({ area: a })})`)).join("") +
+    option(NO_AREA, `지역 정보 없음 (${countWhere({ area: NO_AREA })})`);
+
+  const videoLangs = [...new Set(TODOS.flatMap((t) => t.videoLangs.map((l) => l.label)))];
+  $("f-lang").innerHTML = option("all", "모든 언어") +
+    '<optgroup label="번역이 없는 언어">' +
+    D.languages.filter((l) => countWhere({ lang: `miss:${l.code}` }))
+      .map((l) => option(`miss:${l.code}`, `${l.label} 번역 없음 (${countWhere({ lang: `miss:${l.code}` })})`)).join("") +
+    '</optgroup><optgroup label="영상에 쓰인 언어">' +
+    videoLangs.map((l) => option(`vid:${l}`, `${l} 영상 (${countWhere({ lang: `vid:${l}` })})`)).join("") +
+    "</optgroup>";
+
+  $("f-source").innerHTML = option("all", "모든 출처") + [...new Set(D.festivals.map((f) => f.source))].map((s) => option(s, s)).join("");
+  $("period").textContent = D.periodLabel;
+  $("total").textContent = fmt(D.totalVideos);
+  $("rule-text").textContent = D.risingRule.sentence;
+  $("rule-source").textContent = `출처: ${D.risingRule.source}`;
+
+  render();
+})();
+</script>
+</body>
+</html>
