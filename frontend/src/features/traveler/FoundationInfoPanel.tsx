@@ -38,6 +38,8 @@ export function FoundationInfoPanel({
   } | null>(null);
   // 차례가 되어 조회를 시작한 요청 (대기 중인 카드는 아무것도 안 그림)
   const [startedRequestKey, setStartedRequestKey] = useState<string | null>(null);
+  // 불러오지 못한 사진 주소 (재단 서버가 403 을 돌려주는 사진은 자리를 숨김)
+  const [failedImageUrls, setFailedImageUrls] = useState<string[]>([]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -78,15 +80,16 @@ export function FoundationInfoPanel({
     { label: messages.usageFeeLabel, factText: info.usageFee },
     { label: messages.phoneLabel, factText: info.phone },
   ].filter((fact) => fact.factText);
+  const visibleImageUrls = info.images.filter((imageUrl) => !failedImageUrls.includes(imageUrl));
   const homepageUrl = toSafeExternalUrl(info.homepage);
   const officialPageUrl = toSafeExternalUrl(info.officialPageUrl ?? null);
 
   return (
     <section className="flex animate-fade flex-col gap-3">
       <h4 className="label-caps">{messages.foundationInfoTitle}</h4>
-      {info.images.length > 0 && (
+      {visibleImageUrls.length > 0 && (
         <ul className="grid grid-cols-3 gap-2">
-          {info.images.map((imageUrl) => (
+          {visibleImageUrls.map((imageUrl) => (
             <li key={imageUrl}>
               {/* 재단 이미지를 그대로 보여 주므로 next/image 대신 img 사용 */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -96,6 +99,7 @@ export function FoundationInfoPanel({
                 width={320}
                 height={240}
                 loading="lazy"
+                onError={() => setFailedImageUrls((urls) => [...urls, imageUrl])}
                 className="aspect-4/3 w-full rounded-field object-cover"
               />
             </li>
