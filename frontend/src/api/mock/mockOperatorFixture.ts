@@ -121,7 +121,7 @@ function createWhyText(place: MockPlace, videoCount: number): string {
     case "verify":
       return `영상 ${videoCount}개에 나오지만 인허가·지도 어디에서도 이름을 찾지 못했습니다. 영상마다 표기가 다를 수 있습니다.`;
     case "translate":
-      return `영상 ${place.videoCount}개에 나온 곳인데 비짓서울에 ${(place.missingLanguages ?? []).map(toKoreanLanguageName).join(", ")}판이 없습니다.`;
+      return `영상 ${Object.values(place.videoCountByLanguage).reduce((total, count) => total + count, 0)}개에 나온 곳인데 비짓서울에 ${(place.missingLanguages ?? []).map(toKoreanLanguageName).join(", ")}판이 없습니다.`;
     case "outdated":
       return `${OLD_THRESHOLD_NOTE} (마지막 수정 ${place.lastUpdatedOn}).`;
     default:

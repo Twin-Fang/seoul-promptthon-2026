@@ -72,7 +72,7 @@ test("todo search finds an English area hint by its Korean display name", () => 
   const item = { displayName: "A", names: [], areaHint: "Seongsu", category: null, videoCountByLanguage: {} };
   const filter = { searchText: "성수", area: null, category: null, language: null, sortKey: "videoCount" };
   assert.equal(filterTodoItems([item], filter).length, 1);
-  assert.equal(filterTodoItems([item], { ...filter, searchText: "", area: "Seongsu" }).length, 1);
+  assert.equal(filterTodoItems([item], { ...filter, searchText: "", area: "성수동" }).length, 1);
 });
 
 test("language colors are shared by code with region suffixes folded", () => {

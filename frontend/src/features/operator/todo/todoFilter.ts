@@ -12,7 +12,7 @@ export type TodoSortKey = "videoCount" | "viewCount" | "recent";
 
 export interface TodoFilter {
   searchText: string;
-  // 동네 (항목의 areaHint)
+  // 동네 표시 이름 (표기가 달라도 같은 동네면 하나)
   area: string | null;
   category: string | null;
   // 영상 언어 코드
@@ -38,66 +38,66 @@ export function isTodoFilterActive(filter: TodoFilter): boolean {
   );
 }
 
+/** 항목의 동네 표시 이름 ("Ikseon", "Ikseon-dong" > "익선동"), 없으면 null */
+function toAreaName(item: TodoItem): string | null {
+  const areaName = toKoreanNeighborhoodName(item.areaHint ?? "");
+  return areaName === "" ? null : areaName;
+}
+
 function matchesSearchText(item: TodoItem, searchText: string): boolean {
   const searchWord = searchText.trim().toLowerCase();
   if (searchWord === "") {
     return true;
   }
-  return [item.displayName, ...item.names, item.areaHint ?? "", toKoreanNeighborhoodName(item.areaHint ?? "")].some((text) =>
+  return [item.displayName, ...item.names, item.areaHint ?? "", toAreaName(item) ?? ""].some((text) =>
     text.toLowerCase().includes(searchWord),
   );
 }
 
+export interface TodoFilterOption {
+  value: string;
+  // 지금 걸린 다른 조건에서 이 값을 고르면 남는 항목 수
+  itemCount: number;
+}
+
+// 모두 많은 순
 export interface TodoFilterOptions {
-  // 많이 나온 순
-  areas: string[];
-  categories: string[];
-  // 언어 코드와 그 언어 영상이 있는 항목 수 (많은 순)
-  languages: Array<{ languageCode: string; itemCount: number }>;
+  areas: TodoFilterOption[];
+  categories: TodoFilterOption[];
+  languages: TodoFilterOption[];
 }
 
-function toCodesByCount(itemCountByCode: Map<string, number>): string[] {
-  return [...itemCountByCode]
-    .sort(
-      ([firstCode, firstCount], [secondCode, secondCount]) =>
-        secondCount - firstCount || firstCode.localeCompare(secondCode, "ko"),
-    )
-    .map(([code]) => code);
-}
-
-/** 거르기 선택지: 이 목록에 실제로 있는 동네, 분류, 영상 언어만 */
-export function buildTodoFilterOptions(items: TodoItem[]): TodoFilterOptions {
-  const itemCountByArea = new Map<string, number>();
-  const itemCountByCategory = new Map<string, number>();
-  const itemCountByLanguage = new Map<string, number>();
-  for (const item of items) {
-    if (item.areaHint !== null && item.areaHint.trim() !== "") {
-      itemCountByArea.set(item.areaHint, (itemCountByArea.get(item.areaHint) ?? 0) + 1);
-    }
-    if (item.category !== null) {
-      itemCountByCategory.set(
-        item.category,
-        (itemCountByCategory.get(item.category) ?? 0) + 1,
-      );
-    }
-    for (const [languageCode, videoCount] of Object.entries(
-      item.videoCountByLanguage,
-    )) {
-      if (videoCount > 0) {
-        itemCountByLanguage.set(
-          languageCode,
-          (itemCountByLanguage.get(languageCode) ?? 0) + 1,
-        );
-      }
-    }
+/** 값별 항목 수, 많은 순 (고른 값은 0곳이어도 남겨 해제할 수 있게) */
+function countOptions(
+  items: TodoItem[],
+  selectedValue: string | null,
+  toValues: (item: TodoItem) => string[],
+): TodoFilterOption[] {
+  const itemCountByValue = new Map<string, number>();
+  if (selectedValue !== null) {
+    itemCountByValue.set(selectedValue, 0);
   }
+  for (const value of items.flatMap(toValues)) {
+    itemCountByValue.set(value, (itemCountByValue.get(value) ?? 0) + 1);
+  }
+  return [...itemCountByValue]
+    .map(([value, itemCount]) => ({ value, itemCount }))
+    .sort((first, second) => second.itemCount - first.itemCount || first.value.localeCompare(second.value, "ko"));
+}
+
+/** 거르기 선택지: 자기 조건만 빼고 나머지 조건으로 거른 목록에서 셈 (고르면 0곳이 되는 값은 안 나옴) */
+export function buildTodoFilterOptions(items: TodoItem[], filter: TodoFilter): TodoFilterOptions {
   return {
-    areas: toCodesByCount(itemCountByArea),
-    categories: toCodesByCount(itemCountByCategory),
-    languages: toCodesByCount(itemCountByLanguage).map((languageCode) => ({
-      languageCode,
-      itemCount: itemCountByLanguage.get(languageCode) ?? 0,
-    })),
+    areas: countOptions(filterTodoItems(items, { ...filter, area: null }), filter.area, (item) => {
+      const areaName = toAreaName(item);
+      return areaName === null ? [] : [areaName];
+    }),
+    categories: countOptions(filterTodoItems(items, { ...filter, category: null }), filter.category, (item) =>
+      item.category === null ? [] : [item.category],
+    ),
+    languages: countOptions(filterTodoItems(items, { ...filter, language: null }), filter.language, (item) =>
+      Object.keys(item.videoCountByLanguage).filter((languageCode) => item.videoCountByLanguage[languageCode] > 0),
+    ),
   };
 }
 
@@ -109,7 +109,7 @@ export function filterTodoItems(
   return items.filter(
     (item) =>
       matchesSearchText(item, filter.searchText) &&
-      (filter.area === null || item.areaHint === filter.area) &&
+      (filter.area === null || toAreaName(item) === filter.area) &&
       (filter.category === null || item.category === filter.category) &&
       (filter.language === null ||
         (item.videoCountByLanguage[filter.language] ?? 0) > 0),
@@ -140,21 +140,6 @@ export function sortTodoItems(
         : String(secondValue).localeCompare(String(firstValue));
     return difference || second.viewCount - first.viewCount;
   });
-}
-
-/** 칩 줄에 보일 선택지: 접힌 상태면 앞쪽 limit 개 (고른 값이 접혀 있으면 함께 보임) */
-export function pickVisibleFilterOptions<Option extends { value: string }>(
-  options: readonly Option[],
-  selectedValue: string,
-  limit: number,
-  isExpanded: boolean,
-): Option[] {
-  if (isExpanded || options.length <= limit) {
-    return [...options];
-  }
-  return options.filter(
-    (option, optionIndex) => optionIndex < limit || option.value === selectedValue,
-  );
 }
 
 export interface Page<Item> {

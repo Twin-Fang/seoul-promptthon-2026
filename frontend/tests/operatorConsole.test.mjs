@@ -6,7 +6,7 @@ import { pickVisibleLabelNames } from "../src/features/operator/areas/areaLabelP
 import { toBubbleRadius } from "../src/features/operator/areas/bubbleRadius.ts";
 import { collectCategoryNames, filterPlacesByCategory, findAreaTodoEntries, pickDefaultArea, toAreasSubtitle, toCategoryVideoCount, toLinePoints, toMapAreas, toOverviewOrder, toPlaceStatusLabel, toRisingRanking, toTopAreaCategory, toWeeklyTotals } from "../src/features/operator/areas/areaDisplay.ts";
 import { isWeeklyReportView, operatorMenuEntries, readOperatorView, toOperatorViewSearch } from "../src/features/operator/operatorNavigation.ts";
-import { buildTodoFilterOptions, filterTodoItems, isTodoFilterActive, paginate, pickVisibleFilterOptions, sortTodoItems } from "../src/features/operator/todo/todoFilter.ts";
+import { buildTodoFilterOptions, filterTodoItems, isTodoFilterActive, paginate, sortTodoItems } from "../src/features/operator/todo/todoFilter.ts";
 import { buildTodoSummaryCards, countDaysBetween, countMonthsBetween, findLatestPublishedOn, toLanguageVideoCounts } from "../src/features/operator/todo/todoMetrics.ts";
 import { toTodoStatus } from "../src/features/operator/todo/todoStatus.ts";
 import { toTodoCsv, toTodoMarkdown } from "../src/features/operator/todo/todoExport.ts";
@@ -405,15 +405,25 @@ test("filters combine search text, area and category", () => {
   assert.equal(isTodoFilterActive({ ...emptyFilter, sortKey: "recent" }), false);
 });
 
-test("filter options come from the items, most frequent first, without blanks", () => {
-  const options = buildTodoFilterOptions([
-    ...items,
-    { ...item, placeKey: "d", areaHint: "성수" },
-    { ...item, placeKey: "e", areaHint: "성수" },
+test("filter options merge spellings of one area and count under the other filters", () => {
+  const listItems = [
+    { ...item, placeKey: "a", areaHint: "Ikseon", category: "cafe", videoCountByLanguage: { en: 1 } },
+    { ...item, placeKey: "b", areaHint: "Ikseon-dong", category: "market", videoCountByLanguage: { en: 2, ja: 0 } },
+    { ...item, placeKey: "c", areaHint: "익선동", category: "cafe", videoCountByLanguage: { ja: 1 } },
+    { ...item, placeKey: "d", areaHint: "성수동", category: "cafe", videoCountByLanguage: { ja: 1 } },
+    { ...item, placeKey: "e", areaHint: " ", category: null, videoCountByLanguage: {} },
+  ];
+  assert.deepEqual(buildTodoFilterOptions(listItems, emptyFilter).areas, [
+    { value: "익선동", itemCount: 3 },
+    { value: "성수동", itemCount: 1 },
   ]);
-  assert.deepEqual(options.areas, ["성수", "익선동"]);
-  assert.deepEqual(options.languages[0], { languageCode: "en", itemCount: 4 });
-  assert.equal(options.categories[0], "cafe");
+  // 고른 지역 조건에서 남는 수, 지역 자신은 다른 지역으로 바꿀 수 있게 모두 남음
+  const areaOptions = buildTodoFilterOptions(listItems, { ...emptyFilter, area: "성수동" });
+  assert.equal(areaOptions.areas.length, 2);
+  assert.deepEqual(areaOptions.categories, [{ value: "cafe", itemCount: 1 }]);
+  assert.deepEqual(areaOptions.languages, [{ value: "ja", itemCount: 1 }]);
+  // 이 목록에 없는 값을 골라 둔 채 탭을 바꿔도 선택지에 남음
+  assert.deepEqual(buildTodoFilterOptions(listItems, { ...emptyFilter, area: "잠실" }).areas.at(-1), { value: "잠실", itemCount: 0 });
 });
 
 test("sort keys order by videos, views or latest video, ties by views", () => {
@@ -427,14 +437,6 @@ test("sort keys order by videos, views or latest video, ties by views", () => {
   assert.deepEqual(keysOf(sortTodoItems(withVideos, "recent")), ["b", "a", "c"]);
   // 원본 순서는 바뀌지 않음
   assert.deepEqual(keysOf(withVideos), ["a", "b", "c"]);
-});
-
-test("collapsed chip rows keep the selected option visible", () => {
-  const options = ["a", "b", "c", "d", "e", "f"].map((value) => ({ value }));
-  const values = (list) => list.map((option) => option.value);
-  assert.deepEqual(values(pickVisibleFilterOptions(options, "all", 4, false)), ["a", "b", "c", "d"]);
-  assert.deepEqual(values(pickVisibleFilterOptions(options, "f", 4, false)), ["a", "b", "c", "d", "f"]);
-  assert.equal(pickVisibleFilterOptions(options, "all", 4, true).length, 6);
 });
 
 test("page number is clamped to the last page", () => {

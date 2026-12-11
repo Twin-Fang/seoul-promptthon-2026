@@ -48,7 +48,7 @@ interface TodoContentProps {
   onReloadRequested: () => void;
 }
 
-/** 할 일 본문: 머리(내려받기) > 필터 줄 > 요약 숫자 > 탭 > 표 + 오른쪽 서랍 */
+/** 할 일 본문: 머리(내려받기) > 요약 숫자 > 탭 > 필터 줄 > 표 + 오른쪽 서랍 */
 export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoContentProps) {
   const visibleKinds = toVisibleTodoKinds(todos.isVisitSeoulCheckAvailable);
   // 한눈에 보기에서 항목을 눌러 왔으면 그 목록과 항목(서랍)을 바로 엶
@@ -57,7 +57,7 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
   const selectedKind = visibleKinds.includes(requestedKind)
     ? requestedKind
     : visibleKinds[0];
-  const list = useTodoListState(todos[selectedKind], selectedKind);
+  const list = useTodoListState(todos, selectedKind);
   // 다시 불러와 목록이 바뀌어도 같은 장소를 찾아 보여 줌
   const selectedItem: TodoItem | null =
     todos[selectedKind].find((item) => item.placeKey === selectedPlaceKey) ??
@@ -123,11 +123,6 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
   return (
     <>
       {header}
-      <TodoFilterBar
-        filter={list.filter}
-        options={list.filterOptions}
-        onFilterChanged={list.changeFilter}
-      />
       <div className="flex flex-col gap-5 px-4 pt-5.5 pb-14 sm:px-7">
         {!todos.isVisitSeoulCheckAvailable && (
           <InlineStatus tone="warning">
@@ -150,17 +145,19 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
         <TodoSummary cards={buildTodoSummaryCards(todos)} />
         <TodoTabs
           kinds={visibleKinds}
-          countByKind={{
-            newContent: todos.newContent.length,
-            verify: todos.verify.length,
-            translate: todos.translate.length,
-            outdated: todos.outdated.length,
-          }}
+          countByKind={list.visibleCountByKind}
           selectedKind={selectedKind}
           onKindSelected={(kind) => {
             setRequestedKind(kind);
             setSelectedPlaceKey(null);
           }}
+        />
+        <TodoFilterBar
+          filter={list.filter}
+          options={list.filterOptions}
+          isFiltered={list.isFiltered}
+          onFilterChanged={list.changeFilter}
+          onFilterCleared={list.clearFilter}
         />
         <TodoListPanel
           kind={selectedKind}
