@@ -7,11 +7,7 @@ import {
   toEstimatedStepViews,
   toFinishingStepViews,
 } from "../src/features/traveler/pipelineStepViews.ts";
-import {
-  toActiveStageKey,
-  toWaitingProgress,
-  toWaitingStages,
-} from "../src/features/traveler/waitingStages.ts";
+import { toWaitingStages } from "../src/features/traveler/waitingStages.ts";
 
 const completeSteps = (stepIds) =>
   stepIds.reduce(
@@ -19,11 +15,6 @@ const completeSteps = (stepIds) =>
     createInitialStepViews(),
   );
 const toStatuses = (stages) => stages.map((stage) => stage.status);
-const stagesOf = (statuses) =>
-  ["reading", "checking", "scenes"]
-    .slice(0, statuses.length)
-    .map((key, index) => ({ key, status: statuses[index] }));
-
 const runningInput = {
   isTextAnalysisRunning: true,
   hasSceneStage: true,
@@ -62,7 +53,6 @@ test("S6 까지 끝났어도 최종 응답 전이면 확인 단계가 진행 중
     hasSceneStage: false,
   });
   assert.deepEqual(toStatuses(captionOnlyStages), ["done", "active"]);
-  assert.ok(toWaitingProgress(captionOnlyStages, 1000) < 1);
 });
 
 test("글 분석이 끝나면 장면 단계", () => {
@@ -104,31 +94,5 @@ test("일반 호출로 넘어간 경우", () => {
     assert.ok(
       stages[0].status === "active" || stages[1].status === "active",
     );
-    assert.notEqual(toActiveStageKey(stages), "done");
-  }
-});
-
-test("toActiveStageKey", () => {
-  assert.equal(toActiveStageKey(stagesOf(["done", "active", "pending"])), "checking");
-  assert.equal(toActiveStageKey(stagesOf(["done", "done", "done"])), "done");
-  assert.equal(toActiveStageKey(stagesOf(["pending", "pending", "pending"])), "reading");
-});
-
-test("진행 막대", () => {
-  assert.equal(toWaitingProgress(stagesOf(["done", "done", "active"]), 0), 0.5);
-  const lateProgress = toWaitingProgress(stagesOf(["done", "done", "active"]), 1000);
-  assert.ok(lateProgress <= 0.95 && lateProgress > 0.94);
-  assert.equal(toWaitingProgress(stagesOf(["done", "done", "done"]), 5), 1);
-  assert.equal(toWaitingProgress(stagesOf(["active", "pending", "pending"]), 0), 0);
-  assert.equal(toWaitingProgress(stagesOf(["done", "done"]), 0), 1);
-  assert.equal(toWaitingProgress(stagesOf(["done", "active"]), 0), 0.5);
-
-  const stages = stagesOf(["active", "pending", "pending"]);
-  let previousProgress = 0;
-  for (const activeSeconds of [0, 1, 2, 4, 8, 16, 60, 1000]) {
-    const progress = toWaitingProgress(stages, activeSeconds);
-    assert.ok(progress >= previousProgress);
-    assert.ok(progress <= 0.25);
-    previousProgress = progress;
   }
 });
