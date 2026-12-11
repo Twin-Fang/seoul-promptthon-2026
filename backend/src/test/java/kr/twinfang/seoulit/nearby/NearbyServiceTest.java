@@ -37,9 +37,13 @@ class NearbyServiceTest {
         NearbyResponse response = nearbyService.findNearby(37.5742, 126.9895, "ko");
 
         assertThat(response.attractions())
-                .containsExactly(new NearbyResponse.NearbyPlace("창덕궁", "종로구", null, 5, null, null, null));
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("raw")
+                .containsExactly(new NearbyResponse.NearbyPlace(null, "창덕궁", "종로구", null, 5, null, null, null,
+                        null, null, null, null, null, null, null, null));
         assertThat(response.programs())
-                .containsExactly(new NearbyResponse.NearbyPlace("한지 공예", null, "공예박물관", null, null, null, null));
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("raw")
+                .containsExactly(new NearbyResponse.NearbyPlace(null, "한지 공예", null, "공예박물관", null, null, null, null,
+                        null, null, null, null, null, null, null, null));
         // 조회하지 못한 묶음은 빈 목록
         assertThat(response.restaurants()).isEmpty();
         assertThat(response.events()).isEmpty();
@@ -51,9 +55,27 @@ class NearbyServiceTest {
                 + "{\"title\": \"나\", \"imageUrl\": \"https://tong.visitkorea.or.kr/b.jpg\"},"
                 + "{\"title\": \"다\", \"imageUrl\": null}]}";
 
-        assertThat(NearbyService.toPlaces(Optional.of(new ObjectMapper().readTree(responseJson))))
+        assertThat(NearbyService.toPlaces(Optional.of(new ObjectMapper().readTree(responseJson)), "ko"))
                 .extracting(NearbyResponse.NearbyPlace::imageUrl)
                 .containsExactly("https://tong.visitkorea.or.kr/a.jpg", "https://tong.visitkorea.or.kr/b.jpg", null);
+    }
+
+    // 시설의 주소·전화·속성 전달, URL 인코딩된 전화 해석
+    @Test
+    void passesFacilityContactAndAttributes() throws JsonProcessingException {
+        String responseJson = "{\"facilities\": [{\"type\": \"toilet\", \"name\": \"가\", \"walkMinutes\": 1,"
+                + "\"distanceMeters\": 21, \"address\": \"종로 194-7\", \"phone\": \"%ED%95%A9%EB%8F%99+%3A+02-1\","
+                + "\"openingHours\": null, \"attributes\": {\"accessible\": true, \"stopNumber\": \"01915\"}}]}";
+
+        NearbyResponse.NearbyFacility facility =
+                NearbyService.toFacilities(Optional.of(new ObjectMapper().readTree(responseJson))).get(0);
+
+        assertThat(facility.phone()).isEqualTo("합동 : 02-1");
+        assertThat(facility.address()).isEqualTo("종로 194-7");
+        assertThat(facility.openingHours()).isNull();
+        assertThat(facility.attributes().accessible()).isTrue();
+        assertThat(facility.attributes().stopNumber()).isEqualTo("01915");
+        assertThat(facility.attributes().lines()).isEmpty();
     }
 
     private void answerSearch(String category, String responseJson) throws JsonProcessingException {

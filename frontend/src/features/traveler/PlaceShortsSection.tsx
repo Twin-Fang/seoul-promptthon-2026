@@ -30,12 +30,9 @@ export function PlaceShortsSection({ place, currentVideoId, messages }: PlaceSho
   const resultMessages = getResultMessages(messages.uiLanguage);
   return (
     <section className="flex animate-rise flex-col gap-12">
-      <div className="flex flex-wrap items-center gap-4">
-        <h2 className="font-display text-feature font-bold! tracking-heading break-keep text-text lg:text-section">
-          {resultMessages.otherShortsTitle}
-        </h2>
-        <span className="font-display text-feature font-bold! tracking-heading text-brand lg:text-section">{placeShorts.length}</span>
-      </div>
+      <h2 className="font-display text-feature font-bold! tracking-heading break-keep text-text lg:text-section">
+        {resultMessages.otherShortsTitle}
+      </h2>
       <HorizontalScroller previousLabel={resultMessages.previousPlacesLabel} nextLabel={resultMessages.nextPlacesLabel}>
         {placeShorts.map((placeShort) => (
           <PlaceShortCard key={placeShort.videoId} placeShort={placeShort} messages={messages} />
@@ -53,14 +50,14 @@ function PlaceShortCard({ placeShort, messages }: { placeShort: PlaceShort; mess
     placeShort.viewCount !== null ? resultMessages.formatViewCount(placeShort.viewCount) : null,
   ].filter(Boolean).join(" · ");
   return (
-    <li className="w-72 shrink-0 snap-start lg:w-[calc((100%-4.5rem)/3.8)]">
+    <li className="h-115.75 w-66.75 shrink-0 snap-start">
       <a
         href={placeShort.videoUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="flex h-full flex-col overflow-hidden rounded-field bg-surface-muted"
       >
-        <div className="relative aspect-[3/2] bg-surface">
+        <div className="relative min-h-0 flex-1 bg-surface">
           {!isThumbnailFailed && (
             // eslint-disable-next-line @next/next/no-img-element -- 유튜브 썸네일은 원본 주소 그대로 표시
             <img
@@ -77,8 +74,8 @@ function PlaceShortCard({ placeShort, messages }: { placeShort: PlaceShort; mess
             {resultMessages.formatShortStartLabel(formatAppearanceTime(placeShort.appearanceSeconds))}
           </span>
         </div>
-        <div className="flex flex-1 flex-col gap-2 p-5">
-          {placeShort.title && <p className="line-clamp-2 font-display text-lead font-semibold break-words text-text">{placeShort.title}</p>}
+        <div className="flex flex-col gap-2 p-5">
+          {placeShort.title && <p className="line-clamp-2 font-display text-input font-semibold tracking-heading break-words text-text">{placeShort.title}</p>}
           {channelAndViews && <p className="text-sm break-words text-text-muted">{channelAndViews}</p>}
         </div>
       </a>

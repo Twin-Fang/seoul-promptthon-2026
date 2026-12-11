@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
-import kr.twinfang.seoulit.visitseoul.SecureImageUrl;
+import kr.twinfang.seoulit.common.SecureImageUrl;
 
 /**
  * 데이터 서버 search_places 결과 > 서울 소식 카드: 찾는 이름에 맞는 1건 고르기, 카드 형식 변환
@@ -41,7 +41,7 @@ public final class SeoulCardMatcher {
                 readText(period, "endsOn"),
                 venue != null ? venue : readText(item, "address"),
                 readText(item, "summary"),
-                SecureImageUrl.toSecureOrNull(readText(item, "imageUrl")));
+                SecureImageUrl.from(readText(item, "imageUrl")));
     }
 
     private static String normalize(String text) {

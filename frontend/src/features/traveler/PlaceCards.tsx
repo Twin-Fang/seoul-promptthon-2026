@@ -1,126 +1,122 @@
 "use client";
 
 import { useState } from "react";
-import type { SavedPlaceCategory } from "@/api/seoulitSavedPlaceApiClient";
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
-import { useSavedPlaceSync } from "@/core/useSavedPlaceSync";
-import { useSavedPlaces } from "@/core/useSavedPlaces";
+import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
 import { HorizontalScroller } from "@/design/components/HorizontalScroller";
-import { Icon } from "@/design/components/Icon";
-import { joinClassNames } from "@/design/joinClassNames";
+import { cardButtonClassName, cardPlainButtonClassName, PlaceCardPhoto } from "@/features/shared/PlaceCardPhoto";
+import { SaveButton } from "@/features/shared/SaveButton";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import { PlaceDetailDialog } from "./PlaceDetailDialog";
+import { RawDataList } from "./RawDataList";
+import { SourceTag } from "./SourceTag";
 import { toPlaceDotClassName } from "./toPlaceSource";
-import { toSavedPlaceCategory } from "./toSavedPlaceCategory";
 import type { ResultCard } from "./toResultCards";
+import { toSavedPlaceCategory } from "./toSavedPlaceCategory";
 
 interface PlaceCardsProps {
   cards: ResultCard[];
   messages: TravelerMessages;
 }
 
-// 저장 하트: 카드는 사진 오른쪽 아래, 상세는 제목 오른쪽 (누르면 서버에도 반영)
-export function SaveButton({
-  placeName,
-  category,
-  label,
-  className = "absolute right-3 bottom-3",
-}: {
-  placeName: string;
-  category: SavedPlaceCategory;
-  label: string;
-  className?: string;
-}) {
-  const { isSavedPlace, toggleSavedPlace } = useSavedPlaces();
-  const isSaved = isSavedPlace(placeName);
-  useSavedPlaceSync(placeName, category, isSaved);
+// 카드 사진 위 하트 (사진 위에서는 테두리 없음)
+function CardSaveButton({ card, messages }: { card: ResultCard; messages: TravelerMessages }) {
   return (
-    <button
-      type="button"
-      aria-pressed={isSaved}
-      aria-label={`${label}: ${placeName}`}
-      onClick={() => toggleSavedPlace(placeName)}
-      className={joinClassNames(
-        "z-10 flex size-11 cursor-pointer items-center justify-center rounded-full bg-surface text-brand shadow-float transition-transform duration-(--seoulit-duration-base) hover:scale-110",
-        className,
+    <SaveButton
+      placeName={card.title}
+      category={toSavedPlaceCategory(card.iconName)}
+      label={getResultMessages(messages.uiLanguage).savePlaceLabel}
+      details={{
+        label: card.label,
+        labelLanguage: messages.uiLanguage,
+        imageUrl: card.imageUrl ?? null,
+        source: card.place?.source ?? null,
+      }}
+      className="absolute right-6 bottom-6 border-0"
+    />
+  );
+}
+
+// 카드 아래 행동: 상세 정보(상세 창), 홈페이지, 지도
+export function CardActions({ card, messages }: { card: ResultCard; messages: TravelerMessages }) {
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const resultMessages = getResultMessages(messages.uiLanguage);
+  const linkUrl = toSafeExternalUrl(card.linkUrl ?? null);
+  return (
+    <span className="flex flex-wrap gap-2">
+      {card.place && (
+        <>
+          <button
+            type="button"
+            onClick={() => setIsDetailOpen(true)}
+            className={`${cardButtonClassName} bg-brand text-on-photo hover:bg-accent-hover`}
+          >
+            {resultMessages.viewDetailLabel}
+          </button>
+          <PlaceDetailDialog
+            card={card}
+            place={card.place}
+            isOpen={isDetailOpen}
+            messages={messages}
+            onCloseRequested={() => setIsDetailOpen(false)}
+          />
+        </>
       )}
-    >
-      <Icon name="heart" isFilled={isSaved} className="size-5" />
-    </button>
-  );
-}
-
-function CardSaveButton({ card, label }: { card: ResultCard; label: string }) {
-  return <SaveButton placeName={card.title} category={toSavedPlaceCategory(card.iconName)} label={label} />;
-}
-
-function MapLink({ placeName, messages }: { placeName: string; messages: TravelerMessages }) {
-  return (
-    <a
-      href={toMapSearchUrl(placeName, messages.uiLanguage)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="rounded-button bg-surface px-5 py-2.5 text-sm font-semibold text-text hover:text-brand"
-    >
-      {getResultMessages(messages.uiLanguage).viewOnMapLabel}
-    </a>
-  );
-}
-
-// 사진 자리: 출처 사진, 없거나 불러오기에 실패하면 순서 색 판 + 분류 아이콘
-function CardVisual({ card, cardIndex }: { card: ResultCard; cardIndex: number }) {
-  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
-  const { imageUrl } = card;
-  if (imageUrl && imageUrl !== failedImageUrl) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element -- 외부 공공데이터 사진은 원본 주소 그대로 표시
-      <img
-        src={imageUrl}
-        alt=""
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        onError={() => setFailedImageUrl(imageUrl)}
-        className="absolute inset-0 size-full object-cover"
-      />
-    );
-  }
-  return (
-    <span
-      aria-hidden
-      className={joinClassNames("flex size-full items-center justify-center text-on-photo", toPlaceDotClassName(cardIndex))}
-    >
-      <Icon name={card.iconName} className="size-10" />
+      {linkUrl !== null && (
+        <a href={linkUrl} target="_blank" rel="noopener noreferrer" className={cardPlainButtonClassName}>
+          {resultMessages.detailLabels.homepage}
+        </a>
+      )}
+      <a
+        href={toMapSearchUrl(card.title, messages.uiLanguage)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cardPlainButtonClassName}
+      >
+        {resultMessages.viewOnMapLabel}
+      </a>
     </span>
   );
 }
 
-const labelChipClassName = "rounded-full bg-surface px-4 py-1.5 text-sm font-semibold text-text";
+const cardTitleClassName = "font-display text-subhead leading-tight font-semibold tracking-heading break-words text-text";
+const cardTextClassName = "text-base leading-tight break-words text-text-subtle";
 
-/** 가볼 만한 곳, 행사와 문화: 가로 줄 사진 카드 (넘치면 화살표) */
+/** 가볼 만한 곳, 행사와 문화: 가로 줄 사진 카드 460 (넘치면 화살표) */
 export function SpotCardRow({ cards, messages }: PlaceCardsProps) {
   const resultMessages = getResultMessages(messages.uiLanguage);
   return (
     <HorizontalScroller
       previousLabel={resultMessages.previousPlacesLabel}
       nextLabel={resultMessages.nextPlacesLabel}
+      gapClassName="gap-4"
     >
       {cards.map((card, cardIndex) => (
         <li
           key={`${card.title}-${cardIndex}`}
-          className="flex w-72 shrink-0 snap-start flex-col overflow-hidden rounded-field bg-surface-muted lg:w-[calc((100%-4.5rem)/3.8)]"
+          className="flex w-72 shrink-0 snap-start flex-col overflow-hidden rounded-field bg-surface-muted sm:w-96 2xl:w-115"
         >
-          <div className="relative aspect-[3/2]">
-            <CardVisual card={card} cardIndex={cardIndex} />
-            {/* 사진 아래쪽이 카드 바탕으로 스며듦 */}
-            <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-surface-muted to-transparent" />
-            <span className={joinClassNames("absolute top-3 left-3", labelChipClassName)}>{card.label}</span>
-            <CardSaveButton card={card} label={resultMessages.savePlaceLabel} />
-          </div>
-          <div className="flex flex-1 flex-col items-start gap-2 p-5">
-            <p className="font-display text-lead font-semibold break-words text-text">{card.title}</p>
-            <p className="text-sm break-words text-text-muted">{card.description}</p>
-            <span className="mt-auto pt-2">
-              <MapLink placeName={card.title} messages={messages} />
+          <PlaceCardPhoto
+            imageUrl={card.imageUrl}
+            iconName={card.iconName}
+            fallbackClassName={toPlaceDotClassName(cardIndex)}
+            chipText={card.label}
+            className="aspect-[23/15] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-1/4 after:bg-linear-to-t after:from-surface-muted after:to-transparent"
+          >
+            <CardSaveButton card={card} messages={messages} />
+          </PlaceCardPhoto>
+          <div className="flex flex-1 flex-col items-start gap-3 p-5 sm:p-6">
+            <p className={cardTitleClassName}>{card.title}</p>
+            {card.description && <p className={cardTextClassName}>{card.description}</p>}
+            <span className="mt-1 empty:hidden">
+              <SourceTag source={card.place?.source} messages={messages} appearance="chip" />
+            </span>
+            <div className="w-full empty:hidden">
+              <RawDataList data={card.rawData} messages={messages} />
+            </div>
+            <span className="mt-auto pt-3">
+              <CardActions card={card} messages={messages} />
             </span>
           </div>
         </li>
@@ -129,23 +125,30 @@ export function SpotCardRow({ cards, messages }: PlaceCardsProps) {
   );
 }
 
-/** 맛집·카페: 2열 가로형 카드 (왼쪽 사진, 오른쪽 정보) */
+/** 맛집·카페: 2열 가로형 카드 (왼쪽 사진, 오른쪽 정보, 좁은 화면은 세로) */
 export function FoodCardList({ cards, messages }: PlaceCardsProps) {
-  const resultMessages = getResultMessages(messages.uiLanguage);
   return (
     <ul className="grid gap-4 lg:grid-cols-2">
       {cards.map((card, cardIndex) => (
-        <li key={`${card.title}-${cardIndex}`} className="flex overflow-hidden rounded-field bg-surface-muted">
-          <div className="relative m-1 w-32 shrink-0 overflow-hidden rounded-field sm:w-72">
-            <CardVisual card={card} cardIndex={cardIndex} />
-            <span className={joinClassNames("absolute top-3 left-3", labelChipClassName)}>{card.label}</span>
-            <CardSaveButton card={card} label={resultMessages.savePlaceLabel} />
-          </div>
-          <div className="flex min-h-44 min-w-0 flex-1 flex-col items-start gap-2 p-5">
-            <p className="font-display text-lead font-semibold break-words text-text">{card.title}</p>
-            <p className="text-sm break-words text-text-muted">{card.description}</p>
-            <span className="mt-auto self-end">
-              <MapLink placeName={card.title} messages={messages} />
+        <li key={`${card.title}-${cardIndex}`} className="flex flex-col overflow-hidden rounded-field bg-surface-muted p-1 sm:flex-row">
+          <PlaceCardPhoto
+            imageUrl={card.imageUrl}
+            iconName={card.iconName}
+            fallbackClassName={toPlaceDotClassName(cardIndex)}
+            chipText={card.label}
+            className="aspect-[23/15] rounded-button sm:aspect-auto sm:min-h-69 sm:w-56 lg:w-48 xl:w-56 2xl:w-84"
+          >
+            <CardSaveButton card={card} messages={messages} />
+          </PlaceCardPhoto>
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-3 p-4 sm:pt-5 sm:pr-5 sm:pb-5 sm:pl-6">
+            <p className={cardTitleClassName}>{card.title}</p>
+            {card.place?.openingHours && <p className={cardTextClassName}>{card.place.openingHours}</p>}
+            {card.description && <p className={cardTextClassName}>{card.description}</p>}
+            <span className="mt-1 empty:hidden">
+              <SourceTag source={card.place?.source} messages={messages} appearance="chip" />
+            </span>
+            <span className="mt-auto self-end pt-3">
+              <CardActions card={card} messages={messages} />
             </span>
           </div>
         </li>

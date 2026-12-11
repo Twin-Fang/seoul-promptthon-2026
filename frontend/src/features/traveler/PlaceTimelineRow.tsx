@@ -15,8 +15,8 @@ import { toPlaceMoment } from "./toPlaceMoment";
 import { toPlaceDotClassName, toPlaceSource } from "./toPlaceSource";
 import type { VideoTimelineStatus } from "./useVideoTimeline";
 
-// 넓은 화면에서 한 줄에 다 들어가는 장소 수
-const MAXIMUM_FITTING_PLACE_COUNT = 4;
+// 시안 폭(1760)에서 카드 320 이 한 줄에 다 들어가는 장소 수
+const MAXIMUM_FITTING_PLACE_COUNT = 5;
 
 interface PlaceTimelineRowProps {
   analysis: AnalysisResponse;
@@ -28,7 +28,7 @@ interface PlaceTimelineRowProps {
   messages: TravelerMessages;
 }
 
-/** 색 점 타임라인 + 장소 카드 가로 줄: 넓은 화면 4개, 넘치면 좌우 스크롤 (분석 대기 중에는 같은 자리에서 진행 표시) */
+/** 색 점 타임라인 + 장소 카드 가로 줄: 넓은 화면 5개, 넘치면 좌우 스크롤 (분석 대기 중에는 같은 자리에서 진행 표시) */
 export function PlaceTimelineRow({
   analysis,
   places,
@@ -60,19 +60,22 @@ export function PlaceTimelineRow({
           </span>
         </InlineStatus>
       )}
-      {/* 영상 길이: 넓은 화면에서 4곳까지는 점 시각과 같은 줄, 그 밖에는 윗줄 */}
+      {/* 영상 길이: 넓은 화면에서 5곳까지는 점 시각과 같은 줄, 그 밖에는 윗줄 */}
       <div className="relative flex flex-col gap-4">
       {durationSeconds !== undefined && (
         <p
           className={joinClassNames(
-            "text-right text-base font-medium text-text-muted tabular-nums",
-            places.length <= MAXIMUM_FITTING_PLACE_COUNT && "lg:absolute lg:top-0.5 lg:right-0",
+            "text-right text-base leading-4 tracking-compact text-text-subtitle tabular-nums",
+            places.length <= MAXIMUM_FITTING_PLACE_COUNT && "lg:absolute lg:top-0 lg:right-0",
           )}
         >
           {formatTimestampText(durationSeconds)}
         </p>
       )}
       {places.length > 0 && (
+        <div className="relative">
+        {/* 점 높이를 지나는 전체 폭 선, 양끝 흐림 (시안 137:6514) */}
+        <span aria-hidden className="absolute inset-x-0 top-9.75 h-1 lg:-inset-x-9 -translate-y-1/2 bg-border [mask-image:linear-gradient(to_right,transparent,black_9%,black_91%,transparent)]" />
         <HorizontalScroller
           previousLabel={resultMessages.previousPlacesLabel}
           nextLabel={resultMessages.nextPlacesLabel}
@@ -90,12 +93,8 @@ export function PlaceTimelineRow({
             return (
               <li
                 key={place.placeMentionId}
-                className={joinClassNames(
-                  "flex w-60 shrink-0 snap-start flex-col gap-1 sm:w-80",
-                  places.length > MAXIMUM_FITTING_PLACE_COUNT
-                    ? "lg:w-[calc((100%-6rem)/4.3)]"
-                    : "lg:w-[min(20rem,calc((100%-4.5rem)/4))]",
-                )}
+                // 시안 카드 폭 320 (좁은 화면은 240 까지 줄고 넘치면 가로 스크롤)
+                className="flex w-60 shrink-0 snap-start flex-col gap-6 sm:w-80 lg:w-[clamp(15rem,calc((100%-6rem)/5),20rem)]"
               >
                 <PlaceMomentDot
                   placeName={place.displayName}
@@ -118,23 +117,23 @@ export function PlaceTimelineRow({
                   )}
                 >
                   {moment.startSeconds !== null && (
-                    <span className="absolute top-5.5 right-5.5 text-base font-medium text-text-muted tabular-nums">
+                    <span className="absolute top-5.5 right-5.5 text-base leading-4 font-medium tracking-compact text-text-faint tabular-nums">
                       {formatTimestampText(moment.startSeconds)}
                     </span>
                   )}
                   <span
                     className={joinClassNames(
-                      "flex items-center gap-2 rounded-full px-5.5 py-3 text-base font-semibold text-text",
+                      "flex items-center gap-2 h-11.75 rounded-full px-5.75 text-base leading-none font-semibold tracking-compact text-text",
                       isSelected ? "bg-surface-muted" : "bg-surface",
                     )}
                   >
                     <Icon name={ICON_NAME_BY_PLACE_KIND[placeKind]} className="size-4.5 text-brand" />
                     {messages.toCategoryName(placeKind)}
                   </span>
-                  <span className="mt-4 font-display text-lead font-semibold break-words text-text">
+                  <span className="mt-4 font-display text-subhead leading-6! font-semibold tracking-heading break-words text-text">
                     {place.displayName}
                   </span>
-                  <span className={joinClassNames("mt-1 text-sm font-bold", source.textClassName)}>
+                  <span className={joinClassNames("mt-2 text-sm leading-3.5 font-bold tracking-compact", source.textClassName)}>
                     {source.text}
                     {isFoundInVideo && (
                       <span className="font-normal text-text-muted"> · {messages.videoTimeline.foundInVideoBadge}</span>
@@ -145,6 +144,7 @@ export function PlaceTimelineRow({
             );
           })}
         </HorizontalScroller>
+        </div>
       )}
       </div>
     </section>

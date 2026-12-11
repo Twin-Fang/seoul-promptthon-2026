@@ -1,4 +1,6 @@
 import type { AnalysisResponse, UiLanguage } from "@/api/seoulitApiTypes";
+import { MINIMUM_LOADING_MILLISECONDS } from "@/core/loadingPace";
+import { useMinimumDuration } from "@/core/useMinimumDuration";
 import { Button } from "@/design/components/Button";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { ProfileSummary } from "@/features/profile/ProfileSummary";
@@ -43,11 +45,17 @@ export function AnalysisResultView({
   const resultPlaces = isRunning ? null : (completed?.analysis.places ?? null);
   // 장면에서 새로 찾은 장소를 다 보여줄 때까지 대기 화면 유지
   const reveal = useSceneReveal({ isRunning, isReadingScenes, places: resultPlaces });
-  const isWaiting = isRunning || isReadingScenes || reveal.isRevealing;
+  const isProcessing = isRunning || isReadingScenes || reveal.isRevealing;
+  // 저장된 결과가 바로 와도 대기 화면은 최소 시간 유지 (실패는 바로 알림)
+  const isHeld = useMinimumDuration(isProcessing, MINIMUM_LOADING_MILLISECONDS);
+  const isWaiting = isProcessing || (isHeld && lastError === null);
   const seoulCards = useSeoulCards(uiLanguage, isWaiting);
-  const runningVideoUrl = runnerState.runningInput?.videoUrl ?? "";
+  const waitingVideoUrl = isRunning
+    ? (runnerState.runningInput?.videoUrl ?? "")
+    : (completed?.analysis.video.url ?? "");
+  // 연출이나 최소 표시 시간 동안에도 영상 입력이면 장면 단계를 유지
   const hasSceneStage =
-    isReadingScenes || (isRunning && isYouTubeLink(runningVideoUrl)) || reveal.isRevealing;
+    isReadingScenes || reveal.isRevealing || (isWaiting && isYouTubeLink(waitingVideoUrl));
   // 결과가 다른 언어로 만들어졌으면 다시 찾기 안내 (비용 때문에 자동 재실행 안 함)
   const hasResultInOtherLanguage =
     !isWaiting &&
@@ -69,7 +77,7 @@ export function AnalysisResultView({
 
   return (
     <div className="flex-1 bg-canvas">
-      <div className="mx-auto flex w-full max-w-result flex-col gap-7 px-4 py-7 sm:px-8 lg:px-20">
+      <div className="mx-auto flex w-full max-w-result flex-col gap-7 px-4 py-7 sm:px-8 lg:px-20 lg:pt-18.5">
         {lastError !== null && (
           <InlineStatus
             tone="danger"
@@ -117,7 +125,6 @@ export function AnalysisResultView({
             <AnalysisLoading
               stages={waitingStages}
               chips={foundPlaceChips}
-              isWaitingForMorePlaces={waitingStages.some((stage) => stage.status !== "done")}
               cards={seoulCards}
               uiLanguage={uiLanguage}
               messages={messages.waiting}

@@ -2,6 +2,9 @@
 
 export const HOME_PATH = "/";
 
+// 좋아요한 장소 화면
+export const LIKES_PATH = "/likes";
+
 // 분석 결과 주소 앞부분 (app/r/[shareId], proxy.ts 의 matcher 와 같은 값)
 export const SHARED_RESULT_PATH_PREFIX = "/r/";
 

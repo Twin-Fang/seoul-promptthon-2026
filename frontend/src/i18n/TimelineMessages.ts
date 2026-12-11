@@ -20,6 +20,7 @@ export interface TimelineMessages {
   noPlaceInSegment: string;
   noPlacesFound: string;
   speechLabel: string;
+  sceneSummaryLabel: string;
   onScreenTextLabel: string;
   officialBadge: string;
   unverifiedBadge: string;
@@ -28,5 +29,4 @@ export interface TimelineMessages {
   backToHomeLink: string;
   videoPlayerTitle: string;
   themeToggleLabel: string;
-  languageButtonLabel: string;
 }

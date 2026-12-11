@@ -23,7 +23,9 @@ public record OfficialPlaceView(
         Double longitude,
         List<String> availableLanguages,
         List<String> missingLanguages,
-        OffsetDateTime sourceFetchedAt) {
+        OffsetDateTime sourceFetchedAt,
+        // 상세에만 있는 값 (검색 색인 대체·예전 저장 결과는 null)
+        OfficialPlaceExtras extras) {
 
     /**
      * 상세(변환된 형식) > 공식 장소 정보
@@ -45,7 +47,8 @@ public record OfficialPlaceView(
                 readCoordinate(location, "lng"),
                 availableLanguages,
                 VisitSeoulLanguages.findMissingLanguages(availableLanguages),
-                readFetchedAt(detail));
+                readFetchedAt(detail),
+                OfficialPlaceExtras.fromJson(detail.path("extras")));
     }
 
     /**
@@ -64,6 +67,7 @@ public record OfficialPlaceView(
                 candidate.longitude(),
                 candidate.language() == null ? List.of() : List.of(candidate.language()),
                 List.of(),
+                null,
                 null);
     }
 

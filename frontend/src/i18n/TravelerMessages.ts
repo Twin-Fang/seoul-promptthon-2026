@@ -1,3 +1,4 @@
+import type { JudgeStepMessages } from "./JudgeStepMessages";
 import type {
   EvidenceSource,
   MatchCandidateSource,
@@ -28,7 +29,6 @@ export interface TravelerMessages {
 
   // 상단 바
   travelerScreenLinkLabel: string;
-  languageToggleLabel: string;
   themeToggleLabel: string;
 
   // 위치만 확인한 가게
@@ -146,6 +146,7 @@ export interface TravelerMessages {
   retrievalModeText: Record<RetrievalMode, string>;
   candidateSourceText: Record<MatchCandidateSource, string>;
   candidateChosenBadge: string;
+  judgeSteps: JudgeStepMessages;
   similarityLabel: string;
   noSimilarityText: string;
   noCandidateChosenText: string;

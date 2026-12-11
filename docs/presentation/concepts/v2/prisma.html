@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>서울릿 발표 시안 C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@380;500;600&family=Sora:wght@500&display=swap" rel="stylesheet">
+<style>
+@font-face {
+  font-family: "Pretendard";
+  src: url("../../assets/PretendardVariable.woff2") format("woff2");
+  font-weight: 45 920;
+  font-display: block;
+}
+:root {
+  --canvas: #ffffff;
+  --band: #f5f6f6;
+  --mist: #f4f7f7;
+  --ink-strong: #151515;
+  --ink: #3a3b3c;
+  --ink-muted: #646567;
+  --hairline: #e5e5e5;
+  --edge: rgba(0, 0, 0, .07);
+  --cyan: #00bbcb;
+  --cyan-bright: #01d7e4;
+  --yellow: #eaa700;
+  --coral: #f34a60;
+  --cyan-wash: #eeffff;
+  --cyan-deep: #006772;
+  --amber-wash: #fff7e0;
+  --amber-deep: #7a4200;
+  --coral-wash: #ffeeee;
+  --coral-deep: #8e0b29;
+  --prism: linear-gradient(85deg, #01d7e4, #f3c306, #f37a03, #f43531, #f00e5c);
+  --display: "Sora", "Pretendard", sans-serif;
+  --text: "Inter", "Pretendard", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--canvas); }
+body { color: var(--ink); font-family: var(--text); font-weight: 400; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+
+.slide { display: none; position: relative; width: 1280px; height: 720px; background: var(--canvas); overflow: hidden; }
+.slide.on { display: block; }
+
+/* framed band: paper grain + blurred prism washes */
+.band {
+  position: absolute; inset: 16px; overflow: hidden;
+  border-radius: 24px; border: 1px solid var(--edge); background: var(--band);
+}
+.band > .wash, .band > .grain, .band > .art { position: absolute; pointer-events: none; }
+.wash { border-radius: 50%; filter: blur(70px); }
+.wash.c { background: var(--cyan-bright); }
+.wash.y { background: #f3c306; }
+.wash.r { background: var(--coral); }
+.grain {
+  inset: 0; opacity: .42; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .45  0 0 0 0 .46  0 0 0 .75 -.16'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.card { background: var(--canvas); border: 1px solid var(--edge); border-radius: 18px; }
+
+/* browser window */
+.window { background: var(--canvas); overflow: hidden; border-radius: 18px; }
+.bar { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-bottom: 1px solid var(--hairline); }
+.bar i { width: 11px; height: 11px; border-radius: 50%; background: #d9dbdc; }
+.bar b { width: 300px; height: 22px; margin-left: auto; margin-right: auto; border-radius: 8px; background: var(--mist); transform: translateX(-28px); }
+
+.pill-black {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+  color: #fff; border: 2px solid transparent;
+  background: linear-gradient(#000, #000) padding-box, var(--prism) border-box;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 10px 22px -10px rgba(0,0,0,.55);
+  font-weight: 600; white-space: nowrap;
+}
+
+/* ---------- s1 cover ---------- */
+.nav {
+  position: absolute; left: 104px; right: 104px; top: 24px; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 10px 0 30px; border-radius: 999px; border: 1px solid var(--edge);
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -8px rgba(0,0,0,.16);
+}
+.nav img { height: 28px; display: block; }
+.nav .pill-black { height: 48px; padding: 0 26px; font-size: 20px; }
+.hero { position: absolute; left: 0; right: 0; top: 124px; text-align: center; }
+.hero h1 { font-family: "Pretendard", sans-serif; font-weight: 650; font-size: 128px; line-height: 1.08; letter-spacing: -.02em; color: var(--ink-strong); }
+.hero p { margin-top: 14px; font-family: "Pretendard", sans-serif; font-size: 39px; font-weight: 480; line-height: 1.3; letter-spacing: -.01em; color: var(--ink); }
+
+.mock { position: absolute; left: 190px; top: 400px; width: 866px; height: 320px; border: 1px solid var(--edge); box-shadow: 0 24px 64px -24px rgba(0,0,0,.28); }
+.mock-body { padding: 24px 32px 0; }
+.mock-input { display: flex; align-items: center; height: 58px; padding: 0 7px 0 24px; border: 1px solid var(--hairline); border-radius: 999px; }
+.mock-input span { width: 320px; height: 11px; border-radius: 6px; background: #e3e5e6; }
+.mock-input em { margin-left: auto; width: 112px; height: 44px; border-radius: 999px; background: #000; display: flex; align-items: center; justify-content: center; }
+.mock-input em svg { width: 22px; height: 22px; }
+.mock-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 20px; }
+.mock-card { height: 170px; border-radius: 14px; border: 1px solid var(--edge); overflow: hidden; }
+.mock-card .top { height: 80px; display: flex; align-items: center; justify-content: center; }
+.mock-card .top svg { width: 38px; height: 38px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mock-card .line { height: 10px; border-radius: 5px; background: #e3e5e6; margin: 16px 18px 0; }
+.mock-card .line.s { width: 52%; margin-top: 10px; background: #eceeee; }
+
+.t-c { background: var(--cyan-wash); color: var(--cyan-deep); }
+.t-y { background: var(--amber-wash); color: var(--amber-deep); }
+.t-r { background: var(--coral-wash); color: var(--coral-deep); }
+
+/* ---------- shared page head ---------- */
+.page-title { position: absolute; font-family: "Pretendard", sans-serif; font-weight: 650; letter-spacing: -.015em; color: var(--ink-strong); line-height: 1.1; }
+.page-no {
+  position: absolute; right: 24px; display: flex; align-items: center; gap: 10px;
+  height: 40px; padding: 0 16px; border-radius: 999px; background: var(--canvas); border: 1px solid var(--edge);
+  box-shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px -1px rgba(0,0,0,.1);
+  font-family: "Sora", "Pretendard", sans-serif; font-weight: 500; font-size: 18px; color: var(--ink);
+}
+.page-no::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan-bright); }
+
+/* ---------- s2 video ---------- */
+#s2 .page-title { left: 26px; top: 26px; font-size: 56px; }
+#s2 .page-no { top: 34px; }
+.video {
+  position: absolute; left: 23px; top: 108px; width: 836px; height: 564px;
+  border-radius: 20px; padding: 2px; background: var(--prism);
+  box-shadow: 0 28px 64px -28px rgba(0,0,0,.38);
+}
+.video .window { width: 832px; height: 560px; }
+.video .bar { height: 40px; }
+.video .screen { position: relative; width: 832px; height: 520px; }
+.video .screen img { display: block; width: 832px; height: 520px; }
+.rec { position: absolute; left: 50%; top: 309px; transform: translateX(-50%); height: 56px; padding: 0 30px; font-size: 23px; }
+
+.steps { position: absolute; left: 879px; top: 108px; width: 345px; height: 564px; display: grid; grid-template-rows: repeat(3, 1fr); gap: 15px; list-style: none; }
+.step { overflow: hidden; display: flex; flex-direction: column; }
+.step .head { height: 66px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; }
+.step .num {
+  width: 34px; height: 34px; border-radius: 9px; background: var(--canvas); color: var(--ink-strong);
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Sora", sans-serif; font-weight: 500; font-size: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+.step .head svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.step .body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 22px; }
+.step h3 { font-family: "Pretendard", var(--display); font-size: 29px; font-weight: 650; line-height: 1.25; color: var(--ink-strong); }
+.step p { margin-top: 7px; font-family: "Pretendard", sans-serif; font-size: 21px; font-weight: 450; line-height: 1.35; color: var(--ink); letter-spacing: -.01em; }
+.step.now { box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 14px 32px -12px rgba(0,0,0,.28); border-color: rgba(0,0,0,.12); }
+.step:not(.now) h3, .step:not(.now) p { color: var(--ink-muted); }
+.step:not(.now) h3 { font-weight: 550; }
+.step:not(.now) .head svg { opacity: .6; }
+
+/* ---------- s3 numbers ---------- */
+#s3 .page-title { left: 0; right: 0; top: 36px; text-align: center; font-size: 64px; }
+#s3 .page-no { top: 24px; }
+.stats { position: absolute; left: 32px; right: 32px; top: 138px; height: 466px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.stat { overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 12px 32px -18px rgba(0,0,0,.24); }
+.stat .viz { height: 142px; flex: none; display: flex; align-items: center; justify-content: center; }
+.stat .viz svg { display: block; }
+.stat .num { display: flex; align-items: baseline; justify-content: center; margin-top: 36px; height: 116px; white-space: nowrap; color: var(--ink-strong); }
+.stat .num strong { font-family: "Sora", "Pretendard", sans-serif; font-weight: 500; font-size: 92px; line-height: 116px; letter-spacing: -.035em; }
+.stat .num span { margin-left: 8px; font-family: "Pretendard", sans-serif; font-weight: 600; font-size: 38px; }
+.stat h3 { margin-top: 12px; text-align: center; font-family: "Pretendard", sans-serif; font-weight: 650; font-size: 30px; line-height: 1.3; color: var(--ink-strong); }
+.stat .desc {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  margin: auto 22px 0; height: 74px; border-top: 1px solid var(--hairline);
+  font-size: 21px; font-weight: 500; color: var(--ink); white-space: nowrap; letter-spacing: -.01em;
+}
+.stat .desc svg { width: 20px; height: 20px; flex: none; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.source { position: absolute; left: 0; right: 0; top: 630px; text-align: center; font-size: 20px; font-weight: 400; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+
+<!-- ============ s1 cover ============ -->
+<section class="slide on" id="s1">
+  <div class="band">
+    <div class="wash c" style="width:420px;height:340px;left:-160px;top:150px;opacity:.46"></div>
+    <div class="wash y" style="width:360px;height:260px;left:70px;top:560px;opacity:.40"></div>
+    <div class="wash r" style="width:440px;height:360px;right:-170px;top:300px;opacity:.40"></div>
+    <div class="wash y" style="width:300px;height:220px;right:-80px;top:-80px;opacity:.28"></div>
+    <div class="grain"></div>
+
+    <!-- prism stripes crossing behind the mockup -->
+    <svg class="art" style="left:0;top:0" width="1246" height="686" viewBox="0 0 1246 686" aria-hidden="true">
+      <g fill="none" stroke-width="22" opacity=".82">
+        <path d="M-40 640 L1290 345" stroke="#01d7e4"/>
+        <path d="M-40 674 L1290 379" stroke="#f3c306"/>
+        <path d="M-40 708 L1290 413" stroke="#f34a60"/>
+      </g>
+    </svg>
+
+    <!-- glass cubes -->
+    <svg class="art" style="left:38px;top:196px" width="128" height="142" viewBox="0 0 128 142" aria-hidden="true">
+      <g stroke="#fff" stroke-width="2" stroke-linejoin="round">
+        <path d="M64 4 124 38 64 72 4 38Z" fill="rgba(255,255,255,.75)"/>
+        <path d="M4 38 64 72V138L4 104Z" fill="rgba(1,215,228,.30)"/>
+        <path d="M124 38 64 72V138L124 104Z" fill="rgba(255,255,255,.38)"/>
+      </g>
+    </svg>
+    <svg class="art" style="right:44px;top:138px" width="92" height="102" viewBox="0 0 128 142" aria-hidden="true">
+      <g stroke="#fff" stroke-width="2.6" stroke-linejoin="round">
+        <path d="M64 4 124 38 64 72 4 38Z" fill="rgba(255,255,255,.75)"/>
+        <path d="M4 38 64 72V138L4 104Z" fill="rgba(255,255,255,.40)"/>
+        <path d="M124 38 64 72V138L124 104Z" fill="rgba(243,74,96,.28)"/>
+      </g>
+    </svg>
+
+    <header class="nav">
+      <img src="../../assets/logo.svg" alt="SEOULIT">
+      <span class="pill-black">팀 룸룸, 2026 서울관광 프롬프톤</span>
+    </header>
+
+    <div class="hero">
+      <h1>서울릿</h1>
+      <p>숏폼에서 본 장소를 공식 관광정보로 잇습니다</p>
+    </div>
+
+    <div class="window mock" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><b></b></div>
+      <div class="mock-body">
+        <div class="mock-input">
+          <span></span>
+          <em><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></em>
+        </div>
+        <div class="mock-cards">
+          <div class="mock-card">
+            <div class="top t-c"><svg viewBox="0 0 24 24" stroke="#006772"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg></div>
+            <div class="line"></div><div class="line s"></div>
+          </div>
+          <div class="mock-card">
+            <div class="top t-y"><svg viewBox="0 0 24 24" stroke="#7a4200"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.900 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg></div>
+            <div class="line"></div><div class="line s"></div>
+          </div>
+          <div class="mock-card">
+            <div class="top t-r"><svg viewBox="0 0 24 24" stroke="#8e0b29"><path d="M12 3 20 6v6c0 4.500-3.400 7.800-8 9-4.600-1.200-8-4.500-8-9V6Z"/><path d="m8.500 12 2.500 2.500 4.500-4.800"/></svg></div>
+            <div class="line"></div><div class="line s"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ s2 video ============ -->
+<section class="slide" id="s2">
+  <div class="band">
+    <div class="wash c" style="width:420px;height:320px;left:-190px;top:-110px;opacity:.42"></div>
+    <div class="wash y" style="width:400px;height:240px;left:250px;top:620px;opacity:.40"></div>
+    <div class="wash r" style="width:380px;height:320px;right:-190px;top:520px;opacity:.36"></div>
+    <div class="grain"></div>
+
+    <h2 class="page-title">장소 찾기</h2>
+    <div class="page-no">03 / 10</div>
+
+    <div class="video">
+      <div class="window">
+        <div class="bar"><i></i><i></i><i></i><b></b></div>
+        <div class="screen">
+          <img src="../../assets/home-desktop.png" alt="서울릿 PC 화면">
+          <span class="pill-black rec">▶ 녹화 영상 자리</span>
+        </div>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li class="card step now">
+        <div class="head t-c">
+          <span class="num">1</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>
+        </div>
+        <div class="body">
+          <h3>링크 붙여넣기</h3>
+          <p>숏폼 주소 하나면 됩니다</p>
+        </div>
+      </li>
+      <li class="card step">
+        <div class="head t-y">
+          <span class="num">2</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.900 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg>
+        </div>
+        <div class="body">
+          <h3>AI 장소 추출</h3>
+          <p>영상 정보에서 이름을 찾습니다</p>
+        </div>
+      </li>
+      <li class="card step">
+        <div class="head t-r">
+          <span class="num">3</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v6c0 4.500-3.400 7.800-8 9-4.600-1.200-8-4.500-8-9V6Z"/><path d="m8.500 12 2.500 2.500 4.500-4.800"/></svg>
+        </div>
+        <div class="body">
+          <h3>공식정보 연결</h3>
+          <p>관광 데이터와 맞춰 확인합니다</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ s3 numbers ============ -->
+<section class="slide" id="s3">
+  <div class="band">
+    <div class="wash c" style="width:420px;height:320px;left:-190px;top:-120px;opacity:.44"></div>
+    <div class="wash y" style="width:480px;height:230px;left:390px;top:620px;opacity:.42"></div>
+    <div class="wash r" style="width:400px;height:340px;right:-190px;top:460px;opacity:.40"></div>
+    <div class="grain"></div>
+
+    <h2 class="page-title">검증 수치</h2>
+    <div class="page-no">07 / 10</div>
+
+    <div class="stats">
+      <article class="card stat">
+        <!-- 장소 핀 -->
+        <div class="viz t-c">
+          <svg width="250" height="92" viewBox="0 0 250 92" aria-hidden="true">
+            <g stroke="#00bbcb" stroke-opacity=".35" stroke-width="1.500" stroke-dasharray="4 5" fill="none">
+              <path d="M34 54 L88 30 L142 60 L212 34"/>
+            </g>
+            <g fill="#fff" stroke="#006772" stroke-width="2.200" stroke-linejoin="round">
+              <path d="M34 66s-15-13-15-25a15 15 0 0 1 30 0c0 12-15 25-15 25Z"/>
+              <path d="M88 44s-15-13-15-25a15 15 0 0 1 30 0c0 12-15 25-15 25Z"/>
+              <path d="M142 76s-15-13-15-25a15 15 0 0 1 30 0c0 12-15 25-15 25Z"/>
+              <path d="M212 50s-15-13-15-25a15 15 0 0 1 30 0c0 12-15 25-15 25Z"/>
+            </g>
+            <g fill="#00bbcb"><circle cx="34" cy="41" r="5"/><circle cx="88" cy="19" r="5"/><circle cx="142" cy="51" r="5"/><circle cx="212" cy="25" r="5"/></g>
+          </svg>
+        </div>
+        <div class="num"><strong>10,567</strong><span>곳</span></div>
+        <h3>관광 장소 데이터</h3>
+        <p class="desc"><svg viewBox="0 0 24 24" stroke="#00bbcb" aria-hidden="true"><path d="m4 12.500 5 5L20 6.500"/></svg>9개 언어로 제공합니다</p>
+      </article>
+
+      <article class="card stat">
+        <!-- 48곳 중 36곳 확정 -->
+        <div class="viz t-y">
+          <svg id="grid48" width="282" height="90" viewBox="0 0 282 90" aria-hidden="true"></svg>
+        </div>
+        <div class="num"><strong>0</strong><span>건</span></div>
+        <h3>틀린 장소 확정</h3>
+        <p class="desc"><svg viewBox="0 0 24 24" stroke="#eaa700" aria-hidden="true"><path d="m4 12.500 5 5L20 6.500"/></svg>48곳 시험에서 36곳 확정</p>
+      </article>
+
+      <article class="card stat">
+        <!-- 입력에서 결과까지 -->
+        <div class="viz t-r">
+          <svg width="270" height="80" viewBox="0 0 270 80" aria-hidden="true">
+            <g fill="#fff" stroke="#8e0b29" stroke-opacity=".22">
+              <rect x="2" y="12" width="76" height="56" rx="12"/>
+              <rect x="192" y="12" width="76" height="56" rx="12"/>
+            </g>
+            <g fill="#d9dbdc">
+              <rect x="16" y="27" width="48" height="6" rx="3"/><rect x="16" y="39" width="38" height="6" rx="3"/><rect x="16" y="51" width="26" height="6" rx="3"/>
+              <rect x="206" y="47" width="48" height="6" rx="3"/><rect x="206" y="57" width="30" height="5" rx="2.500"/>
+            </g>
+            <path d="M230 41s-9-7.500-9-13.500a9 9 0 0 1 18 0c0 6-9 13.500-9 13.500Z" fill="#f34a60"/>
+            <circle cx="230" cy="27.500" r="3" fill="#fff"/>
+            <path d="M92 40H176M166 31l11 9-11 9" fill="none" stroke="#f34a60" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="num"><strong>8.5</strong><span>초</span></div>
+        <h3>평균 분석 시간</h3>
+        <p class="desc"><svg viewBox="0 0 24 24" stroke="#f34a60" aria-hidden="true"><path d="m4 12.500 5 5L20 6.500"/></svg>글을 넣고 결과가 나오기까지</p>
+      </article>
+    </div>
+
+    <p class="source">출처: 한국관광공사 TourAPI 2026, 서울릿 팀 측정 2026</p>
+  </div>
+</section>
+
+<script>
+(function () {
+  // 48칸 중 36칸을 채워 시험 결과를 그린다
+  var grid = document.getElementById("grid48");
+  for (var i = 0; i < 48; i++) {
+    var col = Math.floor(i / 4), row = i % 4;
+    var cell = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    cell.setAttribute("x", col * 24);
+    cell.setAttribute("y", row * 24);
+    cell.setAttribute("width", 18);
+    cell.setAttribute("height", 18);
+    cell.setAttribute("rx", 5);
+    cell.setAttribute("fill", i < 36 ? "#eaa700" : "#ffffff");
+    cell.setAttribute("stroke", i < 36 ? "#eaa700" : "#d8c58f");
+    grid.appendChild(cell);
+  }
+
+  var slides = document.querySelectorAll(".slide");
+  function show() {
+    var id = location.hash.slice(1);
+    var target = /^s[1-3]$/.test(id) ? id : "s1";
+    slides.forEach(function (slide) {
+      slide.classList.toggle("on", slide.id === target);
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+})();
+</script>
+</body>
+</html>

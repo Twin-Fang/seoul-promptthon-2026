@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { AnalysisResponse } from "@/api/seoulitApiTypes";
+import type { OfficialInfo } from "@/api/seoulitOfficialInfoApiTypes";
 import { Badge } from "@/design/components/Badge";
 import { SavedPlaceOriginContext } from "@/core/savedPlaceOrigin";
 import { EmptyState } from "@/design/components/EmptyState";
@@ -55,7 +56,13 @@ export function AnalysisResultCards({
     messages.uiLanguage,
     selectedPlace !== undefined && selectedPlace.placeMentionId === chosenPlaceId,
   );
-  const sectionContent = selectedPlace ? toResultSectionContent(selectedPlace, placeInfo, messages) : null;
+  // 재단 공식 정보 (장소·언어별, 지하철 출구를 가는 방법 카드에도 사용)
+  const [foundation, setFoundation] = useState<{ key: string; info: OfficialInfo } | null>(null);
+  const foundationKey = `${selectedPlace?.official?.contentId}:${messages.uiLanguage}`;
+  const foundationInfo = isVerifiedSelection && foundation?.key === foundationKey ? foundation.info : null;
+  const sectionContent = selectedPlace
+    ? toResultSectionContent(selectedPlace, placeInfo, messages, foundationInfo?.subwayInfo ?? null)
+    : null;
   const menu = (
     <ResultMenu
       availableIds={sectionContent?.availableSectionIds ?? []}
@@ -64,9 +71,9 @@ export function AnalysisResultCards({
   );
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col">
       {menuSlot ? createPortal(menu, menuSlot) : menu}
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <VideoHeader analysis={analysis} messages={messages} />
         {analysis.hasSuspiciousInstruction && (
           <p role="alert" className="flex flex-wrap items-center gap-2 text-sm text-text">
@@ -81,6 +88,8 @@ export function AnalysisResultCards({
         {profileBox}
       </div>
 
+      {/* 시안 구역 간격: 타임라인 64, 장소 상세 110, 아래 구역 164 */}
+      <div className="mt-10 lg:mt-16">
       <PlaceTimelineRow
         analysis={analysis}
         places={places}
@@ -89,7 +98,9 @@ export function AnalysisResultCards({
         status={timelineStatus}
         messages={messages}
       />
+      </div>
 
+      <div className="mt-10 lg:mt-27.5">
       {selectedPlace ? (
         <SavedPlaceOriginContext value={{ shareId: analysis.shareId ?? null, uiLanguage: messages.uiLanguage }}>
           <PlaceDetail
@@ -99,6 +110,10 @@ export function AnalysisResultCards({
             shareId={analysis.shareId}
             retrievalMode={analysis.retrievalMode}
             messages={messages}
+            foundationInfo={foundationInfo}
+            onFoundationInfoFound={(contentId, info) =>
+              setFoundation({ key: `${contentId}:${messages.uiLanguage}`, info })
+            }
           />
         </SavedPlaceOriginContext>
       ) : (
@@ -107,8 +122,10 @@ export function AnalysisResultCards({
           <EmptyState title={messages.noPlaceTitle} description={messages.noPlaceDescription} />
         )
       )}
+      </div>
 
       {selectedPlace && sectionContent && (
+        <div className="mt-16 lg:mt-41">
         <SavedPlaceOriginContext value={{ shareId: analysis.shareId ?? null, uiLanguage: messages.uiLanguage }}>
           <ResultSections
             place={selectedPlace}
@@ -119,8 +136,8 @@ export function AnalysisResultCards({
             messages={messages}
           />
         </SavedPlaceOriginContext>
+        </div>
       )}
-
     </div>
   );
 }

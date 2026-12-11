@@ -52,6 +52,10 @@ export interface ResultMessages {
   formatShortStartLabel: (timeText: string) => string;
   formatViewCount: (viewCount: number) => string;
   nearbyCultureTitle: string;
+  viewDetailLabel: string;
+  sourceNameBySource: Record<string, string>;
+  detailLabels: Record<"period" | "venue" | "address" | "walk" | "price" | "hours" | "free" | "homepage" | "close" | "closedDays" | "audience" | "reservation" | "phone" | "subway" | "accessibility"
+    | "wheelchair" | "elevator" | "restroom" | "parking" | "route" | "stroller" | "lactationRoom", string>;
   viewOnMapLabel: string;
   savePlaceLabel: string;
   sectionNames: Record<ResultSectionId, string>;
@@ -72,6 +76,8 @@ export interface ResultMessages {
   // 대기질·예보 원문(한국어) > 표시 문구
   airGradeText: Record<string, string>;
   chooseForTransitText: string;
+  // 접힌 나머지 교통 카드 머리 줄
+  formatMoreTransit: (count: number) => string;
   parkingTitle: string;
   // 편의와 안전 구역: 제목 줄 오른쪽 안내, 시설 종류별 출처
   safetyDisclaimerText: string;
@@ -92,7 +98,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     placeRowLabel: "찾은 장소",
     previousPlacesLabel: "이전 장소 보기",
     nextPlacesLabel: "다음 장소 보기",
-    momentReasonTitle: "이렇게 찾았어요",
+    momentReasonTitle: "AI가 영상에서 찾았어요",
     officialSourceText: "공식정보 일치",
     publicDataSourceText: "공공데이터로 확인",
     mapDataSourceText: "지도에서 위치 확인",
@@ -134,6 +140,14 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatShortStartLabel: (timeText) => `${timeText}부터 보기`,
     formatViewCount: (viewCount) => `조회수 ${viewCount.toLocaleString("ko-KR")}회`,
     nearbyCultureTitle: "근처 행사와 문화",
+    viewDetailLabel: "상세 정보",
+    sourceNameBySource: {
+      tourApi: "공공데이터 · 한국관광공사",
+      seoulCulturalEvent: "공공데이터 · 서울 문화행사",
+      seoulReservation: "공공데이터 · 서울 공공서비스예약",
+      visitSeoul: "비짓서울 · 서울관광재단",
+    },
+    detailLabels: { period: "기간", venue: "장소", address: "주소", walk: "거리", price: "요금", hours: "시간", free: "무료", homepage: "웹사이트 열기", close: "닫기", closedDays: "휴무", audience: "관람 대상", reservation: "예약", phone: "전화", subway: "지하철", accessibility: "편의시설", wheelchair: "휠체어", elevator: "엘리베이터", restroom: "화장실", parking: "주차", route: "접근로", stroller: "유모차", lactationRoom: "수유실" },
     viewOnMapLabel: "지도에서 보기",
     savePlaceLabel: "장소 저장",
     sectionNames: { now: "지금 이 곳", visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", directions: "가는 방법", safety: "편의와 안전", programs: "프로그램" },
@@ -153,6 +167,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatFineDust: (pm25Text) => `초미세먼지 ${pm25Text}µg/m³`,
     airGradeText: {},
     chooseForTransitText: "위에서 장소를 누르면 지금 교통 정보를 보여드려요.",
+    formatMoreTransit: (count) => `주변 교통 ${count}곳 더 보기`,
     parkingTitle: "주차장",
     safetyDisclaimerText: "안전•의료 위치 정보는 참고용이에요",
     facilitySourceText: { toilet: "서울시 공중화장실", touristInformation: "카카오 지도" },
@@ -174,7 +189,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     placeRowLabel: "Places found",
     previousPlacesLabel: "Previous places",
     nextPlacesLabel: "More places",
-    momentReasonTitle: "How we found it",
+    momentReasonTitle: "Found by AI in the video",
     officialSourceText: "Matches official info",
     publicDataSourceText: "Confirmed by public data",
     mapDataSourceText: "Located on a map",
@@ -216,6 +231,14 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatShortStartLabel: (timeText) => `Watch from ${timeText}`,
     formatViewCount: (viewCount) => `${viewCount.toLocaleString("en-US")} views`,
     nearbyCultureTitle: "Nearby events and culture",
+    viewDetailLabel: "Details",
+    sourceNameBySource: {
+      tourApi: "Public data · Korea Tourism Organization",
+      seoulCulturalEvent: "Public data · Seoul cultural events",
+      seoulReservation: "Public data · Seoul reservations",
+      visitSeoul: "Visit Seoul · Seoul Tourism Organization",
+    },
+    detailLabels: { period: "Dates", venue: "Venue", address: "Address", walk: "Walk", price: "Price", hours: "Hours", free: "Free", homepage: "Open website", close: "Close", closedDays: "Closed", audience: "Audience", reservation: "Booking", phone: "Phone", subway: "Subway", accessibility: "Accessibility", wheelchair: "Wheelchair", elevator: "Elevator", restroom: "Restroom", parking: "Parking", route: "Route", stroller: "Stroller", lactationRoom: "Nursing room" },
     viewOnMapLabel: "View on map",
     savePlaceLabel: "Save place",
     sectionNames: { now: "Right now", visit: "Places to visit", food: "Food and cafes", events: "Events and culture", directions: "Getting there", safety: "Comfort and safety", programs: "Programs" },
@@ -235,6 +258,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatFineDust: (pm25Text) => `PM2.5 ${pm25Text}µg/m³`,
     airGradeText: { 좋음: "Good", 보통: "Moderate", 나쁨: "Bad", "매우나쁨": "Very bad", "매우 나쁨": "Very bad" },
     chooseForTransitText: "Tap a place above to see live transit.",
+    formatMoreTransit: (count) => `Show ${count} more nearby`,
     parkingTitle: "Parking",
     safetyDisclaimerText: "Safety and medical locations are for reference only",
     facilitySourceText: { toilet: "Seoul public toilets", touristInformation: "Kakao Map" },

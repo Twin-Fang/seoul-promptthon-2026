@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.matching;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,10 +17,12 @@ public record PlaceSearchResult(
         RetrievalMode retrievalMode,
         Map<Integer, String> confirmedContentIdByPlaceIndex,
         Map<Integer, LocatedPlace> locatedPlaceByPlaceIndex,
-        Map<Integer, List<String>> verifiedSourcesByPlaceIndex) {
+        Map<Integer, List<String>> verifiedSourcesByPlaceIndex,
+        // 장소 번호 > match_place 원본 (화면 표시용)
+        Map<Integer, JsonNode> matchResultByPlaceIndex) {
 
     public PlaceSearchResult(List<List<MatchCandidate>> candidatesByPlaceIndex, RetrievalMode retrievalMode) {
-        this(candidatesByPlaceIndex, retrievalMode, Map.of(), Map.of(), Map.of());
+        this(candidatesByPlaceIndex, retrievalMode, Map.of(), Map.of(), Map.of(), Map.of());
     }
 
     /**
