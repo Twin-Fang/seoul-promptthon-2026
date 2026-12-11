@@ -52,7 +52,7 @@ class TimelineReadingMeasurementTest {
             for (int run = 1; run <= runCount; run++) {
                 CallTrace callTrace = new CallTrace();
                 long startedAt = System.nanoTime();
-                MergedTimeline timeline = assembler.mergeReadings(segments, reader.readAll(segments, callTrace));
+                MergedTimeline timeline = assembler.mergeReadings(segments, reader.readAll(segments, "ko", callTrace));
                 double seconds = (System.nanoTime() - startedAt) / 1e9;
                 System.out.printf("MEASURE %s run=%d calls=%d failed=%d seconds=%.1f input=%d output=%d places=%s%n",
                         input.getFileName(), run, segments.size(),

@@ -71,4 +71,28 @@ class TimelineAssemblerTest {
         assertThat(merged.segments().get(0).placeKeys()).isEmpty();
         assertThat(merged.segments().get(0).seenSummary()).isEmpty();
     }
+
+    @Test
+    void mergesSpellingBranchAndGenericWordVariantsOfOneShop() {
+        List<AnalyzerSegment> segments = List.of(segment(0, 1), segment(1, 2), segment(2, 3), segment(3, 4));
+        List<SegmentReading> readings = List.of(
+                reading("", place("ジュディマリー カフェ", "Judy Mary Cafe")),
+                reading("", place("JuDy MaRy", "Judy Mary")),
+                reading("", place("불란서미술관", ""), place("누데이크 성수점", "")),
+                reading("", place("블란서미술관", ""), place("누데이크", "")));
+
+        MergedTimeline merged = timelineAssembler.mergeReadings(segments, readings);
+
+        assertThat(merged.places()).hasSize(3);
+        assertThat(merged.places()).allSatisfy(mergedPlace -> assertThat(mergedPlace.appearances()).hasSize(2));
+    }
+
+    @Test
+    void keepsDifferentPlacesWithSimilarShortOrExtendedNamesApart() {
+        MergedTimeline merged = timelineAssembler.mergeReadings(
+                List.of(segment(0, 1)),
+                List.of(reading("", place("경복궁", ""), place("경복궁역", ""), place("창덕궁", ""))));
+
+        assertThat(merged.places()).hasSize(3);
+    }
 }

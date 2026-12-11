@@ -1,53 +1,88 @@
 package kr.twinfang.seoulit.timeline;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
 import kr.twinfang.seoulit.analysis.PlaceKeyBuilder;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
+import kr.twinfang.seoulit.extraction.ExtractionConfidence;
 import kr.twinfang.seoulit.timeline.MergedTimeline.MergedPlace;
 import kr.twinfang.seoulit.timeline.MergedTimeline.MergedSegment;
 import org.springframework.stereotype.Component;
 
 /**
- * 구간별 읽기 결과 합치기: 같은 장소 한 곳으로 모으기(이름 키), 장소마다 등장 구간 기록
+ * 구간별 읽기 결과 합치기: 같은 장소 한 곳으로 모으기(SimilarPlaceNames), 장소마다 등장 구간 기록
  * 시각은 분석 서버 값 그대로 (모델이 만든 시각 없음)
  */
 @Component
 public class TimelineAssembler {
 
+    /**
+     * 같은 장소 묶기 > 묶음마다 대표 표기 선택 > 구간에 장소 키 연결
+     */
     public MergedTimeline mergeReadings(List<AnalyzerSegment> segments, List<SegmentReading> readings) {
-        Map<String, ExtractedPlace> firstPlaceByKey = new LinkedHashMap<>();
-        Map<String, List<TimeRange>> appearancesByKey = new LinkedHashMap<>();
+        List<PlaceGroup> placeGroups = groupSimilarPlaces(segments.size(), readings);
+        List<List<String>> placeKeysBySegment = new ArrayList<>();
+        segments.forEach(segment -> placeKeysBySegment.add(new ArrayList<>()));
+        List<MergedPlace> mergedPlaces = new ArrayList<>();
+        for (PlaceGroup placeGroup : placeGroups) {
+            ExtractedPlace representative = placeGroup.selectRepresentative();
+            String placeKey = PlaceKeyBuilder.buildNameKey(
+                    representative.nameEn(), representative.nameKo(), representative.nameOriginal());
+            List<TimeRange> appearances = new ArrayList<>();
+            for (int segmentIndex : placeGroup.segmentIndexes) {
+                AnalyzerSegment segment = segments.get(segmentIndex);
+                placeKeysBySegment.get(segmentIndex).add(placeKey);
+                appearances.add(new TimeRange(segment.startSeconds(), segment.endSeconds()));
+            }
+            mergedPlaces.add(new MergedPlace(placeKey, representative, appearances));
+        }
         List<MergedSegment> mergedSegments = new ArrayList<>();
         for (int index = 0; index < segments.size(); index++) {
             AnalyzerSegment segment = segments.get(index);
-            // 읽기에 실패한 구간(null)은 빈 구간으로 유지
-            SegmentReading reading = readings.get(index) == null
-                    ? new SegmentReading("", List.of(), List.of(), false)
-                    : readings.get(index);
-            List<String> placeKeys = new ArrayList<>();
-            for (ExtractedPlace place : reading.places()) {
-                String placeKey = PlaceKeyBuilder.buildNameKey(place.nameEn(), place.nameKo(), place.nameOriginal());
+            SegmentReading reading = findReading(readings, index);
+            mergedSegments.add(new MergedSegment(
+                    segment.startSeconds(), segment.endSeconds(), nullToEmpty(segment.speechText()),
+                    reading.seenSummary(), reading.visibleTexts(), placeKeysBySegment.get(index),
+                    segment.imageBase64()));
+        }
+        return new MergedTimeline(mergedSegments, mergedPlaces);
+    }
+
+    // 처음 나온 순서 유지, 두 묶음에 걸치는 이름이 나오면 앞 묶음으로 합침
+    private List<PlaceGroup> groupSimilarPlaces(int segmentCount, List<SegmentReading> readings) {
+        List<PlaceGroup> placeGroups = new ArrayList<>();
+        for (int index = 0; index < segmentCount; index++) {
+            for (ExtractedPlace place : findReading(readings, index).places()) {
                 if (isUnnamed(place)) {
                     continue;
                 }
-                firstPlaceByKey.putIfAbsent(placeKey, place);
-                List<TimeRange> appearances = appearancesByKey.computeIfAbsent(placeKey, key -> new ArrayList<>());
-                if (!placeKeys.contains(placeKey)) {
-                    placeKeys.add(placeKey);
-                    appearances.add(new TimeRange(segment.startSeconds(), segment.endSeconds()));
+                Set<String> names = SimilarPlaceNames.buildComparisonNames(place);
+                List<PlaceGroup> sameGroups = placeGroups.stream()
+                        .filter(group -> SimilarPlaceNames.isSamePlace(group.names, names))
+                        .toList();
+                PlaceGroup placeGroup = sameGroups.isEmpty() ? new PlaceGroup() : sameGroups.get(0);
+                if (sameGroups.isEmpty()) {
+                    placeGroups.add(placeGroup);
                 }
+                sameGroups.stream().skip(1).forEach(otherGroup -> {
+                    placeGroup.absorb(otherGroup);
+                    placeGroups.remove(otherGroup);
+                });
+                placeGroup.add(place, names, index);
             }
-            mergedSegments.add(new MergedSegment(
-                    segment.startSeconds(), segment.endSeconds(), nullToEmpty(segment.speechText()),
-                    reading.seenSummary(), reading.visibleTexts(), placeKeys, segment.imageBase64()));
         }
-        List<MergedPlace> mergedPlaces = firstPlaceByKey.entrySet().stream()
-                .map(entry -> new MergedPlace(entry.getKey(), entry.getValue(), appearancesByKey.get(entry.getKey())))
-                .toList();
-        return new MergedTimeline(mergedSegments, mergedPlaces);
+        return placeGroups;
+    }
+
+    // 읽기에 실패한 구간(null)은 빈 구간으로 유지
+    private SegmentReading findReading(List<SegmentReading> readings, int index) {
+        SegmentReading reading = readings.get(index);
+        return reading == null ? new SegmentReading("", List.of(), List.of(), false) : reading;
     }
 
     private boolean isUnnamed(ExtractedPlace place) {
@@ -60,5 +95,47 @@ public class TimelineAssembler {
 
     private String nullToEmpty(String text) {
         return text == null ? "" : text;
+    }
+
+    // 같은 장소로 읽힌 표기들과 등장 구간
+    private static final class PlaceGroup {
+
+        private final List<ExtractedPlace> readPlaces = new ArrayList<>();
+        private final Set<String> names = new HashSet<>();
+        private final Set<Integer> segmentIndexes = new TreeSet<>();
+
+        private void add(ExtractedPlace place, Set<String> comparisonNames, int segmentIndex) {
+            readPlaces.add(place);
+            names.addAll(comparisonNames);
+            segmentIndexes.add(segmentIndex);
+        }
+
+        private void absorb(PlaceGroup other) {
+            readPlaces.addAll(other.readPlaces);
+            names.addAll(other.names);
+            segmentIndexes.addAll(other.segmentIndexes);
+        }
+
+        // 대표 표기: 확신도 높은 것 > 가장 여러 번 읽힌 이름 > 먼저 나온 것
+        private ExtractedPlace selectRepresentative() {
+            return readPlaces.stream()
+                    .min(Comparator.<ExtractedPlace>comparingInt(this::rankConfidence)
+                            .thenComparingLong(place -> -countSameName(place)))
+                    .orElseThrow();
+        }
+
+        // HIGH 0, MID 1, LOW·없음 2
+        private int rankConfidence(ExtractedPlace place) {
+            if (place.confidence() == ExtractionConfidence.HIGH) {
+                return 0;
+            }
+            return place.confidence() == ExtractionConfidence.MID ? 1 : 2;
+        }
+
+        private long countSameName(ExtractedPlace place) {
+            return readPlaces.stream()
+                    .filter(other -> Objects.equals(other.nameOriginal(), place.nameOriginal()))
+                    .count();
+        }
     }
 }

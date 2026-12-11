@@ -34,7 +34,7 @@ seoulit:
     analyzer-base-url: ${TIMELINE_ANALYZER_URL:}
     analyzer-api-key: ${TIMELINE_API_KEY:}
     analyzer-timeout-seconds: 180
-    reading-concurrency: 6
+    reading-concurrency: 12
   mcp-server:
     # 비우면 /mcp가 인증 없이 열림, 값이 있으면 Authorization: Bearer 필수
     token: ${MCP_SERVER_TOKEN:}
