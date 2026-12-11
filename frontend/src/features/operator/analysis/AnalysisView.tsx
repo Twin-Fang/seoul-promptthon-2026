@@ -32,7 +32,6 @@ import {
 } from "./analysisData";
 import { AnalysisInsightCards } from "./AnalysisInsightCards";
 import { AnalysisKeyNumbers } from "./AnalysisKeyNumbers";
-import { CollectionToolsSection } from "./CollectionToolsSection";
 import { ChartPanel } from "../ChartPanel";
 import { InterestScoreExplainer } from "./InterestScoreExplainer";
 import { TopPlacesAnalysisTable } from "./TopPlacesAnalysisTable";
@@ -52,7 +51,7 @@ const visitSeoulFilterOptions = [
   { value: "missingOnly", label: "없는 곳만" },
 ];
 
-/** 콘텐츠 분석 화면: 필터 > 숫자 4개 > TOP 장소 표(관심 지수 설명 접힘) > 카드 3개 > 조회수 많은 장소(3개월) > 이용자 > 접힌 수집·연동 도구 */
+/** 콘텐츠 분석 화면: 필터 > 숫자 4개 > TOP 장소 표(관심 지수 설명 접힘) > 카드 5개 > 조회수 많은 장소(3개월) > 이용자 */
 export function AnalysisView({
   reportResource,
   todos,
@@ -164,7 +163,7 @@ export function AnalysisView({
         {report !== null && isReportEmpty && (
           <EmptyState
             title="이 주에는 아직 분석한 영상이 없습니다"
-            description="다른 주로 옮기거나 아래 수집·연동 도구에서 영상을 모아 보세요."
+            description="다른 주로 옮기거나 왼쪽 수집·연동 메뉴에서 영상을 모아 보세요."
           />
         )}
         {report !== null && !isReportEmpty && (
@@ -172,7 +171,7 @@ export function AnalysisView({
             <AnalysisKeyNumbers report={report} />
             <section className="flex min-w-0 flex-col gap-4">
               <div className="flex flex-col gap-0.5">
-                <h2 className="inline-flex items-center gap-2 text-lg font-extrabold text-text"><Icon name="barChart" className="size-5 text-accent-text" />외국인 관심 장소 TOP {placeRows.length}</h2>
+                <h2 className="inline-flex items-center gap-2 text-lg font-extrabold text-text"><Icon name="barChart" className="size-5 text-accent-text" />관심 장소 TOP {placeRows.length}</h2>
                 <p className="text-xs text-text-muted">관심 지수 순입니다. 장소를 선택하면 근거 영상을 볼 수 있습니다.</p>
               </div>
               <InterestScoreExplainer interestScoreFormula={report.interestScoreFormula} />
@@ -197,7 +196,6 @@ export function AnalysisView({
             <UsageSection />
           </>
         )}
-        <CollectionToolsSection reportResource={reportResource} weekLabel={weekLabel} />
       </div>
       <EvidenceVideosDrawer
         key={drawerOpenCount}

@@ -93,7 +93,7 @@ export function AreasView({ areasResource, todos, initialSelectedName }: AreasVi
                     <div className="flex flex-col gap-3 rounded-notice border border-border bg-surface-muted p-4">
                       <AreaCategoryChips categoryNames={categoryNames} categoryName={categoryName} onCategorySelected={setCategoryName} />
                       <AreaBubbleMap areas={mapAreas} selectedName={shownSelectedName} categoryName={categoryName} onAreaSelected={setSelectedName} />
-                      <p className="text-xs text-text-muted">원 크기 = 그 지역 쇼츠 수 · 강조색 = 급상승 · 원을 누르면 오른쪽에 자세히</p>
+                      <p className="text-xs text-text-muted">원 크기 = 그 지역 쇼츠 수 · 진한 분홍 = 급상승 · 연한 분홍 = 늘어남 · 원을 누르면 오른쪽에 자세히</p>
                     </div>
                   </div>
                   <AreaDetailPanel area={selectedArea} categoryNames={categoryNames} categoryName={categoryName} onCategorySelected={setCategoryName} todos={todos} />

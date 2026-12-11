@@ -68,7 +68,9 @@ import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitSeoulUpdate;
 import kr.twinfang.seoulit.operator.OperatorPlace.OperatorVideo;
 import kr.twinfang.seoulit.operator.OperatorResponses.AreaResponse;
 import kr.twinfang.seoulit.operator.OperatorResponses.AreaTrend;
+import kr.twinfang.seoulit.operator.OperatorResponses.AreaPlace;
 import kr.twinfang.seoulit.operator.OperatorResponses.BriefingResponse;
+import kr.twinfang.seoulit.operator.OperatorResponses.BriefingSection;
 import kr.twinfang.seoulit.operator.OperatorResponses.FestivalResponse;
 import kr.twinfang.seoulit.operator.OperatorResponses.OutsideArea;
 import kr.twinfang.seoulit.operator.OperatorResponses.TodoItem;
@@ -939,11 +941,18 @@ class AreaTrendCalculatorTest {
         when(claudeClient.requestStructuredOutput(any(), any())).thenReturn(draft);
     }
 
+    private static OperatorBriefingDraft draftOf(String summary, OperatorBriefingDraft.Section... sections) {
+        return new OperatorBriefingDraft(summary, List.of(sections));
+    }
+
+    private static OperatorBriefingDraft.Section section(String topic, String... sentences) {
+        return new OperatorBriefingDraft.Section(topic, List.of(sentences));
+    }
+
     private static OperatorBriefingDraft validDraft() {
-        return new OperatorBriefingDraft(
-                "광장시장이 조회 231만으로 가장 많이 본 곳",
-                List.of("광장시장 영상 18건"),
-                List.of("광장시장 새로 만들 콘텐츠를 제작한다"));
+        return draftOf("광장시장이 조회 231만으로 가장 많이 본 곳",
+                section("POPULAR_PLACE", "광장시장 영상 18건"),
+                section("VISIT_SEOUL_GAP", "광장시장은 비짓서울에 소개가 없습니다."));
     }
 
     @Test
@@ -955,8 +964,16 @@ class AreaTrendCalculatorTest {
         assertThat(briefing.isAvailable()).isTrue();
         assertThat(briefing.generatedAt()).isEqualTo("2026-12-12T09:00:00+09:00");
         assertThat(briefing.summary()).isEqualTo("광장시장이 조회 231만으로 가장 많이 본 곳");
-        assertThat(briefing.highlights()).containsExactly("광장시장 영상 18건");
-        assertThat(briefing.priorities()).containsExactly("광장시장 새로 만들 콘텐츠를 제작한다");
+        assertThat(briefing.sections()).extracting(BriefingSection::topic).containsExactly("POPULAR_PLACE", "VISIT_SEOUL_GAP");
+        assertThat(briefing.sections().get(0).sentences()).containsExactly("광장시장 영상 18건");
+    }
+
+    @Test
+    void sortsSectionsByTopicOrder() {
+        claudeReturns(draftOf("요약", section("VISIT_SEOUL_GAP", "광장시장 18건"), section("POPULAR_PLACE", "광장시장 18건")));
+
+        assertThat(briefingService.findBriefing().sections()).extracting(BriefingSection::topic)
+                .containsExactly("POPULAR_PLACE", "VISIT_SEOUL_GAP");
     }
 
     @Test
@@ -971,57 +988,73 @@ class AreaTrendCalculatorTest {
         LlmRequest<OperatorBriefingDraft> request = requestCaptor.getValue();
         assertThat(request.task()).isEqualTo(LlmTask.REPORT_SUMMARY);
         assertThat(request.userMessage()).startsWith("<digest>").endsWith("</digest>").contains("광장시장");
-        assertThat(request.systemPrompt()).contains("digest");
+        assertThat(request.systemPrompt()).contains("digest").contains("POPULAR_PLACE").contains("VISIT_SEOUL_GAP");
     }
 
     @Test
     void rejectsEmptySummary() {
-        claudeReturns(new OperatorBriefingDraft(" ", List.of("광장시장 영상 18건"), List.of("광장시장 점검한다")));
+        claudeReturns(draftOf(" ", section("POPULAR_PLACE", "광장시장 영상 18건")));
 
         assertUnavailable(briefingService.findBriefing());
     }
 
     @Test
-    void rejectsListSizeOutOfRange() {
-        claudeReturns(new OperatorBriefingDraft("요약", List.of(), List.of("광장시장 점검한다")));
+    void rejectsSectionOrSentenceCountOutOfRange() {
+        claudeReturns(draftOf("요약"));
         assertUnavailable(briefingService.findBriefing());
 
         clock.advance(Duration.ofHours(7));
-        claudeReturns(new OperatorBriefingDraft("요약", List.of("가", "나", "다", "라", "마", "바"), List.of("광장시장 점검한다")));
+        claudeReturns(draftOf("요약", section("POPULAR_PLACE")));
+        assertUnavailable(briefingService.findBriefing());
+
+        clock.advance(Duration.ofHours(7));
+        claudeReturns(draftOf("요약", section("POPULAR_PLACE", "가", "나", "다")));
+        assertUnavailable(briefingService.findBriefing());
+    }
+
+    @Test
+    void rejectsUnknownOrDuplicateTopic() {
+        claudeReturns(draftOf("요약", section("SOMETHING_ELSE", "광장시장 영상 18건")));
+        assertUnavailable(briefingService.findBriefing());
+
+        clock.advance(Duration.ofHours(7));
+        claudeReturns(draftOf("요약", section("POPULAR_PLACE", "광장시장 영상 18건"), section("POPULAR_PLACE", "광장시장")));
         assertUnavailable(briefingService.findBriefing());
     }
 
     @Test
     void rejectsTooLongSentenceAndNullElement() {
-        claudeReturns(new OperatorBriefingDraft("가".repeat(121), List.of("광장시장"), List.of("광장시장 점검한다")));
+        claudeReturns(draftOf("가".repeat(121), section("POPULAR_PLACE", "광장시장")));
         assertUnavailable(briefingService.findBriefing());
 
         clock.advance(Duration.ofHours(7));
-        claudeReturns(new OperatorBriefingDraft("요약", List.of("나".repeat(101)), List.of("광장시장 점검한다")));
+        claudeReturns(draftOf("요약", section("POPULAR_PLACE", "나".repeat(101))));
         assertUnavailable(briefingService.findBriefing());
 
         clock.advance(Duration.ofHours(7));
-        claudeReturns(new OperatorBriefingDraft("요약", Collections.singletonList(null), List.of("광장시장 점검한다")));
+        claudeReturns(new OperatorBriefingDraft("요약", List.of(
+                new OperatorBriefingDraft.Section("POPULAR_PLACE", Collections.singletonList(null)))));
         assertUnavailable(briefingService.findBriefing());
     }
 
     @Test
-    void rejectsNumberNotInDigest() {
-        claudeReturns(new OperatorBriefingDraft("광장시장 영상 99건", List.of("광장시장 영상 18건"), List.of("광장시장 점검한다")));
+    void rejectsNumberNotInDigestInSummary() {
+        claudeReturns(draftOf("광장시장 영상 99건", section("POPULAR_PLACE", "광장시장 영상 18건")));
 
         assertUnavailable(briefingService.findBriefing());
     }
 
     @Test
-    void dropsOnlyListSentencesWithNumberNotInDigest() {
-        claudeReturns(new OperatorBriefingDraft(
-                "광장시장 영상 18건", List.of("광장시장 영상 18건", "광장시장 영상 36건"), List.of("광장시장 점검한다", "광장시장 99곳 점검")));
+    void dropsOnlySentencesWithNumberNotInDigestAndRemovesEmptiedSection() {
+        claudeReturns(draftOf("광장시장 영상 18건",
+                section("POPULAR_PLACE", "광장시장 영상 18건", "광장시장 영상 36건"),
+                section("VISIT_SEOUL_GAP", "광장시장 99곳 점검")));
 
         BriefingResponse briefing = briefingService.findBriefing();
 
         assertThat(briefing.isAvailable()).isTrue();
-        assertThat(briefing.highlights()).containsExactly("광장시장 영상 18건");
-        assertThat(briefing.priorities()).containsExactly("광장시장 점검한다");
+        assertThat(briefing.sections()).hasSize(1);
+        assertThat(briefing.sections().get(0).sentences()).containsExactly("광장시장 영상 18건");
         verify(claudeClient, times(1)).requestStructuredOutput(any(), any());
         verify(callLogRecorder, times(1)).saveTrace(any(), any());
     }
@@ -1030,7 +1063,7 @@ class AreaTrendCalculatorTest {
     @SuppressWarnings("unchecked")
     void retriesOnceWithRejectionReasonThenSucceeds() {
         when(claudeClient.requestStructuredOutput(any(), any()))
-                .thenReturn(new OperatorBriefingDraft("광장시장 영상 36건", List.of("광장시장 영상 18건"), List.of("광장시장 점검한다")))
+                .thenReturn(draftOf("광장시장 영상 36건", section("POPULAR_PLACE", "광장시장 영상 18건")))
                 .thenReturn(validDraft());
 
         BriefingResponse briefing = briefingService.findBriefing();
@@ -1043,9 +1076,9 @@ class AreaTrendCalculatorTest {
     }
 
     @Test
-    void retriesWhenEveryListSentenceIsDropped() {
+    void retriesWhenNoSectionIsLeftAfterDroppingSentences() {
         when(claudeClient.requestStructuredOutput(any(), any()))
-                .thenReturn(new OperatorBriefingDraft("요약", List.of("광장시장 영상 36건"), List.of("광장시장 점검한다")))
+                .thenReturn(draftOf("요약", section("POPULAR_PLACE", "광장시장 영상 36건")))
                 .thenReturn(validDraft());
 
         assertThat(briefingService.findBriefing().isAvailable()).isTrue();
@@ -1054,7 +1087,7 @@ class AreaTrendCalculatorTest {
 
     @Test
     void becomesUnavailableWhenRetryIsAlsoRejectedAndCallsAtMostTwice() {
-        claudeReturns(new OperatorBriefingDraft("광장시장 영상 99건", List.of("광장시장 영상 18건"), List.of("광장시장 점검한다")));
+        claudeReturns(draftOf("광장시장 영상 99건", section("POPULAR_PLACE", "광장시장 영상 18건")));
 
         assertUnavailable(briefingService.findBriefing());
         verify(claudeClient, times(2)).requestStructuredOutput(any(), any());
@@ -1107,7 +1140,7 @@ class AreaTrendCalculatorTest {
         briefingService.findBriefing();
         when(todoService.findTodos()).thenReturn(todoResponse(
                 List.of(todoItem("b", "성수", 500, 3, List.of())), List.of(), List.of(), List.of()));
-        claudeReturns(new OperatorBriefingDraft("성수 500", List.of("성수 영상 3건"), List.of("성수 점검한다")));
+        claudeReturns(draftOf("성수 500", section("POPULAR_PLACE", "성수 영상 3건")));
         briefingService.findBriefing();
 
         verify(claudeClient, times(2)).requestStructuredOutput(any(), any());
@@ -1126,8 +1159,7 @@ class AreaTrendCalculatorTest {
     private void assertUnavailable(BriefingResponse briefing) {
         assertThat(briefing.isAvailable()).isFalse();
         assertThat(briefing.summary()).isEmpty();
-        assertThat(briefing.highlights()).isEmpty();
-        assertThat(briefing.priorities()).isEmpty();
+        assertThat(briefing.sections()).isEmpty();
     }
 }
 
@@ -1589,7 +1621,7 @@ class AreaTrendCalculatorTest {
         Optional<String> digest =
                 digestBuilder.build(todoResponse(newContent, List.of(), translate, List.of()), unavailableAreas(), noUpdates());
 
-        JsonNode topPlaces = objectMapper.readTree(digest.orElseThrow()).get("topPlaces");
+        JsonNode topPlaces = objectMapper.readTree(digest.orElseThrow()).get("popularPlaces");
         assertThat(topPlaces).hasSize(6);
         assertThat(topPlaces.get(0).get("name").asText()).isEqualTo("장소7");
         assertThat(topPlaces.get(5).get("name").asText()).isEqualTo("장소2");
@@ -1602,7 +1634,7 @@ class AreaTrendCalculatorTest {
     }
 
     @Test
-    void includesPeriodCountsLanguageTotalsRisingAreasAndUpdates() throws Exception {
+    void includesPeriodCountsLanguageTotalsTrendingAreasAndUpdates() throws Exception {
         TodoResponse todos = todoResponse(
                 List.of(todoItem("a", "가", 10, 3, List.of())), List.of(todoItem("b", "나", 5, 2, List.of())),
                 List.of(), List.of());
@@ -1624,14 +1656,60 @@ class AreaTrendCalculatorTest {
         assertThat(digest.get("todoCountByKind").get("번역 보강").asInt()).isZero();
         assertThat(digest.get("todoCountByKind").get("정보 오래됨").asInt()).isZero();
         assertThat(digest.get("videoCountByLanguage").get("영어").asInt()).isEqualTo(5);
-        assertThat(digest.get("risingAreas")).hasSize(1);
-        assertThat(digest.get("risingAreas").get(0).get("name").asText()).isEqualTo("익선동");
-        assertThat(digest.get("risingAreas").get(0).get("multiple").asDouble()).isEqualTo(2.9);
-        assertThat(digest.get("risingAreas").get(0).get("recentVideoCount").asInt()).isEqualTo(23);
-        assertThat(digest.get("risingAreas").get(0).get("previousVideoCount").asInt()).isEqualTo(8);
-        assertThat(digest.get("risingAreas").get(0).has("visitRate")).isFalse();
+        assertThat(digest.get("trendingAreas")).hasSize(1);
+        assertThat(digest.get("trendingAreas").get(0).get("name").asText()).isEqualTo("익선동");
+        assertThat(digest.get("trendingAreas").get(0).get("trend").asText()).isEqualTo("급상승");
+        assertThat(digest.get("trendingAreas").get(0).get("multiple").asDouble()).isEqualTo(2.9);
+        assertThat(digest.get("trendingAreas").get(0).get("recentVideoCount").asInt()).isEqualTo(23);
+        assertThat(digest.get("trendingAreas").get(0).get("previousVideoCount").asInt()).isEqualTo(8);
+        assertThat(digest.get("trendingAreas").get(0).has("visitRate")).isFalse();
         assertThat(digest.get("updates").get(0).get("kind").asText()).isEqualTo("수정");
         assertThat(digest.get("updates").get(0).get("title").asText()).isEqualTo("감꽃당");
+    }
+
+    @Test
+    void putsNewlyAppearedAreasAfterRisingOnesByRecentVideoCount() throws Exception {
+        TodoResponse todos = todoResponse(List.of(todoItem("a", "가", 10, 3, List.of())), List.of(), List.of(), List.of());
+        AreaResponse areas = new AreaResponse(
+                true, 120, 3, 2.0, 0, 0,
+                List.of(
+                        new TrendArea("망원동", 0, 0, 2, List.of(), 2, 0, 2.0, false, Map.of(), List.of(), 0, List.of()),
+                        new TrendArea("익선동", 0, 0, 31, List.of(), 23, 8, 2.9, true, Map.of(), List.of(), 0, List.of()),
+                        new TrendArea("성수동", 0, 0, 9, List.of(), 9, 0, 9.0, false, Map.of(), List.of(), 0, List.of()),
+                        new TrendArea("홍대", 0, 0, 9, List.of(), 5, 4, 1.3, false, Map.of(), List.of(), 0, List.of()),
+                        new TrendArea("잠잠한동", 0, 0, 0, List.of(), 0, 0, 0.0, false, Map.of(), List.of(), 0, List.of())),
+                List.of());
+
+        JsonNode trendingAreas = objectMapper.readTree(digestBuilder.build(todos, areas, noUpdates()).orElseThrow())
+                .get("trendingAreas");
+
+        assertThat(trendingAreas).extracting(node -> node.get("name").asText()).containsExactly("익선동", "성수동", "망원동");
+        assertThat(trendingAreas).extracting(node -> node.get("trend").asText())
+                .containsExactly("급상승", "새로 등장", "새로 등장");
+        assertThat(trendingAreas.get(1).has("multiple")).isFalse();
+    }
+
+    @Test
+    void ranksPopularPlacesFromAreaPlacesIncludingPlacesNotInTodoList() throws Exception {
+        TodoResponse todos = todoResponse(
+                List.of(todoItem("a", "달빛 소금빵", 10, 3, List.of())), List.of(), List.of(), List.of());
+        AreaResponse areas = new AreaResponse(
+                true, 120, 3, 2.0, 0, 0,
+                List.of(
+                        new TrendArea("종로", 0, 0, 20, List.of(), 10, 10, 1.0, false, Map.of(),
+                                List.of(new AreaPlace("g", "경복궁", "attraction", 20, 5000),
+                                        new AreaPlace("a", "달빛 소금빵", "cafe", 3, 10)), 0, List.of()),
+                        new TrendArea("중구", 0, 0, 9, List.of(), 5, 4, 1.3, false, Map.of(),
+                                List.of(new AreaPlace("g", "경복궁", "attraction", 20, 5000),
+                                        new AreaPlace("m", "광장시장", "market", 9, 900)), 0, List.of())),
+                List.of());
+
+        JsonNode popularPlaces = objectMapper.readTree(digestBuilder.build(todos, areas, noUpdates()).orElseThrow())
+                .get("popularPlaces");
+
+        assertThat(popularPlaces).extracting(node -> node.get("name").asText()).containsExactly("경복궁", "광장시장", "달빛 소금빵");
+        assertThat(popularPlaces.get(2).get("todoKinds")).extracting(JsonNode::asText).containsExactly("새로 만들 콘텐츠");
+        assertThat(popularPlaces.get(0).get("todoKinds")).isEmpty();
     }
 
     @Test

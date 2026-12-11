@@ -1,23 +1,24 @@
 /**
- * 콘텐츠 분석 계산: 관심 지수 100 환산, 거르기·정렬, 조회수 합, 언어 상위, 언어판 비교, 채널 집계
+ * 콘텐츠 분석 계산: 관심 지수 100 환산, 거르기·정렬, 조회수 합, 외국어 영상 수, 좋아요 비율, 언어 상위, 채널 집계
  * 순수 함수 파일 (서버 응답 > 화면에 그릴 값)
  */
-import type { TopPlace, WeeklyReport } from "@/api/seoulitApiTypes";
+import type { EvidenceVideo, TopPlace } from "@/api/seoulitApiTypes";
 import { toEvidenceVideoKey } from "../placeNameMerge.ts";
 
 // 표에 보여 주는 장소 수, 상위 언어 칩 수, 반응 좋은 채널 수
 export const TOP_PLACE_ROW_COUNT = 12;
 export const TOP_LANGUAGE_CHIP_COUNT = 3;
 export const TOP_CHANNEL_COUNT = 5;
-// 영상 비중이 언어판 비중보다 이 값(%p) 이상 크면 강조
-export const LANGUAGE_GAP_HIGHLIGHT_POINTS = 10;
 // 조회수를 만 단위로 줄여 보이는 기준
 const TEN_THOUSAND = 10000;
 const PERCENT_FACTOR = 100;
-// 비짓서울 언어판이 있는 언어 (영상 언어 코드 기준, 중국어는 간체·번체를 하나로 봄)
-const EDITION_LANGUAGE_CODES = ["en", "ja", "zh", "ru", "es", "fr", "de"];
-// 비교에서 빼는 코드: 한국어는 비짓서울 본문 언어(언어판 비중이 아니라 원본), 기타·미상은 언어가 아님
-const LANGUAGE_GAP_EXCLUDED_CODES = ["ko", "other", "unknown"];
+// 선택한 주 하나만 집계하는 카드의 기간 표시 (3개월 그래프·전체 기간 카드와 구분)
+export const WEEK_PERIOD_LABEL = "선택한 주";
+// 외국어 영상 수에서 빼는 코드: 한국어, 언어를 알 수 없는 영상 (기타 other 는 외국어로 셈)
+const NON_FOREIGN_LANGUAGE_CODES = ["ko", "unknown"];
+// 좋아요 비율을 믿을 수 있는 최소 조회수 합 (이보다 적으면 비율을 내지 않음)
+const MINIMUM_VIEW_COUNT_FOR_LIKE_RATIO = 1000;
+const LIKE_RATIO_FRACTION_DIGITS = 1;
 
 export type VisitSeoulFilter = "all" | "missingOnly";
 export const ALL_FILTER_VALUE = "all";
@@ -62,9 +63,47 @@ export function sumPlaceEngagement(
   return reportedValues.length === 0 ? null : reportedValues.reduce((sum, value) => sum + value, 0);
 }
 
-/** 전체 장소 근거 영상 조회수 합 */
+/** 오매칭이 아닌 근거 영상 (같은 영상은 한 번만, 여러 장소에 나와도 하나로) */
+export function listDistinctEvidenceVideos(topPlaces: readonly TopPlace[]): EvidenceVideo[] {
+  const videoByKey = new Map<string, EvidenceVideo>();
+  for (const place of topPlaces) {
+    for (const evidenceVideo of place.evidenceVideos) {
+      const videoKey = toEvidenceVideoKey(evidenceVideo);
+      if (!evidenceVideo.isMarkedMismatch && !videoByKey.has(videoKey)) {
+        videoByKey.set(videoKey, evidenceVideo);
+      }
+    }
+  }
+  return [...videoByKey.values()];
+}
+
+/** 전체 근거 영상 조회수 합 (한 영상에 장소가 여럿이어도 한 번만) */
 export function sumTotalViewCount(topPlaces: readonly TopPlace[]): number {
-  return topPlaces.reduce((sum, place) => sum + sumPlaceViewCount(place), 0);
+  return listDistinctEvidenceVideos(topPlaces).reduce((sum, video) => sum + (video.viewCount ?? 0), 0);
+}
+
+/** 언어별 영상 수 > 외국어 영상 수 (한국어·미상 제외, 기타는 포함, 대소문자 무시) */
+export function countForeignLanguageVideos(byLanguage: Readonly<Record<string, number>>): number {
+  return Object.entries(byLanguage)
+    .filter(([languageCode]) => !NON_FOREIGN_LANGUAGE_CODES.includes(languageCode.toLowerCase()))
+    .reduce((sum, [, videoCount]) => sum + videoCount, 0);
+}
+
+/**
+ * 장소의 좋아요 비율 글자 ("3.4%"): 좋아요 합 / 조회수 합, 조회수를 아는 영상만 계산
+ * 조회수 합이 1,000 미만이거나 좋아요 수를 받은 영상이 없으면 "-"
+ */
+export function formatLikeRatio(place: TopPlace): string {
+  const viewedVideos = place.evidenceVideos.filter(
+    (video) => !video.isMarkedMismatch && typeof video.viewCount === "number",
+  );
+  const viewCountSum = viewedVideos.reduce((sum, video) => sum + (video.viewCount ?? 0), 0);
+  const hasLikeCountData = viewedVideos.some((video) => typeof video.likeCount === "number");
+  if (viewCountSum < MINIMUM_VIEW_COUNT_FOR_LIKE_RATIO || !hasLikeCountData) {
+    return "-";
+  }
+  const likeCountSum = viewedVideos.reduce((sum, video) => sum + (video.likeCount ?? 0), 0);
+  return `${((likeCountSum / viewCountSum) * PERCENT_FACTOR).toFixed(LIKE_RATIO_FRACTION_DIGITS)}%`;
 }
 
 /** 조회수 > 만 단위 글자 (1만 미만은 그대로, 1만 이상은 반올림한 만) */
@@ -118,60 +157,6 @@ export function listCategoryCodes(topPlaces: readonly TopPlace[]): string[] {
     }
   }
   return categoryCodes;
-}
-
-export interface LanguageGapRow {
-  languageCode: string;
-  // 0~1 영상 언어 비중, 비짓서울 언어판 비중
-  videoShareRatio: number;
-  editionShareRatio: number;
-  // 영상 비중 - 언어판 비중 (%p, 반올림)
-  gapPoints: number;
-  isHighlighted: boolean;
-}
-
-/** 언어 코드가 빠진 언어 목록에 들어 있는지 (zh 는 zh-CN·zh-TW 도 같은 언어) */
-function isLanguageMissing(languageCode: string, missingLanguages: readonly string[]): boolean {
-  return missingLanguages.some(
-    (missingCode) => missingCode === languageCode || missingCode.startsWith(`${languageCode}-`),
-  );
-}
-
-/** 언어 코드 > 비짓서울에 그 언어판이 있는지 (대소문자 무시) */
-export function hasLanguageEdition(languageCode: string): boolean {
-  return EDITION_LANGUAGE_CODES.includes(languageCode.toLowerCase());
-}
-
-/**
- * 영상 언어 비중 vs 비짓서울 언어판 비중 (영상 많은 순, 한국어·기타·미상은 비교하지 않음)
- * 언어판 비중 = 비짓서울에 있는 장소 중 그 언어판을 갖춘 비율 (언어판이 없는 언어는 0)
- */
-export function toLanguageGapRows(report: WeeklyReport): LanguageGapRow[] {
-  const { total, byLanguage } = report.videoCounts;
-  if (total <= 0) {
-    return [];
-  }
-  const registeredPlaces = report.topPlaces.filter((place) => place.isInVisitSeoul);
-  return Object.entries(byLanguage)
-    .filter(([languageCode, videoCount]) => videoCount > 0 && !LANGUAGE_GAP_EXCLUDED_CODES.includes(languageCode.toLowerCase()))
-    .sort(([, firstCount], [, secondCount]) => secondCount - firstCount)
-    .map(([languageCode, videoCount]) => {
-      const hasEdition = hasLanguageEdition(languageCode);
-      const editionShareRatio =
-        hasEdition && registeredPlaces.length > 0
-          ? registeredPlaces.filter((place) => !isLanguageMissing(languageCode.toLowerCase(), place.missingLanguages)).length /
-            registeredPlaces.length
-          : 0;
-      const videoShareRatio = videoCount / total;
-      const gapPoints = Math.round((videoShareRatio - editionShareRatio) * PERCENT_FACTOR);
-      return {
-        languageCode,
-        videoShareRatio,
-        editionShareRatio,
-        gapPoints,
-        isHighlighted: gapPoints >= LANGUAGE_GAP_HIGHLIGHT_POINTS,
-      };
-    });
 }
 
 export interface ChannelRow {

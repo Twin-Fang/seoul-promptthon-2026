@@ -100,7 +100,7 @@ public class DashboardController {
     }
 
     /**
-     * 수집 요청 (source: SAMPLE 또는 YOUTUBE)
+     * 수집 요청 (source: YOUTUBE)
      */
     public record CollectionRequest(String source) {
     }

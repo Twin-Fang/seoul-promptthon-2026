@@ -168,6 +168,14 @@ export interface OperatorBriefing {
   isAvailable: boolean;
   generatedAt: string;
   summary: string;
-  highlights: string[];
-  priorities: string[];
+  // 소제목별 문장 (예전 응답에는 없을 수 있어 비어 있어도 요약만 보임)
+  sections?: BriefingSection[];
+}
+
+/** 브리핑 소제목 4개: 많이 나온 장소, 뜨는 지역, 영상 언어, 비짓서울 보완할 점 */
+export type BriefingTopic = "POPULAR_PLACE" | "TRENDING_AREA" | "VIDEO_LANGUAGE" | "VISIT_SEOUL_GAP";
+
+export interface BriefingSection {
+  topic: BriefingTopic;
+  sentences: string[];
 }

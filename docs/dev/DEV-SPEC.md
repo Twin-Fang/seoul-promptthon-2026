@@ -262,7 +262,7 @@ S2 시스템 프롬프트는 C안 명세 4절의 요지를 그대로 쓴다: "`<
 | `POST /api/admin/weekly-report/summary?weekStart=` | Claude 요약 문장 생성 → `{ "summaryLines": ["..."] }` |
 | `GET /api/admin/weekly-report.csv?weekStart=` | 순위표 CSV (UTF-8 BOM). `category`는 한국어 이름, 언어는 코드 |
 | `GET /api/admin/weekly-report.md?weekStart=` | 보고서 초안 Markdown. 분류·언어 모두 한국어 이름 |
-| `POST /api/admin/collections` | 요청 `{ "source": "SAMPLE" }` 또는 `"YOUTUBE"` → 수집 후 엔진 실행 |
+| `POST /api/admin/collections` | 요청 `{ "source": "YOUTUBE" }` → 수집 후 엔진 실행 (그 외 값은 400) |
 | `POST /api/admin/place-mentions/{id}/mismatch` | 요청 `{ "isMismatch": true }` → `{ "placeMentionId": 2, "isMismatch": true }`. 같은 영상의 같은 장소 언급(같은 영상을 여러 번 분석해 생긴 중복)도 함께 표시·해제한다 |
 | `GET /api/admin/engine-status` | 엔진 상태 |
 
@@ -272,7 +272,7 @@ S2 시스템 프롬프트는 C안 명세 4절의 요지를 그대로 쓴다: "`<
 {
   "weekStart": "2026-11-23",
   "weekEnd": "2026-11-29",
-  "videoCounts": { "total": 14, "collected": 0, "sample": 12, "submitted": 2, "byLanguage": { "en": 8, "ja": 4, "zh": 2 } },
+  "videoCounts": { "total": 14, "collected": 12, "submitted": 2, "byLanguage": { "en": 8, "ja": 4, "zh": 2 } },
   "foundationDataStatus": { "lastSyncedAt": "2026-11-23T10:02:33+09:00", "lastRunStatus": "partial", "totalFetchedCount": 22168, "pendingFailureCount": 17 },
   "interestScoreFormula": "ln(1+조회수) + 0.5·ln(1+좋아요) + 0.5·ln(1+댓글) + 3.0 (여행자 제출)",
   "topPlaces": [
@@ -293,7 +293,7 @@ S2 시스템 프롬프트는 C안 명세 4절의 요지를 그대로 쓴다: "`<
   "mismatchMarkedPlaces": [
     { "placeKey": "official:003968", "displayName": "반포 한강공원",
       "evidenceVideos": [ { "placeMentionId": 22, "videoTitle": "...", "videoUrl": null, "channelTitle": null,
-          "evidence": "...", "source": "SAMPLE", "viewCount": 9100, "isMarkedMismatch": true, "analyzedAt": "2026-11-25T16:10:40+09:00" } ] }
+          "evidence": "...", "source": "COLLECTED", "viewCount": 9100, "isMarkedMismatch": true, "analyzedAt": "2026-11-25T16:10:40+09:00" } ] }
   ]
 }
 ```
@@ -310,7 +310,6 @@ S2 시스템 프롬프트는 C안 명세 4절의 요지를 그대로 쓴다: "`<
 
 - `skippedVideoCount`: 이미 처리해 건너뛴 수. 수집이 도는 중에 다시 요청하면 `RATE_LIMITED`.
 
-- `SAMPLE`: `backend/src/main/resources/sample/sample-videos.json`의 예시 캡션을 **실제 엔진(Claude·MCP 실호출)**으로 처리한다. `video.source = SAMPLE`로 남겨 화면에 "샘플"로 표시한다. 이미 처리한 샘플은 건너뛴다.
 - `YOUTUBE`: `search.list`로 "Seoul" 쇼츠(en, ja, zh 최근 7일) 수집. 키 없으면 `EXTERNAL_KEY_REQUIRED`.
 - 수집은 동시 3건씩 처리한다.
 
@@ -759,7 +758,7 @@ data: {"code":"LLM_FAILED","message":"..."}
   "analyzedVideoCountsByLanguage": { "en": 10, "ja": 5, "ko": 11, "other": 2, "zh": 1 } }
 ```
 
-- 수집 응답의 `collectionFunnel`은 이번 실행에서 새로 분석한 영상만의 값, `analyzedVideoCountsByLanguage`는 S2가 판별한 글의 언어다. 샘플 수집은 `foundVideoCountsByQuery: {}`, `searchCallCount: 0`.
+- 수집 응답의 `collectionFunnel`은 이번 실행에서 새로 분석한 영상만의 값, `analyzedVideoCountsByLanguage`는 S2가 판별한 글의 언어다.
 - 주간 리포트 응답에 `collectionFunnel` 추가: 그 주에 분석이 끝난 `COLLECTED` 영상 기준. `extractedPlaceCount`·`matchedPlaceCount`는 서로 다른 장소 수(`placeKey` 기준, 오매칭 표시 포함).
 - 측정(1회, 검색 9회): 영상 30건 발견 → 1건은 이미 처리해 건너뜀 → 29건 분석(실패 0). 장소가 1곳 이상 나온 영상 13건(44.8%), 서로 다른 장소 18곳, 공식 데이터와 대조 7곳, 찾지 못함 11곳. 이전 단일 검색어("Seoul") 수집 8건은 주간 집계 기준 3건에서 장소가 나왔다. `relevanceLanguage`를 ja·zh로 줘도 한국어 글 영상이 많이 섞였다(ko 11건).
 

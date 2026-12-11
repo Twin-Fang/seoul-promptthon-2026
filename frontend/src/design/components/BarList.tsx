@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { joinClassNames } from "../joinClassNames";
 
 export interface BarListItem {
   itemKey: string;
@@ -6,6 +7,8 @@ export interface BarListItem {
   value: number;
   // 값 표시 글자 (없으면 숫자 그대로)
   valueText?: string;
+  // 강조하지 않는 항목은 회색 막대
+  isMuted?: boolean;
 }
 
 interface BarListProps {
@@ -16,7 +19,7 @@ interface BarListProps {
 // 값이 0 이어도 막대 끝이 보이도록 두는 최소 폭 (%)
 const MINIMUM_BAR_WIDTH_PERCENT = 2;
 
-/** 가로 막대 목록: 각진 주홍 막대가 0에서 자라고, 값은 막대 오른쪽 (고정폭 숫자) */
+/** 가로 막대 목록: 주홍 막대(강조 안 함은 회색)가 0에서 자라고, 값은 막대 오른쪽 (고정폭 숫자) */
 export function BarList({ items, chartLabel }: BarListProps) {
   const highestValue = Math.max(...items.map((item) => item.value), 1);
   return (
@@ -38,7 +41,7 @@ export function BarList({ items, chartLabel }: BarListProps) {
                   "--seoulit-stagger-order": itemIndex,
                 } as CSSProperties
               }
-              className="seoulit-stagger h-3 origin-left animate-grow-x bg-accent"
+              className={joinClassNames("seoulit-stagger h-3 origin-left animate-grow-x rounded-r-sm", item.isMuted ? "bg-border-strong" : "bg-accent")}
             />
             <span className="shrink-0 font-mono text-xs font-semibold text-text tabular-nums">
               {item.valueText ?? item.value}
