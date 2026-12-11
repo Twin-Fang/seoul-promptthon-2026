@@ -10,7 +10,7 @@
    "viewCountBand": "<1k",
    "searchQuery": "ソウル グルメ shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
@@ -26,10 +26,39 @@
    "viewCountBand": "1k-10k",
    "searchQuery": "景福宮 韓服 shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "경복궁",
+     "aliases": [
+      "景福宮",
+      "Gyeongbokgung"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "景福宮から1番近いチマチョゴリレンタル店",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "경복궁역",
+     "aliases": [
+      "景福宮駅",
+      "Gyeongbokgung Station"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "地下鉄景福宮駅からの行き方です",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   },
   {
@@ -42,7 +71,7 @@
    "viewCountBand": "<1k",
    "searchQuery": "ソウル 夜景 shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
@@ -58,7 +87,7 @@
    "viewCountBand": "<1k",
    "searchQuery": "ソウル 夜景 shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
@@ -74,10 +103,68 @@
    "viewCountBand": "1k-10k",
    "searchQuery": "ソウル 夜景 shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "한강 유람선",
+     "aliases": [
+      "漢江遊覧船",
+      "ハンガン",
+      "漢江"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "●漢江遊覧船 ソウルを東西に横切る漢江（ハンガン ）。夜の遊覧船に乗って漢江を遊覧すると、漢江の周りに立つビルの素敵な夜景を見ることができます。",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "서울스카이",
+     "aliases": [
+      "ソウルスカイ",
+      "Seoul Sky"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "●ソウルスカイ（松坡区）地上555m・123階建てのロッテワールドタワー最上階をはじめ117階まで7フロアに広がる展望施設・ソウルスカイ。",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "롯데월드타워",
+     "aliases": [
+      "ロッテワールドタワー",
+      "Lotte World Tower"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "地上555m・123階建てのロッテワールドタワー最上階をはじめ117階まで7フロアに広がる展望施設・ソウルスカイ。",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "롯데월드",
+     "aliases": [
+      "ロッテワールド",
+      "Lotte World"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "118階のスカイデッキはガラス張りの床がありスリルも満点、またロッテワールドやロッテ百貨店など各種商業施設も隣接し一日中楽しめるそんな場所です。",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   }
  ]

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { findHighestInterestScore, formatViewCount, selectTopPlaceRows, sumTotalViewCount, toInterestIndex, toLanguageGapRows, toTopChannels, toTopLanguageCodes, toVisitSeoulStatus } from "../src/features/operator/analysis/analysisData.ts";
+import { toDeltaText, toGrowthText, toMultipleLabel, toPeriodChangeText } from "../src/features/operator/areas/areaGrowth.ts";
+import { pickVisibleLabelNames } from "../src/features/operator/areas/areaLabelPlacement.ts";
 import { toBubbleRadius } from "../src/features/operator/areas/bubbleRadius.ts";
 import { collectCategoryNames, filterPlacesByCategory, findAreaTodoEntries, pickDefaultArea, toAreasSubtitle, toCategoryVideoCount, toLinePoints, toMapAreas, toMultipleArrowText, toMultipleText, toOverviewOrder, toPlaceStatusLabel, toRisingRanking, toTopCategoryText, toWeeklyTotals } from "../src/features/operator/areas/areaDisplay.ts";
 import { isWeeklyReportView, operatorMenuEntries, readOperatorView, toOperatorViewSearch } from "../src/features/operator/operatorNavigation.ts";
@@ -145,6 +147,24 @@ test("multiple text and arrow", () => {
   assert.equal(toMultipleArrowText(3.7), "▲ 3.7배");
   assert.equal(toMultipleArrowText(0.8), "▼ 0.8배");
   assert.equal(toMultipleArrowText(1), "- 1.0배");
+});
+
+test("growth text shows period values, delta and multiple only when previous exists", () => {
+  const fresh = { previousVideoCount: 0, recentVideoCount: 17, multiple: 17 };
+  const grown = { previousVideoCount: 4, recentVideoCount: 10, multiple: 2.5 };
+  assert.equal(toPeriodChangeText(fresh), "이전 4주 0 → 최근 4주 17 (+17)");
+  assert.equal(toMultipleLabel(fresh), "새로 등장");
+  assert.equal(toGrowthText(fresh), "새로 등장 (+17)");
+  assert.equal(toPeriodChangeText(grown), "이전 4주 4 → 최근 4주 10 (+6)");
+  assert.equal(toGrowthText(grown), "×2.5 (+6)");
+  assert.equal(toDeltaText({ previousVideoCount: 5, recentVideoCount: 2, multiple: 0.4 }), "-3");
+  assert.equal(toMultipleLabel({ previousVideoCount: 0, recentVideoCount: 0, multiple: 0 }), "-");
+});
+
+test("label placement hides names that overlap higher-priority ones", () => {
+  const candidate = (name, x) => ({ name, x, y: 100, radiusPixels: 20, textLength: 3 });
+  const names = pickVisibleLabelNames([candidate("a", 100), candidate("b", 110), candidate("c", 300)]);
+  assert.deepEqual([...names], ["a", "c"]);
 });
 
 test("map drops areas without videos", () => {

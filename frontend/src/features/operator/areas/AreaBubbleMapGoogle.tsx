@@ -1,19 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { GOOGLE_MAP_STYLES } from "@/design/maps/googleMapStyles";
+import { readClassBackgroundColor } from "@/design/charts/readChartColors";
+import { buildQuietGoogleMapStyles } from "@/design/maps/googleMapStyles";
 import {
   loadGoogleMaps,
   subscribeGoogleMapsFailure,
   type GoogleLatLng,
   type GoogleMapsApi,
 } from "@/design/maps/loadGoogleMaps";
+import { isInsideSeoulBounds, SEOUL_MAP_BOUNDS, SEOUL_MAP_MINIMUM_ZOOM_LEVEL } from "@/design/maps/seoulMapBounds";
 import type { BubbleElement } from "./areaBubbleElement";
 import type { AreaBubbleMapProps } from "./AreaBubbleMap";
-import { applyBubbleStates, createBubbleElements } from "./areaBubbleStates";
+import { applyBubbleStates, createBubbleElements, toBubbleDeltaText } from "./areaBubbleStates";
+import { toCategoryVideoCount } from "./areaDisplay";
+import { pickVisibleLabelNames, type LabelCandidate } from "./areaLabelPlacement";
+import { toBubbleRadius } from "./bubbleRadius";
 
-const BOUNDS_PADDING_PIXELS = 60;
-const MAXIMUM_FIT_ZOOM_LEVEL = 14;
+const BOUNDS_PADDING_PIXELS = 72;
+const MAXIMUM_FIT_ZOOM_LEVEL = 15;
+// rem > px (원 반지름 환산)
+const PIXELS_PER_REM = 16;
 // 지도 글자 언어
 const MAP_LANGUAGE = "ko";
 
@@ -29,6 +36,34 @@ interface GoogleOverlayView {
 interface GoogleMapsWithOverlay extends GoogleMapsApi {
   OverlayView: new () => GoogleOverlayView;
   LatLng: new (latitude: number, longitude: number) => unknown;
+  event: GoogleMapsApi["event"] & { addListener: (target: unknown, eventName: "idle", handler: () => void) => void };
+}
+
+/** 이름 후보: 고른 지역 먼저, 그다음 쇼츠 많은 순 (좌표를 아직 모르는 지역은 뺌) */
+function toLabelCandidates(
+  areas: AreaBubbleMapProps["areas"],
+  positions: ReadonlyMap<string, { x: number; y: number }>,
+  selectedName: string | null,
+  categoryName: string | null,
+): LabelCandidate[] {
+  const maximumCount = Math.max(...areas.map((area) => toCategoryVideoCount(area, categoryName)), 0);
+  return areas
+    .flatMap((area) => {
+      const position = positions.get(area.name);
+      if (position === undefined) return [];
+      const count = toCategoryVideoCount(area, categoryName);
+      const deltaText = toBubbleDeltaText(area);
+      return [{
+        name: area.name,
+        x: position.x,
+        y: position.y,
+        radiusPixels: toBubbleRadius(count, maximumCount) * PIXELS_PER_REM,
+        textLength: area.name.length + (deltaText === "" ? 0 : deltaText.length + 1),
+        count,
+        isSelected: area.name === selectedName,
+      }];
+    })
+    .sort((first, second) => Number(second.isSelected) - Number(first.isSelected) || second.count - first.count);
 }
 
 /** 지역 원 지도 (Google): 원 조각을 지도 위 좌표에 붙임, 원을 누르면 선택 */
@@ -42,6 +77,10 @@ export function AreaBubbleMapGoogle({
 }: AreaBubbleMapProps & { apiKey: string; onMapUnavailable: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [bubbles, setBubbles] = useState<Map<string, BubbleElement> | null>(null);
+  // 원 중심 화면 좌표 (이름 겹침 계산용)
+  const positionsRef = useRef(new Map<string, { x: number; y: number }>());
+  // 지도 이동·확대가 끝날 때마다 올라감 (이름 겹침을 다시 계산)
+  const [layoutVersion, setLayoutVersion] = useState(0);
   const callbacksRef = useRef({ onAreaSelected, onMapUnavailable });
   useEffect(() => {
     callbacksRef.current = { onAreaSelected, onMapUnavailable };
@@ -61,7 +100,17 @@ export function AreaBubbleMapGoogle({
         const map = new maps.Map(containerRef.current, {
           center: { lat: areas[0].latitude, lng: areas[0].longitude },
           zoom: MAXIMUM_FIT_ZOOM_LEVEL,
-          styles: GOOGLE_MAP_STYLES,
+          styles: buildQuietGoogleMapStyles({
+            land: readClassBackgroundColor("bg-surface-muted"),
+            road: readClassBackgroundColor("bg-surface"),
+            water: readClassBackgroundColor("bg-surface-strong"),
+            park: readClassBackgroundColor("bg-border"),
+            boundary: readClassBackgroundColor("bg-border-strong"),
+            label: readClassBackgroundColor("bg-text-muted"),
+          }),
+          // 서울 밖으로 너무 빠지지 않게 (수도권 전체가 보이지 않도록)
+          restriction: { latLngBounds: SEOUL_MAP_BOUNDS, strictBounds: false },
+          minZoom: SEOUL_MAP_MINIMUM_ZOOM_LEVEL,
           clickableIcons: false,
           mapTypeControl: false,
           streetViewControl: false,
@@ -79,18 +128,22 @@ export function AreaBubbleMapGoogle({
             if (point === null || point === undefined) return;
             bubble.root.style.left = `${point.x}px`;
             bubble.root.style.top = `${point.y}px`;
+            positionsRef.current.set(area.name, { x: point.x, y: point.y });
           };
           overlay.onRemove = () => bubble.root.remove();
           overlay.setMap(map);
           overlays.push(overlay);
         }
         const bounds = new maps.LatLngBounds();
-        areas.forEach((area) => bounds.extend({ lat: area.latitude, lng: area.longitude } satisfies GoogleLatLng));
+        // 서울 안 지역으로 맞춤 (서울 밖 지역이 있어도 도심이 크게 보임, 전부 밖이면 전체)
+        const areasInsideSeoul = areas.filter((area) => isInsideSeoulBounds(area.latitude, area.longitude));
+        (areasInsideSeoul.length > 0 ? areasInsideSeoul : areas).forEach((area) => bounds.extend({ lat: area.latitude, lng: area.longitude } satisfies GoogleLatLng));
         map.fitBounds(bounds, BOUNDS_PADDING_PIXELS);
         // 지역이 한두 곳이면 너무 확대됨 > 상한 적용
         maps.event.addListenerOnce(map, "idle", () => {
           if ((map.getZoom() ?? 0) > MAXIMUM_FIT_ZOOM_LEVEL) map.setZoom(MAXIMUM_FIT_ZOOM_LEVEL);
         });
+        maps.event.addListener(map, "idle", () => setLayoutVersion((version) => version + 1));
         setBubbles(createdBubbles);
       })
       .catch(() => callbacksRef.current.onMapUnavailable());
@@ -103,8 +156,10 @@ export function AreaBubbleMapGoogle({
 
   // 분류·선택 반영: 원 모양만 바꿈
   useEffect(() => {
-    if (bubbles !== null) applyBubbleStates(bubbles, { areas, selectedName, categoryName });
-  }, [bubbles, areas, selectedName, categoryName]);
+    if (bubbles === null) return;
+    const visibleLabelNames = pickVisibleLabelNames(toLabelCandidates(areas, positionsRef.current, selectedName, categoryName));
+    applyBubbleStates(bubbles, { areas, selectedName, categoryName, visibleLabelNames });
+  }, [bubbles, areas, selectedName, categoryName, layoutVersion]);
 
   return (
     <div className="isolate overflow-hidden rounded-notice border border-border">

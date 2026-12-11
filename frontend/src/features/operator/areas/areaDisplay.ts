@@ -106,13 +106,17 @@ export function toCategoryVideoCount(
 }
 
 /** 지역에서 가장 영상이 많은 분류 > "카페 16", 분류 정보가 없으면 null */
-export function toTopCategoryText(area: TrendArea): string | null {
+export function toTopCategoryText(
+  area: TrendArea,
+  // 분류 코드 > 표시 이름 (기본은 그대로)
+  toCategoryLabel: (categoryCode: string) => string = (categoryCode) => categoryCode,
+): string | null {
   const [topEntry] = Object.entries(area.categoryVideoCounts).sort(
     (first, second) => second[1] - first[1],
   );
   return topEntry === undefined || topEntry[1] === 0
     ? null
-    : `${topEntry[0]} ${topEntry[1]}`;
+    : `${toCategoryLabel(topEntry[0])} ${topEntry[1]}`;
 }
 
 /** 대표 장소를 분류로 거르기 (null 이면 전체, 분류가 없는 장소는 "기타") */

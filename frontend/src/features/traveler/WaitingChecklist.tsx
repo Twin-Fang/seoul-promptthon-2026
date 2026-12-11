@@ -8,7 +8,7 @@ interface WaitingChecklistProps {
   checklistLabel: string;
 }
 
-/** 분석 단계 체크리스트(시안 236:978): 끝난 줄은 분홍 원 + 체크 + 진한 글자, 아직인 줄은 빈 원 + 연한 글자 */
+/** 분석 단계 체크리스트(시안 236:978, 254:6088): 끝난 줄 분홍 원 + 체크, 진행 중인 줄 회전 링 + 진한 글자, 아직인 줄 빈 원 + 연한 글자 */
 export function WaitingChecklist({ rows, labelByRowKey, checklistLabel }: WaitingChecklistProps) {
   return (
     <ol
@@ -17,13 +17,21 @@ export function WaitingChecklist({ rows, labelByRowKey, checklistLabel }: Waitin
     >
       {rows.map((row) => {
         const isDone = row.status === "done";
+        const isActive = row.status === "active";
         return (
-          <li key={row.key} className="flex items-center gap-3">
+          <li
+            key={row.key}
+            aria-current={isActive ? "step" : undefined}
+            className="flex items-center gap-3"
+          >
             <span
               aria-hidden
               className={joinClassNames(
                 "flex size-7 shrink-0 items-center justify-center rounded-full border-2",
-                isDone ? "border-brand bg-brand text-on-photo" : "border-border-strong",
+                isDone && "border-brand bg-brand text-on-photo",
+                // 진행 중: 회색 바탕 링 위를 분홍 호가 도는 모양
+                isActive && "animate-spin-ring border-border-strong border-t-brand",
+                row.status === "pending" && "border-border-strong",
               )}
             >
               {isDone && <Icon name="check" strokeWidth={3} className="size-5" />}
@@ -31,7 +39,7 @@ export function WaitingChecklist({ rows, labelByRowKey, checklistLabel }: Waitin
             <span
               className={joinClassNames(
                 "text-base break-keep",
-                isDone ? "font-semibold text-text" : "font-medium text-text/30",
+                isDone || isActive ? "font-semibold text-text" : "font-medium text-text/30",
               )}
             >
               {labelByRowKey[row.key]}

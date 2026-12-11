@@ -1,4 +1,5 @@
 import { joinClassNames } from "@/design/joinClassNames";
+import { toAreaCategoryLabel } from "./areaCategoryName";
 
 interface AreaCategoryChipsProps {
   categoryNames: string[];
@@ -11,7 +12,7 @@ interface AreaCategoryChipsProps {
 export function AreaCategoryChips({ categoryNames, categoryName, onCategorySelected }: AreaCategoryChipsProps) {
   const options: Array<{ label: string; value: string | null }> = [
     { label: "전체", value: null },
-    ...categoryNames.map((name) => ({ label: name, value: name })),
+    ...categoryNames.map((name) => ({ label: toAreaCategoryLabel(name), value: name })),
   ];
   return (
     <div role="group" aria-label="분류" className="flex flex-wrap gap-2">

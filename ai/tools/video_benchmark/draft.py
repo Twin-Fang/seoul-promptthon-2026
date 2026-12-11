@@ -5,9 +5,12 @@
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 import tempfile
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
@@ -136,14 +139,61 @@ def make_yt_dlp_fetcher(cookies_file: Path | None = None) -> FetchDescription:
     return fetch
 
 
+YOUTUBE_VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
+VIDEO_ID_PATTERN = re.compile(r"(?:shorts/|[?&]v=|youtu\.be/)([A-Za-z0-9_-]{11})")
+API_TIMEOUT_SECONDS = 20
+API_RETRYABLE_STATUS_CODES = (403, 429)
+
+
+def extract_video_id(url: str) -> str | None:
+    match = VIDEO_ID_PATTERN.search(url)
+    return match.group(1) if match else None
+
+
+def fetch_json_blocking_on_quota(url: str, urlopen: Callable[..., Any] = urllib.request.urlopen) -> dict[str, Any]:
+    """GET JSON. 한도 초과·접근 거부(403, 429)와 네트워크 오류는 나중에 다시 시도할 FetchBlocked 로 바꾼다. 오류 문구에 URL(키 포함)을 싣지 않는다."""
+    try:
+        with urlopen(urllib.request.Request(url), timeout=API_TIMEOUT_SECONDS) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        if error.code in API_RETRYABLE_STATUS_CODES:
+            raise FetchBlocked(f"YouTube Data API refused the request (HTTP {error.code})") from None
+        raise OSError(f"YouTube Data API error (HTTP {error.code})") from None
+    except (urllib.error.URLError, TimeoutError):
+        raise FetchBlocked("YouTube Data API unreachable (network error)") from None
+
+
+def make_youtube_api_fetcher(
+        api_key: str, get_json: Callable[[str], dict[str, Any]] = fetch_json_blocking_on_quota) -> FetchDescription:
+    """YouTube Data API(videos.list, 호출당 1단위)로 설명란을 가져온다. 봇 확인을 만나지 않는 정식 경로."""
+    def fetch(url: str) -> str:
+        video_id = extract_video_id(url)
+        if video_id is None:
+            raise VideoUnavailable("video id not found in url")
+        payload = get_json(f"{YOUTUBE_VIDEOS_URL}?part=snippet&id={video_id}&key={api_key}")
+        items = payload.get("items") or []
+        if not items:
+            raise VideoUnavailable("video not found (removed or private)")
+        return items[0].get("snippet", {}).get("description") or ""
+    return fetch
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--candidates", type=Path, required=True, help="예: data/candidates-ko.json")
     parser.add_argument("--output", type=Path, default=None, help="기본: candidates 를 drafts 로 바꾼 이름")
     parser.add_argument("--cookies-file", type=Path, default=None,
                         help="YouTube 봇 확인에 걸릴 때 사용자가 직접 내준 쿠키 파일 (기본: 쓰지 않음)")
+    parser.add_argument("--youtube-api-key-env", default=None,
+                        help="YouTube Data API 키가 들어 있는 환경 변수 이름 (키 값은 명령줄에 쓰지 않는다). 주면 yt-dlp 대신 API를 쓴다")
     arguments = parser.parse_args()
-    fetch_description = make_yt_dlp_fetcher(arguments.cookies_file)
+    if arguments.youtube_api_key_env:
+        api_key = os.environ.get(arguments.youtube_api_key_env, "")
+        if not api_key:
+            raise SystemExit(f"환경 변수 {arguments.youtube_api_key_env} 가 비어 있습니다")
+        fetch_description = make_youtube_api_fetcher(api_key)
+    else:
+        fetch_description = make_yt_dlp_fetcher(arguments.cookies_file)
     candidates = json.loads(arguments.candidates.read_text(encoding="utf-8"))
     output = arguments.output or drafts_path_for(arguments.candidates)
     done = load_videos(output) if output.exists() else []

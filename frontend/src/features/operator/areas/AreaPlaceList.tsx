@@ -1,5 +1,6 @@
 import type { AreaPlace, OperatorTodos } from "@/api/seoulitOperatorApiTypes";
 import { Badge, type BadgeTone } from "@/design/components/Badge";
+import { toAreaCategoryLabel } from "./areaCategoryName";
 import { NO_ISSUE_STATUS_LABEL, toPlaceStatusLabel } from "./areaDisplay";
 
 interface AreaPlaceListProps {
@@ -29,7 +30,7 @@ export function AreaPlaceList({ places, todos }: AreaPlaceListProps) {
           <li key={place.placeKey} className="flex items-start justify-between gap-3 rounded-notice border border-border px-4 py-3">
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="truncate text-base font-bold text-text">{place.displayName}</span>
-              <span className="text-sm text-text-muted">{place.category ?? "기타"} · 영상 {place.videoCount}개</span>
+              <span className="text-sm text-text-muted">{toAreaCategoryLabel(place.category)} · 영상 {place.videoCount}개</span>
             </div>
             {statusLabel !== null && <Badge tone={toneByStatusLabel[statusLabel] ?? "neutral"}>{statusLabel}</Badge>}
           </li>

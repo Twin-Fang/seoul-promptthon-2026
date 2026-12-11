@@ -19,6 +19,8 @@ interface AppTopBarProps {
   travelerScreenLinkLabel: string;
   // 화면별 추가 조작 (관리자 로그아웃 등)
   trailingContent?: ReactNode;
+  // 여행자 화면 링크 숨김 (관리자 로그인 화면)
+  isTravelerLinkHidden?: boolean;
   // 여행자 화면에서 로고·"장소 찾기"를 눌렀을 때 (첫 화면으로 되돌리기)
   onTravelerHomeRequested?: () => void;
 }
@@ -29,6 +31,7 @@ export function AppTopBar({
   themeToggleLabel,
   travelerScreenLinkLabel,
   trailingContent,
+  isTravelerLinkHidden = false,
   onTravelerHomeRequested,
 }: AppTopBarProps) {
   const isTravelerScreen = currentScreen === "traveler";
@@ -50,19 +53,22 @@ export function AppTopBar({
         >
           <SeoulitLogo className="h-5 text-text" />
         </TravelerHomeLink>
+        {/* 링크 숨김 시에도 로고가 가운데로 쏠리지 않게 빈 칸 유지 */}
         <nav className="hidden items-center gap-8 md:flex">
-          <TravelerHomeLink
-            className={joinClassNames(
-              "text-sm font-semibold whitespace-nowrap underline-offset-8 transition-colors duration-(--seoulit-duration-fast) hover:underline",
-              isTravelerScreen
-                ? "text-text underline decoration-accent decoration-2"
-                : "text-text-muted hover:text-text",
-            )}
-            isCurrentPage={isTravelerScreen}
-            onTravelerHomeRequested={onTravelerHomeRequested}
-          >
-            {travelerScreenLinkLabel}
-          </TravelerHomeLink>
+          {!isTravelerLinkHidden && (
+            <TravelerHomeLink
+              className={joinClassNames(
+                "text-sm font-semibold whitespace-nowrap underline-offset-8 transition-colors duration-(--seoulit-duration-fast) hover:underline",
+                isTravelerScreen
+                  ? "text-text underline decoration-accent decoration-2"
+                  : "text-text-muted hover:text-text",
+              )}
+              isCurrentPage={isTravelerScreen}
+              onTravelerHomeRequested={onTravelerHomeRequested}
+            >
+              {travelerScreenLinkLabel}
+            </TravelerHomeLink>
+          )}
         </nav>
         <div className="flex items-center gap-2">
           {isMockApiEnabled && (
@@ -74,10 +80,14 @@ export function AppTopBar({
           {trailingContent}
           {isTravelerScreen && <HeaderActions />}
           {/* 글자 링크가 숨는 좁은 관리자 화면에서만: 여행자 화면으로 가는 버튼 */}
-          {!isTravelerScreen && (
+          {!isTravelerScreen && !isTravelerLinkHidden && (
             <span className="md:hidden">
               <TravelerHomeLink
-                className={toButtonClassName("dark", "small", "sm:h-10 sm:px-5")}
+                className={toButtonClassName(
+                  "dark",
+                  "small",
+                  "sm:h-10 sm:px-5",
+                )}
                 onTravelerHomeRequested={onTravelerHomeRequested}
               >
                 {travelerScreenLinkLabel}

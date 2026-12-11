@@ -165,7 +165,7 @@ const stagesOf = (readingStatus, checkingStatus, scenesStatus) => [
   ...(scenesStatus ? [{ key: "scenes", status: scenesStatus }] : []),
 ];
 
-test("7줄: S1~S6 + 장면", () => {
+test("7줄: S1~S6 + 장면, 시작 직후는 첫 줄만 진행 중", () => {
   const rows = toWaitingChecklistRows(
     createInitialStepViews(),
     stagesOf("active", "pending", "pending"),
@@ -174,7 +174,9 @@ test("7줄: S1~S6 + 장면", () => {
     rows.map((row) => row.key),
     ["S1", "S2", "S3", "S4", "S5", "S6", "scenes"],
   );
-  assert.ok(toStatuses(rows).every((status) => status === "pending"));
+  assert.deepEqual(toStatuses(rows), [
+    "active", "pending", "pending", "pending", "pending", "pending", "pending",
+  ]);
 });
 
 test("끝난 단계만 체크", () => {
@@ -184,7 +186,7 @@ test("끝난 단계만 체크", () => {
   );
   const rows = toWaitingChecklistRows(stepViews, stagesOf("done", "active", "pending"));
   assert.deepEqual(toStatuses(rows), [
-    "done", "done", "pending", "pending", "pending", "pending", "pending",
+    "done", "done", "active", "pending", "pending", "pending", "pending",
   ]);
 });
 
@@ -194,7 +196,21 @@ test("글 분석이 끝나면 S1~S6 모두 체크, 장면은 장면 단계를 �
     stagesOf("done", "done", "active"),
   );
   assert.deepEqual(toStatuses(rows).slice(0, 6), Array(6).fill("done"));
-  assert.equal(rows[6].status, "pending");
+  assert.equal(rows[6].status, "active");
+});
+
+test("진행 중인 줄은 항상 하나, 모두 끝나면 없음", () => {
+  const countActive = (rows) => rows.filter((row) => row.status === "active").length;
+  const runningRows = toWaitingChecklistRows(
+    createInitialStepViews(),
+    stagesOf("active", "pending", "pending"),
+  );
+  assert.equal(countActive(runningRows), 1);
+  const finishedRows = toWaitingChecklistRows(
+    createInitialStepViews(),
+    stagesOf("done", "done", "done"),
+  );
+  assert.equal(countActive(finishedRows), 0);
 });
 
 test("캡션만 입력: 장면 단계 없이 글 분석과 함께 모두 체크", () => {

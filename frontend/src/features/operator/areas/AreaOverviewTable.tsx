@@ -2,12 +2,9 @@ import type { OutsideArea, TrendArea } from "@/api/seoulitOperatorApiTypes";
 import { Badge } from "@/design/components/Badge";
 import { MeterBar } from "@/design/components/MeterBar";
 import { joinClassNames } from "@/design/joinClassNames";
-import {
-  toMultipleArrowText,
-  toMultipleDirection,
-  toOverviewOrder,
-  toTopCategoryText,
-} from "./areaDisplay";
+import { toAreaCategoryLabel } from "./areaCategoryName";
+import { toMultipleDirection, toOverviewOrder, toTopCategoryText } from "./areaDisplay";
+import { toGrowthText, toPeriodChangeText } from "./areaGrowth";
 
 interface AreaOverviewTableProps {
   areas: TrendArea[];
@@ -16,6 +13,8 @@ interface AreaOverviewTableProps {
   onAreaSelected: (name: string) => void;
 }
 
+// 증가 방향 기호
+const ARROW_BY_DIRECTION = { up: "▲", down: "▼", flat: "-" } as const;
 const HEADER_CELL_CLASS_NAME = "px-4 py-3 text-left text-sm font-bold text-text-muted";
 
 /** 전체 지역 한눈에: 지역, 쇼츠 막대, 이전 4주 대비(▲▼), 많은 분류. 행을 누르면 지도·패널이 따라옴 */
@@ -29,7 +28,7 @@ export function AreaOverviewTable({ areas, outsideAreas, selectedName, onAreaSel
         <p className="text-sm text-text-muted">행을 누르면 지도와 오른쪽 패널이 따라옵니다</p>
       </header>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[32rem] border-collapse">
+        <table className="w-full min-w-[40rem] border-collapse">
           <thead>
             <tr className="border-b border-border">
               <th scope="col" className={HEADER_CELL_CLASS_NAME}>지역</th>
@@ -67,9 +66,10 @@ export function AreaOverviewTable({ areas, outsideAreas, selectedName, onAreaSel
                       direction === "up" ? "text-accent-text" : "text-text-muted",
                     )}
                   >
-                    {toMultipleArrowText(area.multiple)}
+                    <span className="block">{ARROW_BY_DIRECTION[direction]} {toGrowthText(area)}</span>
+                    <span className="block text-xs font-normal text-text-muted">{toPeriodChangeText(area)}</span>
                   </td>
-                  <td className="px-4 py-3 text-base text-text">{toTopCategoryText(area) ?? "-"}</td>
+                  <td className="px-4 py-3 text-base text-text">{toTopCategoryText(area, toAreaCategoryLabel) ?? "-"}</td>
                 </tr>
               );
             })}

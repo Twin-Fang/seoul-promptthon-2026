@@ -27,6 +27,7 @@ export function DashboardPage() {
         currentScreen="admin"
         themeToggleLabel="라이트 / 다크 모드 전환"
         travelerScreenLinkLabel="장소 찾기"
+        isTravelerLinkHidden
       />
       <main className="flex-1 bg-canvas">{hasMounted && <AdminLoginForm />}</main>
     </div>

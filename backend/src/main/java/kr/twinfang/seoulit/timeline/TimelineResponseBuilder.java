@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import kr.twinfang.seoulit.analysis.MatchStatus;
+import kr.twinfang.seoulit.analysis.PipelineStepSummary;
 import kr.twinfang.seoulit.analysis.PlaceKeyBuilder;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
 import kr.twinfang.seoulit.timeline.MergedTimeline.MergedPlace;
@@ -27,7 +28,7 @@ public class TimelineResponseBuilder {
     public TimelineResponse build(
             MergedTimeline merged, List<OfficialPlaceView> officialViews, List<LocatedPlace> locatedPlaces,
             String videoId, String url, String title,
-            double durationSeconds, long elapsedMilliseconds) {
+            double durationSeconds, long elapsedMilliseconds, List<PipelineStepSummary> pipelineSteps) {
         Map<String, String> finalKeyByOriginalKey = new LinkedHashMap<>();
         Map<String, TimelineResponse.Place> placeByFinalKey = new LinkedHashMap<>();
         for (int index = 0; index < merged.places().size(); index++) {
@@ -44,7 +45,7 @@ public class TimelineResponseBuilder {
                 .toList();
         return new TimelineResponse(
                 new TimelineResponse.Video(videoId, url, title, durationSeconds),
-                segments, List.copyOf(placeByFinalKey.values()), elapsedMilliseconds);
+                segments, List.copyOf(placeByFinalKey.values()), elapsedMilliseconds, pipelineSteps);
     }
 
     private TimelineResponse.Place toPlace(String finalKey, MergedPlace mergedPlace, OfficialPlaceView officialView,

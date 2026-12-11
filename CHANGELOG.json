@@ -1,15 +1,45 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T21:53:35Z",
-    "currentVersion": "0.31.5",
+    "lastUpdated": "2026-12-11T22:04:18Z",
+    "currentVersion": "0.32.0",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 71
+    "totalReleases": 72
   },
   "releases": [
+    {
+      "version": "0.32.0",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 348,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 쇼츠 분석 결과에 단계별 처리 과정 표시\n  * 다국어 쇼츠 분석 정답지와 단계별 시간 측정 도구 추가\n\n* **개선**\n  * 관리자 로그인 화면에서 장소 찾기 링크 숨김\n  * 관리자 뜨는 지역 지도를 서울 중심의 단순한 모습으로 정리\n  * 로딩 단계 목록에 회전 스피너 추가\n  * 분석 서버가 바쁠 때 자동 재시도",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "쇼츠 분석 결과에 단계별 처리 과정 표시",
+            "다국어 쇼츠 분석 정답지와 단계별 시간 측정 도구 추가"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "관리자 로그인 화면에서 장소 찾기 링크 숨김",
+            "관리자 뜨는 지역 지도를 서울 중심의 단순한 모습으로 정리",
+            "로딩 단계 목록에 회전 스피너 추가",
+            "분석 서버가 바쁠 때 자동 재시도"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.31.5",
       "project_type": "spring",

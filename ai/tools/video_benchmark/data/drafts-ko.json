@@ -10,7 +10,7 @@
    "viewCountBand": "100k-1m",
    "searchQuery": "서울 여행 브이로그 쇼츠",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
@@ -26,11 +26,11 @@
    "viewCountBand": "<1k",
    "searchQuery": "서울 맛집 추천 쇼츠",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
-   "needsReview": false
+   "needsReview": true
   },
   {
    "videoId": "FtswBTumMUw",
@@ -42,10 +42,38 @@
    "viewCountBand": "<1k",
    "searchQuery": "서울 맛집 추천 쇼츠",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "고려대학교",
+     "aliases": [
+      "고대",
+      "고려대"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "#고려대",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "안암동",
+     "aliases": [
+      "안암"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "#안암",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   },
   {
@@ -58,10 +86,79 @@
    "viewCountBand": "unknown",
    "searchQuery": "서울 골목 산책 쇼츠",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "서촌",
+     "aliases": [
+      "Seochon"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "📍 서울 종로구 서촌·북촌 일대",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "북촌 한옥마을",
+     "aliases": [
+      "북촌",
+      "Bukchon",
+      "Bukchon Hanok Village"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "북촌 한옥마을까지",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "경복궁",
+     "aliases": [
+      "Gyeongbokgung"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "경복궁 담장길",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "통인시장",
+     "aliases": [
+      "Tongin Market"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "서촌 통인시장",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "종로구",
+     "aliases": [
+      "Jongno-gu",
+      "Jongno"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "서울 종로구 서촌·북촌 일대",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   },
   {
@@ -74,10 +171,38 @@
    "viewCountBand": "unknown",
    "searchQuery": "서울 골목 산책 쇼츠",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "연희동성당",
+     "aliases": [
+      "Yeonhui-dong Catholic Church",
+      "연희동 성당"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "연희동성당, 언덕 위의 평온",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "동교동 삼거리",
+     "aliases": [
+      "Donggyo-dong Intersection"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "동교동 삼거리에서",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   }
  ]
