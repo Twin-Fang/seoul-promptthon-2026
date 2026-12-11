@@ -24,7 +24,6 @@ import {
 import {
   applyStepEvent,
   createInitialStepViews,
-  PIPELINE_STEP_IDS,
   toEstimatedStepViews,
   toFinishingStepViews,
   toStepViewsFromPipelineSteps,
@@ -34,8 +33,6 @@ import { runAnalysisWithFallback } from "./runAnalysisWithFallback";
 
 // 스트림 이벤트가 이만큼 없으면 일반 호출로 넘어감 (20초)
 const STREAM_STALL_TIMEOUT_MILLISECONDS = 20_000;
-// 예상 진행 한 단계 간격 (밀리초): 스트림이 없을 때의 추정 표시
-const ESTIMATED_STEP_INTERVAL_MILLISECONDS = 1600;
 
 export interface SubmittedInput {
   videoUrl: string | null;
@@ -50,13 +47,15 @@ export interface CompletedAnalysis {
   stepViews: PipelineStepView[];
 }
 
-// live 실제 이벤트, estimated 추정 진행, finishing 스트림이 끊겨 일반 호출로 마무리 중
+// live 실제 이벤트, estimated 이벤트 없이 결과 대기(첫 단계에 머묾), finishing 스트림이 끊겨 일반 호출로 마무리 중
 export type ProgressMode = "live" | "estimated" | "finishing";
 
 export interface AnalysisRunnerState {
   isRunning: boolean;
   progressMode: ProgressMode;
   runningStepViews: PipelineStepView[];
+  // 진행 중인 요청의 입력 (대기 화면의 영상 표시용)
+  runningInput: SubmittedInput | null;
   // 마지막으로 성공한 결과 (새 요청이 실패해도 유지)
   completed: CompletedAnalysis | null;
   // 이 탭에서 저장해 둔 결과를 복원한 것이면 true
@@ -85,6 +84,7 @@ function readInitialState(): AnalysisRunnerState {
     isRunning: false,
     progressMode: "live",
     runningStepViews: createInitialStepViews(),
+    runningInput: null,
     completed: storedAnalysis,
     isRestoredFromSession: storedAnalysis !== null,
     lastError: null,
@@ -114,25 +114,6 @@ export function useAnalysisRunner() {
     };
   }, []);
 
-  // 추정 진행: 일정 간격으로 다음 단계 (마지막 단계에서 응답 대기)
-  useEffect(() => {
-    if (!state.isRunning || state.progressMode !== "estimated") {
-      return;
-    }
-    let activeStepIndex = 0;
-    const timerId = window.setInterval(() => {
-      activeStepIndex = Math.min(
-        activeStepIndex + 1,
-        PIPELINE_STEP_IDS.length - 1,
-      );
-      setState((previousState) => ({
-        ...previousState,
-        runningStepViews: toEstimatedStepViews(activeStepIndex),
-      }));
-    }, ESTIMATED_STEP_INTERVAL_MILLISECONDS);
-    return () => window.clearInterval(timerId);
-  }, [state.isRunning, state.progressMode]);
-
   const startAnalysis = useCallback(async (submittedInput: SubmittedInput) => {
     const runId = latestRunIdRef.current + 1;
     latestRunIdRef.current = runId;
@@ -150,6 +131,7 @@ export function useAnalysisRunner() {
       isRunning: true,
       progressMode: "live",
       runningStepViews: createInitialStepViews(),
+      runningInput: submittedInput,
       lastError: null,
       failedInput: null,
     }));
@@ -190,7 +172,7 @@ export function useAnalysisRunner() {
             }));
           },
           onFallbackStarted: () => {
-            // 받은 단계가 있으면 마무리 표시, 없으면 처음부터 추정 진행
+            // 받은 단계가 있으면 마무리 표시, 없으면 첫 단계에서 결과 대기
             const stepViews = hasReceivedStepEvent
               ? toFinishingStepViews(latestStepViews)
               : toEstimatedStepViews(0);

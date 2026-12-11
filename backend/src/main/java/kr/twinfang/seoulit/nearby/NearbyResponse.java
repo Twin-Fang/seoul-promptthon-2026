@@ -17,6 +17,7 @@ public record NearbyResponse(
     }
 
     // venue: 행사·프로그램이 열리는 곳 이름 (이 둘의 address 는 자치구뿐인 경우가 있음)
-    public record NearbyPlace(String title, String address, String venue, Integer walkMinutes) {
+    // imageUrl: 출처가 준 https 사진 주소 (없으면 null)
+    public record NearbyPlace(String title, String address, String venue, Integer walkMinutes, String imageUrl) {
     }
 }

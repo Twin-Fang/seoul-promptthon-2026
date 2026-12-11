@@ -34,7 +34,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
   progressTitle: "Reading the video",
   liveProgressHint: "Each step lights up as the server finishes it.",
   estimatedProgressHint:
-    "Usually about 10 seconds. Steps are estimated until the measured result arrives.",
+    "Step updates are unavailable. Waiting for the result.",
   finishingProgressHint: "Almost there. Finishing the remaining steps.",
   formatStepResultCount: (resultCount) =>
     resultCount === 1 ? "1 result" : `${resultCount} results`,

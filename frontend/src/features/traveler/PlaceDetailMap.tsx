@@ -33,26 +33,30 @@ function toPlaceDot(place: AnalyzedPlace, placeIndex: number): PlaceDot[] {
   ];
 }
 
+/** 지도에 찍을 좌표가 하나라도 있는지 (없으면 지도 칸 자체를 숨김) */
+export const hasPlaceDots = (places: AnalyzedPlace[]) => places.flatMap(toPlaceDot).length > 0;
+
 /** 장소 지도: 타임라인과 같은 색 점, 선택 연동 */
 export function PlaceDetailMap({ places, selectedPlaceId, onPlaceSelected, messages }: PlaceDetailMapProps) {
   const [isMapUnavailable, setIsMapUnavailable] = useState(false);
   const dots = useMemo(() => places.flatMap(toPlaceDot), [places]);
   const hasSelectedDot = dots.some((dot) => dot.id === selectedPlaceId);
 
-  if (dots.length === 0 || isMapUnavailable) {
+  if (isMapUnavailable) {
     return (
       <p className="flex min-h-40 items-center justify-center rounded-field bg-surface-muted p-6 text-center text-sm text-text-muted">
-        {dots.length === 0 ? getResultMessages(messages.uiLanguage).noMapText : messages.mapUnavailableText}
+        {messages.mapUnavailableText}
       </p>
     );
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
       <PlaceDotMap
         dots={dots}
         selectedId={selectedPlaceId}
         onDotSelected={onPlaceSelected}
         mapLabel={messages.mapLabel}
+        language={messages.uiLanguage}
         onMapUnavailable={() => setIsMapUnavailable(true)}
       />
       {!hasSelectedDot && (

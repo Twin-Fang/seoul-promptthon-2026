@@ -3,7 +3,9 @@ import type { VideoTimelineMessages } from "./VideoTimelineMessages";
 export const videoTimelineMessagesEnglish: VideoTimelineMessages = {
   sectionTitle: "Video timeline",
   pendingTitle: "Reading the video scenes",
-  pendingHint: "This takes 1 to 3 minutes. The results below are ready now.",
+  pendingHint: "This takes 1 to 3 minutes",
+  sceneStepLabel: "Read the video scenes",
+  elapsedLabel: "Elapsed",
   pendingStepLabels: ["Fetching video", "Splitting scenes", "Reading scenes", "Checking places"],
   failedTitle: "Couldn't build the video timeline",
   foundInVideoBadge: "New from the video",
