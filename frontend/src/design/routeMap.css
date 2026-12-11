@@ -77,40 +77,39 @@
 
 /* 색은 colorClassName(bg-tag-*)이 정함, 그림자는 background: inherit 로 같은 색을 따라감 */
 .seoulit-place-dot {
+  --dot-size: var(--seoulit-place-dot-size);
+  --dot-border: var(--seoulit-place-dot-border);
   position: absolute;
   top: 0;
   left: 0;
   box-sizing: border-box;
-  width: var(--seoulit-place-dot-size);
-  height: var(--seoulit-place-dot-size);
-  margin: calc(var(--seoulit-place-dot-size) / -2) 0 0 calc(var(--seoulit-place-dot-size) / -2);
+  width: var(--dot-size);
+  height: var(--dot-size);
+  margin: calc(var(--dot-size) / -2) 0 0 calc(var(--dot-size) / -2);
   padding: 0;
-  border: var(--seoulit-place-dot-border) solid var(--seoulit-on-photo);
+  border: var(--dot-border) solid var(--seoulit-on-photo);
   border-radius: var(--radius-full);
   cursor: pointer;
 }
 
-/* 원 뒤 그림자 한 겹 (z-index -1 이 원 배경 아래로 가도록 원은 쌓임 맥락을 만들지 않음) */
-.seoulit-place-dot::before,
-.seoulit-place-dot::after {
+/* 고른 원만 크고 빛남 */
+.seoulit-place-dot[data-is-selected="true"] {
+  --dot-size: var(--seoulit-place-dot-selected-size);
+  --dot-border: var(--seoulit-place-dot-selected-border);
+}
+
+/* 고른 원 뒤 그림자 두 겹 (z-index -1 이 원 배경 아래로 가도록 원은 쌓임 맥락을 만들지 않음) */
+.seoulit-place-dot[data-is-selected="true"]::before,
+.seoulit-place-dot[data-is-selected="true"]::after {
   content: "";
   position: absolute;
-  inset: calc(var(--seoulit-place-dot-border) * -1);
+  inset: calc(var(--dot-border) * -1);
   z-index: -1;
   border-radius: inherit;
   background: inherit;
   filter: blur(var(--seoulit-place-dot-glow-blur));
   pointer-events: none;
   animation: seoulit-place-dot-glow var(--seoulit-duration-glow) ease-in-out infinite;
-}
-
-/* 고른 원만 그림자 한 겹 더 */
-.seoulit-place-dot::after {
-  display: none;
-}
-
-.seoulit-place-dot[data-is-selected="true"]::after {
-  display: block;
 }
 
 .seoulit-place-dot:focus-visible {
@@ -120,8 +119,8 @@
 
 /* 움직임 줄이기: 깜빡임은 멈추고 그림자는 켜 둠 */
 @media (prefers-reduced-motion: reduce) {
-  .seoulit-place-dot::before,
-  .seoulit-place-dot::after {
+  .seoulit-place-dot[data-is-selected="true"]::before,
+  .seoulit-place-dot[data-is-selected="true"]::after {
     animation: none;
     opacity: 1;
   }

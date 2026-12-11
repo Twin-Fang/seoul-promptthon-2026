@@ -104,9 +104,12 @@
   --seoulit-stagger-step: 60ms;
   /* 도장 누름 (크기 1.15 > 1 + 기울기 자리잡기) */
   --seoulit-duration-stamp: 200ms;
-  /* 지도 장소 원 (Figma 137:6688): 지름 34, 흰 테두리 2, 번짐 그림자 30(번짐 반경 30 = 흐림 표준편차 15), 깜빡임 2초 */
-  --seoulit-place-dot-size: 2.125rem;
-  --seoulit-place-dot-border: 0.125rem;
+  /* 지도 장소 원, 고른 것 (Figma 137:6688): 지름 34, 흰 테두리 2, 번짐 그림자 30(번짐 반경 30 = 흐림 표준편차 15), 깜빡임 2초 */
+  --seoulit-place-dot-selected-size: 2.125rem;
+  --seoulit-place-dot-selected-border: 0.125rem;
+  /* 나머지 원 (Figma 137:6689): 지름 30, 흰 테두리 4 (색 부분 22), 그림자 없음 */
+  --seoulit-place-dot-size: 1.875rem;
+  --seoulit-place-dot-border: 0.25rem;
   --seoulit-place-dot-glow-blur: 0.9375rem;
   --seoulit-place-dot-glow-dim-opacity: 0.3;
   --seoulit-duration-glow: 2s;

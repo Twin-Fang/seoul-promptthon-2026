@@ -117,7 +117,7 @@ function LeafletPlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUn
     };
   }, [dots]);
 
-  // 선택 반영: 그림자 한 겹과 맨 위 순서만 바꿈 (지도는 다시 만들지 않음)
+  // 선택 반영: 크기·그림자와 맨 위 순서만 바꿈 (지도는 다시 만들지 않음)
   useEffect(() => {
     if (mapState === null) {
       return;

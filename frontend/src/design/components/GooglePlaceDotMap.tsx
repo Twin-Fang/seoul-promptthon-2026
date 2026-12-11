@@ -112,7 +112,7 @@ export function GooglePlaceDotMap({
     };
   }, [apiKey, language, dots]);
 
-  // 선택 반영: 그림자 한 겹과 맨 위 순서만 바꿈
+  // 선택 반영: 크기·그림자와 맨 위 순서만 바꿈
   useEffect(() => {
     if (mapState === null) return;
     for (const dot of dots) {
