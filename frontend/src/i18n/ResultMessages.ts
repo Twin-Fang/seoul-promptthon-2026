@@ -1,5 +1,7 @@
 import type { UiLanguage } from "@/api/seoulitApiTypes";
 import type { ResultSectionId } from "@/features/traveler/resultSectionIds";
+import { toIntlLocale } from "@/core/uiLanguages";
+import { resultMessagesOtherLanguages } from "./resultMessagesOtherLanguages";
 
 /** 결과 화면 문구: 머리글, 장소 카드 줄, 상세, 교차 확인 목록 */
 export interface ResultMessages {
@@ -147,7 +149,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     nearbyFoodTitle: "근처 맛집과 카페",
     otherShortsTitle: "이 장소가 나온 다른 쇼츠",
     formatShortStartLabel: (timeText) => `${timeText}부터 보기`,
-    formatViewCount: (viewCount) => `조회수 ${viewCount.toLocaleString("ko-KR")}회`,
+    formatViewCount: (viewCount) => `조회수 ${viewCount.toLocaleString(toIntlLocale("ko"))}회`,
     nearbyCultureTitle: "근처 행사와 문화",
     viewDetailLabel: "상세 정보",
     sourceNameBySource: {
@@ -242,7 +244,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     nearbyFoodTitle: "Nearby food and cafes",
     otherShortsTitle: "Other Shorts featuring this place",
     formatShortStartLabel: (timeText) => `Watch from ${timeText}`,
-    formatViewCount: (viewCount) => `${viewCount.toLocaleString("en-US")} views`,
+    formatViewCount: (viewCount) => `${viewCount.toLocaleString(toIntlLocale("en"))} views`,
     nearbyCultureTitle: "Nearby events and culture",
     viewDetailLabel: "Details",
     sourceNameBySource: {
@@ -288,6 +290,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
       mapSearch: { title: "Kakao Map", description: "Also found by map search" },
     },
   },
+  ...resultMessagesOtherLanguages,
 };
 
 export function getResultMessages(uiLanguage: UiLanguage): ResultMessages {
