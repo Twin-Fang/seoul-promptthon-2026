@@ -3,7 +3,7 @@ import { formatCount } from "@/core/seoulitFormatters";
 import type { AreaPlace, OperatorTodos } from "@/api/seoulitOperatorApiTypes";
 import { Badge, type BadgeTone } from "@/design/components/Badge";
 import { mergeAreaPlacesByName } from "../placeNameMerge";
-import { NO_ISSUE_STATUS_LABEL, toPlaceStatusLabel } from "./areaDisplay";
+import { NO_ISSUE_STATUS_LABEL, placeStatusLabelByKind, toPlaceStatusLabel } from "./areaDisplay";
 
 interface AreaPlaceListProps {
   places: AreaPlace[];
