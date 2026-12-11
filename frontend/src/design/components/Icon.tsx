@@ -56,7 +56,11 @@ export type IconName =
   | "globe"
   | "star"
   | "scale"
-  | "toilet";
+  | "toilet"
+  | "home"
+  | "clock"
+  | "building"
+  | "phone";
 
 interface IconProps {
   name: IconName;
@@ -127,6 +131,10 @@ const pathByIconName: Record<IconName, string> = {
   star: "M12 3l2.100 6 6 2.100-6 2.100L12 19.200l-2.100-6-6-2.100 6-2.100z",
   scale: "M12 4v16M6 20h12M5 8h14M5 8l-2.500 6a3 3 0 005 0zM19 8l-2.500 6a3 3 0 005 0z",
   toilet: "M12 3v18M7.500 4a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM5.500 20v-6l-1-3h6l-1 3v6M16.500 4a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM14.500 20v-4H13l2-5h3l2 5h-1.500v4",
+  home: "M3 11.5L12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6",
+  clock: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5H8",
+  building: "M4 21V4h9v17M13 9h7v12M2.500 21h19M7 8h3M7 12h3M7 16h3M16 13h1.500M16 17h1.500",
+  phone: "M6 3h3l2 5-2.500 1.500a11 11 0 006 6L16 13l5 2v3a3 3 0 01-3 3A15 15 0 013 6a3 3 0 013-3z",
   bed: "M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6M7 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 };
 
