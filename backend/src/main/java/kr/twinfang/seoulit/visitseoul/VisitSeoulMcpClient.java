@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
@@ -38,6 +39,11 @@ public class VisitSeoulMcpClient {
     public static final String TOOL_GET_PLACE = "get_place";
     public static final String TOOL_GET_DATA_STATUS = "get_data_status";
     public static final String TOOL_GET_OFFICIAL_INFO = "get_official_info";
+    public static final String TOOL_GET_CITY_NOW = "get_city_now";
+    public static final String TOOL_GET_TRANSIT = "get_transit";
+    // 외부 호출 한도를 함께 쓰는 도구: 재시도 없음
+    private static final Set<String> TOOLS_WITHOUT_RETRY =
+            Set.of(TOOL_GET_OFFICIAL_INFO, TOOL_GET_CITY_NOW, TOOL_GET_TRANSIT);
     // 최초 1회 + 재시도 1회
     private static final int MAXIMUM_ATTEMPT_COUNT = 2;
     private static final String JSON_RPC_VERSION = "2.0";
@@ -152,6 +158,27 @@ public class VisitSeoulMcpClient {
     }
 
     /**
+     * 좌표 근처의 지금 상황: 혼잡도와 예측, 날씨, 대기질, 주변 행사 (실패하면 빈 값)
+     */
+    public Optional<JsonNode> fetchCityNow(double latitude, double longitude, CallTrace callTrace) {
+        return fetchByPoint(TOOL_GET_CITY_NOW, latitude, longitude, callTrace);
+    }
+
+    /**
+     * 좌표 주변 교통: 지하철·버스 도착, 주차장, 따릉이 (실패하면 빈 값)
+     */
+    public Optional<JsonNode> fetchTransit(double latitude, double longitude, CallTrace callTrace) {
+        return fetchByPoint(TOOL_GET_TRANSIT, latitude, longitude, callTrace);
+    }
+
+    private Optional<JsonNode> fetchByPoint(String toolName, double latitude, double longitude, CallTrace callTrace) {
+        Map<String, Object> toolArguments = new LinkedHashMap<>();
+        toolArguments.put("latitude", latitude);
+        toolArguments.put("longitude", longitude);
+        return Optional.ofNullable(callTool(PipelineStep.S7, toolName, toolArguments, callTrace));
+    }
+
+    /**
      * 자체 RAG 색인용 목록: 데이터 서버가 검색을 맡아 항상 빈 목록
      */
     public Optional<List<OfficialCandidate>> fetchContentPage(
@@ -187,8 +214,8 @@ public class VisitSeoulMcpClient {
     // 도구 호출: 시도마다 호출 기록, 재시도 불가 오류는 즉시 중단 (실패하면 null)
     private JsonNode callTool(
             PipelineStep pipelineStep, String toolName, Map<String, Object> toolArguments, CallTrace callTrace) {
-        // get_official_info는 재시도 안 함 (데이터 서버의 외부 호출 한도를 서버 전체가 함께 씀)
-        int maximumAttemptCount = TOOL_GET_OFFICIAL_INFO.equals(toolName) ? 1 : MAXIMUM_ATTEMPT_COUNT;
+        // 데이터 서버의 외부 호출 한도를 서버 전체가 함께 씀
+        int maximumAttemptCount = TOOLS_WITHOUT_RETRY.contains(toolName) ? 1 : MAXIMUM_ATTEMPT_COUNT;
         for (int attemptNumber = 1; attemptNumber <= maximumAttemptCount; attemptNumber++) {
             Stopwatch stopwatch = Stopwatch.start();
             try {

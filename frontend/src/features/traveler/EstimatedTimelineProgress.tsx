@@ -8,7 +8,7 @@ import type { VideoTimelineMessages } from "@/i18n/VideoTimelineMessages";
 // 서버가 단계를 보내지 않아 일정 간격으로 넘김 (마지막 단계에서 응답 대기)
 const ESTIMATED_STEP_INTERVAL_MILLISECONDS = 20_000;
 
-/** 타임라인 대기: 제목, 안내, 추정 진행 단계 */
+/** 타임라인 대기: 제목, 안내, 추정 진행 단계 (타임라인 줄 안에 가로 배치) */
 export function EstimatedTimelineProgress({
   messages,
 }: {
@@ -27,35 +27,31 @@ export function EstimatedTimelineProgress({
   }, [lastStepIndex]);
 
   return (
-    <div className="flex flex-col gap-4 rounded-panel bg-surface-muted p-5">
-      <div role="status" className="flex flex-col gap-1">
-        <p className="text-lg font-bold text-text">{messages.pendingTitle}</p>
-        <p className="text-sm text-text-muted">{messages.pendingHint}</p>
-      </div>
-      <ol className="flex flex-col gap-3">
+    <div className="flex animate-fade flex-col gap-3">
+      <p role="status" className="flex flex-wrap items-baseline gap-x-3">
+        <span className="text-lg font-bold text-text">{messages.pendingTitle}</span>
+        <span className="text-sm text-text-muted">{messages.pendingHint}</span>
+      </p>
+      <ol className="flex flex-wrap gap-2">
         {messages.pendingStepLabels.map((stepLabel, stepIndex) => (
           <li
             key={stepLabel}
             aria-current={stepIndex === activeStepIndex ? "step" : undefined}
             className={joinClassNames(
-              "flex items-center gap-3 text-sm font-semibold",
+              "flex items-center gap-2 rounded-full bg-surface-muted px-3.5 py-2 text-sm font-semibold",
               stepIndex > activeStepIndex ? "text-text-muted" : "text-text",
             )}
           >
-            <span className="flex size-5 items-center justify-center">
-              {stepIndex < activeStepIndex ? (
-                <Icon name="check" className="size-4 text-brand" />
-              ) : (
-                <span
-                  className={joinClassNames(
-                    "size-2 rounded-full",
-                    stepIndex === activeStepIndex
-                      ? "animate-pulse-dot bg-accent"
-                      : "bg-border-strong",
-                  )}
-                />
-              )}
-            </span>
+            {stepIndex < activeStepIndex ? (
+              <Icon name="check" className="size-4 text-brand" />
+            ) : (
+              <span
+                className={joinClassNames(
+                  "size-2 rounded-full",
+                  stepIndex === activeStepIndex ? "animate-pulse-dot bg-accent" : "bg-border-strong",
+                )}
+              />
+            )}
             {stepLabel}
           </li>
         ))}

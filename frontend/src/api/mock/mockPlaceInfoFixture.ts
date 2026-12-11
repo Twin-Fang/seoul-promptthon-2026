@@ -1,0 +1,39 @@
+/** 모의 모드 전용: 장소 주변·실시간 정보 예시 */
+import type { CityNow, Transit } from "../seoulitLiveInfoApiTypes";
+
+// 주변 정보 예시 (시설, 맛집, 행사)
+export const mockNearbyInfo = {
+  facilities: [
+    { type: "subway", name: "Jongno 3-ga Exit 4", walkMinutes: 4, distanceMeters: 210 },
+    { type: "bus", name: "Changdeokgung stop", walkMinutes: 3, distanceMeters: 160 },
+    { type: "toilet", name: "Ikseon public toilet", walkMinutes: 2, distanceMeters: 90 },
+  ],
+  restaurants: [{ title: "Ikseon Dumpling House", address: null, walkMinutes: 3 }],
+  events: [{ title: "Night walk at Unhyeongung", address: null, walkMinutes: 9 }],
+};
+
+export const mockCityNow: CityNow = {
+  status: "ok",
+  areaName: "익선동",
+  distanceMeters: 120,
+  crowd: {
+    level: "약간 붐빔",
+    message: "사람이 몰려 있을 수 있어요.",
+    measuredAt: "2026-12-11 14:05",
+    forecasts: ["보통", "약간 붐빔", "붐빔", "붐빔", "약간 붐빔", "여유", "보통"].map((level, index) => ({
+      time: `2026-12-11 ${15 + index}:00`,
+      level,
+    })),
+  },
+  weather: { observedAt: "2026-12-11 14:00", temperature: "3.0", precipitationMessage: "눈 또는 비 소식이 없어요." },
+  air: { grade: "좋음", pm25: "18", measuredAt: "2026-12-11 14:00", station: null },
+  events: [{ name: "운현궁 야간 산책", period: "2026-12-01~2026-12-31", place: "운현궁", url: null }],
+};
+
+export const mockTransit: Transit = {
+  status: "ok",
+  subwayArrivals: [{ station: "종로3가", line: "1호선", direction: "청량리행", message: "3분 후 도착" }],
+  busStops: [{ name: "창덕궁 앞", distanceMeters: 160, arrivals: [{ route: "109", firstArrival: "4분 후" }] }],
+  parkingLots: [{ name: "낙원상가 공영주차장", capacity: 120, parkedCount: 88 }],
+  bikeStations: [{ name: "안국역 5번 출구", distanceMeters: 180, availableBikes: 6 }],
+};

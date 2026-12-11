@@ -22,3 +22,10 @@ export function toCongestionBadgeTone(congestionLevel: string): BadgeTone {
 export function toCongestionBarLevel(congestionLevel: string): number {
   return congestionDisplayByLevel[congestionLevel]?.barLevel ?? 1;
 }
+
+// 큰 글자 값의 혼잡 단계 색 (여유 > 붐빔)
+const CONGESTION_TEXT_CLASS_BY_BAR_LEVEL = ["text-verified", "text-text", "text-tag-orange", "text-brand"];
+
+export function toCongestionTextClassName(congestionLevel: string): string {
+  return CONGESTION_TEXT_CLASS_BY_BAR_LEVEL[toCongestionBarLevel(congestionLevel) - 1];
+}

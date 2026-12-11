@@ -2,6 +2,7 @@
  * 모의 API (개발 도구): 경로별 고정 응답, NEXT_PUBLIC_USE_MOCK_API=1 일 때만 불러옴
  * 실제 모드에서는 이 파일을 불러오지 않음
  */
+import { mockCityNow, mockNearbyInfo, mockTransit } from "./mockPlaceInfoFixture";
 import { SeoulitApiError } from "../SeoulitApiError";
 import type { AnalysisRequest, AnalysisResponse } from "../seoulitApiTypes";
 import {
@@ -44,6 +45,22 @@ export async function resolveMockJson<ResponseBody>(
       uiLanguage: analysisRequest.uiLanguage,
     };
     return latestAnalysis as ResponseBody;
+  }
+  if (pathWithoutQuery === "/api/places/nearby") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return mockNearbyInfo as ResponseBody;
+  }
+  if (pathWithoutQuery === "/api/places/city-now") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return mockCityNow as ResponseBody;
+  }
+  if (pathWithoutQuery === "/api/places/transit") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return mockTransit as ResponseBody;
+  }
+  if (pathWithoutQuery.endsWith("/feedback")) {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return undefined as ResponseBody;
   }
   if (pathWithoutQuery.startsWith("/api/analyses/shared/")) {
     const analysis = latestAnalysis ?? buildMockAnalysisResponse(false, true);
