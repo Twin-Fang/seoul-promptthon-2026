@@ -94,8 +94,8 @@ class NowGuideServiceTest {
         assertThat(NowGuideInputBuilder.toGuideLanguage("EN")).isEqualTo("en");
         assertThat(NowGuideInputBuilder.toGuideLanguage("ja")).isEqualTo("ja");
         assertThat(NowGuideInputBuilder.toGuideLanguage("zh-cn")).isEqualTo("zh-CN");
-        assertThat(NowGuideInputBuilder.toGuideLanguage("xx")).isEqualTo("ko");
-        assertThat(NowGuideInputBuilder.toGuideLanguage(null)).isEqualTo("ko");
+        assertThat(NowGuideInputBuilder.toGuideLanguage("xx")).isEqualTo("en");
+        assertThat(NowGuideInputBuilder.toGuideLanguage(null)).isEqualTo("en");
     }
 
     // 출력 정리: 이모지 제거, 입력에 없는 숫자가 든 문장은 버림, 입력의 숫자는 허용 (쉼표·소수 0)
