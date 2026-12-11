@@ -23,7 +23,7 @@ interface AppTopBarProps {
   onTravelerHomeRequested?: () => void;
 }
 
-/** 상단 바: 맨 위는 투명, 스크롤하면 반투명 블러 알약(12 아래, 64 높이)으로 전환, SEOULIT 로고, 여행자 화면 이동(넓은 화면: 글자 링크, 좁은 관리자 화면: 버튼 1개) */
+/** 상단 바: 맨 위는 투명, 스크롤하면 반투명 블러 알약(32 아래, 72 높이)으로 전환, SEOULIT 로고, 여행자 화면 이동(넓은 화면: 글자 링크, 좁은 관리자 화면: 버튼 1개) */
 export function AppTopBar({
   currentScreen,
   themeToggleLabel,
@@ -41,7 +41,7 @@ export function AppTopBar({
         className={joinClassNames(
           "mx-auto flex w-full max-w-dashboard items-center justify-between gap-3 px-4 sm:px-6",
           toFloatingBarSurfaceClassName(isScrolled),
-          isScrolled ? "mt-3 h-16" : "mt-0 h-18",
+          isScrolled ? "mt-8 h-18" : "mt-0 h-18",
         )}
       >
         <TravelerHomeLink
