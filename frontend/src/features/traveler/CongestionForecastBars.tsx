@@ -4,12 +4,14 @@ import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { MAXIMUM_CONGESTION_BAR_LEVEL, toCongestionBarLevel } from "./congestionLevels";
 import { toClockTime } from "./toNowModel";
 
-// 혼잡 단계(1~4)별 막대 색 (여유·보통 청록, 약간 붐빔 주황, 붐빔 분홍)
-const BAR_COLOR_CLASS_NAME_BY_LEVEL = ["bg-verified", "bg-verified", "bg-tag-orange", "bg-brand"];
-// 인구 예보가 없을 때의 단계별 높이(%)
-const BAR_HEIGHT_PERCENT_BY_LEVEL = [40, 40, 70, 100];
-// 가장 적은 시간도 막대가 보이는 최소 높이(%)
-const MINIMUM_BAR_HEIGHT_PERCENT = 12;
+// 시안의 막대 3단계 (한산 청록, 보통 주황, 붐빔 분홍): 상한 = 12시간 최대 인구 대비 비율
+const CROWD_TIERS = [
+  { upperRatio: 0.5, heightPercent: 38, colorClassName: "bg-tag-teal" },
+  { upperRatio: 0.8, heightPercent: 68, colorClassName: "bg-tag-orange" },
+  { upperRatio: 1, heightPercent: 100, colorClassName: "bg-tag-pink" },
+];
+// 서울시 혼잡 단계(1 여유, 2 보통, 3 약간 붐빔, 4 붐빔) > 막대 단계
+const CROWD_TIER_INDEX_BY_LEVEL = [0, 0, 1, 2];
 
 interface HourlyForecast {
   time: string;
@@ -24,7 +26,12 @@ function toExpectedPopulation(forecast: HourlyForecast): number | null {
   return Number.isFinite(middle) && middle > 0 ? middle : null;
 }
 
-/** 시간대별 혼잡 막대: 높이는 예상 인구, 색은 혼잡 단계, 가장 한산한 시간 강조 */
+/** 최대 대비 인구 비율 > 상한을 넘지 않는 첫 단계 */
+function toCrowdTierIndex(populationRatio: number): number {
+  return CROWD_TIERS.findIndex((tier) => populationRatio <= tier.upperRatio);
+}
+
+/** 시간대별 혼잡 막대: 인구·혼잡 단계 > 3단계 색과 높이, 가장 한산한 시간 강조 */
 export function CongestionForecastBars({
   forecasts,
   messages,
@@ -41,11 +48,14 @@ export function CongestionForecastBars({
   const crowdValues = hasAllPopulations ? (populations as number[]) : levels;
   const calmestIndex = crowdValues.indexOf(Math.min(...crowdValues));
   const busiestValue = Math.max(...crowdValues);
-  const barHeightPercents = forecasts.map((_, forecastIndex) =>
-    hasAllPopulations
-      ? Math.max(MINIMUM_BAR_HEIGHT_PERCENT, Math.round((crowdValues[forecastIndex] / busiestValue) * 100))
-      : BAR_HEIGHT_PERCENT_BY_LEVEL[levels[forecastIndex] - 1],
-  );
+  // 서울시 단계가 더 높으면 그쪽을 따름 (실제 "붐빔"이 청록으로 보이지 않게)
+  const barTiers = forecasts.map((_, forecastIndex) => {
+    const officialTierIndex = CROWD_TIER_INDEX_BY_LEVEL[levels[forecastIndex] - 1];
+    const populationTierIndex = hasAllPopulations
+      ? toCrowdTierIndex(crowdValues[forecastIndex] / busiestValue)
+      : 0;
+    return CROWD_TIERS[Math.max(officialTierIndex, populationTierIndex)];
+  });
   const toHourText = (isoDateTime: string) => toClockTime(isoDateTime)?.slice(0, 2) ?? "";
 
   return (
@@ -72,15 +82,15 @@ export function CongestionForecastBars({
                 <span
                   className={joinClassNames(
                     "absolute inset-x-0 bottom-0 origin-bottom animate-grow-y rounded-notice",
-                    BAR_COLOR_CLASS_NAME_BY_LEVEL[levels[forecastIndex] - 1],
+                    barTiers[forecastIndex].colorClassName,
                   )}
-                  style={{ height: `${barHeightPercents[forecastIndex]}%` }}
+                  style={{ height: `${barTiers[forecastIndex].heightPercent}%` }}
                 />
               </span>
               <span
                 className={joinClassNames(
                   "rounded-full px-1.5 py-0.5 font-mono text-xs tabular-nums",
-                  isCalmest ? "bg-verified font-bold text-on-photo" : "text-text-muted",
+                  isCalmest ? "bg-tag-teal font-bold text-on-photo" : "text-text-muted",
                 )}
               >
                 {getResultMessages(messages.uiLanguage).formatHourTick(toHourText(forecast.time))}
