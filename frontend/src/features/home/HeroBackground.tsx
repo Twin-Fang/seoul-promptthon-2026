@@ -2,7 +2,7 @@ import Image from "next/image";
 import { joinClassNames } from "@/design/joinClassNames";
 import { heroSlides } from "./heroSlides";
 
-/** 히어로 배경: 겹쳐 둔 사진 중 현재 장만 보이고 천천히 줌아웃, 위에 어두운 막 */
+/** 히어로 배경: 겹쳐 둔 사진 중 현재 장만 보이고 천천히 줌아웃 (시안은 사진 위에 막 없음) */
 export function HeroBackground({ activeSlideIndex }: { activeSlideIndex: number }) {
   return (
     <div aria-hidden className="absolute inset-0">
@@ -32,7 +32,6 @@ export function HeroBackground({ activeSlideIndex }: { activeSlideIndex: number 
           </div>
         );
       })}
-      <div className="absolute inset-0 bg-photo-scrim" />
     </div>
   );
 }

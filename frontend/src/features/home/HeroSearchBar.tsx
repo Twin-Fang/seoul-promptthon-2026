@@ -32,8 +32,8 @@ export function HeroSearchBar({
   };
 
   return (
-    <form onSubmit={onFormSubmitted} noValidate className="w-full max-w-4xl">
-      <div className="flex items-center gap-2 rounded-field bg-field-on-photo p-1 shadow-float transition-transform duration-(--seoulit-duration-base) ease-spring hover:scale-[1.01] focus-within:scale-[1.025]">
+    <form onSubmit={onFormSubmitted} noValidate className="w-full max-w-226.75">
+      <div className="flex items-center gap-2 rounded-field border border-field-on-photo-border bg-field-on-photo p-0.75 shadow-float transition-transform duration-(--seoulit-duration-base) ease-spring hover:scale-[1.01] focus-within:scale-[1.025]">
         <input
           ref={inputRef}
           type="text"
@@ -42,15 +42,15 @@ export function HeroSearchBar({
           placeholder={messages.searchPlaceholder}
           aria-label={messages.searchLabel}
           aria-invalid={errorText !== null}
-          className="h-14 min-w-0 flex-1 rounded-field bg-transparent px-5 text-base text-field-on-photo-text placeholder:text-field-on-photo-hint sm:text-lg"
+          className="h-14 min-w-0 flex-1 rounded-field bg-transparent px-5 text-base text-field-on-photo-text placeholder:text-field-on-photo-hint sm:text-lg 2xl:h-16 2xl:px-8 2xl:text-input"
         />
         <button
           type="submit"
           disabled={!canSubmit}
           className={joinClassNames(
-            "seoulit-shine h-14 shrink-0 rounded-field px-5 text-base font-semibold text-on-photo transition-all duration-(--seoulit-duration-base) ease-spring sm:px-7 sm:text-lg",
+            "seoulit-shine h-14 shrink-0 rounded-button px-5 text-base font-semibold text-on-photo transition-all duration-(--seoulit-duration-base) ease-spring sm:px-7 sm:text-lg 2xl:h-16 2xl:w-30 2xl:px-0 2xl:text-input",
             canSubmit
-              ? "cursor-pointer bg-accent hover:scale-[1.04] hover:bg-accent-hover active:scale-95"
+              ? "cursor-pointer bg-brand hover:scale-[1.04] hover:bg-accent-hover active:scale-95"
               : "bg-accent-soft",
           )}
         >

@@ -6,11 +6,11 @@ export interface HeroSlide {
   focusClassName: string;
 }
 
-const HANGANG_IMAGE = "/home/hero-hangang.jpg";
+const HERO_IMAGE = "/home/hero-palace.jpg";
 
 export const heroSlides: HeroSlide[] = [
-  { slideKey: "center", imageSource: HANGANG_IMAGE, focusClassName: "object-center" },
-  { slideKey: "city", imageSource: HANGANG_IMAGE, focusClassName: "object-left" },
-  { slideKey: "sky", imageSource: HANGANG_IMAGE, focusClassName: "object-top" },
-  { slideKey: "river", imageSource: HANGANG_IMAGE, focusClassName: "object-right-bottom" },
+  { slideKey: "center", imageSource: HERO_IMAGE, focusClassName: "object-center" },
+  { slideKey: "city", imageSource: HERO_IMAGE, focusClassName: "object-left" },
+  { slideKey: "sky", imageSource: HERO_IMAGE, focusClassName: "object-top" },
+  { slideKey: "river", imageSource: HERO_IMAGE, focusClassName: "object-right-bottom" },
 ];

@@ -24,8 +24,6 @@ export const landingMessagesEnglish: LandingMessages = {
     badge: "With a Shorts link",
     description: "Attach a Shorts link\nand we find the places in it",
     copyChip: "Copy",
-    searchingLabel: "Finding places in the video",
-    foundPlaces: ["Gwangjang Market", "Gyeongbokgung", "Ikseon-dong"],
   },
   keywordMethod: {
     badge: "With a name or description",

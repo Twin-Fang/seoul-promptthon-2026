@@ -12,6 +12,8 @@
   /* 면: 카드, 옅은 회색 판 */
   --seoulit-surface: light-dark(#ffffff, #1b1b1e);
   --seoulit-surface-muted: light-dark(#f8f8f8, #1f1f23);
+  /* 면 위의 한 단 진한 판: 히어로 아래 점 알약 (Figma 231:408) */
+  --seoulit-surface-strong: light-dark(#efefef, #2a2a2f);
   /* 선: 1px 구분선, 진한 선 */
   --seoulit-border: light-dark(#e8e8e8, #323237);
   --seoulit-border-strong: light-dark(#b3b3b3, #6c6c73);
@@ -19,6 +21,11 @@
   /* 글자: 본문, 보조 */
   --seoulit-text: light-dark(#000000, #f5f5f7);
   --seoulit-text-muted: light-dark(#6e6e73, #a1a1a8);
+  /* 홈 시안 전용 연한 글자: 데이터 카드 설명(#848484), 구역 부제(#b3b3b3) */
+  --seoulit-text-subtle: light-dark(#848484, #8e8e95);
+  --seoulit-text-faint: light-dark(#b3b3b3, #6c6c73);
+  /* 링크 입력 예시 상자 테두리 (Figma 231:419) */
+  --seoulit-input-border: light-dark(#cccccc, #4a4a50);
 
   /* 브랜드 분홍 (로고 꽃, 점, 아이콘): 테마와 무관하게 고정 */
   --seoulit-brand: #ff2266;
@@ -60,15 +67,15 @@
 
   /* 사진 위: 글자, 반투명 면, 사진을 가라앉히는 막, 흰 입력창 안 글자 */
   --seoulit-on-photo: #ffffff;
-  --seoulit-on-photo-glass: rgb(255 255 255 / 0.22);
-  --seoulit-photo-scrim: rgb(12 18 32 / 0.34);
+  --seoulit-on-photo-glass: rgb(255 255 255 / 0.3);
   --seoulit-field-on-photo: #ffffff;
   --seoulit-field-on-photo-text: #111111;
   --seoulit-field-on-photo-hint: #8a8a8a;
+  --seoulit-field-on-photo-border: #e4e4e4;
 
   /* 그림자 2개만: 떠 있는 검색창, 분홍 번짐(링크 예시 판) */
   --seoulit-shadow-float: 0 0.25rem 0.625rem rgb(0 0 0 / 0.15);
-  --seoulit-shadow-glow: 0 -0.25rem 1.25rem rgb(255 122 165 / 0.28);
+  --seoulit-shadow-glow: 0 -0.25rem 1.25rem rgb(255 215 229 / 0.5);
 
   /* 장소 꽃 색 조합 8개 (꽃잎·속잎·꽃술) + 외곽선: 테마와 무관하게 고정 */
   --seoulit-flower-outline: #ffffff;
@@ -142,10 +149,14 @@
   --color-canvas: var(--seoulit-canvas);
   --color-surface: var(--seoulit-surface);
   --color-surface-muted: var(--seoulit-surface-muted);
+  --color-surface-strong: var(--seoulit-surface-strong);
   --color-border: var(--seoulit-border);
   --color-border-strong: var(--seoulit-border-strong);
   --color-text: var(--seoulit-text);
   --color-text-muted: var(--seoulit-text-muted);
+  --color-text-subtle: var(--seoulit-text-subtle);
+  --color-text-faint: var(--seoulit-text-faint);
+  --color-input-border: var(--seoulit-input-border);
   --color-accent: var(--seoulit-accent);
   --color-accent-hover: var(--seoulit-accent-hover);
   --color-on-accent: var(--seoulit-on-accent);
@@ -166,7 +177,7 @@
   --color-text-subtitle: var(--seoulit-text-subtitle);
   --color-on-photo: var(--seoulit-on-photo);
   --color-on-photo-glass: var(--seoulit-on-photo-glass);
-  --color-photo-scrim: var(--seoulit-photo-scrim);
+  --color-field-on-photo-border: var(--seoulit-field-on-photo-border);
   --color-field-on-photo: var(--seoulit-field-on-photo);
   --color-field-on-photo-text: var(--seoulit-field-on-photo-text);
   --color-field-on-photo-hint: var(--seoulit-field-on-photo-hint);
@@ -203,6 +214,13 @@
   --text-lg--line-height: 1.625rem;
   --text-lead: 1.3125rem;
   --text-lead--line-height: 2rem;
+  /* 홈 시안: 입력·버튼 20, 구역 부제 22, 방법 카드 알약 30 */
+  --text-input: 1.25rem;
+  --text-input--line-height: 1.75rem;
+  --text-subtitle: 1.375rem;
+  --text-subtitle--line-height: 1;
+  --text-pill: 1.875rem;
+  --text-pill--line-height: 1;
   --text-title: 1.75rem;
   --text-title--line-height: 2.125rem;
   --text-heading: 2.5rem;
@@ -219,16 +237,13 @@
   --text-feature--line-height: 2.4rem;
   --text-banner: 3.5rem;
   --text-banner--line-height: 3.85rem;
-  --text-hero: 4.75rem;
-  --text-hero--line-height: 5rem;
   --text-numeral: 6.875rem;
   --text-numeral--line-height: 1;
 
-  /* 자간: 본문 -1%, 큰 명조 제목 -2%, 작은 대문자 라벨 +12% */
+  /* 자간: 본문 -1%, 큰 명조 제목 -2%, 작은 대문자 라벨 +12%, Figma 고정(제목 -1px, 카드 본문 -0.32px) */
   --tracking-body: -0.01em;
   --tracking-tight: -0.02em;
   --tracking-caps: 0.12em;
-  /* Figma 고정 자간: 큰 제목 -1px, 카드 안 본문 -0.32px */
   --tracking-heading: -0.0625rem;
   --tracking-compact: -0.02rem;
 
@@ -237,26 +252,27 @@
 
   /* 폭: 첫 화면 1112, 결과·대시보드 1280, 글줄 */
   --container-landing: 69.5rem;
-  /* 분석 결과 화면 (시안 1920 기준) */
+  /* 시안 1920 기준: 분석 결과 화면, 홈 구역(방법 카드 2장, 데이터 카드 4열) */
   --container-result: 120rem;
-  /* 홈 구역 폭 (시안 1920 기준): 방법 카드 2장, 데이터 카드 4열 */
-  --container-showcase: 107rem;
-  --container-gallery: 114.5rem;
+  --container-showcase: 103.75rem;
+  --container-gallery: 111.5rem;
   --container-dashboard: 80rem;
   --container-prose: 44rem;
   --container-dialog: 32.5rem;
   --container-form: 51rem;
   --container-sheet: 36rem;
 
-  /* 모서리: 작은 각 2, 입력창 20, 판 24, 시트 32, 데이터 카드 48, 큰 판 64, 알약 / 그림자는 위 2개만 */
+  /* 모서리: 작은 각 2, 언어 버튼 8, 예시 입력 12, 입력창 20, 판 24, 데이터 카드 60(타일), 큰 판 80, 알약 / 그림자는 위 2개만 */
   --radius-sm: 0.125rem;
+  --radius-control: 0.5rem;
   --radius-notice: 0.625rem;
+  --radius-input: 0.75rem;
   --radius-button: 1rem;
   --radius-field: 1.25rem;
   --radius-panel: 1.5rem;
-  --radius-sheet: 2rem;
   --radius-card: 3rem;
-  --radius-hero: 4rem;
+  --radius-tile: 3.75rem;
+  --radius-hero: 5rem;
   --radius-full: 9999px;
   --shadow-float: var(--seoulit-shadow-float);
   --shadow-glow: var(--seoulit-shadow-glow);
