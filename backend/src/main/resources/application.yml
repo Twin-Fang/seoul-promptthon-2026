@@ -24,6 +24,22 @@ seoulit:
   seoul-open-api:
     key: ${SEOUL_OPENAPI_KEY:}
     timeout-seconds: 8
+  # 분석 대기 화면의 서울 소식 카드: 데이터 서버에서 이름으로 찾음 (행사 먼저, 목록 순서대로)
+  seoul-cards:
+    events:
+      - name: 서울빛초롱축제
+        name-en: Seoul Lantern Festival
+      - name: 광화문마켓
+        name-en: Gwanghwamun Market
+      - name: 서울달
+        name-en: Seoul Moon (SEOULDAL)
+      - name: 서울라이트 광화문
+        name-en: Seoul Light Gwanghwamun
+    attractions:
+      - name: 경복궁
+        name-en: Gyeongbokgung Palace
+      - name: 남산서울타워
+        name-en: N Seoul Tower
   # 서울릿 데이터 서버 MCP (토큰은 BE 자신의 MCP_SERVER_TOKEN과 별개)
   visit-seoul:
     endpoint-url: ${DATA_SERVER_URL:http://suh-project.synology.me:8002/mcp}
