@@ -100,7 +100,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     moreInfoTitle: "자세한 정보",
     formatAsOf: (timeText) => `오늘 ${timeText} 기준`,
     formatExit: (exitNumber) => `${exitNumber}번 출구`,
-    transitSourceText: { subway: "서울시 실시간 도시데이터 (지하철)", bus: "서울시 버스 실시간 도착정보", bike: "서울시 따릉이 실시간 정보", parking: "서울시 실시간 주차 정보" },
+    transitSourceText: { subway: "서울시 지하철 실시간 도착정보", bus: "서울시 버스 도착정보", bike: "서울시 따릉이 실시간 정보", parking: "서울시 실시간 주차 정보" },
     nearbyEventLabel: "주변 행사",
     freeText: "무료",
     noMapText: "이 장소는 위 지도 링크에서 확인해 주세요",

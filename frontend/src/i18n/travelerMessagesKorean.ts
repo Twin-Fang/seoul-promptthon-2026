@@ -130,7 +130,7 @@ export const travelerMessagesKorean: TravelerMessages = {
     toilet: "화장실",
     touristInformation: "관광안내소",
   },
-  formatWalkMinutes: (minutes) => `도보 ${minutes}분`,
+  formatWalkMinutes: (minutes) => `걸어서 ${minutes}분`,
   foundationInfoTitle: "서울관광재단 공식 정보",
   officialPageLabel: "비짓서울",
   officialPageLinkText: "공식 페이지 보기",
