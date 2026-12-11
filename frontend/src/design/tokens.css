@@ -36,10 +36,8 @@
   --seoulit-on-accent: light-dark(#ffffff, #14070b);
   /* 흰 바탕 위 분홍 글자 (AA 대비) */
   --seoulit-accent-text: light-dark(#d10b4b, #ff6e9b);
-
   /* 고른 선택 알약의 글자 (Figma 71:5727) */
   --seoulit-selected-text: light-dark(#bc003a, #ff8fb0);
-
   /* 분류 색: 추천어 알약, 공공데이터 아이콘 (흰 글자를 얹는 면) */
   --seoulit-tag-teal: #20cfd3;
   --seoulit-tag-orange: #ffa300;
@@ -116,6 +114,7 @@
   --seoulit-qr-light: #ffffff;
   --seoulit-qr-dark: #111111;
 
+  --seoulit-photo-shade: rgb(0 0 0 / 0.8); /* 사진 아래 글자 받침 그라데이션 시작 (Figma 236:978) */
   --seoulit-overlay: light-dark(rgb(17 17 17 / 0.5), rgb(0 0 0 / 0.66));
 
   /* 움직임: 시간 3단(빠름 180, 보통 280, 느림 420), 스프링풍 가속 */
@@ -188,6 +187,7 @@
   --color-qr-light: var(--seoulit-qr-light);
   --color-qr-dark: var(--seoulit-qr-dark);
   --color-overlay: var(--seoulit-overlay);
+  --color-photo-shade: var(--seoulit-photo-shade);
   --color-transparent: transparent;
 
   /* 글꼴: 본문·제목 Pretendard 하나, 숫자 JetBrains Mono (npm 자체 호스팅, OFL) */

@@ -40,6 +40,8 @@ interface VideoSearchFormProps {
   // compact: 머리줄에 함께 놓는 로고, 가운데 메뉴 뒤 조작
   leading?: ReactNode;
   trailing?: ReactNode;
+  // compact: 분석 대기 중에는 입력 칸을 숨겨 로고 + 아이콘만 둠
+  isInputHidden?: boolean;
 }
 
 /** 입력 폼: 링크 입력 + 찾기 버튼 + 캡션 칸 + 예시 칩 (검증은 앱에서, 입력을 고치면 오류 해제) */
@@ -52,6 +54,7 @@ export function VideoSearchForm({
   onAnalysisRequested,
   leading,
   trailing,
+  isInputHidden = false,
 }: VideoSearchFormProps) {
   const [inputErrorKind, setInputErrorKind] = useState<InputErrorKind | null>(
     null,
@@ -113,7 +116,7 @@ export function VideoSearchForm({
   );
 
   return (
-    <form noValidate onSubmit={onFormSubmitted} className="flex flex-col gap-4">
+    <form noValidate onSubmit={onFormSubmitted} className="flex w-full flex-col gap-4">
       <div
         className={
           isHero
@@ -146,7 +149,7 @@ export function VideoSearchForm({
               {messages.findButton}
             </Button>
           </div>
-        ) : (
+        ) : isInputHidden ? null : (
           // 결과 머리줄 입력 칸(시안): 높이 48, 회색 면, 모서리 8, 선 없음, 돋보기 + 안내 문구 + 안쪽 오른쪽 80x40 버튼
           <label
             htmlFor={`video-url-${appearance}`}

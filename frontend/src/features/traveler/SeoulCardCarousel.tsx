@@ -18,21 +18,16 @@ interface SeoulCardCarouselProps {
 // 한 장을 읽을 시간
 const CARD_INTERVAL_MILLISECONDS = 6_000;
 
-/** 카드 글: 행사는 기간·장소, 가볼 만한 곳은 한 줄 소개 */
-function CardText({ card, uiLanguage, messages }: { card: SeoulCard; uiLanguage: UiLanguage; messages: WaitingMessages }) {
-  if (card.type === "ATTRACTION") {
-    return card.summary === null ? null : <p className="line-clamp-3 max-w-prose text-base opacity-90">{card.summary}</p>;
-  }
-  const metaText = [
-    toSeoulCardPeriod(card.startsOn, card.endsOn, uiLanguage, messages.yearRoundText),
-    card.venue,
-  ]
-    .filter((text) => text !== null && text !== "")
-    .join(" · ");
-  return metaText === "" ? null : <p className="text-sm opacity-80">{metaText}</p>;
+/** 카드 아래 한 줄: 행사는 기간, 가볼 만한 곳은 분류 이름 | 장소 (없는 칸은 건너뜀) */
+function toCardMetaParts(card: SeoulCard, uiLanguage: UiLanguage, messages: WaitingMessages): string[] {
+  const leadingText =
+    card.type === "EVENT"
+      ? toSeoulCardPeriod(card.startsOn, card.endsOn, uiLanguage, messages.yearRoundText)
+      : messages.cardKindLabels[card.type];
+  return [leadingText, card.venue].filter((text): text is string => text !== null && text !== "");
 }
 
-/** 기다리는 동안 넘겨 보는 서울 소식 사진 카드 (누를 수 없음, 점을 누르면 그 카드부터 다시) */
+/** 기다리는 동안 넘겨 보는 서울 소식 사진 카드(시안 236:978): 제목·소개·기간|장소, 아래 점 알약 (점을 누르면 그 카드부터 다시) */
 export function SeoulCardCarousel({ cards, uiLanguage, messages }: SeoulCardCarouselProps) {
   const [cardIndex, setCardIndex] = useState(0);
   const [failedImageUrls, setFailedImageUrls] = useState<ReadonlySet<string>>(new Set());
@@ -51,19 +46,22 @@ export function SeoulCardCarousel({ cards, uiLanguage, messages }: SeoulCardCaro
     return () => window.clearTimeout(timerId);
   }, [cardIndex, cardCount, isMotionReduced]);
 
+  // 카드가 오기 전에도 같은 크기의 빈 판을 둬 화면 구도가 흔들리지 않음
   if (cardCount === 0) {
-    return null;
+    return <div aria-hidden className="h-120 w-full rounded-field bg-surface-muted lg:h-193.5" />;
   }
   // 언어 전환으로 장수가 바뀌어도 범위 안에서 읽음
   const activeIndex = cardIndex % cardCount;
   const card = cards[activeIndex];
   const imageUrl = card.imageUrl !== null && !failedImageUrls.has(card.imageUrl) ? card.imageUrl : null;
 
+  const metaParts = toCardMetaParts(card, uiLanguage, messages);
+
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col items-center gap-6">
       <div
         className={joinClassNames(
-          "relative h-85 overflow-hidden rounded-card text-on-photo sm:h-95",
+          "relative h-120 w-full overflow-hidden rounded-field text-on-photo lg:h-193.5",
           imageUrl === null && toPlaceDotClassName(activeIndex),
         )}
       >
@@ -78,19 +76,31 @@ export function SeoulCardCarousel({ cards, uiLanguage, messages }: SeoulCardCaro
             className="absolute inset-0 size-full animate-fade object-cover"
           />
         )}
-        <span aria-hidden className="absolute inset-0 bg-linear-to-b from-overlay/20 from-20% to-overlay" />
+        {/* 위는 맑게, 아래로 갈수록 검정 80% (글자 받침) */}
+        <span aria-hidden className="absolute inset-0 bg-linear-to-t from-photo-shade to-transparent" />
         <div
           key={activeIndex}
-          className="relative flex h-full animate-rise flex-col justify-end gap-2 p-7"
+          className="relative flex h-full animate-rise flex-col justify-end gap-5 p-6 sm:p-10 lg:p-20"
         >
-          <span className="self-start rounded-full bg-brand px-3 py-1 text-xs font-bold">
-            {messages.cardKindLabels[card.type]}
-          </span>
-          <h3 className="text-title tracking-tight break-keep">{card.name}</h3>
-          <CardText card={card} uiLanguage={uiLanguage} messages={messages} />
+          <h3 className="text-title font-semibold tracking-heading break-keep lg:text-heading">{card.name}</h3>
+          {card.summary !== null && (
+            <p className="mt-5 line-clamp-2 max-w-prose text-lg font-medium break-keep lg:text-subhead lg:leading-normal">
+              {card.summary}
+            </p>
+          )}
+          {metaParts.length > 0 && (
+            <p className="flex items-center gap-2 text-lg font-medium">
+              {metaParts.map((metaPart, metaIndex) => (
+                <span key={metaPart} className="flex items-center gap-2">
+                  {metaIndex > 0 && <span aria-hidden className="h-4.5 w-px bg-on-photo" />}
+                  {metaPart}
+                </span>
+              ))}
+            </p>
+          )}
         </div>
       </div>
-      <div className="flex justify-center">
+      <div className="flex h-14.5 min-w-33 items-center justify-center gap-2.5 rounded-full bg-surface-strong px-6">
         {cards.map((dotCard, dotIndex) => (
           <button
             key={`${dotCard.type}-${dotCard.name}`}
@@ -98,15 +108,12 @@ export function SeoulCardCarousel({ cards, uiLanguage, messages }: SeoulCardCaro
             aria-label={messages.formatCardDotLabel(dotIndex + 1)}
             aria-current={dotIndex === activeIndex ? "true" : undefined}
             onClick={() => setCardIndex(dotIndex)}
-            className={joinClassNames(
-              "flex h-6 cursor-pointer items-center justify-center",
-              dotIndex === activeIndex ? "w-9" : "w-6",
-            )}
+            className="-m-1.5 flex cursor-pointer items-center justify-center p-1.5"
           >
             <span
               className={joinClassNames(
-                "h-2 rounded-full",
-                dotIndex === activeIndex ? "w-6 bg-accent" : "w-2 bg-border-strong",
+                "rounded-full",
+                dotIndex === activeIndex ? "size-4 bg-brand" : "size-3 bg-surface",
               )}
             />
           </button>
