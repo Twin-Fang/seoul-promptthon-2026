@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -33,19 +34,28 @@ public class SceneImageStorage {
     private static final String OBJECT_PREFIX = "scenes/";
     private static final String CONTENT_TYPE_JPEG = "image/jpeg";
     private static final long TIMEOUT_MILLISECONDS = 5_000;
+    // 저장소 오류가 이만큼 연속되면 장애로 보고 남은 장면을 건너뜀 (장면마다 시간 초과를 기다리지 않게)
+    private static final int STORAGE_FAILURE_STOP_COUNT = 3;
 
     private final String bucket;
     // 설정이 없으면 null
     private final MinioClient client;
     private volatile boolean isBucketReady;
 
+    @Autowired
     public SceneImageStorage(SceneImageProperties properties) {
-        this.bucket = properties.bucket();
-        this.client = properties.isConfigured() ? createClient(properties) : null;
+        this(properties.bucket(), properties.isConfigured() ? createClient(properties) : null);
+    }
+
+    // 테스트용: 저장소 클라이언트 교체
+    SceneImageStorage(String bucket, MinioClient client) {
+        this.bucket = bucket;
+        this.client = client;
     }
 
     /**
      * 장면 순서대로 저장: 저장한 장면은 화면 경로, 이미지가 없거나 저장하지 못한 장면은 null
+     * 한 장면의 실패는 그 장면만 null 로 두고 계속, 저장소 오류가 연속 3번이면 중단
      */
     public List<String> saveScenes(String shareId, List<String> imagesBase64) {
         List<String> imageUrls = new ArrayList<>(Collections.nCopies(imagesBase64.size(), null));
@@ -54,18 +64,39 @@ public class SceneImageStorage {
         }
         try {
             createBucketIfMissing();
-            for (int sceneIndex = 0; sceneIndex < imagesBase64.size(); sceneIndex++) {
-                String imageBase64 = imagesBase64.get(sceneIndex);
-                if (imageBase64 == null || imageBase64.isBlank()) {
-                    continue;
-                }
-                save(toObjectName(shareId, sceneIndex), Base64.getDecoder().decode(imageBase64));
-                imageUrls.set(sceneIndex, PUBLIC_PATH_PREFIX + shareId + "/" + sceneIndex);
-            }
         } catch (Exception exception) {
-            // 첫 실패에서 멈춤: 장면마다 시간 초과를 기다리지 않음
-            log.warn("[scene image] save failed : {}", exception.toString());
+            log.warn("[scene image] save failed : bucket not ready : {}", exception.toString());
+            return imageUrls;
         }
+        int savedCount = 0;
+        int consecutiveStorageFailureCount = 0;
+        String lastFailureReason = null;
+        boolean hasStoppedEarly = false;
+        for (int sceneIndex = 0; sceneIndex < imagesBase64.size(); sceneIndex++) {
+            String imageBase64 = imagesBase64.get(sceneIndex);
+            if (imageBase64 == null || imageBase64.isBlank()) {
+                continue;
+            }
+            try {
+                byte[] image = Base64.getDecoder().decode(imageBase64);
+                save(toObjectName(shareId, sceneIndex), image);
+                imageUrls.set(sceneIndex, PUBLIC_PATH_PREFIX + shareId + "/" + sceneIndex);
+                savedCount++;
+                consecutiveStorageFailureCount = 0;
+            } catch (IllegalArgumentException invalidBase64) {
+                // 잘못된 base64 는 저장소 장애가 아니므로 연속 실패에 세지 않음
+                lastFailureReason = "scene " + sceneIndex + " invalid base64";
+            } catch (Exception storageFailure) {
+                lastFailureReason = "scene " + sceneIndex + " " + storageFailure;
+                consecutiveStorageFailureCount++;
+                if (consecutiveStorageFailureCount >= STORAGE_FAILURE_STOP_COUNT) {
+                    hasStoppedEarly = true;
+                    break;
+                }
+            }
+        }
+        log.info("[scene image] saved {}/{} : stoppedEarly={} lastFailure={}",
+                savedCount, imagesBase64.size(), hasStoppedEarly, lastFailureReason);
         return imageUrls;
     }
 
