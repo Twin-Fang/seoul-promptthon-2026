@@ -19,7 +19,6 @@ import { AppTopBar } from "@/features/shared/AppTopBar";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
 import { AnalysisResultCards } from "./AnalysisResultCards";
 import { ResultSkeleton } from "./ResultSkeleton";
-import { ResultSummaryBand } from "./ResultSummaryBand";
 import { ShareActions } from "./ShareActions";
 import { toTravelerErrorText } from "./toTravelerErrorText";
 import { TravelerFooter } from "./TravelerFooter";
@@ -81,8 +80,6 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
         currentScreen="traveler"
         themeToggleLabel={messages.themeToggleLabel}
         travelerScreenLinkLabel={messages.travelerScreenLinkLabel}
-        dashboardScreenLinkLabel={messages.dashboardScreenLinkLabel}
-        dashboardScreenShortLabel={messages.dashboardScreenShortLabel}
         trailingContent={
           <Button
             variant="outline"
@@ -99,10 +96,7 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
         }
       />
       <main className="flex-1 bg-canvas">
-        {viewState.phase === "loaded" && (
-          <ResultSummaryBand analysis={viewState.analysis} messages={messages} />
-        )}
-        <div className="mx-auto flex w-full max-w-landing flex-col gap-7 px-4 py-7 sm:px-6">
+        <div className="mx-auto flex w-full max-w-result flex-col gap-7 px-4 py-7 sm:px-8 lg:px-20">
           {viewState.phase === "loading" && (
             <ResultSkeleton label={messages.sharedResultLoadingText} />
           )}

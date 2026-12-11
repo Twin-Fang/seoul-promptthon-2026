@@ -13,10 +13,11 @@ import {
 } from "@/core/sessionSnapshot";
 import { LAST_ANALYSIS_STORAGE_KEY } from "@/core/storageKeys";
 import { Button } from "@/design/components/Button";
+import { SeoulitLogo } from "@/design/components/SeoulitLogo";
+import { ThemeToggle } from "@/design/components/ThemeToggle";
 import { HomeLanding } from "@/features/home/HomeLanding";
 import { ProfileDialog } from "@/features/profile/ProfileDialog";
-import { ProfileSummary } from "@/features/profile/ProfileSummary";
-import { AppTopBar } from "@/features/shared/AppTopBar";
+import { TravelerHomeLink } from "@/features/shared/TravelerHomeLink";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
 import { AnalysisResultView } from "./AnalysisResultView";
 import { isYouTubeLink } from "./isYouTubeLink";
@@ -53,7 +54,11 @@ function TravelerScreen({
   onNewSearchRequested: () => void;
 }) {
   const messages = getTravelerMessages(uiLanguage);
-  const { state: runnerState, startAnalysis } = useAnalysisRunner();
+  const {
+    state: runnerState,
+    startAnalysis,
+    mergeTimeline,
+  } = useAnalysisRunner();
   const [sharedInput] = useState(readSharedInputFromLocation);
   const [formValues, setFormValues] = useState<VideoSearchFormValues>(() => ({
     videoUrl:
@@ -106,53 +111,51 @@ function TravelerScreen({
     onAnalysisRequested(pendingSearch);
   };
 
+  // 결과 구역 메뉴가 그려질 머리줄 자리
+  const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null);
+
   const hasResultView =
     runnerState.isRunning ||
     runnerState.completed !== null ||
     runnerState.lastError !== null;
-  const searchForm = (
-    <>
-      <VideoSearchForm
-        messages={messages}
-        appearance="compact"
-        formValues={formValues}
-        onFormValuesChanged={setFormValues}
-        isSubmitting={runnerState.isRunning}
-        onAnalysisRequested={(videoUrl, captionText) =>
-          onAnalysisRequested({ videoUrl, captionText, uiLanguage })
-        }
-      />
-      <ProfileSummary uiLanguage={uiLanguage} />
-    </>
-  );
-
   return hasResultView ? (
     <>
-      <AppTopBar
-        onTravelerHomeRequested={onNewSearchRequested}
-        currentScreen="traveler"
-        themeToggleLabel={messages.themeToggleLabel}
-        travelerScreenLinkLabel={messages.travelerScreenLinkLabel}
-        dashboardScreenLinkLabel={messages.dashboardScreenLinkLabel}
-        dashboardScreenShortLabel={messages.dashboardScreenShortLabel}
-        trailingContent={
-          <Button
-            variant="outline"
-            size="small"
-            className="sm:h-10 sm:px-5"
-            onClick={onLanguageToggleRequested}
-          >
-            {messages.languageToggleLabel}
-          </Button>
-        }
-      />
+      <div className="z-40 mx-auto w-full max-w-result bg-canvas px-4 py-3 sm:px-8 lg:sticky lg:top-0">
+        <VideoSearchForm
+          messages={messages}
+          appearance="compact"
+          formValues={formValues}
+          onFormValuesChanged={setFormValues}
+          isSubmitting={runnerState.isRunning}
+          onAnalysisRequested={(videoUrl, captionText) =>
+            onAnalysisRequested({ videoUrl, captionText, uiLanguage })
+          }
+          leading={
+            <>
+              <TravelerHomeLink onTravelerHomeRequested={onNewSearchRequested}>
+                <SeoulitLogo className="h-5 text-text" />
+              </TravelerHomeLink>
+              {/* 좁은 화면에서는 아래 줄, 넓은 화면에서는 가운데 */}
+              <div ref={setMenuSlot} className="order-last w-full min-w-0 2xl:order-none 2xl:w-auto 2xl:flex-1" />
+            </>
+          }
+          trailing={
+            <div className="ml-auto flex items-center gap-2 md:ml-0">
+              <ThemeToggle label={messages.themeToggleLabel} />
+              <Button variant="outline" size="small" onClick={onLanguageToggleRequested}>
+                {messages.languageToggleLabel}
+              </Button>
+            </div>
+          }
+        />
+      </div>
       <AnalysisResultView
+        menuSlot={menuSlot}
         runnerState={runnerState}
         uiLanguage={uiLanguage}
         messages={messages}
-        searchForm={searchForm}
         onAnalysisRequested={onAnalysisRequested}
-        onNewSearchRequested={onNewSearchRequested}
+        onTimelineArrived={mergeTimeline}
       />
       <TravelerFooter messages={messages} />
     </>

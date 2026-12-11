@@ -3,15 +3,15 @@ import { toKoreanLanguageName } from "@/core/languageLabels";
 import { landingMessagesKorean } from "./landingMessagesKorean";
 import { stepDetailMessagesKorean } from "./stepDetailMessagesKorean";
 import type { TravelerMessages } from "./TravelerMessages";
+import { videoTimelineMessagesKorean } from "./videoTimelineMessagesKorean";
 
 /** 여행자 화면 문구: 한국어 */
 export const travelerMessagesKorean: TravelerMessages = {
   uiLanguage: "ko",
   landing: landingMessagesKorean,
+  videoTimeline: videoTimelineMessagesKorean,
 
   travelerScreenLinkLabel: "장소 찾기",
-  dashboardScreenLinkLabel: "재단 대시보드",
-  dashboardScreenShortLabel: "대시보드",
   languageToggleLabel: "English",
   themeToggleLabel: "라이트 / 다크 모드 전환",
 

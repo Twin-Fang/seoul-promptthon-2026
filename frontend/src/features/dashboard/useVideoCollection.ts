@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { runVideoCollection } from "@/api/seoulitApiClient";
+import { runVideoCollection } from "@/api/seoulitAdminApiClient";
 import { toSeoulitApiError, type SeoulitApiError } from "@/api/SeoulitApiError";
 import type {
   CollectionResult,

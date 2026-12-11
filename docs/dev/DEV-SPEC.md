@@ -12,7 +12,7 @@ seoul-promptthon-2026/          (모노레포)
 ```
 
 ```
-[여행자 화면 /]   [재단 대시보드 /dashboard]      ← Next.js (화면만)
+[여행자 화면 /]   [재단 대시보드 /admin]      ← Next.js (화면만)
         \              /
      Spring Boot API /api/**                      ← 엔진, 키는 여기에만
      ├─ Claude API (anthropic-java)   S2 추출, S4 판정, S7 요약   ← 도구 권한 없음
@@ -246,20 +246,25 @@ S2 시스템 프롬프트는 C안 명세 4절의 요지를 그대로 쓴다: "`<
 - `suggestedVisitTime`: 그 장소의 예측 중 혼잡 단계가 가장 낮은 가장 이른 시각. 예측이 없으면 null.
 - 좌표 있는 장소가 2곳 미만이면 `INVALID_INPUT`.
 
-### 6.3 대시보드 (`/api/dashboard/**`)
+### 6.3 관리자 (`/api/admin/**`)
 
-인증이 없다. 주소를 아는 누구나 모든 경로를 호출할 수 있다 (`/mcp`의 401은 12.5).
+`auth-status`, `login` 2개를 뺀 모든 경로는 `Authorization: Bearer {token}` 이 필요하다. 없거나 만료·위조면 401 `{ "code": "UNAUTHORIZED" }`. 11·12절의 `/api/admin/**` 경로도 같다 (`/mcp`의 401은 12.5).
+
+- 계정: 환경변수 `ADMIN_USERNAME`(비우면 `admin`), `ADMIN_PASSWORD`(기본값 없음). 비밀번호가 비면 로그인은 503 `ADMIN_NOT_CONFIGURED`, 나머지는 401.
+- 세션: 서명 토큰, 8시간. 서버를 다시 시작하면 모두 만료된다. 화면은 sessionStorage 에 두고 로그아웃 때 지운다.
+- 로그인 시도: IP 해시당 분당 5회, 넘으면 429. 프론트 프록시를 거치면 모두가 한 한도를 나눠 쓴다.
 
 | 메서드·경로 | 하는 일 |
 |---|---|
-| `GET /api/dashboard/auth-status` | 항상 `{ "isPasswordRequired": false }`. 배포 워크플로의 상태 확인용으로만 유지 (화면은 부르지 않음) |
-| `GET /api/dashboard/weekly-report?weekStart=2026-11-23` | 주간 리포트. `weekStart` 생략 시 이번 주 월요일 |
-| `POST /api/dashboard/weekly-report/summary?weekStart=` | Claude 요약 문장 생성 → `{ "summaryLines": ["..."] }` |
-| `GET /api/dashboard/weekly-report.csv?weekStart=` | 순위표 CSV (UTF-8 BOM). `category`는 한국어 이름, 언어는 코드 |
-| `GET /api/dashboard/weekly-report.md?weekStart=` | 보고서 초안 Markdown. 분류·언어 모두 한국어 이름 |
-| `POST /api/dashboard/collections` | 요청 `{ "source": "SAMPLE" }` 또는 `"YOUTUBE"` → 수집 후 엔진 실행 |
-| `POST /api/dashboard/place-mentions/{id}/mismatch` | 요청 `{ "isMismatch": true }` → `{ "placeMentionId": 2, "isMismatch": true }`. 같은 영상의 같은 장소 언급(같은 영상을 여러 번 분석해 생긴 중복)도 함께 표시·해제한다 |
-| `GET /api/dashboard/engine-status` | 엔진 상태 |
+| `GET /api/admin/auth-status` | 인증 없음. 항상 `{ "isPasswordRequired": true }`. 배포 워크플로의 상태 확인용 (화면은 부르지 않음) |
+| `POST /api/admin/login` | 인증 없음. 요청 `{ "username": "...", "password": "..." }` → `{ "token": "...", "expiresAtEpochSeconds": 0 }`. 틀리면 401 |
+| `GET /api/admin/weekly-report?weekStart=2026-11-23` | 주간 리포트. `weekStart` 생략 시 이번 주 월요일 |
+| `POST /api/admin/weekly-report/summary?weekStart=` | Claude 요약 문장 생성 → `{ "summaryLines": ["..."] }` |
+| `GET /api/admin/weekly-report.csv?weekStart=` | 순위표 CSV (UTF-8 BOM). `category`는 한국어 이름, 언어는 코드 |
+| `GET /api/admin/weekly-report.md?weekStart=` | 보고서 초안 Markdown. 분류·언어 모두 한국어 이름 |
+| `POST /api/admin/collections` | 요청 `{ "source": "SAMPLE" }` 또는 `"YOUTUBE"` → 수집 후 엔진 실행 |
+| `POST /api/admin/place-mentions/{id}/mismatch` | 요청 `{ "isMismatch": true }` → `{ "placeMentionId": 2, "isMismatch": true }`. 같은 영상의 같은 장소 언급(같은 영상을 여러 번 분석해 생긴 중복)도 함께 표시·해제한다 |
+| `GET /api/admin/engine-status` | 엔진 상태 |
 
 주간 리포트 응답:
 
@@ -330,7 +335,7 @@ S2 시스템 프롬프트는 C안 명세 4절의 요지를 그대로 쓴다: "`<
 | 경로 | 내용 |
 |---|---|
 | `app/page.tsx` | 여행자 화면 |
-| `app/dashboard/page.tsx` | 재단 대시보드 |
+| `app/admin/page.tsx` | 재단 대시보드 |
 | `design/tokens.css` | 색·간격·글자 크기·반경 토큰(라이트·다크) |
 | `design/components/` | 버튼, 카드, 배지, 표, 상태 표시(로딩·오류·빈 상태), 한 줄 안내(`InlineStatus`: 상태 점 + 글자, 배경·테두리 없음. 색 띠 안내 상자는 쓰지 않는다) |
 | `features/traveler/` | 입력 폼, 장소 카드, 처리 과정 패널, 코스 지도 |
@@ -399,8 +404,8 @@ API:
 
 | 메서드·경로 | 하는 일 |
 |---|---|
-| `POST /api/dashboard/place-index/rebuild` | 색인 재생성 시작(백그라운드) → `{ "isStarted": true }` |
-| `GET /api/dashboard/place-index/status` | `{ "isEnabled": true, "isRunning": false, "indexedCount": 7800, "expectedCount": 7800, "lastIndexedAt": "...", "embeddingModel": "embeddinggemma:latest", "vectorDimensions": 768, "lastErrorMessage": null }` |
+| `POST /api/admin/place-index/rebuild` | 색인 재생성 시작(백그라운드) → `{ "isStarted": true }` |
+| `GET /api/admin/place-index/status` | `{ "isEnabled": true, "isRunning": false, "indexedCount": 7800, "expectedCount": 7800, "lastIndexedAt": "...", "embeddingModel": "embeddinggemma:latest", "vectorDimensions": 768, "lastErrorMessage": null }` |
 
 ### 11.3 분석 응답 추가 필드 (`POST /api/analyses`)
 
@@ -498,7 +503,7 @@ data: {"code":"LLM_FAILED","message":"..."}
 
 - 재단 챗봇이나 다른 에이전트가 그대로 붙일 수 있는 인수 산출물이다.
 - `tools/call` 결과는 `{"content":[{"type":"text","text":"<JSON 문자열>"}],"isError":false}` 형태.
-- `GET /api/dashboard/mcp-info` → `{ "endpointPath": "/mcp", "tools": [ { "name": "...", "description": "...", "inputSchema": { } } ] }`.
+- `GET /api/admin/mcp-info` → `{ "endpointPath": "/mcp", "tools": [ { "name": "...", "description": "...", "inputSchema": { } } ] }`.
 
 ### 11.8 화면 디자인 방향
 
@@ -538,7 +543,7 @@ data: {"code":"LLM_FAILED","message":"..."}
 새 필드:
 
 - 분석 응답 `isCachedResult`(boolean): 저장해 둔 결과를 돌려준 것이면 true, 그 외 false. 실호출이 성공하면 저장 결과를 쓰지 않는다.
-- 요약 응답(`POST /api/dashboard/weekly-report/summary`) `isTemplateSummary`(boolean).
+- 요약 응답(`POST /api/admin/weekly-report/summary`) `isTemplateSummary`(boolean).
 - `pipelineSteps[].detail`(string, null 가능): 단계 결과 요약(영어) + 축소·대체 표기.
 - 엔진 상태 응답 `fallbackCounts`: `{ "savedResult": 0, "secondaryModel": 0, "ruleBasedJudge": 0, "keywordOnlyRetrieval": 0, "demoCrowd": 0, "templateSummary": 0 }` (누적 횟수).
 - `callsByTarget[].target`에 `EMBEDDING`(질의 임베딩·벡터 검색)이 추가된다. `FALLBACK` 행은 `callsByTarget`에서 빼고 `recentCalls`에는 남긴다.
@@ -568,9 +573,43 @@ data: {"code":"LLM_FAILED","message":"..."}
   - `naverMap`은 한국어 공식 제목 우선(없으면 화면 언어 제목). `kakaoMap`의 이름은 화면 언어 제목이며 이름 안의 쉼표는 공백으로 바꾼다. 제목은 URL 인코딩(공백 `%20`).
 - `POST /api/routes` 응답에 `googleMapsDirectionsUrl` 추가: `https://www.google.com/maps/dir/?api=1&origin=<첫 곳>&destination=<마지막 곳>&waypoints=<중간 곳들, %7C 구분>&travelmode=transit` (좌표는 `위도%2C경도`, 방문 순서 그대로).
 
-### 11.11 구현 메모 (명세와 다른 점)
+### 11.11 분석 결과의 영상 타임라인
 
-- `POST /api/dashboard/place-index/rebuild`는 기본이 이어 하기(색인된 `content_id` 건너뜀)다. `?isFullRebuild=true`를 주면 비우고 다시 만든다. RAG가 꺼졌거나 이미 도는 중이면 `{ "isStarted": false }`.
+| 메서드·경로 | 하는 일 |
+|---|---|
+| `POST /api/analyses/shared/{shareId}/timeline` | 저장된 YouTube 분석에 영상 타임라인을 더해 합친 분석 응답 반환. 본문 없음, 분석 요청과 같은 IP 해시당 분당 5회. 없으면 `NOT_FOUND`, YouTube 영상이 아니면 `INVALID_INPUT` |
+
+- 흐름: 타임라인 분석 > 기존 장소 카드와 이름 키 비교 > 새 장소만 S3~S6 > 저장(새 장소는 `place_mention` 에도) > 반환. 새 장소가 다른 이름이지만 같은 공식 장소면 카드를 늘리지 않는다.
+- 이미 저장된 타임라인이 있으면 재분석 없이 반환. 같은 `shareId` 의 동시 요청은 1건만 분석(서버 1대 기준). 요청 접속이 끊겨도 분석 결과는 저장된다.
+- 분석 언어(`en`, `ko`)를 그대로 쓴다. 장면 설명(`seenSummary`)도 그 언어다.
+- 응답에 `uiLanguage` 와 `timeline`(없으면 null)이 추가된다. `GET /api/analyses/shared/{shareId}` 에도 포함된다.
+
+```json
+"timeline": {
+  "durationSeconds": 36.0,
+  "segments": [{ "startSeconds": 0, "endSeconds": 5, "speechText": "", "seenSummary": "", "visibleTexts": [], "placeMentionIds": [31], "thumbnailBase64": null }],
+  "places": [{ "placeMentionId": 31, "appearances": [{ "startSeconds": 0, "endSeconds": 5 }], "isFoundInVideo": false }]
+}
+```
+
+- 저장하지 않는 것: 위치만 확인한 가게 정보(`locatedPlace`), 장면 이미지(`thumbnailBase64`, 방금 분석한 응답에만 있음).
+
+### 11.12 결과 의견 (이 결과가 맞나요?)
+
+`POST /api/analyses/shared/{shareId}/places/{placeMentionId}/feedback` > 본문 `{"isCorrect": true}` > 204
+
+- 언급이 해당 공유 결과의 것이 아니면 `NOT_FOUND`, IP 해시당 분당 20회 초과는 `RATE_LIMITED`
+- `place_feedback` 표에 기록만 함. 주간 집계와 오매칭 표시(실무자 전용)에는 영향 없음
+
+### 11.13 실시간 정보 (지금 가도 괜찮을까요, 가는 방법)
+
+- `GET /api/places/city-now?latitude=&longitude=` > 데이터 서버 `get_city_now` 응답 그대로 (혼잡도·12시간 예측, 날씨, 대기질, 주변 행사)
+- `GET /api/places/transit?latitude=&longitude=` > `get_transit` 응답 그대로 (지하철·버스 도착, 주차장, 따릉이)
+- 호출 실패는 `{"status":"unavailable"}` (200), 화면은 해당 카드·구역을 숨김. 저장하지 않음, IP 해시당 분당 60회
+
+### 11.14 구현 메모 (명세와 다른 점)
+
+- `POST /api/admin/place-index/rebuild`는 기본이 이어 하기(색인된 `content_id` 건너뜀)다. `?isFullRebuild=true`를 주면 비우고 다시 만든다. RAG가 꺼졌거나 이미 도는 중이면 `{ "isStarted": false }`.
 - 색인 상태 응답에 `indexedCountsByLanguage`(언어 > 분류 > 건수)가 추가로 들어간다. `expectedCount`는 이번 실행에서 재단 MCP로 내려받은 건수이며, 실행 전에는 `indexedCount`와 같다.
 - `processingSummary.analyzedVideoCount`는 그 주의 완료된 분석 실행 수다(같은 영상을 두 번 분석하면 2). 비용·시간이 실행 단위라서다.
 - `retrievalMode`: 장소를 하나도 찾지 못해 S3을 건너뛴 분석은 RAG 사용 가능 여부로 채운다.
@@ -618,9 +657,9 @@ data: {"code":"LLM_FAILED","message":"..."}
 
 | 메서드·경로 | 하는 일 |
 |---|---|
-| `POST /api/dashboard/evaluation/injection/run` | 백그라운드 실행 시작 → `{ "isStarted": true }` (다른 평가가 도는 중이면 false) |
-| `POST /api/dashboard/evaluation/accuracy/run` | 정확도 평가 시작 → `{ "isStarted": true }` |
-| `GET /api/dashboard/evaluation` | 진행 상태와 종류별 마지막 결과 |
+| `POST /api/admin/evaluation/injection/run` | 백그라운드 실행 시작 → `{ "isStarted": true }` (다른 평가가 도는 중이면 false) |
+| `POST /api/admin/evaluation/accuracy/run` | 정확도 평가 시작 → `{ "isStarted": true }` |
+| `GET /api/admin/evaluation` | 진행 상태와 종류별 마지막 결과 |
 
 ```json
 {
@@ -699,7 +738,7 @@ data: {"code":"LLM_FAILED","message":"..."}
 ### 12.5 MCP 서버 인증, 보존 기간
 
 - `/mcp`: `MCP_SERVER_TOKEN`이 있으면 모든 요청에 `Authorization: Bearer <토큰>` 필요. 없거나 틀리면 HTTP 401 + `WWW-Authenticate: Bearer` + `{"jsonrpc":"2.0","id":<요청 id>,"error":{"code":-32001,"message":"Unauthorized. Send Authorization: Bearer <token>."}}`. 토큰이 없으면 열려 있다(11.7과 같음).
-- `GET /api/dashboard/mcp-info` 응답에 `isTokenRequired`(boolean) 추가.
+- `GET /api/admin/mcp-info` 응답에 `isTokenRequired`(boolean) 추가.
 - 보존 기간 정리(`retention/RetentionService`, 매일 04:30 서울 시각): ① 기한 지난 분석과 그 `call_log`·`place_mention` 삭제 ② 분석이 하나도 남지 않고 기한 지난 `video` 삭제. 기준 시각과 같은 행은 보존. 수동 실행 API는 없다. `official_place`·색인·`evaluation_run`·분석에 속하지 않은 `call_log`는 대상이 아니다.
 
 ### 12.6 YouTube 수집 품질
@@ -761,8 +800,8 @@ data: {"code":"LLM_FAILED","message":"..."}
 | 대상 | 방법 |
 |---|---|
 | 순수 로직 | JUnit 추가: 인젝션 문형 검사, 평가 채점·지표, 인젝션 판정, 평가 입력 파일, 보존 기한, 수집 계획(중복 제거·한도), 수집 깔때기, MCP 토큰, 대시보드 강제 스위치 |
-| 인젝션 회귀 | 대시보드 "명령 주입 점검 실행" 또는 `POST /api/dashboard/evaluation/injection/run` |
-| 정확도 | 대시보드 "정확도 평가 실행" 또는 `POST /api/dashboard/evaluation/accuracy/run` |
+| 인젝션 회귀 | 대시보드 "명령 주입 점검 실행" 또는 `POST /api/admin/evaluation/injection/run` |
+| 정확도 | 대시보드 "정확도 평가 실행" 또는 `POST /api/admin/evaluation/accuracy/run` |
 
 ### 12.11 운영 점검 보완 (추가 필드, 필드 이름 변경 없음)
 
@@ -788,18 +827,18 @@ data: {"code":"LLM_FAILED","message":"..."}
 
 `detail`(영어)은 그대로 남고, 화면은 `detailFacts`가 있으면 그것으로 문장을 만든다. 실행하지 않은 단계(호출 0, 시간 0, 요약 없음)는 화면에서 "건너뜀"으로 표시한다.
 
-**주간 리포트 `GET /api/dashboard/weekly-report`**
+**주간 리포트 `GET /api/admin/weekly-report`**
 
 - `evidenceVideos[].isMatchedInVideo` (추가, boolean): 그 영상의 언급이 자동 대조됐으면 true. false는 이름이 같아 그 장소로 합쳐진 미대조 언급.
 - 집계 시점 합치기(`WeeklyPlaceGroupMerger`, 저장된 `place_key`는 그대로): 미대조 묶음의 정리한 한국어·영어 이름(원문 포함)이 다른 미대조 묶음과 같으면 한 곳으로, 같은 주에 대조된 공식 장소의 한국어·영어 제목과 같으면 그 공식 장소 묶음으로 합친다. 합쳐진 언급은 그 장소의 영상 수·관심점수에 포함되고 `missingFromVisitSeoul`에는 나오지 않는다. 같은 주에 대조된 묶음이 없는 이름은 그대로 남는다.
 - 보고서 초안(.md): 언어는 한국어 이름, 기준 시각은 `yyyy-MM-dd HH:mm`(서울 시간), 문구는 화면과 같게(일치, 언어 공백, 주제).
 
-**엔진 상태 `GET /api/dashboard/engine-status`**
+**엔진 상태 `GET /api/admin/engine-status`**
 
 - `llmFailureBreakdown[].isDrillTrace` (추가, boolean): 기록된 모델 이름이 지금 설정된 1차·2차 모델이 아니면 true. 화면은 "점검용 강제 실패"로 표시한다. 모델 이름이 기록되지 않은 1차 모델 호출 실패는 판별할 수 없어 false.
 
 **프론트**
 
-- 응답 헤더(`next.config.ts`): `x-powered-by` 제거, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Content-Security-Policy`(같은 출처 + YouTube 썸네일 + OpenStreetMap 타일, 인라인 스크립트·스타일 허용). `app/robots.ts`는 `/dashboard`, `/api`, `/r/`를 막는다.
+- 응답 헤더(`next.config.ts`): `x-powered-by` 제거, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Content-Security-Policy`(같은 출처 + YouTube 썸네일 + OpenStreetMap 타일, 인라인 스크립트·스타일 허용). `app/robots.ts`는 `/admin`, `/api`, `/r/`를 막는다.
 - 없는 공유 결과: `src/proxy.ts`가 `/r/{shareId}` 요청 전에 백엔드를 한 번 확인해 404 상태로 안내 화면(`/shared-result-missing`)을 돌려준다.
 - 화면 모드·언어는 localStorage(`seoulit.theme`, `seoulit.uiLanguage`)에 보관하고, 문서 head의 인라인 스크립트(`core/prepaintScript.ts`)가 첫 그리기 전에 적용한다.

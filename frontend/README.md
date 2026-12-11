@@ -1,6 +1,6 @@
 # 서울릿 (SEOULIT) 프론트엔드
 
-Next.js(App Router) 화면 2개: 여행자 화면 `/`, 재단 대시보드 `/dashboard`. API 계약은 `../docs/dev/DEV-SPEC.md` 6절.
+Next.js(App Router) 화면 2개: 여행자 화면 `/`, 재단 대시보드 `/admin`. API 계약은 `../docs/dev/DEV-SPEC.md` 6절.
 
 ## 실행
 
@@ -27,7 +27,7 @@ npm test         # 화면 코드 규칙 검사 + 시연 대비 로직(스트림 
 |---|---|
 | `/` | 여행자 화면. `?url=`·`?text=`·`?title=` 로 들어오면 입력을 채우고 바로 찾기 시작(Android 공유 시트, 딥링크) |
 | `/r/{shareId}` | 공유된 결과(읽기 전용) |
-| `/dashboard` | 재단 대시보드 (비밀번호·로그인 없이 바로 열림). `?weekStart=yyyy-MM-dd` 로 주간 지정 |
+| `/admin` | 재단 관리자 화면 (아이디·비밀번호 로그인). `?weekStart=yyyy-MM-dd` 로 주간 지정 |
 
 ## 구조 (`src`)
 

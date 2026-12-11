@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { markPlaceMentionMismatch } from "@/api/seoulitApiClient";
+import { markPlaceMentionMismatch } from "@/api/seoulitAdminApiClient";
 import { toSeoulitApiError } from "@/api/SeoulitApiError";
 import type { MismatchMarkedPlace } from "@/api/seoulitApiTypes";
 import { ConfirmDialog } from "@/design/components/ConfirmDialog";

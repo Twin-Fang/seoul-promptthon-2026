@@ -1,6 +1,7 @@
 import type { OfficialPlace } from "@/api/seoulitApiTypes";
 import { formatSeoulDateTime } from "@/core/seoulitFormatters";
 import { Badge } from "@/design/components/Badge";
+import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 
 interface OfficialPlaceFactsProps {
@@ -8,34 +9,30 @@ interface OfficialPlaceFactsProps {
   messages: TravelerMessages;
 }
 
-/** 공식 정보 칸: 주소·운영시간·지하철, 있는 언어판과 없는 언어판, 기준 시각 */
+/** 공식 정보 표: 주소, 운영 정보, 가까운 역, 공식 외국어, 소개, 기준 시각 */
 export function OfficialPlaceFacts({
   official,
   messages,
 }: OfficialPlaceFactsProps) {
+  const resultMessages = getResultMessages(messages.uiLanguage);
   // 재단 원문 그대로 표시, 비어 있으면 "공식 데이터에 없음"
   const factRows: Array<{ label: string; factText: string | null }> = [
     { label: messages.addressLabel, factText: official.address },
     { label: messages.operatingHoursLabel, factText: official.operatingHours },
-    { label: messages.subwayLabel, factText: official.subwayInfo },
+    { label: resultMessages.nearestStationLabel, factText: official.subwayInfo },
   ];
 
   return (
     <div className="flex flex-col gap-4">
-      {official.summary && (
-        <p className="line-clamp-3 text-base text-text-muted">
-          {official.summary}
-        </p>
-      )}
-
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+      <h3 className="text-lg font-semibold text-text-muted">{resultMessages.officialPanelTitle}</h3>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 text-base">
         {factRows.map((factRow) => (
           <div key={factRow.label} className="contents">
-            <dt className="label-caps pt-0.5">{factRow.label}</dt>
+            <dt className="text-text-muted">{factRow.label}</dt>
             <dd
               className={
                 factRow.factText
-                  ? "whitespace-pre-line text-text"
+                  ? "min-w-0 font-medium break-words whitespace-pre-line text-text"
                   : "text-text-muted"
               }
             >
@@ -44,46 +41,30 @@ export function OfficialPlaceFacts({
           </div>
         ))}
         <div className="contents">
-          <dt className="label-caps pt-0.5">
-            {messages.availableLanguagesLabel}
-          </dt>
+          <dt className="text-text-muted">{messages.availableLanguagesLabel}</dt>
           <dd className="flex flex-wrap gap-1.5">
             {official.availableLanguages.map((languageCode) => (
-              <Badge
-                key={languageCode}
-                tone="verified"
-                title={messages.toLanguageName(languageCode)}
-              >
-                {languageCode}
+              <Badge key={languageCode} tone="outline" title={messages.toLanguageName(languageCode)}>
+                {languageCode.toUpperCase()}
               </Badge>
             ))}
           </dd>
         </div>
         {official.missingLanguages.length > 0 && (
           <div className="contents">
-            <dt className="label-caps pt-0.5">
-              {messages.missingLanguagesLabel}
-            </dt>
-            <dd className="flex flex-wrap gap-1.5">
-              {official.missingLanguages.map((languageCode) => (
-                <Badge
-                  key={languageCode}
-                  tone="outline"
-                  title={messages.toLanguageName(languageCode)}
-                >
-                  {languageCode}
-                </Badge>
-              ))}
+            <dt className="text-text-muted">{messages.missingLanguagesLabel}</dt>
+            <dd className="text-sm break-words text-text-muted">
+              {official.missingLanguages.map((languageCode) => languageCode.toUpperCase()).join(", ")}
             </dd>
           </div>
         )}
       </dl>
-
+      {official.summary && (
+        <p className="line-clamp-3 text-sm text-text-muted">{official.summary}</p>
+      )}
       {official.sourceFetchedAt && (
         <p className="text-xs text-text-muted">
-          {messages.formatSourceFetchedAt(
-            formatSeoulDateTime(official.sourceFetchedAt),
-          )}
+          {messages.formatSourceFetchedAt(formatSeoulDateTime(official.sourceFetchedAt))}
         </p>
       )}
     </div>

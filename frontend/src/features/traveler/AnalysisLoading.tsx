@@ -33,8 +33,8 @@ export function AnalysisLoading({ stepViews, hint, messages }: AnalysisLoadingPr
       : ((finishedCount + 0.5) / stepViews.length) * 100;
 
   return (
-    <section className="flex animate-fade flex-col items-center gap-8 rounded-card bg-surface-muted px-6 py-14 text-center">
-      <div aria-hidden className="relative flex size-40 items-center justify-center">
+    <section className="flex animate-fade flex-col items-center gap-5 rounded-card bg-surface-muted px-6 py-8 text-center">
+      <div aria-hidden className="relative flex size-28 items-center justify-center">
         {RIPPLE_DELAYS_SECONDS.map((delaySeconds) => (
           <span
             key={delaySeconds}
@@ -46,8 +46,8 @@ export function AnalysisLoading({ stepViews, hint, messages }: AnalysisLoadingPr
           <Image
             src="/home/flower-emblem.png"
             alt=""
-            width={96}
-            height={96}
+            width={72}
+            height={72}
             unoptimized
             className="animate-spin-slow"
           />

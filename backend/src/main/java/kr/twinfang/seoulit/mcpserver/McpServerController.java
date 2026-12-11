@@ -48,7 +48,7 @@ public class McpServerController {
     /**
      * 대시보드 안내용: MCP 주소와 도구 정의
      */
-    @GetMapping("/api/dashboard/mcp-info")
+    @GetMapping("/api/admin/mcp-info")
     public McpInfoResponse findMcpInfo() {
         return new McpInfoResponse(
                 MCP_ENDPOINT_PATH, mcpRequestDispatcher.findToolDefinitions(), mcpAccessGuard.isTokenRequired());

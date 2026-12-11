@@ -4,7 +4,7 @@ import { useState } from "react";
 import {
   fetchPlaceIndexStatus,
   rebuildPlaceIndex,
-} from "@/api/seoulitApiClient";
+} from "@/api/seoulitAdminApiClient";
 import { toSeoulitApiError } from "@/api/SeoulitApiError";
 import type {
   PlaceIndexStatus,

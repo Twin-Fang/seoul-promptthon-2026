@@ -1,0 +1,124 @@
+import type { AnalysisResponse, AnalyzedPlace } from "@/api/seoulitApiTypes";
+import { formatClockText } from "@/core/timelineMath";
+import { Button } from "@/design/components/Button";
+import { Icon, type IconName } from "@/design/components/Icon";
+import { InlineStatus } from "@/design/components/InlineStatus";
+import { joinClassNames } from "@/design/joinClassNames";
+import { getResultMessages } from "@/i18n/ResultMessages";
+import { getTimelineMessages } from "@/i18n/getTimelineMessages";
+import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import { EstimatedTimelineProgress } from "./EstimatedTimelineProgress";
+import { toPlaceDotClassName, toPlaceSource } from "./toPlaceSource";
+import type { VideoTimelineStatus } from "./useVideoTimeline";
+
+// 장소 분류 코드 > 아이콘 (모르는 분류는 지도 핀)
+const ICON_NAME_BY_CATEGORY: Record<string, IconName> = {
+  attraction: "landmark",
+  restaurant: "cutlery",
+  shopping: "store",
+  festival: "ticket",
+};
+
+interface PlaceTimelineRowProps {
+  analysis: AnalysisResponse;
+  // 영상 등장 순
+  places: AnalyzedPlace[];
+  selectedPlaceId: number | undefined;
+  onPlaceSelected: (placeMentionId: number) => void;
+  status: VideoTimelineStatus | null;
+  messages: TravelerMessages;
+}
+
+/** 색 점 타임라인 + 장소 카드 가로 줄 (분석 대기 중에는 같은 자리에서 진행 표시) */
+export function PlaceTimelineRow({
+  analysis,
+  places,
+  selectedPlaceId,
+  onPlaceSelected,
+  status,
+  messages,
+}: PlaceTimelineRowProps) {
+  const resultMessages = getResultMessages(messages.uiLanguage);
+  const timelineMessages = getTimelineMessages(messages.uiLanguage);
+  const durationSeconds = analysis.timeline?.durationSeconds;
+  const isPending = status?.isPending === true;
+
+  return (
+    <section aria-label={resultMessages.placeRowLabel} className="flex flex-col gap-4">
+      {isPending && <EstimatedTimelineProgress messages={messages.videoTimeline} />}
+      {status !== null && status.errorCode !== null && (
+        <InlineStatus
+          tone="danger"
+          action={
+            <Button variant="outline" size="small" onClick={status.retry}>
+              {messages.retryLabel}
+            </Button>
+          }
+        >
+          {messages.videoTimeline.failedTitle} ·{" "}
+          <span className="text-text-muted">
+            {timelineMessages.errorTextByCode[status.errorCode] ?? timelineMessages.unknownErrorText}
+          </span>
+        </InlineStatus>
+      )}
+      {durationSeconds !== undefined && (
+        <p className="text-right font-mono text-base text-text-muted tabular-nums">
+          {formatClockText(durationSeconds)}
+        </p>
+      )}
+      {places.length > 0 && (
+        <ol className="flex snap-x gap-4 overflow-x-auto pb-4">
+          {places.map((place, placeIndex) => {
+            const isSelected = place.placeMentionId === selectedPlaceId;
+            const dotClassName = toPlaceDotClassName(placeIndex);
+            const source = toPlaceSource(place, resultMessages);
+            return (
+              <li key={place.placeMentionId} className="flex w-60 shrink-0 snap-start flex-col sm:w-80">
+                <div aria-hidden className="relative flex h-14 items-center justify-center">
+                  <span className="absolute -inset-x-2 h-0.5 bg-border" />
+                  {isSelected && (
+                    <span className={joinClassNames("absolute size-10 rounded-full blur-md", dotClassName)} />
+                  )}
+                  <span
+                    className={joinClassNames(
+                      "relative rounded-full transition-all duration-(--seoulit-duration-base)",
+                      isSelected ? "size-8" : "size-5",
+                      isPending && "animate-pulse-dot",
+                      dotClassName,
+                    )}
+                  />
+                </div>
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => onPlaceSelected(place.placeMentionId)}
+                  className={joinClassNames(
+                    "flex flex-1 cursor-pointer flex-col items-start gap-3 rounded-field border-2 p-5 text-left transition-all duration-(--seoulit-duration-base)",
+                    isSelected
+                      ? "border-brand bg-surface shadow-float"
+                      : "border-transparent bg-surface-muted hover:border-border",
+                  )}
+                >
+                  <span className="flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-base font-semibold text-text">
+                    <Icon name={ICON_NAME_BY_CATEGORY[place.category ?? ""] ?? "mapPin"} className="size-5 text-brand" />
+                    {place.category ? messages.toCategoryName(place.category) : resultMessages.placeRowLabel}
+                  </span>
+                  <span className="mt-1 font-display text-lead font-semibold break-words text-text">
+                    {place.displayName}
+                  </span>
+                  <span className={joinClassNames("text-sm font-bold", source.textClassName)}>
+                    {source.text}
+                  </span>
+                  {analysis.timeline?.places.find((item) => item.placeMentionId === place.placeMentionId)
+                    ?.isFoundInVideo && (
+                    <span className="text-xs text-text-muted">{messages.videoTimeline.foundInVideoBadge}</span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+}
