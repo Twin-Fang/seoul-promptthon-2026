@@ -32,9 +32,12 @@ export function LikesPage() {
   const [uiLanguage] = useUiLanguage();
   const messages = likesMessages[uiLanguage];
   const hasMounted = useHasMounted();
-  const { savedNames, isSavedPlace } = useSavedPlaces();
+  const { savedKeys } = useSavedPlaces();
   const syncedNames = useStoredNameList(SYNCED_SAVED_PLACES_STORAGE_KEY);
   const details = parseSavedPlaceDetails(useStoredText(SAVED_PLACE_DETAILS_STORAGE_KEY));
+  // 저장 키 > 카드에 쓸 이름 (식별자 키는 표시 값의 이름, 예전 이름 키는 키 자체)
+  const toPlaceName = (savedKey: string) => details[savedKey]?.placeName ?? savedKey;
+  const savedPlaceNames = savedKeys.map(toPlaceName);
   useDocumentLanguage(uiLanguage);
   usePrepaintRelease();
 
@@ -50,7 +53,7 @@ export function LikesPage() {
       </div>
       <main className="mx-auto w-full max-w-result flex-1 px-4 pt-10 pb-16 sm:px-8 lg:px-20 lg:pt-18.5">
         <h1 className="font-display text-[2.375rem] leading-none font-bold! tracking-heading text-text">{messages.title}</h1>
-        {hasMounted && savedNames.length === 0 && (
+        {hasMounted && savedKeys.length === 0 && (
           <div className="mt-10">
             <EmptyState
               iconName="heart"
@@ -60,17 +63,21 @@ export function LikesPage() {
             />
           </div>
         )}
-        {hasMounted && savedNames.length > 0 && (
+        {hasMounted && savedKeys.length > 0 && (
           <ul className="mt-8 grid grid-cols-[repeat(auto-fill,min(100%,28.75rem))] gap-4 lg:mt-36">
-            {savedNames.map((placeName) => (
-              <LikedPlaceCard key={placeName} placeName={placeName} detail={details[placeName]} uiLanguage={uiLanguage} />
+            {savedKeys.map((savedKey) => (
+              <LikedPlaceCard key={savedKey} placeName={toPlaceName(savedKey)} detail={details[savedKey]} uiLanguage={uiLanguage} />
             ))}
           </ul>
         )}
         {syncedNames
-          .filter((placeName) => !isSavedPlace(placeName))
+          .filter((placeName) => !savedPlaceNames.includes(placeName))
           .map((placeName) => (
-            <UnsavedPlaceSync key={placeName} placeName={placeName} category={details[placeName]?.category ?? "ATTRACTION"} />
+            <UnsavedPlaceSync
+              key={placeName}
+              placeName={placeName}
+              category={Object.values(details).find((detail) => detail.placeName === placeName)?.category ?? details[placeName]?.category ?? "ATTRACTION"}
+            />
           ))}
       </main>
       <TravelerFooter messages={getTravelerMessages(uiLanguage)} />
