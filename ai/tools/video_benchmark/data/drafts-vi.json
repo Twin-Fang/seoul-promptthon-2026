@@ -10,10 +10,26 @@
    "viewCountBand": "<1k",
    "searchQuery": "cung Gyeongbok hanbok shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "경복궁",
+     "aliases": [
+      "Gyeongbokgung",
+      "Gyeongbokgung Palace",
+      "Gyeongbok Palace"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "cung điện Gyeongbokgung",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   },
   {
@@ -26,10 +42,63 @@
    "viewCountBand": ">=1m",
    "searchQuery": "Seoul về đêm shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "서울",
+     "aliases": [
+      "Seoul"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "EF Seoul, Gangnam, South Korea",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "강남",
+     "aliases": [
+      "Gangnam"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "EF Seoul, Gangnam, South Korea",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "서초구",
+     "aliases": [
+      "Seocho-gu"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "Seocho-gu, Seoul 06524",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "K타워",
+     "aliases": [
+      "K Tower"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "K Tower, 621 Gangnam-daero",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   },
   {
@@ -42,7 +111,7 @@
    "viewCountBand": "<1k",
    "searchQuery": "đi chơi Seoul Hàn Quốc shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
@@ -58,10 +127,122 @@
    "viewCountBand": "<1k",
    "searchQuery": "Myeongdong ăn vặt shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "명동 야시장",
+     "aliases": [
+      "Myeongdong Night Market",
+      "Myeongdong market",
+      "Chợ đêm Myeongdong"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "Myeongdong Night Market : Chợ đêm Myeongdong ở Seoul.",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "남대문 야시장",
+     "aliases": [
+      "Namdaemun Night Market",
+      "Chợ đêm Namdaemun"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "Chợ đêm Namdaemun",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "서울 밤도깨비 야시장",
+     "aliases": [
+      "Seoul Bamdokkaebi Night Market"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "Seoul Bamdokkaebi Night Market",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "동대문 야시장",
+     "aliases": [
+      "Dongdaemun Night Market",
+      "Chợ đêm ở Seoul – Dongdaemun"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "Dongdaemun Night Market",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "광장시장",
+     "aliases": [
+      "Gwangjang Market",
+      "Chợ Gwangjang"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "Gwangjang Market",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "명동역",
+     "aliases": [
+      "Myeongdong Station",
+      "Myeongdong Station (Line 4)"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "Easily reachable via Myeongdong Station (Line 4)",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "을지로1가역",
+     "aliases": [
+      "Euljiro 1-ga Station"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "or Euljiro 1-ga Station",
+     "source": "draft",
+     "needsReview": false
+    },
+    {
+     "name": "중구",
+     "aliases": [
+      "Jung-gu",
+      "Jung-gu district"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "Located in the Jung-gu district",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   }
  ]

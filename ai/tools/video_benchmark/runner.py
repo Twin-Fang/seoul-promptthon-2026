@@ -10,12 +10,15 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from tools.video_benchmark.validation import assert_valid_for_scoring
 from tools.video_benchmark.scoring import STAGES, VideoScore, score_video, summarize
 
-REQUEST_TIMEOUT_SECONDS = 600
+REQUEST_TIMEOUT_SECONDS = 240
+RETRYABLE_HTTP_STATUSES = (429, 502, 503, 504)
+DEFAULT_ATTEMPTS = 3
+DEFAULT_RETRY_WAIT_SECONDS = 30
 DEFAULT_MAX_CALLS = 30
 SUMMARY_GROUPS = ("language", "kind", "confidence")
 
@@ -34,7 +37,26 @@ def call_timeline(base_url: str, video_url: str, ui_language: str) -> dict[str, 
             body = json.load(response)
         return {"response": body, "wallSeconds": round(time.monotonic() - started_at, 1), "error": None}
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
-        return {"response": None, "wallSeconds": round(time.monotonic() - started_at, 1), "error": str(error)}
+        failure = {"response": None, "wallSeconds": round(time.monotonic() - started_at, 1), "error": str(error)}
+        if isinstance(error, urllib.error.HTTPError):
+            failure["httpStatus"] = error.code
+        return failure
+
+
+def call_with_retry(
+        base_url: str, video_url: str, ui_language: str, call: Callable[..., dict[str, Any]] | None = None,
+        sleep: Callable[[float], None] = time.sleep, attempts: int = DEFAULT_ATTEMPTS,
+        wait_seconds: float = DEFAULT_RETRY_WAIT_SECONDS) -> dict[str, Any]:
+    """분석 서버가 바쁠 때(429 > 백엔드 502 등)만 기다렸다 다시 부른다. 다른 오류는 그대로 돌려준다."""
+    call = call or call_timeline
+    for attempt in range(1, attempts + 1):
+        result = call(base_url, video_url, ui_language)
+        result["attempts"] = attempt
+        if result["error"] is None or result.get("httpStatus") not in RETRYABLE_HTTP_STATUSES:
+            return result
+        if attempt < attempts:
+            sleep(wait_seconds)
+    return result
 
 
 def select_scorable_videos(videos: list[dict[str, Any]], include_draft: bool) -> list[dict[str, Any]]:
@@ -55,7 +77,7 @@ def collect_raw_responses(
         if calls >= max_calls:
             print(f"호출 상한({max_calls})에 도달해 나머지는 건너뜀")
             break
-        result = call_timeline(base_url, video["url"], video.get("uiLanguage", "en"))
+        result = call_with_retry(base_url, video["url"], video.get("uiLanguage", "en"))
         raw_path.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
         calls += 1
         print(f"{video['videoId']}: {result['error'] or 'ok'} ({result['wallSeconds']}s)")
@@ -85,7 +107,8 @@ def render_summary(scored: list[VideoScore], raw_directory: Path) -> str:
                 s = stages[stage]
                 lines.append(f"| {group} | {stage} | {s['tp']} | {s['fp']} | {s['fn']} | {s['precision']} | {s['recall']} |")
         lines.append("")
-    lines += ["## 호출 시간 (초, 클라이언트 기준)", "", _timing_line(raw_directory)]
+    lines += ["## 호출 시간 (초, 클라이언트 기준)", "", _timing_line(raw_directory), ""]
+    lines += ["## 단계별 시간 (ms, 서버 기록)", ""] + _step_timing_table(raw_directory)
     return "\n".join(lines) + "\n"
 
 
@@ -94,9 +117,30 @@ def _timing_line(raw_directory: Path) -> str:
         json.loads(path.read_text(encoding="utf-8"))["wallSeconds"] for path in raw_directory.glob("*.json"))
     if not seconds:
         return "기록 없음"
-    p50 = seconds[len(seconds) // 2]
-    p90 = seconds[min(len(seconds) - 1, int(len(seconds) * 0.9))]
-    return f"p50 {p50} / p90 {p90} / 최대 {seconds[-1]} (n={len(seconds)})"
+    return f"p50 {_percentile(seconds, 0.5)} / p90 {_percentile(seconds, 0.9)} / 최대 {seconds[-1]} (n={len(seconds)})"
+
+
+def _percentile(sorted_values: list[float], fraction: float) -> float:
+    return sorted_values[min(len(sorted_values) - 1, int(len(sorted_values) * fraction))]
+
+
+def _step_timing_table(raw_directory: Path) -> list[str]:
+    """응답의 pipelineSteps(S1~S6)를 단계별로 모아 p50, p90, 최대를 낸다. 예전 응답·실패 응답은 건너뛴다."""
+    durations_by_step: dict[str, list[float]] = {}
+    labels: dict[str, str] = {}
+    for path in raw_directory.glob("*.json"):
+        steps = ((json.loads(path.read_text(encoding="utf-8"))["response"] or {}).get("pipelineSteps")) or []
+        for step in steps:
+            durations_by_step.setdefault(step["step"], []).append(step["durationMilliseconds"])
+            labels[step["step"]] = step["label"]
+    if not durations_by_step:
+        return ["단계별 시간 기록 없음 (서버가 pipelineSteps를 주지 않는 응답)"]
+    rows = ["| 단계 | 이름 | p50 | p90 | 최대 | 영상 수 |", "|---|---|---|---|---|---|"]
+    for step in sorted(durations_by_step):
+        values = sorted(durations_by_step[step])
+        rows.append(f"| {step} | {labels[step]} | {_percentile(values, 0.5)} | {_percentile(values, 0.9)} "
+                    f"| {values[-1]} | {len(values)} |")
+    return rows
 
 
 def _to_json(video_score: VideoScore) -> dict[str, Any]:

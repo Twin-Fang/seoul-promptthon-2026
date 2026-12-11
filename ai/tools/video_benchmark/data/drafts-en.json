@@ -10,10 +10,24 @@
    "viewCountBand": "1k-10k",
    "searchQuery": "seoul cafe tour shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "홍대",
+     "aliases": [
+      "Hongdae"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "in Hongdae, Seoul, South Korea",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   },
   {
@@ -26,10 +40,27 @@
    "viewCountBand": "<1k",
    "searchQuery": "things to do in seoul shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
-   "places": [],
+   "places": [
+    {
+     "name": "N서울타워",
+     "aliases": [
+      "서울타워",
+      "남산타워",
+      "Seoul Tower",
+      "Namsan Tower"
+     ],
+     "startSeconds": null,
+     "endSeconds": null,
+     "officialBaseId": null,
+     "evidenceKind": "description",
+     "evidenceText": "#SeoulTowerView",
+     "source": "draft",
+     "needsReview": false
+    }
+   ],
    "needsReview": false
   },
   {
@@ -42,7 +73,7 @@
    "viewCountBand": "<1k",
    "searchQuery": "seoul street food shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
@@ -58,7 +89,7 @@
    "viewCountBand": "<1k",
    "searchQuery": "seoul street food shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
@@ -74,7 +105,7 @@
    "viewCountBand": "<1k",
    "searchQuery": "seoul street food shorts",
    "collectedAt": "2026-12-12",
-   "status": "fetch_blocked",
+   "status": "available",
    "labelStatus": "draft",
    "labeledBy": [],
    "places": [],
