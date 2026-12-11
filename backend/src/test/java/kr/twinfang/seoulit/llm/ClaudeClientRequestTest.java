@@ -58,17 +58,17 @@ class ClaudeClientRequestTest {
 
     @Test
     void replacesModelByTaskSettingAndSkipsServerFallbackForHaiku() {
-        MockEnvironment environment = new MockEnvironment().withProperty("LLM_MODEL_JUDGE", LlmModelIds.HAIKU);
+        MockEnvironment environment = new MockEnvironment().withProperty("LLM_MODEL_EXTRACTION", LlmModelIds.HAIKU);
         LlmTaskSettings taskSettings = LlmTaskSettingsFixture.create(environment);
         MessageCreateParams messageCreateParams = new ClaudeClient(null, null, taskSettings)
                 .buildMessageCreateParams(new LlmRequest<>(
-                        LlmTask.MATCH_JUDGE, PipelineStep.S4, "judge_matches", "system prompt", "text",
+                        LlmTask.EXTRACTION, PipelineStep.S2, "extract_places", "system prompt", "text",
                         ExtractedPlaceList.class, 4000))
                 .rawParams();
 
         assertThat(messageCreateParams.model().asString()).isEqualTo(LlmModelIds.HAIKU);
         assertThat(messageCreateParams._additionalBodyProperties()).doesNotContainKey("fallbacks");
-        assertThat(taskSettings.findModel(LlmTask.EXTRACTION)).isEqualTo(LlmModelIds.SONNET);
+        assertThat(taskSettings.findModel(LlmTask.TIMELINE_READING)).isEqualTo(LlmModelIds.SONNET);
     }
 
     @Test
@@ -76,6 +76,18 @@ class ClaudeClientRequestTest {
         LlmTaskSettings taskSettings = LlmTaskSettingsFixture.create();
 
         assertThat(taskSettings.findFallbackModel(LlmTask.EXTRACTION)).isEqualTo(LlmModelIds.HAIKU);
+    }
+
+    @Test
+    void cachesSystemPromptOnlyForTimelineReading() {
+        MessageCreateParams timelineParams = claudeClient
+                .buildMessageCreateParams(new LlmRequest<>(
+                        LlmTask.TIMELINE_READING, PipelineStep.S2, "read_timeline_segment", "system prompt", "text",
+                        ExtractedPlaceList.class, 1500))
+                .rawParams();
+
+        var systemBlocks = timelineParams.system().orElseThrow().asTextBlockParams();
+        assertThat(systemBlocks.get(0).cacheControl()).isPresent();
     }
 
     @Test

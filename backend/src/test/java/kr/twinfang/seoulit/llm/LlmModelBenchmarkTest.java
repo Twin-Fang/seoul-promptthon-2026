@@ -31,8 +31,8 @@ import org.springframework.mock.env.MockEnvironment;
 
 /**
  * 단계별 모델 비교 측정 (실제 Claude 호출, 평소 테스트에서는 건너뜀)
- * 요청 파일: [{id, task, userMessage, image(base64, 선택)}] > 모델·사고 설정별 결과를 JSON 줄로 저장
- * LLM_BENCH_REQUESTS=<파일> LLM_BENCH_OUTPUT=<파일> LLM_BENCH_VARIANTS=claude-sonnet-5-5:on,... LLM_API_KEY=...
+ * 요청 파일: [{id, task, userMessage, image(base64, 선택)}] > 모델별 결과를 JSON 줄로 저장
+ * LLM_BENCH_REQUESTS=<파일> LLM_BENCH_OUTPUT=<파일> LLM_BENCH_VARIANTS=claude-sonnet-5-5,... LLM_API_KEY=...
  */
 @EnabledIfEnvironmentVariable(named = "LLM_BENCH_REQUESTS", matches = ".+")
 class LlmModelBenchmarkTest {
@@ -47,25 +47,22 @@ class LlmModelBenchmarkTest {
         JsonNode requests = objectMapper.readTree(Path.of(System.getenv("LLM_BENCH_REQUESTS")).toFile());
         List<String> lines = new ArrayList<>();
         for (String variant : System.getenv("LLM_BENCH_VARIANTS").split(",")) {
-            String[] parts = variant.split(":");
             for (JsonNode request : requests) {
-                lines.add(objectMapper.writeValueAsString(run(request, parts[0], parts[1])));
+                lines.add(objectMapper.writeValueAsString(run(request, variant)));
                 Files.write(Path.of(System.getenv("LLM_BENCH_OUTPUT")), lines);
             }
         }
     }
 
-    private Map<String, Object> run(JsonNode request, String model, String thinking) {
+    private Map<String, Object> run(JsonNode request, String model) {
         LlmTask task = LlmTask.valueOf(request.get("task").asText());
         MockEnvironment environment = new MockEnvironment()
-                .withProperty("LLM_MODEL_" + task.getSettingName(), model)
-                .withProperty("LLM_THINKING_" + task.getSettingName(), thinking);
+                .withProperty("LLM_MODEL_" + task.getSettingName(), model);
         CallTrace callTrace = new CallTrace();
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("id", request.get("id").asText());
         result.put("task", task.name());
         result.put("model", model);
-        result.put("thinking", thinking);
         long startedAt = System.nanoTime();
         try {
             result.put("output", createClient(environment).requestStructuredOutput(toLlmRequest(task, request), callTrace));
