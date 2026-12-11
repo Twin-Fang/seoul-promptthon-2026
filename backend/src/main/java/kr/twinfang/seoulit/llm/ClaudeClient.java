@@ -167,7 +167,7 @@ public class ClaudeClient {
         return buildMessageCreateParams(llmRequest, taskSettings.findModel(llmRequest.task()));
     }
 
-    // effort low 먼저 지정 > 출력 타입 지정 (SDK가 두 값을 한 output_config로 합침)
+    // effort 먼저 지정 > 출력 타입 지정 (SDK가 두 값을 한 output_config로 합침)
     <T> StructuredMessageCreateParams<T> buildMessageCreateParams(LlmRequest<T> llmRequest, String model) {
         MessageCreateParams.Builder messageBuilder = MessageCreateParams.builder()
                 .model(model)
@@ -190,7 +190,7 @@ public class ClaudeClient {
             messageBuilder.addUserMessage(llmRequest.userMessage());
         }
         StructuredMessageCreateParams.Builder<T> structuredBuilder = messageBuilder
-                .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).build())
+                .outputConfig(OutputConfig.builder().effort(findEffort(llmRequest.task(), model)).build())
                 .outputConfig(llmRequest.outputType());
         // Haiku는 서버 쪽 거절 대체 미지원
         if (!model.equals(LlmModelIds.HAIKU)) {
@@ -199,6 +199,11 @@ public class ClaudeClient {
                     .putAdditionalHeader(BETA_HEADER_NAME, SERVER_SIDE_FALLBACK_BETA);
         }
         return structuredBuilder.build();
+    }
+
+    // Sonnet(2차 모델 포함)은 low 상한
+    private OutputConfig.Effort findEffort(LlmTask task, String model) {
+        return model.equals(LlmModelIds.HAIKU) ? task.getHaikuEffort() : OutputConfig.Effort.LOW;
     }
 
     private ImageBlockParam toImageBlock(LlmImage image) {
