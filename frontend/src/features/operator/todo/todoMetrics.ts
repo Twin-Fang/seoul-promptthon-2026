@@ -33,11 +33,6 @@ export function toLanguageVideoCounts(
     .sort((first, second) => second.videoCount - first.videoCount);
 }
 
-/** 언어 코드 > 칩 글자 (zh-CN > ZH) */
-export function toLanguageChipCode(languageCode: string): string {
-  return languageCode.split("-")[0].toUpperCase();
-}
-
 /** 두 날짜(yyyy-MM-dd) 사이 일수 (earlier 가 더 앞) */
 export function countDaysBetween(earlierDate: string, laterDate: string): number {
   return Math.floor(

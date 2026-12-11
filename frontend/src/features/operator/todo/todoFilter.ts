@@ -2,7 +2,7 @@
  * 할 일 목록 거르기·정렬·쪽 나누기 (순수 함수 파일: 불러오기는 타입만)
  */
 import type { TodoItem } from "../../../api/seoulitOperatorApiTypes";
-import { toKoreanAreaName } from "../../../core/areaNames.ts";
+import { toKoreanNeighborhoodName } from "./neighborhoodLabel.ts";
 import { findLatestPublishedOn } from "./todoMetrics.ts";
 
 export type TodoListKind = "newContent" | "verify" | "translate" | "outdated";
@@ -43,10 +43,7 @@ function matchesSearchText(item: TodoItem, searchText: string): boolean {
   if (searchWord === "") {
     return true;
   }
-  // 지역은 원래 값과 한국어 표시 이름 둘 다로 찾음
-  const areaTexts =
-    item.areaHint === null ? [] : [item.areaHint, toKoreanAreaName(item.areaHint)];
-  return [item.displayName, ...item.names, ...areaTexts].some((text) =>
+  return [item.displayName, ...item.names, item.areaHint ?? "", toKoreanNeighborhoodName(item.areaHint ?? "")].some((text) =>
     text.toLowerCase().includes(searchWord),
   );
 }

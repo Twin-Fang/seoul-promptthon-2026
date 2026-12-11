@@ -40,6 +40,9 @@ public class AreaTrendCalculator {
     private static final int PERIOD_WEEK_COUNT = 8;
     private static final int RECENT_WEEK_COUNT = 4;
     private static final String UNCATEGORIZED_NAME = "기타";
+    // 급상승 최소 조건: 최근 4주 영상 수, 최근 4주 중 영상이 있는 주 수 (한 주에 몰린 지역은 제외)
+    private static final int RISING_MINIMUM_RECENT_VIDEO_COUNT = 6;
+    private static final int RISING_MINIMUM_RECENT_ACTIVE_WEEK_COUNT = 2;
 
     /**
      * 집계 기간의 첫 날: 오늘이 속한 주를 마지막으로 하는 8주의 첫 월요일
@@ -139,16 +142,24 @@ public class AreaTrendCalculator {
         weekIndexByVideoId.values().forEach(weekIndex -> weeklyCounts[weekIndex]++);
         int recentVideoCount = 0;
         int previousVideoCount = 0;
+        int recentActiveWeekCount = 0;
         for (int weekIndex = 0; weekIndex < PERIOD_WEEK_COUNT; weekIndex++) {
             if (weekIndex >= PERIOD_WEEK_COUNT - RECENT_WEEK_COUNT) {
                 recentVideoCount += weeklyCounts[weekIndex];
+                if (weeklyCounts[weekIndex] > 0) {
+                    recentActiveWeekCount++;
+                }
             } else {
                 previousVideoCount += weeklyCounts[weekIndex];
             }
         }
         int videoCount = weekIndexByVideoId.size();
         int comparisonBase = Math.max(previousVideoCount, 1);
-        boolean isRising = videoCount >= minimumVideoCount && recentVideoCount >= comparisonBase * risingMultiple;
+        // 급상승 4조건: 이전 4주 최소치, 최근 4주 최소치, 배수, 최근 4주 중 영상 있는 주 수 (이전 0은 "새로 등장"이라 제외)
+        boolean isRising = previousVideoCount >= minimumVideoCount
+                && recentVideoCount >= RISING_MINIMUM_RECENT_VIDEO_COUNT
+                && recentVideoCount >= previousVideoCount * risingMultiple
+                && recentActiveWeekCount >= RISING_MINIMUM_RECENT_ACTIVE_WEEK_COUNT;
         int aiEstimatedPlaceCount = (int) areaPlaces.stream()
                 .filter(placeInPeriod -> BASIS_AI.equals(areaByPlaceKey.get(placeInPeriod.place().placeKey()).basis()))
                 .count();

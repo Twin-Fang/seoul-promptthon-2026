@@ -169,41 +169,42 @@ class AreaTrendCalculatorTest {
     }
 
     @Test
-    void marksRisingWhenPreviousIsZeroAndRecentReachesTwice() {
-        // previous 0 > 기준은 max(0,1)=1 의 2배 = 2, 영상 3개 이상
-        TrendArea area = findArea(calculate(placesInWeek("a", 3, 7), areaOf("a", 3)), "홍대");
+    void doesNotMarkRisingWhenPreviousIsZeroBecauseItIsNewlyAppeared() {
+        List<OperatorPlace> places = new ArrayList<>(placesInWeek("a", 4, 6));
+        places.addAll(placesInWeek("b", 4, 7));
+        Map<String, PlaceArea> areaByPlaceKey = new HashMap<>(areaOf("a", 4));
+        areaByPlaceKey.putAll(areaOf("b", 4));
+
+        TrendArea area = findArea(calculate(places, areaByPlaceKey), "홍대");
 
         assertThat(area.previousVideoCount()).isZero();
-        assertThat(area.recentVideoCount()).isEqualTo(3);
-        assertThat(area.multiple()).isEqualTo(3.0);
-        assertThat(area.isRising()).isTrue();
-    }
-
-    @Test
-    void doesNotMarkRisingBelowMinimumVideoCount() {
-        TrendArea area = findArea(calculate(placesInWeek("a", 2, 7), areaOf("a", 2)), "홍대");
-
-        assertThat(area.multiple()).isEqualTo(2.0);
+        assertThat(area.recentVideoCount()).isEqualTo(8);
         assertThat(area.isRising()).isFalse();
     }
 
     @Test
-    void marksRisingAtExactlyTwicePreviousAndNotBelow() {
-        // previous 2, recent 4 > 정확히 2배 > 급상승
-        List<OperatorPlace> atBoundary = new ArrayList<>(placesInWeek("p", 2, 0));
-        atBoundary.addAll(placesInWeek("r", 4, 7));
-        Map<String, PlaceArea> boundaryAreas = new HashMap<>(areaOf("p", 2));
-        boundaryAreas.putAll(areaOf("r", 4));
-        assertThat(findArea(calculate(atBoundary, boundaryAreas), "홍대").isRising()).isTrue();
+    void marksRisingOnlyWhenAllFourConditionsAreMet() {
+        // 이전 3, 최근 6 (2주에 분포) > 2배, 최소치 충족
+        assertThat(isRisingWith(3, 3, 3)).isTrue();
+        // 이전 4주가 3 미만
+        assertThat(isRisingWith(2, 3, 3)).isFalse();
+        // 최근 4주가 6 미만 (5는 이전 3의 2배 미만이기도 함)
+        assertThat(isRisingWith(3, 3, 2)).isFalse();
+        // 배수 미만: 이전 4, 최근 7
+        assertThat(isRisingWith(4, 4, 3)).isFalse();
+        // 한 주에 몰림: 이전 3, 최근 6이 한 주
+        assertThat(isRisingWith(3, 6, 0)).isFalse();
+    }
 
-        // previous 2, recent 3 > 2배 미만
-        List<OperatorPlace> belowBoundary = new ArrayList<>(placesInWeek("p", 2, 0));
-        belowBoundary.addAll(placesInWeek("r", 3, 7));
-        Map<String, PlaceArea> belowAreas = new HashMap<>(areaOf("p", 2));
-        belowAreas.putAll(areaOf("r", 3));
-        TrendArea below = findArea(calculate(belowBoundary, belowAreas), "홍대");
-        assertThat(below.multiple()).isEqualTo(1.5);
-        assertThat(below.isRising()).isFalse();
+    // 이전 4주 영상 previousCount개(첫 주), 최근 4주는 마지막 주 lastWeekCount개 + 그 앞 주 beforeLastWeekCount개
+    private boolean isRisingWith(int previousCount, int lastWeekCount, int beforeLastWeekCount) {
+        List<OperatorPlace> places = new ArrayList<>(placesInWeek("p", previousCount, 0));
+        places.addAll(placesInWeek("l", lastWeekCount, 7));
+        places.addAll(placesInWeek("b", beforeLastWeekCount, 6));
+        Map<String, PlaceArea> areaByPlaceKey = new HashMap<>(areaOf("p", previousCount));
+        areaByPlaceKey.putAll(areaOf("l", lastWeekCount));
+        areaByPlaceKey.putAll(areaOf("b", beforeLastWeekCount));
+        return findArea(calculate(places, areaByPlaceKey), "홍대").isRising();
     }
 
     @Test
@@ -349,11 +350,15 @@ class AreaTrendCalculatorTest {
 
     @Test
     void ordersRisingFirstThenMultipleThenVideoCount() {
-        // 홍대: recent 4 / previous 0 > 4.0 급상승, 명동: recent 1 / previous 3 > 0.3
-        List<OperatorPlace> places = new ArrayList<>(placesInWeek("h", 4, 7));
+        // 홍대: recent 6 (2주) / previous 3 > 2.0 급상승, 명동: recent 1 / previous 3 > 0.3
+        List<OperatorPlace> places = new ArrayList<>(placesInWeek("h", 3, 7));
+        places.addAll(placesInWeek("hb", 3, 6));
+        places.addAll(placesInWeek("hp", 3, 0));
         places.addAll(placesInWeek("m1", 1, 7));
         places.addAll(placesInWeek("m2", 3, 0));
-        Map<String, PlaceArea> areaByPlaceKey = new HashMap<>(areaOf("h", 4));
+        Map<String, PlaceArea> areaByPlaceKey = new HashMap<>(areaOf("h", 3));
+        areaByPlaceKey.putAll(areaOf("hb", 3));
+        areaByPlaceKey.putAll(areaOf("hp", 3));
         areaOf("m1", 1).forEach((key, value) -> areaByPlaceKey.put(key, ok("명동")));
         areaOf("m2", 3).forEach((key, value) -> areaByPlaceKey.put(key, ok("명동")));
 

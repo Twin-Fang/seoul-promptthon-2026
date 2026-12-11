@@ -4,10 +4,10 @@ import { findHighestInterestScore, formatViewCount, selectTopPlaceRows, sumTotal
 import { toDeltaText, toGrowthText, toMultipleLabel, toPeriodChangeText } from "../src/features/operator/areas/areaGrowth.ts";
 import { pickVisibleLabelNames } from "../src/features/operator/areas/areaLabelPlacement.ts";
 import { toBubbleRadius } from "../src/features/operator/areas/bubbleRadius.ts";
-import { collectCategoryNames, filterPlacesByCategory, findAreaTodoEntries, pickDefaultArea, toAreasSubtitle, toCategoryVideoCount, toLinePoints, toMapAreas, toMultipleArrowText, toMultipleText, toOverviewOrder, toPlaceStatusLabel, toRisingRanking, toTopCategoryText, toWeeklyTotals } from "../src/features/operator/areas/areaDisplay.ts";
+import { collectCategoryNames, filterPlacesByCategory, findAreaTodoEntries, pickDefaultArea, toAreasSubtitle, toCategoryVideoCount, toLinePoints, toMapAreas, toOverviewOrder, toPlaceStatusLabel, toRisingRanking, toTopAreaCategory, toWeeklyTotals } from "../src/features/operator/areas/areaDisplay.ts";
 import { isWeeklyReportView, operatorMenuEntries, readOperatorView, toOperatorViewSearch } from "../src/features/operator/operatorNavigation.ts";
 import { buildTodoFilterOptions, filterTodoItems, isTodoFilterActive, paginate, pickVisibleFilterOptions, sortTodoItems } from "../src/features/operator/todo/todoFilter.ts";
-import { buildTodoSummaryCards, countDaysBetween, countMonthsBetween, findLatestPublishedOn, toLanguageChipCode, toLanguageVideoCounts } from "../src/features/operator/todo/todoMetrics.ts";
+import { buildTodoSummaryCards, countDaysBetween, countMonthsBetween, findLatestPublishedOn, toLanguageVideoCounts } from "../src/features/operator/todo/todoMetrics.ts";
 import { toTodoStatus } from "../src/features/operator/todo/todoStatus.ts";
 import { toTodoCsv, toTodoMarkdown } from "../src/features/operator/todo/todoExport.ts";
 import { formatCompactViewCount } from "../src/features/operator/todo/todoFormatters.ts";
@@ -142,13 +142,6 @@ test("subtitle uses the server rising multiple", () => {
   assert.match(toAreasSubtitle(2), /이전 4주보다 2배 이상/);
 });
 
-test("multiple text and arrow", () => {
-  assert.equal(toMultipleText(2.8), "2.8배");
-  assert.equal(toMultipleArrowText(3.7), "▲ 3.7배");
-  assert.equal(toMultipleArrowText(0.8), "▼ 0.8배");
-  assert.equal(toMultipleArrowText(1), "- 1.0배");
-});
-
 test("growth text shows period values, delta and multiple only when previous exists", () => {
   const fresh = { previousVideoCount: 0, recentVideoCount: 17, multiple: 17 };
   const grown = { previousVideoCount: 4, recentVideoCount: 10, multiple: 2.5 };
@@ -196,8 +189,8 @@ test("categories are ordered by total video count and filter bubble counts", () 
   assert.equal(toCategoryVideoCount(areas[0], null), 9);
   assert.equal(toCategoryVideoCount(areas[0], "카페"), 2);
   assert.equal(toCategoryVideoCount(areas[1], "음식점"), 0);
-  assert.equal(toTopCategoryText(areas[0]), "음식점 7");
-  assert.equal(toTopCategoryText(area("z", 0, 0, false)), null);
+  assert.deepEqual(toTopAreaCategory(areas[0]), ["음식점", 7]);
+  assert.equal(toTopAreaCategory(area("z", 0, 0, false)), undefined);
 });
 
 test("places are filtered by category, missing category counts as 기타", () => {
@@ -229,10 +222,10 @@ test("area todos are found by place key in list order", () => {
 
 test("place status comes from the first todo list holding the place", () => {
   assert.equal(toPlaceStatusLabel(todos, "x"), "비짓서울 없음");
-  assert.equal(toPlaceStatusLabel(todos, "z"), "확인 필요");
-  assert.equal(toPlaceStatusLabel(todos, "w"), "번역 필요");
-  assert.equal(toPlaceStatusLabel(todos, "o"), "정보 오래됨");
-  assert.equal(toPlaceStatusLabel(todos, "none"), "문제 없음");
+  assert.equal(toPlaceStatusLabel(todos, "z"), "실재 확인 필요");
+  assert.equal(toPlaceStatusLabel(todos, "w"), "비짓서울 번역 필요");
+  assert.equal(toPlaceStatusLabel(todos, "o"), "비짓서울 정보 오래됨");
+  assert.equal(toPlaceStatusLabel(todos, "none"), "할 일 없음");
 });
 
 test("line points span the width, zero sits at the bottom, max at the top", () => {
@@ -467,8 +460,6 @@ test("summary cards that need the visit seoul comparison are dropped without it"
 });
 
 test("derived values: language chips, day and month gaps, latest video", () => {
-  assert.equal(toLanguageChipCode("zh-CN"), "ZH");
-  assert.equal(toLanguageChipCode("en"), "EN");
   assert.deepEqual(toLanguageVideoCounts(item).map((entry) => entry.languageCode), ["en", "ja"]);
   assert.equal(countDaysBetween("2026-12-05", "2026-12-12"), 7);
   assert.equal(countMonthsBetween("2025-10-12", "2026-12-12"), 14);
@@ -844,3 +835,31 @@ test("a weekly report is empty only without videos, places and marked places", (
   assert.equal(isWeeklyReportEmpty({ ...empty, topPlaces: [{}] }), false);
 });
 }
+
+test("지역 변동은 이전 4주가 0이면 신규로, 같은 0건이면 보합으로 표시한다", async () => {
+  const { toAreaChange } = await import("../src/features/operator/areas/areaGrowth.ts");
+  assert.deepEqual(toAreaChange({ recentVideoCount: 5, previousVideoCount: 0, multiple: 5 }), {
+    label: "새로 등장", direction: "up",
+  });
+  assert.deepEqual(toAreaChange({ recentVideoCount: 0, previousVideoCount: 0, multiple: 0 }), {
+    label: "보합", direction: "flat",
+  });
+  assert.deepEqual(toAreaChange({ recentVideoCount: 2, previousVideoCount: 4, multiple: 0.5 }), {
+    label: "표본 적음", direction: "down",
+  });
+  assert.deepEqual(toAreaChange({ recentVideoCount: 101, previousVideoCount: 100, multiple: 1 }), {
+    label: "×1.0", direction: "up",
+  });
+});
+
+test("장소 반응은 오매칭과 미집계를 제외하고 실제 0건을 유지한다", async () => {
+  const { sumPlaceEngagement } = await import("../src/features/operator/analysis/analysisData.ts");
+  const place = { evidenceVideos: [
+    { viewCount: 123, likeCount: 0, isMarkedMismatch: false },
+    { viewCount: null, likeCount: null, commentCount: null, isMarkedMismatch: false },
+    { viewCount: 999, likeCount: 42, commentCount: 5, isMarkedMismatch: true },
+  ] };
+  assert.equal(sumPlaceEngagement(place, "viewCount"), 123);
+  assert.equal(sumPlaceEngagement(place, "likeCount"), 0);
+  assert.equal(sumPlaceEngagement(place, "commentCount"), null);
+});

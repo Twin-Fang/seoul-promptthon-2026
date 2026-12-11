@@ -96,6 +96,8 @@ public record WeeklyReportResponse(
             String evidence,
             String source,
             Long viewCount,
+            Long likeCount,
+            Long commentCount,
             boolean isMarkedMismatch,
             boolean isMatchedInVideo,
             OffsetDateTime analyzedAt) {

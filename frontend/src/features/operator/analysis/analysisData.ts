@@ -44,23 +44,19 @@ export function findHighestInterestScore(topPlaces: readonly TopPlace[]): number
 
 /** 오매칭 표시된 영상을 뺀 근거 영상 조회수 합 */
 export function sumPlaceViewCount(place: TopPlace): number {
-  return place.evidenceVideos
-    .filter((evidenceVideo) => !evidenceVideo.isMarkedMismatch)
-    .reduce((sum, evidenceVideo) => sum + (evidenceVideo.viewCount ?? 0), 0);
+  return sumPlaceEngagement(place, "viewCount") ?? 0;
 }
 
-/** 오매칭이 아닌 근거 영상의 조회수를 하나도 못 받았나 (모두 null 이고 합이 0, 실제 0과 구분) */
-export function hasNoPlaceViewCountData(place: TopPlace): boolean {
-  return place.evidenceVideos
-    .filter((evidenceVideo) => !evidenceVideo.isMarkedMismatch)
-    .every((evidenceVideo) => evidenceVideo.viewCount === null);
-}
-
-/** 장소 조회수 > 만 단위 글자, 못 받았으면 - */
-export function toPlaceViewCountText(place: TopPlace): string {
-  return hasNoPlaceViewCountData(place) && sumPlaceViewCount(place) === 0
-    ? "-"
-    : formatViewCount(sumPlaceViewCount(place));
+/** 확인된 영상 반응만 합산하고 값이 전혀 없으면 0과 구분한다. */
+export function sumPlaceEngagement(
+  place: TopPlace,
+  metric: "viewCount" | "likeCount" | "commentCount",
+): number | null {
+  const reportedValues = place.evidenceVideos
+    .filter((video) => !video.isMarkedMismatch)
+    .map((video) => video[metric])
+    .filter((value): value is number => value != null);
+  return reportedValues.length === 0 ? null : reportedValues.reduce((sum, value) => sum + value, 0);
 }
 
 /** 전체 장소 근거 영상 조회수 합 */
@@ -106,7 +102,7 @@ export function selectTopPlaceRows(
     .filter((place) => filter.category === ALL_FILTER_VALUE || place.category === filter.category)
     .filter((place) => filter.language === ALL_FILTER_VALUE || (place.languageShare[filter.language] ?? 0) > 0)
     .filter((place) => filter.visitSeoul === "all" || toVisitSeoulStatus(place) === "missing")
-    .sort((first, second) => second.interestScore - first.interestScore)
+    .sort((first, second) => second.interestScore - first.interestScore || first.rank - second.rank || first.placeKey.localeCompare(second.placeKey))
     .slice(0, limit);
 }
 

@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { toKoreanAreaName } from "../src/core/areaNames.ts";
 import { toCountUpProgress, toEasedCountUpProgress } from "../src/core/countUpProgress.ts";
 import { toLanguageColor } from "../src/core/languageColors.ts";
 import { toYouTubeVideoId } from "../src/core/youtubeVideoId.ts";
-import { toPlaceViewCountText } from "../src/features/operator/analysis/analysisData.ts";
 import { FALLBACK_VIDEO_HEADING, toEvidenceVideoHeading } from "../src/features/operator/todo/evidenceVideoHeading.ts";
 import { filterTodoItems } from "../src/features/operator/todo/todoFilter.ts";
+import { toKoreanNeighborhoodName } from "../src/features/operator/todo/neighborhoodLabel.ts";
 import { hasNoViewCountData, toTodoViewCountText } from "../src/features/operator/todo/todoFormatters.ts";
 
 // 관리자 화면 정리: 숫자 올라가기 진행도, 영상 id 추출, 근거 영상 제목, 조회수 -, 지역·언어 표시
@@ -59,17 +58,14 @@ test("view count shows a dash only when no video view count was received", () =>
   assert.equal(toTodoViewCountText({ viewCount: 0, videos: [video(null)] }), "-");
   assert.equal(toTodoViewCountText({ viewCount: 0, videos: [video(0)] }), "0");
   assert.equal(toTodoViewCountText({ viewCount: 12000, videos: [video(12000), video(null)] }), "1.2만");
-  const place = (evidenceVideos) => ({ evidenceVideos });
-  assert.equal(toPlaceViewCountText(place([{ viewCount: null, isMarkedMismatch: false }])), "-");
-  assert.equal(toPlaceViewCountText(place([{ viewCount: 0, isMarkedMismatch: false }])), "0");
 });
 
 test("area names are Korean for display and unknown names stay as they are", () => {
-  assert.equal(toKoreanAreaName("Myeongdong"), "명동");
-  assert.equal(toKoreanAreaName("Seongsu-dong"), "성수동");
-  assert.equal(toKoreanAreaName("YEONGDEUNGPO"), "영등포");
-  assert.equal(toKoreanAreaName("Unknownville"), "Unknownville");
-  assert.equal(toKoreanAreaName("망원동"), "망원동");
+  assert.equal(toKoreanNeighborhoodName("Myeongdong"), "명동");
+  assert.equal(toKoreanNeighborhoodName("Seongsu-dong"), "성수동");
+  assert.equal(toKoreanNeighborhoodName("YEONGDEUNGPO"), "영등포");
+  assert.equal(toKoreanNeighborhoodName("Unknownville"), "Unknownville");
+  assert.equal(toKoreanNeighborhoodName("망원동"), "망원동");
 });
 
 test("todo search finds an English area hint by its Korean display name", () => {

@@ -1,49 +1,33 @@
 import type { TodoItem } from "@/api/seoulitOperatorApiTypes";
-import { toCategoryName } from "@/core/categoryLabels";
-import { toKoreanAreaName } from "@/core/areaNames";
+import { toKoreanLanguageName } from "@/core/languageLabels";
 import { formatCount } from "@/core/seoulitFormatters";
 import { Badge } from "@/design/components/Badge";
-import { Icon } from "@/design/components/Icon";
 import { MeterBar } from "@/design/components/MeterBar";
 import { LanguageChip } from "../LanguageChip";
-import { toPlaceCategoryIconName } from "../placeCategoryIcon";
+import { OperatorCategoryLabel } from "../OperatorCategoryLabel";
 import type { TodoListKind } from "./todoFilter";
 import { toTodoViewCountText, toDottedDate } from "./todoFormatters";
 import {
   countMonthsBetween,
   findLatestPublishedOn,
-  toLanguageChipCode,
   toLanguageVideoCounts,
 } from "./todoMetrics";
 
 // 표에서 언어 칩은 이 수까지만 (나머지는 +N)
 const MAXIMUM_LANGUAGE_CHIP_COUNT = 3;
 
-/** 장소 칸: 분류 아이콘 + 굵은 이름 + 분류 */
+/** 장소 칸: 굵은 이름 + 분류 아이콘·이름 (분류 표시는 OperatorCategoryLabel 한 곳) */
 export function PlaceCell({ item }: { item: TodoItem }) {
   return (
-    <span className="flex items-center gap-2.5">
-      <span
-        aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-control bg-surface-strong text-text-muted"
-      >
-        <Icon name={toPlaceCategoryIconName(item.category)} className="size-4" />
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate font-bold">{item.displayName}</span>
-        {item.category !== null && (
-          <span className="block truncate text-xs text-text-muted">
-            {toCategoryName(item.category, "ko")}
-          </span>
-        )}
-      </span>
-    </span>
+    <>
+      <span className="block truncate font-bold">{item.displayName}</span>
+      {item.category !== null && (
+        <span className="block truncate text-xs text-text-muted">
+          <OperatorCategoryLabel category={item.category} />
+        </span>
+      )}
+    </>
   );
-}
-
-/** 지역 칸: 한국어 이름 (원래 값은 거르기에만 씀), 없으면 - */
-export function AreaCell({ areaHint }: { areaHint: string | null }) {
-  return <>{areaHint === null ? "-" : toKoreanAreaName(areaHint)}</>;
 }
 
 /** 영상 칸: 개수 + 0에서 자라는 막대 (fillRatio: 이 쪽에서 가장 많은 영상 수 기준) */
@@ -64,7 +48,7 @@ export function VideoCountCell({
   );
 }
 
-/** 영상 언어 칸: 언어 코드 칩 + 언어별 영상 수 (EN 4) */
+/** 영상 언어 칸: 언어 이름 칩 + 언어별 영상 수 (영어 4) */
 export function VideoLanguageCell({ item }: { item: TodoItem }) {
   const languageCounts = toLanguageVideoCounts(item);
   const shownCounts = languageCounts.slice(0, MAXIMUM_LANGUAGE_CHIP_COUNT);
@@ -119,7 +103,7 @@ export function LastColumnCell({
         <span className="flex flex-wrap gap-1">
           {item.missingLanguages.map((languageCode) => (
             <Badge key={languageCode} tone="purple">
-              {toLanguageChipCode(languageCode)}
+              {toKoreanLanguageName(languageCode)}
             </Badge>
           ))}
         </span>

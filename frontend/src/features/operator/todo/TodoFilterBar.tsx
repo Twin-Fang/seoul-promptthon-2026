@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { toKoreanAreaName } from "@/core/areaNames";
 import { toCategoryName } from "@/core/categoryLabels";
+import { toKoreanLanguageName } from "@/core/languageLabels";
 import { Icon } from "@/design/components/Icon";
 import {
   FilterChipGroup,
@@ -15,7 +15,7 @@ import {
   type TodoFilterOptions,
   type TodoSortKey,
 } from "./todoFilter";
-import { toLanguageChipCode } from "./todoMetrics";
+import { toKoreanNeighborhoodName } from "./neighborhoodLabel";
 
 interface TodoFilterBarProps {
   filter: TodoFilter;
@@ -94,14 +94,14 @@ export function TodoFilterBar({
         groupLabel="영상 언어"
         options={options.languages.map(({ languageCode }) => ({
           value: languageCode,
-          label: toLanguageChipCode(languageCode),
+          label: toKoreanLanguageName(languageCode),
         }))}
         selectedValue={filter.language}
         onValueSelected={(language) => onFilterChanged({ ...filter, language })}
       />
       <ExpandableChipGroup
         groupLabel="지역"
-        options={options.areas.map((area) => ({ value: area, label: toKoreanAreaName(area) }))}
+        options={options.areas.map((area) => ({ value: area, label: toKoreanNeighborhoodName(area) }))}
         selectedValue={filter.area}
         onValueSelected={(area) => onFilterChanged({ ...filter, area })}
       />

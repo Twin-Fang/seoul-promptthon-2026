@@ -7,6 +7,7 @@ import { Button } from "@/design/components/Button";
 import { EmptyState } from "@/design/components/EmptyState";
 import { ErrorState } from "@/design/components/ErrorState";
 import { InlineStatus } from "@/design/components/InlineStatus";
+import { KeyNumberCard } from "@/design/components/KeyNumberCard";
 import { Skeleton } from "@/design/components/Skeleton";
 import { toDashboardErrorText } from "@/features/dashboard/dashboardLabels";
 import { OperatorPageHeader } from "../OperatorPageHeader";
@@ -20,6 +21,7 @@ import {
   pickDefaultArea,
   toAreasSubtitle,
   toMapAreas,
+  toNewlyAppearedRanking,
   toRisingRanking,
 } from "./areaDisplay";
 
@@ -29,14 +31,15 @@ interface AreasViewProps {
   todos: OperatorTodos | null;
 }
 
-/** 뜨는 지역 화면: 급상승 순위 > 분류 칩이 달린 원 지도 + 고른 지역 패널 > 전체 지역 표 */
+/** 뜨는 지역 화면: 집계 > 급상승·새로 등장 순위 > 분류 칩이 달린 원 지도 + 고른 지역 패널 > 전체 지역 표 */
 export function AreasView({ areasResource, todos }: AreasViewProps) {
   const { data, error, isFetching, reload } = areasResource;
   const [selectedName, setSelectedName] = useState<string | null>(null);
   const [categoryName, setCategoryName] = useState<string | null>(null);
   const mapAreas = useMemo(() => (data === null ? [] : toMapAreas(data.areas)), [data]);
   const categoryNames = useMemo(() => collectCategoryNames(mapAreas), [mapAreas]);
-  const ranking = useMemo(() => toRisingRanking(mapAreas), [mapAreas]);
+  const risingAreas = useMemo(() => toRisingRanking(mapAreas), [mapAreas]);
+  const newlyAppearedAreas = useMemo(() => toNewlyAppearedRanking(mapAreas), [mapAreas]);
   const selectedArea =
     mapAreas.find((area) => area.name === selectedName) ?? pickDefaultArea(mapAreas);
   const shownSelectedName = selectedArea?.name ?? null;
@@ -67,6 +70,12 @@ export function AreasView({ areasResource, todos }: AreasViewProps) {
         )}
         {data !== null && data.isAvailable && (
           <>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <KeyNumberCard label="분석된 쇼츠" iconName="video" tone="teal" value={data.totalVideoCount} />
+              <KeyNumberCard label="지도 표시 지역" iconName="mapPin" tone="accent" value={mapAreas.length} />
+              <KeyNumberCard label="급상승 지역" iconName="trendingUp" tone="orange" value={mapAreas.filter((area) => area.isRising).length} />
+              <KeyNumberCard label="AI 추정 장소" iconName="sparkles" tone="purple" value={data.aiEstimatedPlaceCount} />
+            </div>
             {data.pendingPlaceCount > 0 && (
               <InlineStatus tone="info" action={<Button variant="outline" size="small" onClick={reload}>다시 확인</Button>}>
                 {data.pendingPlaceCount}곳은 지역을 확인하는 중입니다.
@@ -76,7 +85,7 @@ export function AreasView({ areasResource, todos }: AreasViewProps) {
               <EmptyState title="지도에 그릴 지역이 없습니다" description="최근 8주 안에 쇼츠가 나온 지역이 아직 없습니다." />
             ) : (
               <>
-                <AreaRankingChips ranking={ranking} selectedName={shownSelectedName} onAreaSelected={setSelectedName} />
+                <AreaRankingChips risingAreas={risingAreas} newlyAppearedAreas={newlyAppearedAreas} selectedName={shownSelectedName} onAreaSelected={setSelectedName} />
                 <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_26rem]">
                   <div className={isFetching ? "flex min-w-0 flex-col gap-5 opacity-60 transition-opacity" : "flex min-w-0 flex-col gap-5 transition-opacity"}>
                     <div className="flex flex-col gap-3 rounded-notice border border-border bg-surface-muted p-4">

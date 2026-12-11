@@ -1,6 +1,6 @@
 /**
- * 뜨는 지역 화면의 순수 함수: 배수·설명 글, 정렬·순위, 분류 필터, 주별 합, 장소 상태, 선 그래프 좌표
- * 순수 함수 파일 (타입 외에 다른 파일을 불러오지 않음)
+ * 뜨는 지역 화면의 순수 함수: 설명 글, 정렬·순위, 분류 필터, 주별 합, 장소 상태, 선 그래프 좌표
+ * 순수 함수 파일 (타입과 순수 함수 파일 areaGrowth 외에 불러오지 않음)
  */
 import type {
   AreaPlace,
@@ -8,6 +8,7 @@ import type {
   TodoItem,
   TrendArea,
 } from "@/api/seoulitOperatorApiTypes";
+import { isNewlyAppeared, SMALL_SAMPLE_RECENT_VIDEO_COUNT } from "./areaGrowth.ts";
 
 export type AreaTodoKind = "newContent" | "verify" | "translate" | "outdated";
 
@@ -21,31 +22,25 @@ const AREA_TODO_KINDS: readonly AreaTodoKind[] = [
 // 급상승 순위 칩에 보여 줄 지역 수
 const RANKING_AREA_COUNT = 4;
 // 장소가 어느 할 일 목록에도 없을 때의 상태 이름
-export const NO_ISSUE_STATUS_LABEL = "문제 없음";
+export const NO_ISSUE_STATUS_LABEL = "할 일 없음";
+// 새로 등장 칩에 올리는 최소 영상 수와 칩 수 (표본이 너무 적은 지역은 뺌)
+const NEWLY_APPEARED_MINIMUM_VIDEO_COUNT = 3;
 
 /** 머리 설명: 최근 4주가 이전 4주의 N배 이상 늘어난 곳을 찾는다는 뜻 */
 export function toAreasSubtitle(risingMultiple: number): string {
   return `영상에 나온 장소를 지역별로 모아, 최근 4주가 이전 4주보다 ${risingMultiple}배 이상 늘어난 곳을 찾습니다`;
 }
 
-/** 배수 > "2.8배" */
-export function toMultipleText(multiple: number): string {
-  return `${multiple.toFixed(1)}배`;
+/** 급상승과 표본이 충분한 감소만 표에서 강조 */
+export function toGrowthIndicator(area: TrendArea): "up" | "down" | "none" {
+  if (area.isRising) return "up";
+  const isDropped = area.recentVideoCount < area.previousVideoCount && area.recentVideoCount >= SMALL_SAMPLE_RECENT_VIDEO_COUNT;
+  return isDropped ? "down" : "none";
 }
 
-export type MultipleDirection = "up" | "down" | "flat";
-
-/** 배수 > 늘었나(1.0 초과) 줄었나(1.0 미만) 그대로인가 */
-export function toMultipleDirection(multiple: number): MultipleDirection {
-  if (multiple > 1) return "up";
-  if (multiple < 1) return "down";
-  return "flat";
-}
-
-/** 배수 > "▲ 3.7배" / "▼ 0.8배" / "- 1.0배" */
-export function toMultipleArrowText(multiple: number): string {
-  const arrowByDirection = { up: "▲", down: "▼", flat: "-" } as const;
-  return `${arrowByDirection[toMultipleDirection(multiple)]} ${toMultipleText(multiple)}`;
+/** 새로 등장 칩 대상인가: 이전 4주 0 + 최근 4주가 표본 기준 이상 */
+export function isNewlyAppearedForRanking(area: TrendArea): boolean {
+  return isNewlyAppeared(area) && area.recentVideoCount >= NEWLY_APPEARED_MINIMUM_VIDEO_COUNT;
 }
 
 /** 지도에 그릴 지역: 영상이 1개 이상인 지역만 */
@@ -53,14 +48,22 @@ export function toMapAreas(areas: readonly TrendArea[]): TrendArea[] {
   return areas.filter((area) => area.videoCount >= 1);
 }
 
-/** 급상승 지역 순위: 급상승만, 배수 높은 순(같으면 영상 많은 순), 최대 4곳 */
+/** 급상승 지역 순위: 급상승만, 배수 높은 순(같으면 영상 수·지역 이름 순), 최대 4곳 */
 export function toRisingRanking(areas: readonly TrendArea[]): TrendArea[] {
   return areas
     .filter((area) => area.isRising)
     .sort(
       (first, second) =>
-        second.multiple - first.multiple || second.videoCount - first.videoCount,
+        second.multiple - first.multiple || second.videoCount - first.videoCount || first.name.localeCompare(second.name, "ko"),
     )
+    .slice(0, RANKING_AREA_COUNT);
+}
+
+/** 새로 등장 지역 순위: 이전 4주 0이고 최근 4주 3개 이상, 최근 영상 많은 순, 최대 4곳 */
+export function toNewlyAppearedRanking(areas: readonly TrendArea[]): TrendArea[] {
+  return areas
+    .filter(isNewlyAppearedForRanking)
+    .sort((first, second) => second.recentVideoCount - first.recentVideoCount || second.videoCount - first.videoCount || first.name.localeCompare(second.name, "ko"))
     .slice(0, RANKING_AREA_COUNT);
 }
 
@@ -70,7 +73,8 @@ export function toOverviewOrder(areas: readonly TrendArea[]): TrendArea[] {
     (first, second) =>
       Number(second.isRising) - Number(first.isRising) ||
       second.multiple - first.multiple ||
-      second.videoCount - first.videoCount,
+      second.videoCount - first.videoCount ||
+      first.name.localeCompare(second.name, "ko"),
   );
 }
 
@@ -105,18 +109,13 @@ export function toCategoryVideoCount(
     : (area.categoryVideoCounts[categoryName] ?? 0);
 }
 
-/** 지역에서 가장 영상이 많은 분류 > "카페 16", 분류 정보가 없으면 null */
-export function toTopCategoryText(
-  area: TrendArea,
-  // 분류 코드 > 표시 이름 (기본은 그대로)
-  toCategoryLabel: (categoryCode: string) => string = (categoryCode) => categoryCode,
-): string | null {
-  const [topEntry] = Object.entries(area.categoryVideoCounts).sort(
-    (first, second) => second[1] - first[1],
-  );
-  return topEntry === undefined || topEntry[1] === 0
-    ? null
-    : `${toCategoryLabel(topEntry[0])} ${topEntry[1]}`;
+/** 대표 분류는 양수인 분류만 뽑고 동률이면 이름으로 순서를 고정한다. */
+export function toTopAreaCategory(area: TrendArea): [string, number] | undefined {
+  return Object.entries(area.categoryVideoCounts)
+    .filter(([, count]) => count > 0)
+    .sort(([firstName, firstCount], [secondName, secondCount]) =>
+      secondCount - firstCount || firstName.localeCompare(secondName, "ko")
+    )[0];
 }
 
 /** 대표 장소를 분류로 거르기 (null 이면 전체, 분류가 없는 장소는 "기타") */
@@ -157,12 +156,12 @@ export function findAreaTodoEntries(
 
 export const placeStatusLabelByKind: Record<AreaTodoKind, string> = {
   newContent: "비짓서울 없음",
-  verify: "확인 필요",
-  translate: "번역 필요",
-  outdated: "정보 오래됨",
+  verify: "실재 확인 필요",
+  translate: "비짓서울 번역 필요",
+  outdated: "비짓서울 정보 오래됨",
 };
 
-/** 장소가 들어 있는 첫 할 일 목록 > 상태 이름, 어느 목록에도 없으면 "문제 없음" */
+/** 장소가 들어 있는 첫 할 일 목록 > 상태 이름, 어느 목록에도 없으면 "할 일 없음" */
 export function toPlaceStatusLabel(
   todos: OperatorTodos,
   placeKey: string,

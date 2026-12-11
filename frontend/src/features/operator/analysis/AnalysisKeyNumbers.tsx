@@ -1,14 +1,16 @@
 import type { WeeklyReport } from "@/api/seoulitApiTypes";
 import { formatCount, formatPercent } from "@/core/seoulitFormatters";
 import { KeyNumberCard } from "@/design/components/KeyNumberCard";
-import { formatViewCount, hasNoPlaceViewCountData, sumTotalViewCount } from "./analysisData";
+import { formatViewCount, sumPlaceEngagement, sumTotalViewCount } from "./analysisData";
 
 /** 주간 숫자 4개: 분석한 영상, 언급된 장소, 총 조회수, 여행자 제출 영상 (리포트에서 계산되는 값만) */
 export function AnalysisKeyNumbers({ report }: { report: WeeklyReport }) {
   const { total, submitted } = report.videoCounts;
   const totalViewCount = sumTotalViewCount(report.topPlaces);
   // 근거 영상 조회수를 하나도 못 받았으면 0 이 아니라 -
-  const hasNoViewCountData = totalViewCount === 0 && report.topPlaces.every(hasNoPlaceViewCountData);
+  const hasNoViewCountData = report.topPlaces.every(
+    (place) => sumPlaceEngagement(place, "viewCount") === null,
+  );
   const evidenceVideoCount = report.topPlaces.reduce(
     (sum, place) => sum + place.evidenceVideos.length,
     0,

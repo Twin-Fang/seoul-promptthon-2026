@@ -25,7 +25,8 @@ interface KeyNumberCardProps {
   value: number | null;
   // 숫자 > 표시 글자 (기본은 쉼표 숫자)
   formatValue?: (value: number) => string;
-  hint: string;
+  // 값 아래 짧은 설명 (없으면 생략)
+  hint?: string;
   // 있으면 카드 전체가 단추
   onSelected?: () => void;
   // 있으면 이 순서로 차례로 떠오름
@@ -76,7 +77,7 @@ export function KeyNumberCard({
             <CountUpNumber value={value} formatValue={formatValue} />
           )}
         </span>
-        <span className="text-xs text-text-muted">{hint}</span>
+        {hint !== undefined && <span className="text-xs text-text-muted">{hint}</span>}
       </span>
     </>
   );
