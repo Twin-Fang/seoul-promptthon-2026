@@ -124,6 +124,6 @@ scripts/check-licenses.sh        # SBOM 재생성 + 라이선스 점검 (GPL·AG
 ---
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## 최신 버전 : v0.25.6 (2026-12-11)
+## 최신 버전 : v0.26.0 (2026-12-11)
 
 [전체 버전 기록 보기](CHANGELOG.md)
