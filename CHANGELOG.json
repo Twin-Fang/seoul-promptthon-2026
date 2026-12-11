@@ -1,15 +1,33 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T19:49:30Z",
-    "currentVersion": "0.29.5",
+    "lastUpdated": "2026-12-11T19:54:03Z",
+    "currentVersion": "0.29.6",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 61
+    "totalReleases": 62
   },
   "releases": [
+    {
+      "version": "0.29.6",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 303,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n- 결과 화면 이동수단 카드의 \"/ N대\" 글자를 Figma 시안(24px, 가는 글씨, 자간 -1px, #848484)에 맞춰 키움 (#301)",
+      "parsed_changes": {
+        "결과_화면_이동수단_카드의____n대__글자를_figma_시안_24px__가는_글씨__자간__1px___848484_에_맞춰_키움___301": {
+          "title": "결과 화면 이동수단 카드의 \"/ N대\" 글자를 Figma 시안(24px, 가는 글씨, 자간 -1px, #848484)에 맞춰 키움 (#301)",
+          "items": []
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.29.5",
       "project_type": "spring",
