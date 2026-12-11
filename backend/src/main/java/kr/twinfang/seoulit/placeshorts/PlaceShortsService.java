@@ -1,0 +1,76 @@
+package kr.twinfang.seoulit.placeshorts;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.Set;
+import kr.twinfang.seoulit.analysis.PlaceMention;
+import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
+import kr.twinfang.seoulit.common.ErrorCode;
+import kr.twinfang.seoulit.common.SeoulitException;
+import kr.twinfang.seoulit.video.Video;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 장소별 다른 쇼츠 조회: 장소 키 검증 > 후보 언급 조회 > 영상별 첫 등장 초 확인 > 최대 6건
+ * 등장 초를 알 수 없는 영상, 같은 영상의 중복 분석은 제외
+ */
+@Service
+@RequiredArgsConstructor
+public class PlaceShortsService {
+
+    // 응답 최대 건수
+    static final int MAXIMUM_SHORT_COUNT = 6;
+    // 후보 언급 조회 상한 (영상 중복·시점 없음으로 줄어드는 몫 포함)
+    static final int CANDIDATE_FETCH_LIMIT = 30;
+    private static final int MAXIMUM_PLACE_KEY_LENGTH = 120;
+    private static final String YOUTUBE_WATCH_URL_PREFIX = "https://www.youtube.com/watch?v=";
+
+    private final PlaceMentionRepository placeMentionRepository;
+    private final AppearanceSecondsReader appearanceSecondsReader;
+
+    /**
+     * excludedExternalVideoId: 지금 보고 있는 영상 (없으면 제외 없음)
+     */
+    @Transactional(readOnly = true)
+    public List<PlaceShort> findPlaceShorts(String placeKey, String excludedExternalVideoId) {
+        if (placeKey == null || placeKey.isBlank() || placeKey.length() > MAXIMUM_PLACE_KEY_LENGTH) {
+            throw new SeoulitException(ErrorCode.INVALID_INPUT);
+        }
+        String excludedVideoId = excludedExternalVideoId == null ? "" : excludedExternalVideoId.trim();
+        List<PlaceMention> candidates = placeMentionRepository.findShortsCandidatesByPlaceKey(
+                placeKey, excludedVideoId, PageRequest.of(0, CANDIDATE_FETCH_LIMIT));
+
+        List<PlaceShort> placeShorts = new ArrayList<>();
+        Set<Long> seenVideoIds = new HashSet<>();
+        for (PlaceMention candidate : candidates) {
+            if (placeShorts.size() >= MAXIMUM_SHORT_COUNT) {
+                break;
+            }
+            Video video = candidate.getAnalysis().getVideo();
+            if (seenVideoIds.contains(video.getId())) {
+                continue;
+            }
+            OptionalInt appearanceSeconds = appearanceSecondsReader.readFirstAppearanceSeconds(
+                    candidate.getAnalysis().getResponseJson(), candidate.getId());
+            if (appearanceSeconds.isEmpty()) {
+                continue;
+            }
+            seenVideoIds.add(video.getId());
+            placeShorts.add(toPlaceShort(video, appearanceSeconds.getAsInt()));
+        }
+        return placeShorts;
+    }
+
+    private PlaceShort toPlaceShort(Video video, int appearanceSeconds) {
+        String videoId = video.getExternalVideoId();
+        return new PlaceShort(
+                videoId, YOUTUBE_WATCH_URL_PREFIX + videoId + "&t=" + appearanceSeconds + "s",
+                video.getContentLanguage(), video.getTitle(), video.getChannelTitle(), video.getViewCount(),
+                appearanceSeconds);
+    }
+}
