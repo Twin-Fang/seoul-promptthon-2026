@@ -10,12 +10,15 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from tools.video_benchmark.validation import assert_valid_for_scoring
 from tools.video_benchmark.scoring import STAGES, VideoScore, score_video, summarize
 
-REQUEST_TIMEOUT_SECONDS = 600
+REQUEST_TIMEOUT_SECONDS = 240
+RETRYABLE_HTTP_STATUSES = (429, 502, 503, 504)
+DEFAULT_ATTEMPTS = 3
+DEFAULT_RETRY_WAIT_SECONDS = 30
 DEFAULT_MAX_CALLS = 30
 SUMMARY_GROUPS = ("language", "kind", "confidence")
 
@@ -34,7 +37,26 @@ def call_timeline(base_url: str, video_url: str, ui_language: str) -> dict[str, 
             body = json.load(response)
         return {"response": body, "wallSeconds": round(time.monotonic() - started_at, 1), "error": None}
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
-        return {"response": None, "wallSeconds": round(time.monotonic() - started_at, 1), "error": str(error)}
+        failure = {"response": None, "wallSeconds": round(time.monotonic() - started_at, 1), "error": str(error)}
+        if isinstance(error, urllib.error.HTTPError):
+            failure["httpStatus"] = error.code
+        return failure
+
+
+def call_with_retry(
+        base_url: str, video_url: str, ui_language: str, call: Callable[..., dict[str, Any]] | None = None,
+        sleep: Callable[[float], None] = time.sleep, attempts: int = DEFAULT_ATTEMPTS,
+        wait_seconds: float = DEFAULT_RETRY_WAIT_SECONDS) -> dict[str, Any]:
+    """분석 서버가 바쁠 때(429 > 백엔드 502 등)만 기다렸다 다시 부른다. 다른 오류는 그대로 돌려준다."""
+    call = call or call_timeline
+    for attempt in range(1, attempts + 1):
+        result = call(base_url, video_url, ui_language)
+        result["attempts"] = attempt
+        if result["error"] is None or result.get("httpStatus") not in RETRYABLE_HTTP_STATUSES:
+            return result
+        if attempt < attempts:
+            sleep(wait_seconds)
+    return result
 
 
 def select_scorable_videos(videos: list[dict[str, Any]], include_draft: bool) -> list[dict[str, Any]]:
@@ -55,7 +77,7 @@ def collect_raw_responses(
         if calls >= max_calls:
             print(f"호출 상한({max_calls})에 도달해 나머지는 건너뜀")
             break
-        result = call_timeline(base_url, video["url"], video.get("uiLanguage", "en"))
+        result = call_with_retry(base_url, video["url"], video.get("uiLanguage", "en"))
         raw_path.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
         calls += 1
         print(f"{video['videoId']}: {result['error'] or 'ok'} ({result['wallSeconds']}s)")
