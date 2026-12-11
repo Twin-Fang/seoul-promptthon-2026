@@ -20,7 +20,7 @@ import { OpenStatusLine } from "./OpenStatusLine";
 import { hasPlaceDots, PlaceDetailMap } from "./PlaceDetailMap";
 import { PlaceFeedback } from "./PlaceFeedback";
 import { RawDataList } from "./RawDataList";
-import { SaveButton } from "./PlaceCards";
+import { SaveButton } from "@/features/shared/SaveButton";
 import { toAnalyzedPlaceKind } from "./toAnalyzedPlaceKind";
 
 interface PlaceDetailProps {
@@ -82,6 +82,12 @@ export function PlaceDetail({
             placeName={place.displayName}
             category={["restaurant", "cafe"].includes(place.category ?? "") ? "RESTAURANT" : "ATTRACTION"}
             label={resultMessages.savePlaceLabel}
+            details={{
+              label: messages.toCategoryName(toAnalyzedPlaceKind(place)),
+              labelLanguage: messages.uiLanguage,
+              imageUrl: foundationInfo?.images[0] ?? null,
+              source: null,
+            }}
             className="absolute top-0 right-0"
           />
           {subtitles.length > 0 && (

@@ -22,6 +22,22 @@ const readRawValue = (storageKey: string) => {
   }
 };
 
+// 저장 글 쓰기 + 구독자 알림
+export function writeStoredText(storageKey: string, text: string) {
+  try {
+    window.localStorage.setItem(storageKey, text);
+  } catch {
+    // 저장소를 못 쓰는 브라우저: 값이 바뀌지 않음
+  }
+  listeners.forEach((listener) => listener());
+}
+
+export const readStoredText = readRawValue;
+
+export function useStoredText(storageKey: string): string {
+  return useSyncExternalStore(subscribe, () => readRawValue(storageKey), () => "[]");
+}
+
 function parseNames(rawValue: string): string[] {
   try {
     const parsed: unknown = JSON.parse(rawValue);
@@ -34,14 +50,9 @@ function parseNames(rawValue: string): string[] {
 export const readStoredNameList = (storageKey: string) => parseNames(readRawValue(storageKey));
 
 export function writeStoredNameList(storageKey: string, names: string[]) {
-  try {
-    window.localStorage.setItem(storageKey, JSON.stringify(names));
-  } catch {
-    // 저장소를 못 쓰는 브라우저: 값이 바뀌지 않음
-  }
-  listeners.forEach((listener) => listener());
+  writeStoredText(storageKey, JSON.stringify(names));
 }
 
 export function useStoredNameList(storageKey: string): string[] {
-  return parseNames(useSyncExternalStore(subscribe, () => readRawValue(storageKey), () => "[]"));
+  return parseNames(useStoredText(storageKey));
 }

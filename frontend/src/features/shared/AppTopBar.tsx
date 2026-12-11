@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/design/components/ThemeToggle";
 import { toFloatingBarSurfaceClassName } from "@/design/floatingBarSurface";
 import { joinClassNames } from "@/design/joinClassNames";
 import { useHasScrolledPastTop } from "@/core/useHasScrolledPastTop";
+import { HeaderActions } from "./HeaderActions";
 import { TravelerHomeLink } from "./TravelerHomeLink";
 
 type ScreenName = "traveler" | "admin";
@@ -16,7 +17,7 @@ interface AppTopBarProps {
   themeToggleLabel: string;
   // 여행자 화면 링크 이름 (현재 화면 언어로)
   travelerScreenLinkLabel: string;
-  // 화면별 추가 조작 (언어 전환 등)
+  // 화면별 추가 조작 (관리자 로그아웃 등)
   trailingContent?: ReactNode;
   // 여행자 화면에서 로고·"장소 찾기"를 눌렀을 때 (첫 화면으로 되돌리기)
   onTravelerHomeRequested?: () => void;
@@ -71,6 +72,7 @@ export function AppTopBar({
           )}
           <ThemeToggle label={themeToggleLabel} />
           {trailingContent}
+          {isTravelerScreen && <HeaderActions />}
           {/* 글자 링크가 숨는 좁은 관리자 화면에서만: 여행자 화면으로 가는 버튼 */}
           {!isTravelerScreen && (
             <span className="md:hidden">

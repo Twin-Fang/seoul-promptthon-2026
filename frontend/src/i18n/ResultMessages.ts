@@ -138,7 +138,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatShortStartLabel: (timeText) => `${timeText}부터 보기`,
     formatViewCount: (viewCount) => `조회수 ${viewCount.toLocaleString("ko-KR")}회`,
     nearbyCultureTitle: "근처 행사와 문화",
-    viewDetailLabel: "자세히 보기",
+    viewDetailLabel: "상세 정보",
     sourceNameBySource: {
       tourApi: "공공데이터 · 한국관광공사",
       seoulCulturalEvent: "공공데이터 · 서울 문화행사",

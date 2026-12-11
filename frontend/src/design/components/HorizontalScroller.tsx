@@ -15,10 +15,12 @@ interface HorizontalScrollerProps {
   nextLabel: string;
   // 바뀌면 해당 순서의 항목이 보이도록 이동
   focusedIndex?: number;
+  // 항목 간격
+  gapClassName?: string;
 }
 
 /** 가로 스크롤 목록 (넘치는 방향에만 화살표) */
-export function HorizontalScroller({ children, previousLabel, nextLabel, focusedIndex }: HorizontalScrollerProps) {
+export function HorizontalScroller({ children, previousLabel, nextLabel, focusedIndex, gapClassName = "gap-6" }: HorizontalScrollerProps) {
   const listRef = useRef<HTMLOListElement>(null);
   const [canScrollPrevious, setCanScrollPrevious] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
@@ -66,7 +68,7 @@ export function HorizontalScroller({ children, previousLabel, nextLabel, focused
 
   return (
     <div className="relative">
-      <ol ref={listRef} onScroll={updateArrows} className="-mx-3 flex snap-x scroll-px-3 gap-6 overflow-x-auto px-3 pb-8">
+      <ol ref={listRef} onScroll={updateArrows} className={joinClassNames("-mx-3 flex snap-x scroll-px-3 overflow-x-auto px-3 pb-8", gapClassName)}>
         {children}
       </ol>
       {arrows
