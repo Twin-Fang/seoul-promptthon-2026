@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관리자 대시보드 시안 5개</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  html, body { height: 100%; }
+  body { display: grid; grid-template-rows: auto 1fr; background: var(--inverse); }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; color: var(--on-inverse); }
+  nav button { border: 1px solid #444; background: transparent; color: var(--on-inverse); border-radius: 999px; padding: 7px 16px; font-size: 14px; }
+  nav button:hover { border-color: #888; }
+  nav button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  nav span { margin-left: auto; font-size: 13px; color: #aaa; }
+  iframe { width: 100%; height: 100%; border: 0; background: var(--canvas); }
+</style>
+</head>
+<body>
+<nav aria-label="시안 선택">
+  <button type="button" data-file="a-sidebar.html">A 사이드바 콘솔</button>
+  <button type="button" data-file="b-inbox.html">B 업무함</button>
+  <button type="button" data-file="c-map.html">C 지도 관제</button>
+  <button type="button" data-file="d-overview.html">D 한 화면 현황판</button>
+  <button type="button" data-file="e-sheet.html">E 데이터 시트</button>
+  <span>숫자 키 1~5로 전환</span>
+</nav>
+<iframe id="preview" title="선택한 시안"></iframe>
+<script>
+  const buttons = Array.from(document.querySelectorAll("nav button"));
+  const preview = document.getElementById("preview");
+  function show(index) {
+    const chosen = buttons[index];
+    if (!chosen) return;
+    buttons.forEach((button) => button.setAttribute("aria-pressed", String(button === chosen)));
+    preview.src = chosen.dataset.file;
+    history.replaceState(null, "", "#" + (index + 1));
+  }
+  buttons.forEach((button, index) => button.addEventListener("click", () => show(index)));
+  document.addEventListener("keydown", (event) => show(Number(event.key) - 1));
+  show(Math.max(0, Number(location.hash.slice(1)) - 1) || 0);
+</script>
+</body>
+</html>

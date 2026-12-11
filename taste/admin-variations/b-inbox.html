@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEOULIT 관리자 · 업무함</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  html, body { height: 100%; }
+  body { display: grid; grid-template-rows: 56px minmax(0, 1fr); overflow: hidden; font-size: 14px; word-break: keep-all; overflow-wrap: break-word; }
+  [hidden] { display: none !important; }
+  h1, h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+  ol, ul { list-style: none; }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--text-muted); }
+
+  /* 상단 줄 */
+  .top { display: flex; align-items: center; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: baseline; gap: 8px; width: 196px; flex: none; }
+  .brand strong { font-size: 17px; font-weight: 850; letter-spacing: -0.03em; }
+  .brand span { color: var(--text-muted); font-size: 13px; }
+  .period { color: var(--text-muted); font-size: 13px; }
+  .sample { border: 1px dashed var(--border-strong); border-radius: 999px; padding: 2px 9px; font-size: 11px; color: var(--text-muted); }
+  .export { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .export-label { color: var(--text-muted); font-size: 12px; margin-right: 2px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); font-size: 13px; font-weight: 600; transition: border-color .15s var(--ease), background .15s var(--ease); }
+  .btn:hover:not(:disabled) { border-color: var(--text); }
+  .btn:active:not(:disabled) { background: var(--surface-muted); }
+  .btn:disabled { opacity: .35; cursor: default; }
+
+  .shell { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 0; }
+  main { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+
+  /* 1단: 내비 */
+  nav { border-right: 1px solid var(--border); padding: 16px 12px; overflow-y: auto; }
+  .nav-title { display: flex; justify-content: space-between; padding: 0 10px 8px; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .nav-group + .nav-group { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .nav-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; border: 0; background: transparent; border-radius: 10px; padding: 8px 10px; text-align: left; transition: background .15s var(--ease); }
+  .nav-btn:hover { background: var(--surface-muted); }
+  .nav-btn[aria-current="page"] { background: var(--inverse); color: var(--on-inverse); }
+  .nav-btn .count { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--text-muted); }
+  .nav-btn[aria-current="page"] .count { color: var(--on-inverse); opacity: .75; }
+  .nav-todo .nav-btn { height: 42px; font-weight: 650; }
+  .nav-todo .count { font-size: 17px; font-weight: 800; color: var(--text); }
+  .nav-todo .nav-btn[aria-current="page"] .count { opacity: 1; }
+  .nav-old .nav-btn { padding: 5px 10px; font-size: 13px; color: var(--text-muted); }
+  .nav-old .nav-btn[aria-current="page"] { color: var(--on-inverse); }
+
+  /* 2단: 할 일 목록 */
+  .inbox { display: grid; grid-template-columns: 356px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; }
+  .list { display: flex; flex-direction: column; min-height: 0; background: var(--surface-muted); border-right: 1px solid var(--border); }
+  .list-head { padding: 16px 18px 12px; border-bottom: 1px solid var(--border); }
+  .list-head h2 { font-size: 17px; font-weight: 800; }
+  .list-head p { margin-top: 3px; font-size: 12px; color: var(--text-muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600; transition: border-color .15s var(--ease); }
+  .chip:hover { border-color: var(--text); }
+  .chip[aria-pressed="true"] { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
+  .items { flex: 1; overflow-y: auto; padding: 8px; }
+  .item { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 2px 8px; width: 100%; text-align: left; background: transparent; border: 1.5px solid transparent; border-radius: 12px; padding: 12px 10px; transition: background .15s var(--ease), border-color .15s var(--ease); }
+  .item:hover { background: var(--surface); border-color: var(--border); }
+  .item[aria-current="true"] { background: var(--surface); border-color: var(--accent); box-shadow: 0 4px 14px rgb(0 0 0 / .06); }
+  .item:focus-visible { outline-offset: -4px; }
+  .item-no { font-size: 12px; color: var(--text-muted); padding-top: 2px; }
+  .item[aria-current="true"] .item-no { color: var(--accent-text); font-weight: 800; }
+  .item-name { font-size: 15px; font-weight: 700; }
+  .item-views { text-align: right; font-weight: 750; }
+  .item-views small { display: block; font-size: 10px; font-weight: 500; color: var(--text-muted); }
+  .item-line { grid-column: 2 / 4; font-size: 12.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-line.flag { color: var(--accent-text); font-weight: 650; }
+  .keys { padding: 9px 18px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
+  kbd { display: inline-block; min-width: 20px; text-align: center; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 5px; background: var(--surface); font: 11px var(--mono); padding: 1px 4px; margin-right: 3px; }
+
+  .badge { display: inline-block; vertical-align: middle; margin-left: 6px; border: 1px solid var(--verified); color: var(--verified); border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
+
+  /* 3단: 근거 문서 */
+  .doc { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .doc-scroll { flex: 1; overflow-y: auto; padding: 26px 40px 36px; }
+  .doc-inner { max-width: 760px; }
+  .crumb { font-size: 12.5px; color: var(--text-muted); }
+  .doc h1 { font-size: 30px; font-weight: 850; letter-spacing: -0.035em; margin-top: 4px; line-height: 1.25; }
+  .doc h1 .badge { font-size: 12px; margin-left: 10px; }
+  .same { display: flex; gap: 10px; margin-top: 14px; border: 1.5px solid var(--accent); border-radius: 12px; padding: 11px 14px; }
+  .same svg { flex: none; color: var(--accent); margin-top: 1px; }
+  .same strong { display: block; color: var(--accent-text); font-size: 15px; }
+  .same span { font-size: 13px; color: var(--text-muted); }
+  .why-label { margin-top: 20px; font-size: 12px; font-weight: 700; color: var(--accent-text); }
+  .why { margin-top: 6px; font-size: 22px; line-height: 1.55; font-weight: 600; letter-spacing: -0.02em; }
+  .facts { display: flex; margin-top: 18px; border-top: 2px solid var(--text); border-bottom: 1px solid var(--border); }
+  .facts div { flex: 1; padding: 10px 14px 11px; }
+  .facts div + div { border-left: 1px solid var(--border); }
+  .facts div:first-child { padding-left: 0; }
+  .facts dt { font-size: 11.5px; color: var(--text-muted); }
+  .facts dd { margin-top: 2px; font-size: 18px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .block { margin-top: 26px; }
+  .block h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+  .block h3 small { font-weight: 500; font-size: 12px; color: var(--text-muted); }
+  .video { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); }
+  .thumb { width: 42px; height: 58px; border-radius: 8px; background: var(--inverse); color: var(--on-inverse); display: grid; place-items: center; }
+  .video b { display: block; font-size: 14.5px; }
+  .video span { font-size: 12.5px; color: var(--text-muted); }
+  .video em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .lang-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) 36px; gap: 10px; align-items: center; padding: 4px 0; font-size: 13px; }
+  .track { height: 10px; border-radius: 999px; background: var(--surface-muted); overflow: hidden; }
+  .fill { display: block; height: 100%; border-radius: 999px; background: var(--inverse); }
+  .lang-row .num { text-align: right; font-weight: 700; }
+  .related { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .related + .related { margin-top: 8px; }
+  .related b { font-size: 15px; }
+  .related p { margin-top: 4px; font-size: 13.5px; }
+  .tag { display: inline-block; white-space: nowrap; margin-right: 8px; border-radius: 6px; padding: 1px 7px; font-size: 11px; font-weight: 700; border: 1px solid var(--border-strong); color: var(--text-muted); vertical-align: 1px; }
+  .tag.hot { border-color: var(--accent); color: var(--accent-text); }
+  .empty { border: 1px dashed var(--border-strong); border-radius: 12px; padding: 13px 14px; font-size: 13px; color: var(--text-muted); }
+  .editions { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+  .edition { border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: var(--text-muted); }
+  .edition b { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; }
+  .edition.missing { border: 1.5px solid var(--accent); color: var(--text); }
+  .edition.missing b { color: var(--accent-text); font-weight: 800; }
+  .line-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); padding: 10px 0; font-size: 13.5px; }
+  .link { border: 0; background: none; padding: 0; font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; flex: none; }
+  .link:hover { color: var(--accent-text); }
+  .doc-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--border); padding: 10px 40px; }
+  .doc-foot .btn { max-width: 60%; min-width: 0; }
+  .doc-foot .btn span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* 뜨는 지역 등 전체 화면 */
+  .screen { overflow-y: auto; padding: 26px 36px 40px; min-width: 0; }
+  .screen h1 { font-size: 26px; font-weight: 850; letter-spacing: -0.03em; }
+  .lead { margin-top: 8px; font-size: 17px; font-weight: 600; line-height: 1.5; }
+  .source { margin-top: 4px; font-size: 12px; color: var(--text-muted); }
+  .screen .chips { margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-variant-numeric: tabular-nums; }
+  th { white-space: nowrap; text-align: left; font-size: 11.5px; font-weight: 700; color: var(--text-muted); padding: 0 10px 8px; border-bottom: 2px solid var(--text); }
+  td { padding: 11px 10px; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  tbody tr:hover td { background: var(--surface-muted); }
+  .r { text-align: right; }
+  .group-row td { padding-top: 18px; font-size: 13px; font-weight: 800; }
+  .group-row.rising td { color: var(--accent-text); border-bottom-color: var(--accent); }
+  .group-row:hover td { background: transparent; }
+  .areas-layout { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 28px; align-items: start; }
+  .bars { width: 26%; min-width: 130px; }
+  .bars .track { height: 7px; background: transparent; }
+  .bars .track + .track { margin-top: 3px; }
+  .bars .fill.visit { background: var(--border-strong); }
+  .rising-row .bars .fill.shorts, .swatch.hot { background: var(--accent); }
+  .multiple { font-weight: 800; font-size: 15px; }
+  .rising-row .multiple { color: var(--accent-text); }
+  .legend { display: flex; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--text-muted); }
+  .swatch { display: inline-block; width: 14px; height: 7px; border-radius: 999px; margin-right: 5px; background: var(--inverse); }
+  .swatch.visit { background: var(--border-strong); }
+  .outside { margin-top: 16px; border: 1px dashed var(--border-strong); border-radius: 14px; padding: 14px 16px; }
+  .outside h2 { font-size: 14px; font-weight: 800; }
+  .outside > p { margin: 4px 0 8px; font-size: 12px; color: var(--text-muted); }
+  .narrow { max-width: 760px; }
+
+  @media (max-width: 1320px) {
+    .inbox { grid-template-columns: 320px minmax(0, 1fr); }
+    .doc-scroll { padding-left: 28px; padding-right: 28px; }
+    .doc-foot { padding-left: 28px; padding-right: 28px; }
+    .why { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><strong>SEOULIT</strong><span>콘텐츠 업무함</span></div>
+  <p class="period" id="period"></p>
+  <span class="sample">예시 데이터</span>
+  <div class="export" role="group" aria-label="내려받기">
+    <span class="export-label" id="exportLabel"></span>
+    <button type="button" class="btn" data-export="csv">CSV</button>
+    <button type="button" class="btn" data-export="md">Markdown</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav id="nav" aria-label="업무함 메뉴"></nav>
+  <main>
+    <div class="inbox" id="inbox">
+      <section class="list" aria-label="할 일 목록">
+        <div class="list-head" id="listHead"></div>
+        <ol class="items" id="items"></ol>
+        <p class="keys"><kbd>↑</kbd><kbd>↓</kbd> 키로 앞뒤 항목 보기</p>
+      </section>
+      <article class="doc" aria-label="근거 문서">
+        <div class="doc-scroll" id="doc"></div>
+        <div class="doc-foot" id="docFoot"></div>
+      </article>
+    </div>
+    <div class="screen" id="screen" hidden></div>
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  const D = window.DATA;
+  const $ = (id) => document.getElementById(id);
+
+  const TODOS = {
+    newContent: { label: "새로 만들 콘텐츠", hint: "영상에는 나오는데 비짓서울에서 찾지 못한 곳" },
+    verify: { label: "확인 필요", hint: "실제로 있는 곳인지 확인하지 못한 이름" },
+    translate: { label: "번역 보강", hint: "영상에 나오는데 일부 언어판이 없는 곳" },
+    outdated: { label: "정보가 오래된 곳", hint: "영상에 나오는데 수정한 지 오래된 곳" }
+  };
+  const SCREENS = { areas: "뜨는 지역", festivals: "축제·행사", news: "비짓서울 새 소식" };
+  const RANKING = "인기 장소 순위";
+
+  let state = {
+    view: "newContent",
+    selected: Object.fromEntries(Object.keys(TODOS).map((key) => [key, D[key][0].id])),
+    lang: "all",
+    festivalArea: "all"
+  };
+
+  /* ---------- 공통 ---------- */
+  const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const full = (n) => n.toLocaleString("ko-KR");
+  const short = (n) => n >= 10000 ? (n / 10000).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "만" : full(n);
+  const dot = (date) => date.replace(/-/g, ".");
+  const langLabel = (code) => D.languages.find((l) => l.code === code).label;
+  const sameContent = (item) => (item.related || []).find((r) => r.relation === "same");
+  const multipleOf = (area) => area.shortsRate / area.visitRate;
+  const isTodo = (view) => Object.prototype.hasOwnProperty.call(TODOS, view);
+  const registeredBadge = (item) => item.registered ? '<span class="badge">등록됨</span>' : "";
+  const chip = (attr, value, text, current) =>
+    `<button type="button" class="chip" ${attr}="${esc(value)}" aria-pressed="${value === current}">${esc(text)}</button>`;
+
+  function visibleItems(view) {
+    if (view !== "translate" || state.lang === "all") return D[view];
+    return D.translate.filter((item) => item.missing.includes(state.lang));
+  }
+
+  function selectedItem() {
+    const items = visibleItems(state.view);
+    return items.find((item) => item.id === state.selected[state.view]) || items[0];
+  }
+
+  /* ---------- 1단: 내비 ---------- */
+  function renderNav() {
+    const button = (view, label, count) =>
+      `<li><button type="button" class="nav-btn" data-view="${esc(view)}" ${view === state.view ? 'aria-current="page"' : ""}>
+        <span>${esc(label)}</span>${count === undefined ? "" : `<span class="count">${count}</span>`}</button></li>`;
+    const total = Object.keys(TODOS).reduce((sum, key) => sum + D[key].length, 0);
+    const risingCount = D.areas.filter((a) => a.isRising).length;
+
+    $("nav").innerHTML = `
+      <div class="nav-group nav-todo">
+        <p class="nav-title"><span>할 일</span><span class="num">${total}건</span></p>
+        <ul>${Object.entries(TODOS).map(([key, t]) => button(key, t.label, D[key].length)).join("")}</ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title"><span>살펴보기</span></p>
+        <ul>
+          ${button("areas", SCREENS.areas, risingCount)}
+          ${button("festivals", SCREENS.festivals, D.festivals.length)}
+          ${button("news", SCREENS.news, D.news.length)}
+        </ul>
+      </div>
+      <div class="nav-group nav-old">
+        <p class="nav-title"><span>기존 구역</span></p>
+        <ul>${D.otherSections.map((name) => button(name, name)).join("")}</ul>
+      </div>`;
+  }
+
+  /* ---------- 2단: 목록 ---------- */
+  function reasonLine(view, item) {
+    if (view === "newContent") {
+      if (sameContent(item)) return { text: "비짓서울에 있는 것 같음, 확인해 주세요", flag: true };
+      return { text: `${item.area} · 영상 ${item.videoCount}개 · 비짓서울에 같은 이름 없음` };
+    }
+    if (view === "verify") return { text: `영상 ${item.videoCount}개 · 실제로 있는 곳인지 확인 못 함` };
+    if (view === "translate") return { text: `${item.missing.map(langLabel).join(", ")}판 없음` };
+    return { text: `${item.area} · 마지막 수정 ${dot(item.lastUpdatedOn)}` };
+  }
+
+  function renderList() {
+    const view = state.view;
+    const items = visibleItems(view);
+    let filter = "";
+    if (view === "translate") {
+      const options = D.languages
+        .map((l) => ({ ...l, count: D.translate.filter((t) => t.missing.includes(l.code)).length }))
+        .filter((l) => l.count > 0);
+      filter = `<div class="chips" role="group" aria-label="없는 언어로 골라 보기">
+        ${chip("data-lang", "all", `전체 ${D.translate.length}`, state.lang)}
+        ${options.map((l) => chip("data-lang", l.code, `${l.label} ${l.count}`, state.lang)).join("")}</div>`;
+    }
+    $("listHead").innerHTML = `<h2>${TODOS[view].label} <span class="muted num">${items.length}</span></h2>
+      <p>${TODOS[view].hint} · 조회수 많은 순</p>${filter}`;
+
+    $("items").innerHTML = items.map((item, i) => {
+      const line = reasonLine(view, item);
+      return `<li><button type="button" class="item" data-item="${item.id}">
+        <span class="item-no num">${i + 1}</span>
+        <span class="item-name">${esc(item.name)}${registeredBadge(item)}</span>
+        <span class="item-views num">${short(item.views)}<small>조회</small></span>
+        <span class="item-line${line.flag ? " flag" : ""}">${esc(line.text)}</span>
+      </button></li>`;
+    }).join("");
+    markSelected();
+  }
+
+  function markSelected() {
+    const id = selectedItem().id;
+    $("items").querySelectorAll(".item").forEach((el) => el.setAttribute("aria-current", String(el.dataset.item === id)));
+  }
+
+  /* ---------- 3단: 근거 문서 ---------- */
+  const playIcon = '<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 1.8v10.4L12 7z"/></svg>';
+  const alertIcon = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 6v5M10 14v.1"/></svg>';
+  const block = (title, note, body) => `<section class="block"><h3>${title}${note ? `<small>${note}</small>` : ""}</h3>${body}</section>`;
+
+  function videosBlock(item) {
+    if (!item.videos) return "";
+    const rows = item.videos.map((v) => `<li class="video">
+      <div class="thumb">${playIcon}</div>
+      <div><b>${esc(v.title)}</b><span>${esc(v.channel)} · ${esc(v.lang)} · ${dot(v.publishedOn)}</span></div>
+      <em>${short(v.views)}회</em></li>`).join("");
+    return block("근거 영상", `전체 ${item.videoCount}개 중 ${item.videos.length}개 표시`, `<ul>${rows}</ul>`);
+  }
+
+  function languagesBlock(item) {
+    if (!item.videoLanguages) return "";
+    const entries = Object.entries(item.videoLanguages).sort((a, b) => b[1] - a[1]);
+    const rows = entries.map(([name, count]) => `<div class="lang-row">
+      <span>${esc(name)}</span>
+      <span class="track"><span class="fill" style="width:${(count / item.videoCount) * 100}%"></span></span>
+      <span class="num">${count}개</span></div>`).join("");
+    return block("영상 언어 분포", `영상 ${item.videoCount}개 기준`, rows);
+  }
+
+  function relatedBlock(item) {
+    if (!item.related) return "";
+    const body = item.related.length
+      ? item.related.map((r) => `<div class="related">
+          <span class="tag${r.relation === "same" ? " hot" : ""}">${r.relation === "same" ? "같은 곳으로 보임" : "관련 있음"}</span><b>${esc(r.title)}</b>
+          <p>${esc(r.reason)}</p></div>`).join("")
+      : '<p class="empty">관련된 비짓서울 콘텐츠를 찾지 못했습니다.</p>';
+    return block("관련 비짓서울 콘텐츠", "판정 이유", body);
+  }
+
+  function editionsBlock(item) {
+    if (!item.missing) return "";
+    const cells = D.languages.map((l) => {
+      const missing = item.missing.includes(l.code);
+      return `<li class="edition${missing ? " missing" : ""}">${l.label}<b>${missing ? "없음" : "있음"}</b></li>`;
+    }).join("");
+    return block("비짓서울 언어판", `${item.missing.length}개 언어 없음`, `<ul class="editions">${cells}</ul>`);
+  }
+
+  function areaBlock(item) {
+    const area = D.areas.find((a) => a.name === item.name) || D.areas.find((a) => a.name === item.area);
+    if (!area) return "";
+    return block("지역 흐름", "", `<div class="line-row">
+      <span><span class="tag${area.isRising ? " hot" : ""}">${area.isRising ? "떠오르는 곳" : "그 밖의 지역"}</span>${esc(area.name)} · 쇼츠 비율 ${area.shortsRate.toFixed(1)}%, 방문율 ${area.visitRate.toFixed(1)}% (${multipleOf(area).toFixed(1)}배)</span>
+      <button type="button" class="link" data-view="areas">뜨는 지역 보기</button></div>`);
+  }
+
+  function newsBlock(item) {
+    const rows = D.news.filter((n) => n.title === item.name);
+    if (!rows.length) return "";
+    return block("비짓서울 새 소식", "", rows.map((n) => `<div class="line-row">
+      <span><span class="tag">${n.type}</span>${esc(n.title)} · ${n.at}</span>
+      <button type="button" class="link" data-view="news">새 소식 보기</button></div>`).join(""));
+  }
+
+  function renderDoc() {
+    const view = state.view;
+    const items = visibleItems(view);
+    const item = selectedItem();
+    const index = items.indexOf(item);
+    const same = sameContent(item);
+
+    const facts = [["조회수", `${full(item.views)}회`], ["나온 영상", `${item.videoCount}개`]];
+    if (item.area) facts.push(["지역", item.area]);
+    if (item.category) facts.push(["분류", item.category]);
+    if (item.lastUpdatedOn) facts.push(["마지막 수정", dot(item.lastUpdatedOn)]);
+
+    $("doc").innerHTML = `<div class="doc-inner">
+      <p class="crumb">${TODOS[view].label} · ${items.length}건 중 ${index + 1}번째</p>
+      <h1>${esc(item.name)}${registeredBadge(item)}</h1>
+      ${same ? `<div class="same">${alertIcon}<div><strong>비짓서울에 있는 것 같음, 확인해 주세요</strong><span>‘${esc(same.title)}’ · ${esc(same.reason)}</span></div></div>` : ""}
+      <p class="why-label">왜 올라왔나</p>
+      <p class="why">${esc(item.why)}</p>
+      <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+      ${videosBlock(item)}${languagesBlock(item)}${relatedBlock(item)}${editionsBlock(item)}${areaBlock(item)}${newsBlock(item)}
+    </div>`;
+    $("doc").scrollTop = 0;
+
+    const prev = items[index - 1];
+    const next = items[index + 1];
+    $("docFoot").innerHTML = `
+      <button type="button" class="btn" data-step="-1" ${prev ? "" : "disabled"}><span>이전${prev ? `: ${esc(prev.name)}` : ""}</span></button>
+      <button type="button" class="btn" data-step="1" ${next ? "" : "disabled"}><span>${next ? `다음: ${esc(next.name)}` : "마지막 항목입니다"}</span></button>`;
+  }
+
+  /* ---------- 전체 화면 ---------- */
+  function areasScreen() {
+    const sorted = [...D.areas].sort((a, b) => multipleOf(b) - multipleOf(a));
+    const rising = sorted.filter((a) => a.isRising);
+    const others = sorted.filter((a) => !a.isRising);
+    const max = Math.max(...D.areas.flatMap((a) => [a.shortsRate, a.visitRate]));
+    const row = (a) => `<tr class="${a.isRising ? "rising-row" : ""}">
+      <td><b>${esc(a.name)}</b> <span class="muted">${a.zone}</span></td>
+      <td class="r">${a.videos}개</td>
+      <td class="bars" aria-hidden="true">
+        <div class="track"><span class="fill shorts" style="display:block;width:${(a.shortsRate / max) * 100}%"></span></div>
+        <div class="track"><span class="fill visit" style="display:block;width:${(a.visitRate / max) * 100}%"></span></div></td>
+      <td class="r">${a.shortsRate.toFixed(1)}%</td>
+      <td class="r">${a.visitRate.toFixed(1)}%</td>
+      <td class="r multiple">${multipleOf(a).toFixed(1)}배</td></tr>`;
+
+    return `<h1>${SCREENS.areas}</h1>
+      <p class="lead">${esc(D.risingRule.sentence)}</p>
+      <p class="source">출처: ${esc(D.risingRule.source)} · 쇼츠 비율은 분석한 영상 ${D.totalVideos}개 중 그 지역이 나온 비율</p>
+      <div class="areas-layout">
+        <div>
+          <table>
+            <thead><tr><th>지역</th><th class="r">영상</th><th></th><th class="r">쇼츠 비율</th><th class="r">방문율</th><th class="r">배수</th></tr></thead>
+            <tbody>
+              <tr class="group-row rising"><td colspan="6">떠오르는 곳 ${rising.length}</td></tr>${rising.map(row).join("")}
+              <tr class="group-row"><td colspan="6">그 밖의 지역 ${others.length}</td></tr>${others.map(row).join("")}
+            </tbody>
+          </table>
+          <p class="legend"><span><i class="swatch hot"></i>쇼츠 비율(떠오르는 곳)</span><span><i class="swatch"></i>쇼츠 비율</span><span><i class="swatch visit"></i>방문율</span></p>
+        </div>
+        <aside class="outside">
+          <h2>실태조사에 없는 지역</h2>
+          <p>방문율이 없어 배수를 계산하지 않습니다.</p>
+          <ul>${D.outsideAreas.map((a) => `<li class="line-row"><b>${esc(a.name)}</b><span class="num">영상 ${a.videos}개</span></li>`).join("")}</ul>
+        </aside>
+      </div>`;
+  }
+
+  function filteredFestivals() {
+    return D.festivals
+      .filter((f) => state.festivalArea === "all" || f.area === state.festivalArea)
+      .sort((a, b) => a.startsOn.localeCompare(b.startsOn));
+  }
+
+  function festivalsScreen() {
+    const areas = [...new Set(D.festivals.map((f) => f.area))];
+    return `<h1>${SCREENS.festivals}</h1>
+      <p class="source">지역 주변에서 3개월 안에 열리는 행사 · 시작일 빠른 순</p>
+      <div class="chips" role="group" aria-label="지역 고르기">
+        ${chip("data-farea", "all", "전체 지역", state.festivalArea)}
+        ${areas.map((a) => chip("data-farea", a, a, state.festivalArea)).join("")}
+      </div>
+      <table>
+        <thead><tr><th>행사</th><th>지역</th><th>기간</th><th class="r">거리</th><th>출처</th></tr></thead>
+        <tbody>${filteredFestivals().map((f) => `<tr>
+          <td><b>${esc(f.title)}</b></td><td>${esc(f.area)}</td>
+          <td>${dot(f.startsOn)} ~ ${dot(f.endsOn)}</td>
+          <td class="r">${full(f.distanceMeters)}m</td>
+          <td><span class="tag">${esc(f.source)}</span></td></tr>`).join("")}</tbody>
+      </table>`;
+  }
+
+  function findTodo(news) {
+    const key = Object.keys(TODOS).find((k) => TODOS[k].label === news.matchedTodo);
+    const item = key && D[key].find((i) => i.name === news.title);
+    return item ? { key, id: item.id } : null;
+  }
+
+  function newsScreen() {
+    return `<div class="narrow"><h1>${SCREENS.news}</h1>
+      <p class="source">비짓서울에서 새로 등록, 수정, 삭제된 콘텐츠 · 최신순</p>
+      <table>
+        <thead><tr><th>구분</th><th>콘텐츠</th><th>시각</th><th>관련 할 일</th></tr></thead>
+        <tbody>${D.news.map((n) => {
+          const todo = findTodo(n);
+          return `<tr><td><span class="tag">${n.type}</span></td><td><b>${esc(n.title)}</b></td><td>${n.at}</td>
+            <td>${todo ? `<button type="button" class="link" data-jump="${todo.key}:${todo.id}">${esc(n.matchedTodo)}에서 보기</button>` : '<span class="muted">없음</span>'}</td></tr>`;
+        }).join("")}</tbody>
+      </table></div>`;
+  }
+
+  function sectionScreen(name) {
+    if (name !== RANKING) {
+      return `<div class="narrow"><h1>${esc(name)}</h1><p class="empty" style="margin-top:16px">기존 화면에 있는 구역입니다. 이 시안에는 내용을 담지 않았습니다.</p></div>`;
+    }
+    return `<div class="narrow"><h1>${RANKING}</h1>
+      <p class="source">${esc(D.periodLabel)}</p>
+      <table>
+        <thead><tr><th>순위</th><th>장소</th><th class="r">점수</th><th class="r">영상</th></tr></thead>
+        <tbody>${D.topPlaces.map((p) => `<tr><td>${p.rank}</td><td><b>${esc(p.name)}</b></td><td class="r">${p.score.toFixed(1)}</td><td class="r">${p.videos}개</td></tr>`).join("")}</tbody>
+      </table></div>`;
+  }
+
+  /* ---------- 내려받기 ---------- */
+  function todoExport(view) {
+    const base = ["이름", "조회수", "영상 수", "올라온 이유"];
+    const extra = {
+      newContent: [
+        ["지역", (i) => i.area], ["분류", (i) => i.category],
+        ["영상 언어", (i) => Object.entries(i.videoLanguages).map(([k, v]) => `${k} ${v}`).join(", ")],
+        ["근거 영상", (i) => i.videos.map((v) => `${v.title} (${v.channel})`).join(", ")],
+        ["관련 비짓서울 콘텐츠", (i) => i.related.map((r) => `${r.title}: ${r.reason}`).join(", ")],
+        ["확인 요청", (i) => sameContent(i) ? "비짓서울에 있는 것 같음" : ""],
+        ["등록됨", (i) => i.registered ? "등록됨" : ""]
+      ],
+      verify: [["근거 영상", (i) => i.videos.map((v) => `${v.title} (${v.channel})`).join(", ")]],
+      translate: [["지역", (i) => i.area], ["없는 언어", (i) => i.missing.map(langLabel).join(", ")]],
+      outdated: [["지역", (i) => i.area], ["마지막 수정일", (i) => i.lastUpdatedOn]]
+    }[view];
+    return {
+      title: TODOS[view].label,
+      head: [...base, ...extra.map(([name]) => name)],
+      rows: visibleItems(view).map((i) => [i.name, i.views, i.videoCount, i.why, ...extra.map(([, get]) => get(i))])
+    };
+  }
+
+  function exportData() {
+    const view = state.view;
+    if (isTodo(view)) return todoExport(view);
+    if (view === "areas") return {
+      title: SCREENS.areas,
+      head: ["지역", "영상 수", "쇼츠 비율(%)", "방문율(%)", "배수", "구분"],
+      rows: [
+        ...D.areas.map((a) => [a.name, a.videos, a.shortsRate, a.visitRate, multipleOf(a).toFixed(1), a.isRising ? "떠오르는 곳" : ""]),
+        ...D.outsideAreas.map((a) => [a.name, a.videos, "", "", "", "실태조사에 없는 지역"])
+      ]
+    };
+    if (view === "festivals") return {
+      title: SCREENS.festivals,
+      head: ["행사", "지역", "시작일", "종료일", "거리(m)", "출처"],
+      rows: filteredFestivals().map((f) => [f.title, f.area, f.startsOn, f.endsOn, f.distanceMeters, f.source])
+    };
+    if (view === "news") return {
+      title: SCREENS.news,
+      head: ["구분", "콘텐츠", "시각", "관련 할 일"],
+      rows: D.news.map((n) => [n.type, n.title, n.at, n.matchedTodo || ""])
+    };
+    if (view === RANKING) return {
+      title: RANKING,
+      head: ["순위", "장소", "점수", "영상 수"],
+      rows: D.topPlaces.map((p) => [p.rank, p.name, p.score, p.videos])
+    };
+    return null;
+  }
+
+  function toCsv({ head, rows }) {
+    const cell = (value) => {
+      const text = String(value);
+      const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    return "﻿" + [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
+  }
+
+  function toMarkdown({ title, head, rows }) {
+    const line = (r) => `| ${r.map((v) => String(v).replace(/\|/g, "\\|")).join(" | ")} |`;
+    return [`# ${title} (예시 데이터)`, "", D.periodLabel, "", line(head), line(head.map(() => "---")), ...rows.map(line), ""].join("\n");
+  }
+
+  function download(format) {
+    const data = exportData();
+    if (!data) return;
+    const blob = new Blob([format === "csv" ? toCsv(data) : toMarkdown(data)], { type: format === "csv" ? "text/csv;charset=utf-8" : "text/markdown;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `SEOULIT_${data.title.replace(/\s+/g, "_")}.${format}`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  /* ---------- 상태와 이벤트 ---------- */
+  function renderExport() {
+    const data = exportData();
+    $("exportLabel").textContent = data ? `${data.title} ${data.rows.length}건 내려받기` : "내려받을 목록 없음";
+    document.querySelectorAll("[data-export]").forEach((b) => { b.disabled = !data; });
+  }
+
+  function render() {
+    const todo = isTodo(state.view);
+    renderNav();
+    $("inbox").hidden = !todo;
+    $("screen").hidden = todo;
+    if (todo) {
+      renderList();
+      renderDoc();
+    } else {
+      const screens = { areas: areasScreen, festivals: festivalsScreen, news: newsScreen };
+      $("screen").innerHTML = screens[state.view] ? screens[state.view]() : sectionScreen(state.view);
+    }
+    renderExport();
+  }
+
+  function setState(patch) {
+    state = { ...state, ...patch };
+    render();
+  }
+
+  function select(id) {
+    state = { ...state, selected: { ...state.selected, [state.view]: id } };
+    markSelected();
+    renderDoc();
+  }
+
+  function step(delta) {
+    const items = visibleItems(state.view);
+    const next = items[items.indexOf(selectedItem()) + delta];
+    if (!next) return;
+    select(next.id);
+    $("items").querySelector(`[data-item="${next.id}"]`).scrollIntoView({ block: "nearest" });
+  }
+
+  const focusSelector = (selector) => { const el = document.querySelector(selector); if (el) el.focus(); };
+
+  document.addEventListener("click", (event) => {
+    const el = event.target.closest("button");
+    if (!el || el.disabled) return;
+    const { view, item, lang, farea, jump, step: delta } = el.dataset;
+
+    if (view) {
+      setState({ view });
+      focusSelector(`#nav [data-view="${view}"]`);
+    } else if (item) {
+      select(item);
+      el.focus();
+    } else if (lang) {
+      setState({ lang });
+      focusSelector(`[data-lang="${lang}"]`);
+    } else if (farea) {
+      setState({ festivalArea: farea });
+      focusSelector(`[data-farea="${farea}"]`);
+    } else if (jump) {
+      const [key, id] = jump.split(":");
+      setState({ view: key, lang: "all", selected: { ...state.selected, [key]: id } });
+      focusSelector(`[data-item="${id}"]`);
+    } else if (delta) {
+      step(Number(delta));
+    } else if (el.dataset.export) {
+      download(el.dataset.export);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    if (!isTodo(state.view) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    step(event.key === "ArrowDown" ? 1 : -1);
+    focusSelector('.item[aria-current="true"]');
+  });
+
+  $("period").textContent = `${D.periodLabel} · 분석한 쇼츠 ${D.totalVideos}개`;
+  render();
+})();
+</script>
+</body>
+</html>
