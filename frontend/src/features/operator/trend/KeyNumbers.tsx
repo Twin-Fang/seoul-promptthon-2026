@@ -9,7 +9,13 @@ interface KeyNumbersProps {
   onViewSelected: (view: OperatorView) => void;
 }
 
-/** 핵심 숫자 4개: 분석한 쇼츠, 지금 할 일(할 일로), 급상승 지역(뜨는 지역으로), 비짓서울에 없는 곳 */
+/** 힌트: "급상승 3 · 새로 등장 5" (아직 못 불러왔으면 설명 글) */
+function toTrendingAreaHint(keyNumbers: TrendKeyNumbers): string {
+  if (keyNumbers.risingAreaCount === null || keyNumbers.newlyAppearedAreaCount === null) return "급상승 · 새로 등장";
+  return `급상승 ${keyNumbers.risingAreaCount} · 새로 등장 ${keyNumbers.newlyAppearedAreaCount}`;
+}
+
+/** 핵심 숫자 4개: 분석한 쇼츠, 지금 할 일(할 일로), 뜨는 지역(급상승+새로 등장, 뜨는 지역으로), 비짓서울에 없는 곳 */
 export function KeyNumbers({ keyNumbers, onViewSelected }: KeyNumbersProps) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -23,11 +29,11 @@ export function KeyNumbers({ keyNumbers, onViewSelected }: KeyNumbersProps) {
         onSelected={() => onViewSelected("todo")}
       />
       <KeyNumberCard
-        label="급상승 지역"
+        label="뜨는 지역"
         iconName="trendingUp"
         tone="orange"
-        value={keyNumbers.risingAreaCount}
-        hint="이전 4주 대비 영상이 크게 늘어난 곳"
+        value={keyNumbers.trendingAreaCount}
+        hint={toTrendingAreaHint(keyNumbers)}
         onSelected={() => onViewSelected("areas")}
       />
       <KeyNumberCard

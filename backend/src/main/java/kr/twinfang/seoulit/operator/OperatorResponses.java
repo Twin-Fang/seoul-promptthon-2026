@@ -153,10 +153,16 @@ public final class OperatorResponses {
     }
 
     /**
-     * AI 브리핑 API 응답. isAvailable이 false면 만들지 못한 것 (summary는 빈 문자열, 목록은 비어 있음)
+     * 브리핑 소제목 1개. topic: POPULAR_PLACE, TRENDING_AREA, VIDEO_LANGUAGE, VISIT_SEOUL_GAP 중 하나
+     */
+    public record BriefingSection(String topic, List<String> sentences) {
+    }
+
+    /**
+     * AI 브리핑 API 응답. isAvailable이 false면 만들지 못한 것 (summary는 빈 문자열, sections는 비어 있음)
      * generatedAt: 만든 시각(+09:00), 캐시된 응답은 처음 만든 시각
      */
     public record BriefingResponse(
-            boolean isAvailable, String generatedAt, String summary, List<String> highlights, List<String> priorities) {
+            boolean isAvailable, String generatedAt, String summary, List<BriefingSection> sections) {
     }
 }

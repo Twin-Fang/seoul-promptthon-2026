@@ -21,8 +21,10 @@ const PRIORITY_KIND_ORDER: readonly TodoListKind[] = ["newContent", "translate",
 export interface TrendKeyNumbers {
   videoCount: number;
   todoCount: number;
-  // 뜨는 지역을 아직 못 불러왔거나 쓸 수 없으면 null
+  // 뜨는 지역(급상승 + 새로 등장, 아래 목록과 같은 기준)을 아직 못 불러왔거나 쓸 수 없으면 null
+  trendingAreaCount: number | null;
   risingAreaCount: number | null;
+  newlyAppearedAreaCount: number | null;
   // 영상에 나왔지만 비짓서울에 없는 곳
   missingFromVisitSeoulCount: number;
 }
@@ -40,12 +42,22 @@ export function toTrendKeyNumbers(
   return {
     videoCount: todos.totalVideoCount,
     todoCount: countTodos(todos),
-    risingAreaCount:
-      areas !== null && areas.isAvailable
-        ? areas.areas.filter((area) => area.isRising).length
-        : null,
+    ...toTrendingAreaCounts(areas),
     missingFromVisitSeoulCount: todos.newContent.length,
   };
+}
+
+/** 뜨는 지역 수: 급상승 + 새로 등장 전체 (한눈에 보기 목록 5곳의 제한과 상관없이, 목록과 같은 기준) */
+export function toTrendingAreaCounts(
+  areas: OperatorAreas | null,
+): Pick<TrendKeyNumbers, "trendingAreaCount" | "risingAreaCount" | "newlyAppearedAreaCount"> {
+  if (areas === null || !areas.isAvailable) {
+    return { trendingAreaCount: null, risingAreaCount: null, newlyAppearedAreaCount: null };
+  }
+  const mapAreas = toMapAreas(areas.areas);
+  const risingAreaCount = toRisingRanking(mapAreas, mapAreas.length).length;
+  const newlyAppearedAreaCount = toNewlyAppearedRanking(mapAreas, mapAreas.length).length;
+  return { trendingAreaCount: risingAreaCount + newlyAppearedAreaCount, risingAreaCount, newlyAppearedAreaCount };
 }
 
 export interface PriorityTodo {

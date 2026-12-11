@@ -13,6 +13,7 @@ import { toTodoCsv, toTodoMarkdown } from "../src/features/operator/todo/todoExp
 import { formatCompactViewCount } from "../src/features/operator/todo/todoFormatters.ts";
 import { MAXIMUM_PENDING_ANSWER_COUNT, PENDING_RETRY_MILLISECONDS, applyRelatedContentAnswer, applyRelatedContentFailure, pickNextRelatedContentRequest, toRelatedContentView } from "../src/features/operator/todo/relatedContentQueue.ts";
 import { TREND_WEEK_COUNT, collectUniqueItems, toTopPlacesByViews, toWeekStart, toWeeklyVideoSeries } from "../src/features/operator/trend/trendData.ts";
+import { toDisplayableSections } from "../src/features/operator/trend/briefingTopics.ts";
 import { countTodos, toPriorityTodos, toTrendKeyNumbers, toTrendingAreas } from "../src/features/operator/trend/trendSummary.ts";
 import { toUsageGroups } from "../src/features/operator/analysis/usageGroups.ts";
 import { toKoreanKeywordName } from "../src/features/operator/analysis/keywordLabels.ts";
@@ -700,6 +701,20 @@ test("weekly series covers 13 weeks ending at the last week and drops older vide
   assert.equal(series.countsByLanguage.en.reduce((sum, count) => sum + count, 0), 1); // 1월 영상은 범위 밖
 });
 
+test("weekly series counts Korean on its own line instead of other", () => {
+  const series = toWeeklyVideoSeries([video("2026-12-10", "ko"), video("2026-12-10", "ru")], "2026-12-12");
+  assert.equal(series.countsByLanguage.ko.at(-1), 1);
+  assert.equal(series.countsByLanguage.other.at(-1), 1);
+});
+
+test("briefing sections keep known topics only and tolerate old responses without sections", () => {
+  const sections = [{ topic: "TRENDING_AREA", sentences: ["a"] }, { topic: "UNKNOWN", sentences: ["b"] }, { topic: "POPULAR_PLACE", sentences: [] }];
+  assert.deepEqual(toDisplayableSections(sections).map((section) => [section.topic, section.display.targetView]), [["TRENDING_AREA", "areas"]]);
+  assert.deepEqual(toDisplayableSections(undefined), []);
+  assert.equal(toDisplayableSections([{ topic: "VISIT_SEOUL_GAP", sentences: ["c"] }])[0].display.targetView, "todo");
+  assert.equal(toDisplayableSections([{ topic: "VIDEO_LANGUAGE", sentences: ["c"] }])[0].display.targetView, "analysis");
+});
+
 test("top places are sorted by views and skip places whose views are unknown", () => {
   assert.deepEqual(toTopPlacesByViews(todos, 2).map((entry) => entry.placeKey), ["b", "c"]);
   // 조회수 합이 0 이어도 영상 조회수를 하나도 못 받았으면 모르는 것이라 뺌, 실제 0 은 남김
@@ -715,11 +730,17 @@ const area = (name, previousVideoCount, recentVideoCount, isRising, extra = {}) 
 });
 const areas = { isAvailable: true, areas: [area("a", 4, 8, true), area("b", 2, 10, true), area("c", 5, 6, false), area("d", 0, 9, false), area("e", 0, 2, false)] };
 
-test("key numbers sum four lists and count rising areas", () => {
+test("key numbers sum four lists and count trending areas with the same rule as the list", () => {
   const keyNumbers = toTrendKeyNumbers({ ...todos, totalVideoCount: 9 }, areas);
-  assert.deepEqual(keyNumbers, { videoCount: 9, todoCount: 4, risingAreaCount: 2, missingFromVisitSeoulCount: 2 });
+  // 급상승 a, b + 새로 등장 d (표본 3 미만인 e 는 목록처럼 뺌)
+  assert.deepEqual(keyNumbers, { videoCount: 9, todoCount: 4, trendingAreaCount: 3, risingAreaCount: 2, newlyAppearedAreaCount: 1, missingFromVisitSeoulCount: 2 });
+  // 목록은 5곳까지만 보여도 숫자는 전체 수
+  const manyAreas = { isAvailable: true, areas: Array.from({ length: 8 }, (_, index) => area(`n${index}`, 0, 5 + index, false)) };
+  assert.equal(toTrendKeyNumbers({ ...todos, totalVideoCount: 9 }, manyAreas).trendingAreaCount, 8);
+  assert.equal(toTrendingAreas(manyAreas).length, 5);
+  assert.equal(toTrendKeyNumbers({ ...todos, totalVideoCount: 9 }, { isAvailable: false, areas: [] }).trendingAreaCount, null);
   assert.equal(countTodos(todos), 4);
-  assert.equal(toTrendKeyNumbers({ ...todos, totalVideoCount: 9 }, null).risingAreaCount, null);
+  assert.equal(toTrendKeyNumbers({ ...todos, totalVideoCount: 9 }, null).trendingAreaCount, null);
 });
 
 test("trending areas list rising first, then newly appeared (previous 0), never counting them as rising", () => {
