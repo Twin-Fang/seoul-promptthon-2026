@@ -310,7 +310,7 @@ jobs:
               --restart unless-stopped \
               --network "${{ env.TRAEFIK_NETWORK }}" \
               --log-opt max-size=20m --log-opt max-file=5 \
-              --health-cmd '[ ! -f /tmp/drain ] && wget -q -O /dev/null http://127.0.0.1:8080/api/dashboard/auth-status' \
+              --health-cmd '[ ! -f /tmp/drain ] && wget -q -O /dev/null http://127.0.0.1:8080/api/admin/auth-status' \
               --health-interval 5s --health-timeout 4s --health-retries 3 --health-start-period 120s \
               --label traefik.enable=true \
               --label "traefik.http.routers.${SERVICE}.rule=(Host(\`${DOMAIN}\`) && (PathPrefix(\`/api\`) || Path(\`/mcp\`))) || (Host(\`traefik\`) && PathPrefix(\`/api/analyses/shared/\`))" \
@@ -328,7 +328,7 @@ jobs:
             for attempt in $(seq 1 60); do
               sleep 3
               STATE=$(SUDO docker inspect --format '{{.State.Status}}/{{.State.Health.Status}}' "${NEW_NAME}" || echo missing/)
-              CODE=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H "Host: ${DOMAIN}" -H "X-Forwarded-Proto: https" "http://localhost:${{ env.TRAEFIK_PORT }}/api/dashboard/auth-status" || true)
+              CODE=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H "Host: ${DOMAIN}" -H "X-Forwarded-Proto: https" "http://localhost:${{ env.TRAEFIK_PORT }}/api/admin/auth-status" || true)
               if [ "$STATE" = "running/healthy" ] && [ "$CODE" = "200" ]; then IS_READY=true; break; fi
               echo "⏳ ${attempt}/60 state=${STATE} http=${CODE}"
             done
