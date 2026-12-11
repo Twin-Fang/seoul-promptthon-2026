@@ -21,7 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 브리핑 요약 입력(digest) JSON: 기간, 쇼츠 수, 할 일 종류별 건수, 조회수 상위 장소, 언어별 영상 합계, 떠오르는 지역, 새 소식
+ * 브리핑 요약 입력(digest) JSON: 기간, 쇼츠 수, 할 일 종류별 건수, 영상 많은 장소, 언어별 영상 합계, 떠오르는 지역, 새 소식
  * 같은 장소는 한 번만(할 일 종류 합침), 외부에서 온 이름·제목은 태그·URL 제거 후 길이 제한
  */
 @Component
@@ -54,7 +54,7 @@ public class OperatorBriefingDigestBuilder {
         digest.put("analyzedShortsCount", todos.totalVideoCount());
         digest.put("todoCountByKind", countTodosByKind(todos));
         digest.put("topPlaces", placeByKey.values().stream()
-                .sorted(Comparator.comparingLong((MergedPlace place) -> place.item.viewCount()).reversed())
+                .sorted(TOP_PLACE_ORDER)
                 .limit(MAXIMUM_TOP_PLACE_COUNT)
                 .map(this::toPlaceRow)
                 .toList());
@@ -79,6 +79,12 @@ public class OperatorBriefingDigestBuilder {
             this.item = item;
         }
     }
+
+    // 할 일 화면과 같은 순서: 영상 많은 순, 같으면 조회수 순 (조회수 높은 영상 1개가 맨 앞에 오지 않게)
+    private static final Comparator<MergedPlace> TOP_PLACE_ORDER =
+            Comparator.comparingInt((MergedPlace place) -> place.item.videoCount())
+                    .thenComparingLong(place -> place.item.viewCount())
+                    .reversed();
 
     // 할 일 4목록 > 장소별 1건 (목록 순서: 새 콘텐츠, 확인, 번역, 오래됨)
     private Map<String, MergedPlace> mergePlaces(TodoResponse todos) {

@@ -3,10 +3,13 @@ import type { WeeklyReport } from "@/api/seoulitApiTypes";
 import { toKoreanLanguageName } from "@/core/languageLabels";
 import { formatCount, formatPercent } from "@/core/seoulitFormatters";
 import { BarList } from "@/design/components/BarList";
+import { ChartPanel } from "../ChartPanel";
 import { toKeywordBars } from "@/features/dashboard/dashboardChartData";
 import { LanguageChip } from "../LanguageChip";
+import { toKoreanKeywordName, type KeywordKind } from "./keywordLabels";
 import {
   formatViewCount,
+  hasLanguageEdition,
   toLanguageGapRows,
   toTopChannels,
 } from "./analysisData";
@@ -14,25 +17,16 @@ import {
 const TOP_THEME_COUNT = 7;
 const TOP_FOOD_COUNT = 5;
 
-function InsightCard({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
-  return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-notice border border-border bg-surface p-5">
-      <div className="flex flex-col gap-0.5">
-        <h2 className="text-base font-extrabold text-text">{title}</h2>
-        <p className="text-xs text-text-muted">{description}</p>
-      </div>
-      {children}
-    </section>
-  );
-}
+// 이 카드들은 선택한 주 하나만 집계 (한눈에 보기·아래 3개월 그래프와 기간이 달라 제목 옆에 밝힘)
+const WEEK_PERIOD_LABEL = "선택한 주";
 
 function ThemesAndFoodsCard({ report }: { report: WeeklyReport }) {
   const themeBars = toKeywordBars(report.topThemes, TOP_THEME_COUNT);
   const foodBars = toKeywordBars(report.topFoods, TOP_FOOD_COUNT);
-  const toItems = (prefix: string, bars: typeof themeBars) =>
-    bars.map((bar) => ({ itemKey: `${prefix}:${bar.label}`, label: bar.label, value: bar.count, valueText: `${bar.count}건` }));
+  const toItems = (kind: KeywordKind, bars: typeof themeBars) =>
+    bars.map((bar) => ({ itemKey: `${kind}:${bar.label}`, label: toKoreanKeywordName(bar.label, kind), value: bar.count, valueText: `${formatCount(bar.count)}건` }));
   return (
-    <InsightCard title="뜨는 주제·음식" description="이 주 영상 글에 나온 횟수 (영상 수)">
+    <ChartPanel title="뜨는 주제·음식" periodLabel={WEEK_PERIOD_LABEL} description="이 주 영상 글에 나온 횟수 (영상 수)">
       {themeBars.length === 0 && foodBars.length === 0 ? (
         <p className="text-sm text-text-muted">아직 모인 주제와 음식이 없습니다</p>
       ) : (
@@ -51,7 +45,7 @@ function ThemesAndFoodsCard({ report }: { report: WeeklyReport }) {
           )}
         </div>
       )}
-    </InsightCard>
+    </ChartPanel>
   );
 }
 
@@ -59,7 +53,7 @@ function LanguageGapCard({ report }: { report: WeeklyReport }) {
   const gapRows = toLanguageGapRows(report);
   const highlightedRow = gapRows.find((row) => row.isHighlighted);
   return (
-    <InsightCard title="영상 언어 vs 비짓서울 언어판" description="영상 비중이 큰데 안내가 적은 언어를 찾습니다">
+    <ChartPanel title="영상 언어 vs 비짓서울 언어판" periodLabel={WEEK_PERIOD_LABEL} description="영상 비중이 큰데 안내가 적은 언어를 찾습니다">
       {gapRows.length === 0 ? (
         <p className="text-sm text-text-muted">비교할 영상이 없습니다</p>
       ) : (
@@ -100,20 +94,21 @@ function LanguageGapCard({ report }: { report: WeeklyReport }) {
           </p>
           {highlightedRow !== undefined && (
             <p className="text-sm text-text">
-              {toKoreanLanguageName(highlightedRow.languageCode)}는 영상 {formatPercent(highlightedRow.videoShareRatio)}인데
-              안내는 {formatPercent(highlightedRow.editionShareRatio)}뿐입니다 ({highlightedRow.gapPoints}%p 차이).
+              {hasLanguageEdition(highlightedRow.languageCode)
+                ? `${toKoreanLanguageName(highlightedRow.languageCode)}는 영상 ${formatPercent(highlightedRow.videoShareRatio)}인데 안내는 ${formatPercent(highlightedRow.editionShareRatio)}뿐입니다 (${highlightedRow.gapPoints}%p 차이).`
+                : `${toKoreanLanguageName(highlightedRow.languageCode)}는 영상 ${formatPercent(highlightedRow.videoShareRatio)}인데 비짓서울에 ${toKoreanLanguageName(highlightedRow.languageCode)}판이 없습니다.`}
             </p>
           )}
         </>
       )}
-    </InsightCard>
+    </ChartPanel>
   );
 }
 
 function ChannelsCard({ report }: { report: WeeklyReport }) {
   const channels = toTopChannels(report.topPlaces);
   return (
-    <InsightCard title="반응 좋은 채널" description="근거 영상의 조회수 합이 큰 채널">
+    <ChartPanel title="반응 좋은 채널" periodLabel={WEEK_PERIOD_LABEL} description="근거 영상의 조회수 합이 큰 채널">
       {channels.length === 0 ? (
         <p className="text-sm text-text-muted">채널 정보가 있는 영상이 없습니다</p>
       ) : (
@@ -128,12 +123,12 @@ function ChannelsCard({ report }: { report: WeeklyReport }) {
                 {channel.channelTitle}
               </span>
               <span className="text-xs text-text-muted">영상 {formatCount(channel.videoCount)}</span>
-              <span className="w-16 text-right font-semibold text-text tabular-nums">{formatViewCount(channel.viewCount)}</span>
+              <span className="w-16 text-right font-semibold text-text tabular-nums">{channel.viewCount === null ? "-" : formatViewCount(channel.viewCount)}</span>
             </li>
           ))}
         </ul>
       )}
-    </InsightCard>
+    </ChartPanel>
   );
 }
 

@@ -28,6 +28,16 @@ export function formatCount(count: number | null, intlLocale = "en-US"): string 
   return count === null ? "-" : count.toLocaleString(intlLocale);
 }
 
+/**
+ * 글 속 큰 숫자에 쉼표 넣기 ("조회수 701442회" > "조회수 701,442회")
+ * 4자리 이상 정수만, 연도("2026년")·날짜(2026-12-12, 2026.12.12)·소수·이미 쉼표가 있는 숫자는 그대로
+ */
+export function addThousandsSeparatorsToText(text: string): string {
+  return text.replace(/(?<![\d,.\-])(\d{4,})(?![\d,]|[-.]\d|년)/g, (digits) =>
+    Number(digits).toLocaleString("en-US"),
+  );
+}
+
 /** 0~1 비율 > "67%" */
 export function formatPercent(ratio: number): string {
   return `${Math.round(ratio * 100)}%`;

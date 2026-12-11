@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findHighestInterestScore, formatViewCount, selectTopPlaceRows, sumTotalViewCount, toInterestIndex, toLanguageGapRows, toTopChannels, toTopLanguageCodes, toVisitSeoulStatus } from "../src/features/operator/analysis/analysisData.ts";
+import { findHighestInterestScore, formatViewCount, hasLanguageEdition, selectTopPlaceRows, sumTotalViewCount, toInterestIndex, toLanguageGapRows, toTopChannels, toTopLanguageCodes, toVisitSeoulStatus } from "../src/features/operator/analysis/analysisData.ts";
 import { toDeltaText, toGrowthText, toMultipleLabel, toPeriodChangeText } from "../src/features/operator/areas/areaGrowth.ts";
 import { pickVisibleLabelNames } from "../src/features/operator/areas/areaLabelPlacement.ts";
 import { toBubbleRadius } from "../src/features/operator/areas/bubbleRadius.ts";
@@ -12,9 +12,11 @@ import { toTodoStatus } from "../src/features/operator/todo/todoStatus.ts";
 import { toTodoCsv, toTodoMarkdown } from "../src/features/operator/todo/todoExport.ts";
 import { formatCompactViewCount } from "../src/features/operator/todo/todoFormatters.ts";
 import { MAXIMUM_PENDING_ANSWER_COUNT, PENDING_RETRY_MILLISECONDS, applyRelatedContentAnswer, applyRelatedContentFailure, pickNextRelatedContentRequest, toRelatedContentView } from "../src/features/operator/todo/relatedContentQueue.ts";
-import { TREND_WEEK_COUNT, collectUniqueItems, toLanguageShare, toTopPlacesByViews, toWeekStart, toWeeklyVideoSeries } from "../src/features/operator/trend/trendData.ts";
-import { toLanguageComparison, toRisingAreaRanking, toTrendKeyNumbers } from "../src/features/operator/trend/trendSummary.ts";
-import { toUsageGroups } from "../src/features/operator/trend/usageGroups.ts";
+import { TREND_WEEK_COUNT, collectUniqueItems, toTopPlacesByViews, toWeekStart, toWeeklyVideoSeries } from "../src/features/operator/trend/trendData.ts";
+import { countTodos, toPriorityTodos, toTrendKeyNumbers, toTrendingAreas } from "../src/features/operator/trend/trendSummary.ts";
+import { toUsageGroups } from "../src/features/operator/analysis/usageGroups.ts";
+import { toKoreanKeywordName } from "../src/features/operator/analysis/keywordLabels.ts";
+import { addThousandsSeparatorsToText } from "../src/core/seoulitFormatters.ts";
 import { isWeeklyReportEmpty, toAccuracyBars, toCallTargetStats, toKeywordBars, toOverallSuccessRate, toRecentCallPoints, toRecentDailySeries, toRetrievalBars, toTokenSplit, toTopPlaceBars } from "../src/features/dashboard/dashboardChartData.ts";
 
 // operatorAnalysis
@@ -105,6 +107,27 @@ test("언어판 비교는 영상 비중과 갖춘 비율의 차이를 구한다"
   assert.equal(malay.gapPoints, 10);
   assert.equal(malay.isHighlighted, true);
   assert.deepEqual(toLanguageGapRows({ videoCounts: { total: 0, byLanguage: {} }, topPlaces: [] }), []);
+});
+
+test("언어판 비교에서 한국어·기타·미상은 빼고 대소문자가 달라도 같은 언어로 본다", () => {
+  const report = {
+    videoCounts: { total: 100, byLanguage: { ko: 53, OTHER: 5, unknown: 2, ES: 10, en: 30 } },
+    topPlaces: [place("a", { missingLanguages: ["es"] }), place("b")],
+  };
+  const rows = toLanguageGapRows(report);
+  assert.deepEqual(rows.map((row) => row.languageCode), ["en", "ES"]);
+  const spanish = rows[1];
+  assert.equal(spanish.editionShareRatio, 0.5); // es 언어판이 없는 장소 1 / 등록 장소 2
+  assert.equal(hasLanguageEdition("ES"), true);
+  assert.equal(hasLanguageEdition("ms"), false);
+});
+
+test("조회수를 아는 영상이 없는 채널은 0 이 아니라 모름(null)이고 맨 뒤로 간다", () => {
+  const places = [place("x", { evidenceVideos: [video(1, "Known", 10), video(2, "Unknown", null)] })];
+  assert.deepEqual(toTopChannels(places), [
+    { channelTitle: "Known", videoCount: 1, viewCount: 10 },
+    { channelTitle: "Unknown", videoCount: 1, viewCount: null },
+  ]);
 });
 
 test("채널은 영상 수와 조회수 합으로 모으고 같은 영상은 한 번만 센다", () => {
@@ -240,9 +263,9 @@ test("line points span the width, zero sits at the bottom, max at the top", () =
 {
 // 개편된 메뉴 순서와 기존 관리자 북마크의 이동 경로를 검증한다.
 
-test("동향이 첫 화면이고 메뉴는 네 개다", () => {
+test("한눈에 보기가 첫 화면이고 메뉴는 네 개다 (주소 값은 trend 그대로)", () => {
   assert.deepEqual(operatorMenuEntries.map(({ view, label }) => [view, label]), [
-    ["trend", "동향"],
+    ["trend", "한눈에 보기"],
     ["todo", "할 일"],
     ["areas", "뜨는 지역"],
     ["analysis", "콘텐츠 분석"],
@@ -642,7 +665,7 @@ test("answers map to ready, empty or hidden and finish the queue", () => {
 
 // operatorTrend
 {
-// 동향 계산 검사: 주 시작일, 주간 추이, 언어 비중, 인기 장소, 핵심 숫자, 급상승 순위, 언어 비교, 이용자 막대
+// 한눈에 보기 계산 검사: 주 시작일, 주간 추이, 인기 장소, 핵심 숫자, 먼저 할 일, 뜨는 지역, 이용자 막대
 
 const video = (publishedOn, language) => ({ title: publishedOn, channelTitle: "c", publishedOn, language });
 const item = (placeKey, viewCount, videoCountByLanguage = {}, videos = []) => ({
@@ -675,44 +698,64 @@ test("weekly series covers 13 weeks ending at the last week and drops older vide
   assert.equal(series.countsByLanguage.en.reduce((sum, count) => sum + count, 0), 1); // 1월 영상은 범위 밖
 });
 
-test("language share sums unique places and sorts by count", () => {
-  assert.deepEqual(toLanguageShare(todos), [
-    { language: "zh", videoCount: 4 }, { language: "en", videoCount: 3 }, { language: "ja", videoCount: 1 },
-  ]);
-});
-
-test("top places are sorted by views", () => {
+test("top places are sorted by views and skip places whose views are unknown", () => {
   assert.deepEqual(toTopPlacesByViews(todos, 2).map((entry) => entry.placeKey), ["b", "c"]);
+  // 조회수 합이 0 이어도 영상 조회수를 하나도 못 받았으면 모르는 것이라 뺌, 실제 0 은 남김
+  const unknownViews = { ...item("u", 0, { en: 1 }, [{ ...video("2026-12-01", "en"), viewCount: null }]), videoCount: 1 };
+  const zeroViews = { ...item("z", 0, { en: 1 }, [{ ...video("2026-12-01", "en"), viewCount: 0 }]), videoCount: 1 };
+  const placeKeys = toTopPlacesByViews({ newContent: [unknownViews, zeroViews], verify: [], translate: [], outdated: [] }, 5).map((entry) => entry.placeKey);
+  assert.deepEqual(placeKeys, ["z"]);
 });
 
-const area = (name, multiple, isRising) => ({ name, multiple, isRising });
-const areas = { isAvailable: true, areas: [area("a", 2.0, true), area("b", 3.7, true), area("c", 1.1, false), area("d", 3.0, true)] };
+const area = (name, previousVideoCount, recentVideoCount, isRising, extra = {}) => ({
+  name, previousVideoCount, recentVideoCount, isRising, videoCount: previousVideoCount + recentVideoCount,
+  multiple: recentVideoCount / Math.max(previousVideoCount, 1), ...extra,
+});
+const areas = { isAvailable: true, areas: [area("a", 4, 8, true), area("b", 2, 10, true), area("c", 5, 6, false), area("d", 0, 9, false), area("e", 0, 2, false)] };
 
 test("key numbers sum four lists and count rising areas", () => {
   const keyNumbers = toTrendKeyNumbers({ ...todos, totalVideoCount: 9 }, areas);
-  assert.deepEqual(keyNumbers, { videoCount: 9, todoCount: 4, risingAreaCount: 3, missingFromVisitSeoulCount: 2 });
+  assert.deepEqual(keyNumbers, { videoCount: 9, todoCount: 4, risingAreaCount: 2, missingFromVisitSeoulCount: 2 });
+  assert.equal(countTodos(todos), 4);
   assert.equal(toTrendKeyNumbers({ ...todos, totalVideoCount: 9 }, null).risingAreaCount, null);
 });
 
-test("rising ranking keeps only rising areas by multiple and limit", () => {
-  assert.deepEqual(toRisingAreaRanking(areas, 2).map((entry) => entry.name), ["b", "d"]);
-  assert.deepEqual(toRisingAreaRanking({ isAvailable: false, areas: [] }), []);
+test("trending areas list rising first, then newly appeared (previous 0), never counting them as rising", () => {
+  // 급상승(배수 순) b, a > 새로 등장 d (표본 3 미만인 e 는 뺌), 이전 4주 0 은 급상승으로 세지 않음
+  assert.deepEqual(toTrendingAreas(areas).map((entry) => entry.name), ["b", "a", "d"]);
+  assert.deepEqual(toTrendingAreas(areas, 2).map((entry) => entry.name), ["b", "a"]);
+  assert.deepEqual(toTrendingAreas({ isAvailable: false, areas: [] }), []);
+  assert.deepEqual(toTrendingAreas(null), []);
 });
 
-test("language comparison pairs video ratio with translate-needed places", () => {
-  const comparison = toLanguageComparison({
-    newContent: [],
-    verify: [],
-    outdated: [],
-    translate: [
-      { ...item("c", 1, { en: 3, ja: 1 }), missingLanguages: ["ja", "zh"] },
-      { ...item("d", 1, { en: 0 }), missingLanguages: ["ja"] },
-    ],
-  });
-  assert.deepEqual(comparison.map((entry) => entry.language), ["en", "ja"]);
-  assert.equal(comparison[0].videoRatio, 0.75);
-  assert.equal(comparison[0].translateNeededPlaceCount, 0);
-  assert.equal(comparison[1].translateNeededPlaceCount, 2);
+test("priority todos use the todo screen sort, one row per place, kind order on ties", () => {
+  const entry = (placeKey, videoCount, viewCount = 0) => ({ placeKey, videoCount, viewCount, videos: [], videoCountByLanguage: {} });
+  const priorities = toPriorityTodos({
+    isVisitSeoulCheckAvailable: true,
+    newContent: [entry("few", 1, 900), entry("many", 8), entry("same-new", 3)],
+    translate: [entry("same-translate", 3), entry("many", 8)],
+    verify: [entry("verify-top", 5)],
+    outdated: [entry("old", 2)],
+  }, 4);
+  assert.deepEqual(priorities.map(({ kind, item: priority }) => [priority.placeKey, kind]), [
+    ["many", "newContent"], ["verify-top", "verify"], ["same-new", "newContent"], ["same-translate", "translate"],
+  ]);
+  // 비짓서울 비교를 못 쓰면 확인 필요만
+  const verifyOnly = toPriorityTodos({ isVisitSeoulCheckAvailable: false, newContent: [entry("a", 9)], translate: [], verify: [entry("v", 1)], outdated: [] });
+  assert.deepEqual(verifyOnly.map(({ item: priority }) => priority.placeKey), ["v"]);
+});
+
+test("keyword names fall back to the original and ignore case", () => {
+  assert.equal(toKoreanKeywordName("Street Food", "theme"), "길거리 음식");
+  assert.equal(toKoreanKeywordName("bindaetteok", "food"), "빈대떡");
+  assert.equal(toKoreanKeywordName("mystery dish", "food"), "mystery dish");
+  assert.equal(toKoreanKeywordName("toString", "theme"), "toString");
+});
+
+test("large numbers in text get commas but years, dates and decimals stay", () => {
+  assert.equal(addThousandsSeparatorsToText("조회수 701442회로 1위"), "조회수 701,442회로 1위");
+  assert.equal(addThousandsSeparatorsToText("2026년 12월 12일, 2026-12-12 07:47, 2026.12.12"), "2026년 12월 12일, 2026-12-12 07:47, 2026.12.12");
+  assert.equal(addThousandsSeparatorsToText("이미 12,345회, 1234.5배, 영상 18편"), "이미 12,345회, 1234.5배, 영상 18편");
 });
 
 test("usage groups sort by count or keep given order and compute ratio", () => {

@@ -2,6 +2,7 @@
  * 모의 모드 전용 고정 응답: 재단 운영자 화면 (할 일, 뜨는 지역, AI 브리핑, 관련 비짓서울 콘텐츠)
  * 장소 목록 하나에서 할 일과 지역을 함께 만들어 두 화면의 숫자가 서로 맞음. 모든 숫자는 예시
  */
+import { toKoreanLanguageName } from "@/core/languageLabels";
 import type {
   AreaPlace,
   OperatorAreas,
@@ -28,6 +29,8 @@ interface MockPlace {
   listKind: TodoListKind | null;
   missingLanguages?: string[];
   lastUpdatedOn?: string;
+  // true 면 영상 조회수를 하나도 받지 못한 장소 (조회수 합 0 이지만 실제 0 과 다름)
+  hasUnknownViews?: boolean;
 }
 
 const MOCK_CHANNELS: Record<string, string[]> = {
@@ -48,7 +51,9 @@ const MILLISECONDS_PER_DAY = 86_400_000;
 
 // 장소 12 + 확인 4 + 번역 6 + 오래됨 4 + 정상 등록 4
 const MOCK_PLACES: MockPlace[] = [
-  { placeKey: "n1", displayName: "감꽃당", category: "카페", areaName: "익선동", videoCountByLanguage: { en: 4, ja: 4, zh: 1 }, viewCount: 1240000, latestPublishedOn: "2026-12-10", listKind: "newContent" },
+  { placeKey: "n1", displayName: "감꽃당", category: "카페", areaName: "익선동", videoCountByLanguage: { en: 4, ja: 4, zh: 1 }, viewCount: 0, latestPublishedOn: "2026-12-10", listKind: "newContent", hasUnknownViews: true },
+  // 관광 안내 대상인지 이 값만으로는 알 수 없는 곳 (영상 1개, 조회수만 큼)
+  { placeKey: "n0", displayName: "서울대학교 의과대학", category: "명소", areaName: "혜화", videoCountByLanguage: { ko: 1 }, viewCount: 701442, latestPublishedOn: "2026-12-06", listKind: "newContent" },
   { placeKey: "n2", displayName: "달빛 소금빵 연구소", category: "카페", areaName: "성수동", videoCountByLanguage: { en: 4, ja: 3 }, viewCount: 980000, latestPublishedOn: "2026-12-11", listKind: "newContent" },
   { placeKey: "n3", displayName: "망원 시장 호떡", category: "길거리 음식", areaName: "망원동", videoCountByLanguage: { ja: 4, en: 2 }, viewCount: 660000, latestPublishedOn: "2026-12-09", listKind: "newContent" },
   { placeKey: "n4", displayName: "연남 책방 골목", category: "상점", areaName: "연남동", videoCountByLanguage: { ja: 3, en: 2 }, viewCount: 410000, latestPublishedOn: "2026-12-08", listKind: "newContent" },
@@ -96,7 +101,9 @@ function createMockVideos(place: MockPlace): TodoVideo[] {
         title: (MOCK_TITLES[language] ?? MOCK_TITLES.en)(place.displayName),
         url: "https://www.youtube.com/shorts/mock",
         channelTitle: channels[order % channels.length],
-        viewCount: Math.round((place.viewCount / place.videoCountByLanguage[language]) * (1 - order * 0.15) / languageEntries.length),
+        viewCount: place.hasUnknownViews
+          ? null
+          : Math.round((place.viewCount / place.videoCountByLanguage[language]) * (1 - order * 0.15) / languageEntries.length),
         language,
         publishedOn: new Date(latestTime - videoIndex * 4 * MILLISECONDS_PER_DAY).toISOString().slice(0, 10),
         evidence: `${place.displayName} 앞 대기줄, 간판이 보임`,
@@ -114,7 +121,7 @@ function createWhyText(place: MockPlace, videoCount: number): string {
     case "verify":
       return `영상 ${videoCount}개에 나오지만 인허가·지도 어디에서도 이름을 찾지 못했습니다. 영상마다 표기가 다를 수 있습니다.`;
     case "translate":
-      return `비짓서울에 있지만 영상이 나오는 언어 중 ${(place.missingLanguages ?? []).join(", ")} 안내가 없습니다.`;
+      return `영상 ${place.videoCount}개에 나온 곳인데 비짓서울에 ${(place.missingLanguages ?? []).map(toKoreanLanguageName).join(", ")}판이 없습니다.`;
     case "outdated":
       return `${OLD_THRESHOLD_NOTE} (마지막 수정 ${place.lastUpdatedOn}).`;
     default:
@@ -170,7 +177,10 @@ interface MockAreaSource {
 }
 
 const MOCK_CATEGORY_NAMES = ["카페", "음식점", "길거리 음식", "상점", "관광지"];
-const MOCK_RISING_MINIMUM_VIDEO_COUNT = 5;
+// 서버 급상승 기준과 같음: 이전 4주 최소치, 최근 4주 최소치, 배수, 최근 4주 중 영상 있는 주 수 (이전 4주 0 은 "새로 등장"이라 급상승 아님)
+const MOCK_RISING_MINIMUM_VIDEO_COUNT = 3;
+const MOCK_RISING_MINIMUM_RECENT_VIDEO_COUNT = 6;
+const MOCK_RISING_MINIMUM_RECENT_ACTIVE_WEEK_COUNT = 2;
 const MOCK_RISING_MULTIPLE = 2;
 
 const MOCK_AREA_SOURCES: MockAreaSource[] = [
@@ -183,6 +193,9 @@ const MOCK_AREA_SOURCES: MockAreaSource[] = [
   { name: "이태원", latitude: 37.5345, longitude: 126.9946, weeklyVideoCounts: [2, 2, 2, 2, 2, 2, 2, 2], categoryCounts: [3, 8, 1, 2, 2] },
   { name: "여의도", latitude: 37.5219, longitude: 126.9245, weeklyVideoCounts: [0, 0, 1, 1, 1, 1, 2, 2], categoryCounts: [1, 1, 4, 0, 2] },
   { name: "잠실", latitude: 37.5133, longitude: 127.1002, weeklyVideoCounts: [1, 1, 1, 1, 1, 1, 1, 1], categoryCounts: [1, 1, 0, 2, 4] },
+  // 이전 4주가 모두 0 (최근에 수집을 시작한 곳): 급상승이 아니라 새로 등장
+  { name: "종로", latitude: 37.5704, longitude: 126.9921, weeklyVideoCounts: [0, 0, 0, 0, 2, 4, 5, 7], categoryCounts: [2, 6, 3, 2, 5] },
+  { name: "북촌", latitude: 37.5826, longitude: 126.983, weeklyVideoCounts: [0, 0, 0, 0, 1, 1, 2, 1], categoryCounts: [1, 0, 0, 0, 4] },
 ];
 
 function sumNumbers(numbers: number[]): number {
@@ -204,6 +217,7 @@ function toTrendArea(source: MockAreaSource): TrendArea {
   const previousVideoCount = sumNumbers(source.weeklyVideoCounts.slice(0, 4));
   const videoCount = recentVideoCount + previousVideoCount;
   const multiple = Math.round((recentVideoCount / Math.max(previousVideoCount, 1)) * 10) / 10;
+  const recentActiveWeekCount = source.weeklyVideoCounts.slice(4).filter((weeklyCount) => weeklyCount > 0).length;
   const places = MOCK_PLACES.filter((place) => place.areaName === source.name)
     .map(toAreaPlace)
     .sort((first, second) => second.videoCount - first.videoCount);
@@ -217,8 +231,10 @@ function toTrendArea(source: MockAreaSource): TrendArea {
     previousVideoCount,
     multiple,
     isRising:
-      videoCount >= MOCK_RISING_MINIMUM_VIDEO_COUNT &&
-      recentVideoCount >= Math.max(previousVideoCount, 1) * MOCK_RISING_MULTIPLE,
+      previousVideoCount >= MOCK_RISING_MINIMUM_VIDEO_COUNT &&
+      recentVideoCount >= MOCK_RISING_MINIMUM_RECENT_VIDEO_COUNT &&
+      recentVideoCount >= previousVideoCount * MOCK_RISING_MULTIPLE &&
+      recentActiveWeekCount >= MOCK_RISING_MINIMUM_RECENT_ACTIVE_WEEK_COUNT,
     categoryVideoCounts: Object.fromEntries(
       MOCK_CATEGORY_NAMES.map((categoryName, index) => [categoryName, source.categoryCounts[index]]),
     ),
@@ -245,7 +261,7 @@ export const mockOperatorAreas: OperatorAreas = {
 export const mockOperatorBriefing: OperatorBriefing = {
   isAvailable: true,
   generatedAt: "2026-12-12T09:00:00+09:00",
-  summary: "성수·망원·여의도 쇼츠가 4주 새 2배 넘게 늘었고, 영상이 많은데 비짓서울에 없는 곳이 12곳 새로 나왔습니다.",
+  summary: "성수·망원 쇼츠가 4주 새 2배 넘게 늘었고, 서울대학교 의과대학이 조회수 701442회로 1위입니다.",
   highlights: [
     "망원동 쇼츠가 이전 4주의 3.7배로 가장 빠르게 늘고 있습니다.",
     "일본어 영상이 31%인데 일본어판 비짓서울 콘텐츠는 18%뿐입니다.",

@@ -19,6 +19,7 @@ const RETIRED_VIEW_QUERY_VALUES: Readonly<Record<string, OperatorView>> = {
   news: "trend",
   festivals: "areas",
 };
+// 첫 화면 "한눈에 보기" (주소·내부 값은 예전 이름 그대로 trend, 북마크 유지)
 const FIRST_VIEW: OperatorView = "trend";
 const VIEW_QUERY_NAME = "view";
 // 예전 리포트 링크(/admin?weekStart=yyyy-MM-dd)의 주 시작일 쿼리 이름
@@ -29,7 +30,7 @@ export function isWeeklyReportView(view: OperatorView): boolean {
   return view === "analysis";
 }
 
-/** 주소 쿼리 > 화면: ?view= 가 있으면 그 화면(없앤 값은 가까운 화면, 모르는 값은 동향), ?weekStart= 만 있으면 콘텐츠 분석 */
+/** 주소 쿼리 > 화면: ?view= 가 있으면 그 화면(없앤 값은 가까운 화면, 모르는 값은 한눈에 보기), ?weekStart= 만 있으면 콘텐츠 분석 */
 export function readOperatorView(search: string): OperatorView {
   const queryParameters = new URLSearchParams(search);
   const requestedView = queryParameters.get(VIEW_QUERY_NAME);
@@ -45,7 +46,7 @@ export function readOperatorView(search: string): OperatorView {
   return queryParameters.has(LEGACY_REPORT_QUERY_NAME) ? "analysis" : FIRST_VIEW;
 }
 
-/** 화면 > 주소 쿼리 (동향은 쿼리 없음, 주 시작일은 콘텐츠 분석에서만 덧붙임) */
+/** 화면 > 주소 쿼리 (한눈에 보기는 쿼리 없음, 주 시작일은 콘텐츠 분석에서만 덧붙임) */
 export function toOperatorViewSearch(
   view: OperatorView,
   weekStart: string | null = null,
@@ -65,9 +66,9 @@ export interface OperatorMenuEntry {
   label: string;
 }
 
-// 사이드바 메뉴 순서: 동향 > 할 일 > 뜨는 지역 > 콘텐츠 분석
+// 사이드바 메뉴 순서: 한눈에 보기 > 할 일 > 뜨는 지역 > 콘텐츠 분석
 export const operatorMenuEntries: readonly OperatorMenuEntry[] = [
-  { view: "trend", label: "동향" },
+  { view: "trend", label: "한눈에 보기" },
   { view: "todo", label: "할 일" },
   { view: "areas", label: "뜨는 지역" },
   { view: "analysis", label: "콘텐츠 분석" },
