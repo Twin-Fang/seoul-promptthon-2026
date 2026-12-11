@@ -10,9 +10,9 @@ import { DetailSection } from "./DetailSection";
 import { toKoreanNeighborhoodName } from "./neighborhoodLabel";
 import type { RelatedContentView } from "./relatedContentQueue";
 import { RelatedContentList, SameContentNote } from "./RelatedContentSection";
-import { TodoStatusBadge } from "./TodoTableCells";
+import { VisitSeoulStatusBadge } from "../VisitSeoulStatusBadge";
 import { EvidenceVideos, LanguageBars } from "./TodoDetailLists";
-import { formatCompactViewCount, toDottedDate } from "./todoFormatters";
+import { toDottedDate, toTodoViewCountText } from "./todoFormatters";
 import { findLatestPublishedOn } from "./todoMetrics";
 import type { TodoStatus } from "./todoStatus";
 
@@ -102,7 +102,7 @@ export function TodoDrawer({
                 {content.displayName}
               </h2>
               <div className="mt-2">
-                <TodoStatusBadge status={status} />
+                <VisitSeoulStatusBadge status={status} />
               </div>
             </div>
             <button
@@ -127,7 +127,7 @@ export function TodoDrawer({
             <dl className="mt-4.5 flex border-y border-border">
               <DetailFact
                 label="총 조회수"
-                value={formatCompactViewCount(content.viewCount)}
+                value={toTodoViewCountText(content)}
               />
               <DetailFact label="나온 영상" value={`${content.videoCount}개`} />
               {latestPublishedOn !== null && (

@@ -1,11 +1,12 @@
 import type { CSSProperties } from "react";
 import type { TopPlace } from "@/api/seoulitApiTypes";
 import { OperatorCategoryLabel } from "../OperatorCategoryLabel";
-import { toKoreanLanguageName } from "@/core/languageLabels";
 import { formatCount } from "@/core/seoulitFormatters";
-import { Badge } from "@/design/components/Badge";
 import { DataTable, type DataTableColumn } from "@/design/components/DataTable";
 import { MeterBar } from "@/design/components/MeterBar";
+import { LanguageChip } from "../LanguageChip";
+import { VisitSeoulStatusBadge } from "../VisitSeoulStatusBadge";
+import type { TodoStatus } from "../todo/todoStatus";
 import {
   sumPlaceEngagement,
   toInterestIndex,
@@ -21,13 +22,14 @@ interface TopPlacesAnalysisTableProps {
   onPlaceSelected: (place: TopPlace) => void;
 }
 
+// 분석 화면의 비짓서울 상태 > 할 일 화면과 같은 상태 (같은 색·아이콘) 와 마우스 설명
 const visitSeoulBadgeByStatus: Record<
   VisitSeoulStatus,
-  { label: string; tone: "verified" | "alert" | "ink"; title: string }
+  { status: TodoStatus; title: string }
 > = {
-  registered: { label: "등록됨", tone: "verified", title: "모든 언어판이 있습니다" },
-  needsTranslation: { label: "번역 필요", tone: "alert", title: "등록돼 있지만 빠진 언어판이 있습니다" },
-  missing: { label: "없음", tone: "ink", title: "비짓서울에서 찾지 못했습니다" },
+  registered: { status: "registered", title: "모든 언어판이 있습니다" },
+  needsTranslation: { status: "translate", title: "등록돼 있지만 빠진 언어판이 있습니다" },
+  missing: { status: "none", title: "비짓서울에서 찾지 못했습니다" },
 };
 
 /** 행마다 조금씩 늦게 떠오르는 감싸개 */
@@ -127,9 +129,7 @@ export function TopPlacesAnalysisTable({
       renderCell: (place) => (
         <div className="flex flex-wrap gap-1">
           {toTopLanguageCodes(place.languageShare).map((languageCode) => (
-            <Badge key={languageCode} tone="neutral">
-              {toKoreanLanguageName(languageCode)}
-            </Badge>
+            <LanguageChip key={languageCode} languageCode={languageCode} />
           ))}
         </div>
       ),
@@ -139,11 +139,7 @@ export function TopPlacesAnalysisTable({
       header: "비짓서울",
       renderCell: (place) => {
         const badge = visitSeoulBadgeByStatus[toVisitSeoulStatus(place)];
-        return (
-          <Badge tone={badge.tone} title={badge.title}>
-            {badge.label}
-          </Badge>
-        );
+        return <VisitSeoulStatusBadge status={badge.status} title={badge.title} />;
       },
     },
   ];

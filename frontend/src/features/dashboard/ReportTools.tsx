@@ -8,6 +8,7 @@ import {
 } from "@/api/seoulitAdminApiClient";
 import { toSeoulitApiError } from "@/api/SeoulitApiError";
 import { saveBlobAsFile } from "@/core/saveBlobAsFile";
+import { AiBadge } from "@/design/components/AiBadge";
 import { Button } from "@/design/components/Button";
 import { ConfirmDialog } from "@/design/components/ConfirmDialog";
 import { InlineStatus } from "@/design/components/InlineStatus";
@@ -30,6 +31,8 @@ export function ReportTools({
 }: ReportToolsProps) {
   const [runningTool, setRunningTool] = useState<ReportToolName | null>(null);
   const [summaryLines, setSummaryLines] = useState<string[] | null>(null);
+  // 고정 문형 요약이면 AI 표식을 붙이지 않음
+  const [isTemplateSummary, setIsTemplateSummary] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
   // AI 요약은 Claude 호출 비용이 들어 실행 전 한 번 확인
   const [isSummaryConfirmOpen, setIsSummaryConfirmOpen] = useState(false);
@@ -54,6 +57,7 @@ export function ReportTools({
     runReportTool("summary", async () => {
       const summary = await createWeeklyReportSummary(weekStart);
       setSummaryLines(summary.summaryLines);
+      setIsTemplateSummary(summary.isTemplateSummary === true);
     });
 
   const onCsvDownloadRequested = () =>
@@ -127,16 +131,18 @@ export function ReportTools({
 
       {summaryLines !== null && (
         <div className="animate-rise pt-2">
-          <p className="label-caps">AI 요약</p>
+          {isTemplateSummary ? <p className="label-caps">요약</p> : <AiBadge label="AI 요약" />}
           <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-base text-text">
             {summaryLines.map((summaryLine) => (
               <li key={summaryLine}>{summaryLine}</li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-text-muted">
-            Claude가 집계 숫자와 장소 이름만 받아 쓴 문장입니다. 영상 원문은
-            전달하지 않습니다.
-          </p>
+          {!isTemplateSummary && (
+            <p className="mt-2 text-xs text-text-muted">
+              Claude가 집계 숫자와 장소 이름만 받아 쓴 문장입니다. 영상 원문은
+              전달하지 않습니다.
+            </p>
+          )}
         </div>
       )}
     </div>

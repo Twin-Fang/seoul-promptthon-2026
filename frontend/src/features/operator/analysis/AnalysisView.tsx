@@ -19,6 +19,7 @@ import {
 import { mergeTopPlacesByName } from "../placeNameMerge";
 import { WeekControls } from "@/features/dashboard/WeekControls";
 import { FilterChipGroup, OperatorFilterBar } from "../OperatorFilterBar";
+import { toDottedDate } from "../todo/todoFormatters";
 import { OperatorPageHeader } from "../OperatorPageHeader";
 import {
   ALL_FILTER_VALUE,
@@ -98,7 +99,7 @@ export function AnalysisView({
     <>
       <OperatorPageHeader
         title="콘텐츠 분석"
-        subtitle={`${weekLabel} · 외국인이 쇼츠로 보는 서울 · 어떤 장소·주제·채널이 반응을 얻는지`}
+        subtitle={`${toDottedDate(weekLabel)} · 외국인이 쇼츠로 보는 서울 · 어떤 장소·주제·채널이 반응을 얻는지`}
         actions={
           <WeekControls
             report={report}

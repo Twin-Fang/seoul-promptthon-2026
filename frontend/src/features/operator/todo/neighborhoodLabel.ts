@@ -30,6 +30,7 @@ const koreanNeighborhoodNameByKey: Record<string, string> = {
   dongdaemun: "동대문",
   namdaemun: "남대문",
   yeouido: "여의도",
+  yeongdeungpo: "영등포",
   jamsil: "잠실",
   apgujeong: "압구정",
   cheongdam: "청담동",

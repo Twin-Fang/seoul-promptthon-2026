@@ -1,7 +1,9 @@
 import type { OperatorBriefing } from "@/api/seoulitOperatorApiTypes";
 import { formatSeoulDateTime } from "@/core/seoulitFormatters";
+import { AiBadge } from "@/design/components/AiBadge";
 import { Icon } from "@/design/components/Icon";
 import type { OperatorView } from "../operatorNavigation";
+import { toDottedDate } from "../todo/todoFormatters";
 
 interface BriefingCardProps {
   briefing: OperatorBriefing;
@@ -17,13 +19,8 @@ export function BriefingCard({ briefing, onViewSelected }: BriefingCardProps) {
     <section aria-labelledby="briefing-title" className="overflow-hidden rounded-notice border border-border bg-surface">
       <header className="flex flex-col gap-3 border-b border-border bg-accent-soft/20 px-5 py-5 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="briefing-title" className="inline-flex items-center gap-2 text-sm font-extrabold text-text">
-            <span className="grid size-8 place-items-center rounded-control bg-accent-soft text-accent-text">
-              <Icon name="sparkles" className="size-4.5" />
-            </span>
-            AI 브리핑
-          </h2>
-          {generatedAt && <time dateTime={briefing.generatedAt} className="text-xs text-text-muted tabular-nums">{generatedAt} 기준</time>}
+          <h2 id="briefing-title"><AiBadge label="AI 요약" /></h2>
+          {generatedAt && <time dateTime={briefing.generatedAt} className="text-xs text-text-muted tabular-nums">{toDottedDate(generatedAt)} 기준</time>}
         </div>
         <p className="max-w-5xl text-lead font-extrabold break-words text-text">{briefing.summary}</p>
       </header>

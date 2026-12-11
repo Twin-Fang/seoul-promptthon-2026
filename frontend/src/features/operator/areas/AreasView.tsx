@@ -3,12 +3,11 @@
 import { useMemo, useState } from "react";
 import type { OperatorAreas, OperatorTodos } from "@/api/seoulitOperatorApiTypes";
 import type { RemoteResource } from "@/core/useRemoteResource";
-import { formatCount } from "@/core/seoulitFormatters";
-import { Icon } from "@/design/components/Icon";
 import { Button } from "@/design/components/Button";
 import { EmptyState } from "@/design/components/EmptyState";
 import { ErrorState } from "@/design/components/ErrorState";
 import { InlineStatus } from "@/design/components/InlineStatus";
+import { KeyNumberCard } from "@/design/components/KeyNumberCard";
 import { Skeleton } from "@/design/components/Skeleton";
 import { toDashboardErrorText } from "@/features/dashboard/dashboardLabels";
 import { OperatorPageHeader } from "../OperatorPageHeader";
@@ -71,19 +70,12 @@ export function AreasView({ areasResource, todos }: AreasViewProps) {
         )}
         {data !== null && data.isAvailable && (
           <>
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {([
-                ["video", "분석된 쇼츠", data.totalVideoCount],
-                ["mapPin", "지도 표시 지역", mapAreas.length],
-                ["trendingUp", "급상승 지역", mapAreas.filter((area) => area.isRising).length],
-                ["sparkles", "AI 추정 장소", data.aiEstimatedPlaceCount],
-              ] as const).map(([icon, label, count]) => (
-                <div key={label} className="rounded-notice border border-border bg-surface p-4">
-                  <dt className="flex items-center gap-2 text-sm text-text-muted"><Icon name={icon} className="size-4 shrink-0 text-accent-text" />{label}</dt>
-                  <dd className="mt-2 text-title font-extrabold text-text tabular-nums">{formatCount(count)}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <KeyNumberCard label="분석된 쇼츠" iconName="video" tone="teal" value={data.totalVideoCount} />
+              <KeyNumberCard label="지도 표시 지역" iconName="mapPin" tone="accent" value={mapAreas.length} />
+              <KeyNumberCard label="급상승 지역" iconName="trendingUp" tone="orange" value={mapAreas.filter((area) => area.isRising).length} />
+              <KeyNumberCard label="AI 추정 장소" iconName="sparkles" tone="purple" value={data.aiEstimatedPlaceCount} />
+            </div>
             {data.pendingPlaceCount > 0 && (
               <InlineStatus tone="info" action={<Button variant="outline" size="small" onClick={reload}>다시 확인</Button>}>
                 {data.pendingPlaceCount}곳은 지역을 확인하는 중입니다.

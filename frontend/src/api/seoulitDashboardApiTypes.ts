@@ -118,6 +118,8 @@ export interface ProcessingSummary {
 
 export interface WeeklyReportSummary {
   summaryLines: string[];
+  // Claude 가 실패해 고정 문형으로 만든 요약이면 true (AI 가 쓴 글이 아님)
+  isTemplateSummary?: boolean;
 }
 
 export type CollectionSource = "SAMPLE" | "YOUTUBE";
