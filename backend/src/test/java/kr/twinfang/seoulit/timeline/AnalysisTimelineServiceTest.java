@@ -80,7 +80,7 @@ class AnalysisTimelineServiceTest {
                                         "name:newcafe", place, List.of(new TimeRange(0, 10)))))));
         when(placeMatchingPipeline.matchAndEnrichPlaces(anyList(), anyString(), any(), any(), any())).thenReturn(
                 new PlaceMatchingOutcome(
-                        List.of(new PlaceOutcome(place, null, null, List.of(), null, null)),
+                        List.of(new PlaceOutcome(place, null, null, List.of(), null, null, List.of())),
                         RetrievalMode.KEYWORD_ONLY, null));
 
         AnalysisResponse first = CompletableFuture.supplyAsync(() -> analysisTimelineService.addTimeline(shareId))

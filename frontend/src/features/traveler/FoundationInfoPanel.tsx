@@ -79,6 +79,7 @@ export function FoundationInfoPanel({
     { label: messages.phoneLabel, factText: info.phone },
   ].filter((fact) => fact.factText);
   const homepageUrl = toSafeExternalUrl(info.homepage);
+  const officialPageUrl = toSafeExternalUrl(info.officialPageUrl ?? null);
 
   return (
     <section className="flex animate-fade flex-col gap-3">
@@ -120,6 +121,14 @@ export function FoundationInfoPanel({
             <dt className="label-caps pt-0.5">{messages.homepageLabel}</dt>
             <dd className="min-w-0 break-all">
               <ExternalLink externalUrl={homepageUrl}>{homepageUrl}</ExternalLink>
+            </dd>
+          </div>
+        )}
+        {officialPageUrl && (
+          <div className="contents">
+            <dt className="label-caps pt-0.5">{messages.officialPageLabel}</dt>
+            <dd className="min-w-0 break-all">
+              <ExternalLink externalUrl={officialPageUrl}>{messages.officialPageLinkText}</ExternalLink>
             </dd>
           </div>
         )}

@@ -63,7 +63,16 @@ public class DataServerResponseMapper {
         matchContent.path("places").forEach(place -> hits.add(new PlaceMatchAnswer.Hit(
                 toOfficialCandidate(place), MATCH_TYPE_SEMANTIC.equals(place.path("matchType").asText()))));
         boolean isConfirmed = STATUS_OFFICIAL.equals(matchContent.path("status").asText()) && !hits.isEmpty();
-        return new PlaceMatchAnswer(isConfirmed ? hits.get(0).candidate().contentId() : null, hits, toLocatedPlace(matchContent));
+        return new PlaceMatchAnswer(isConfirmed ? hits.get(0).candidate().contentId() : null, hits,
+                toLocatedPlace(matchContent), toVerifiedSources(matchContent));
+    }
+
+    // 확인된 출처만 (matched false는 "없음"이 아니라 "확인 못 함")
+    private List<String> toVerifiedSources(JsonNode matchContent) {
+        return StreamSupport.stream(matchContent.path("verifications").spliterator(), false)
+                .filter(verification -> verification.path("matched").asBoolean() && verification.hasNonNull("source"))
+                .map(verification -> verification.get("source").asText())
+                .toList();
     }
 
     // 확정 대상은 status가 가리키는 목록의 첫 번째 (official·unconfirmed는 null)

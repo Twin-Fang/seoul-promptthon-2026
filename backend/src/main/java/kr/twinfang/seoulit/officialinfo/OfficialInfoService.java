@@ -150,6 +150,7 @@ public class OfficialInfoService {
                 readText(info, "address"),
                 readText(info, "phone"),
                 readText(info, "homepage"),
+                readText(info, "officialPageUrl"),
                 readText(info, "subwayInfo"),
                 images));
     }

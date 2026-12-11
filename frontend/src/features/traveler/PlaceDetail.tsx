@@ -10,6 +10,7 @@ import { FoundationInfoPanel } from "./FoundationInfoPanel";
 import { LocatedPlaceFacts } from "./LocatedPlaceFacts";
 import { MatchDecision } from "./MatchDecision";
 import { OfficialPlaceFacts } from "./OfficialPlaceFacts";
+import { OpenStatusLine } from "./OpenStatusLine";
 import { PlaceAppearances } from "./PlaceAppearances";
 import { PlaceDetailMap } from "./PlaceDetailMap";
 import { PlaceFeedback } from "./PlaceFeedback";
@@ -70,6 +71,9 @@ export function PlaceDetail({
                 {locatedPlace ? messages.locatedBadgeText[locatedPlace.source] : messages.unverifiedBadge}
               </Badge>
             </p>
+          )}
+          {isVerified && place.official?.contentId && (
+            <OpenStatusLine contentId={place.official.contentId} messages={messages} />
           )}
         </header>
 

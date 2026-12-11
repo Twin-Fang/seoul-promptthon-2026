@@ -41,11 +41,13 @@ export interface TravelerMessages {
   nearbyFacilitiesTitle: string;
   nearbyRestaurantsTitle: string;
   nearbyEventsTitle: string;
-  nearbyFacilityTypeText: Record<"subway" | "bus" | "bike" | "toilet", string>;
+  nearbyFacilityTypeText: Record<"subway" | "bus" | "bike" | "toilet" | "touristInformation", string>;
   formatWalkMinutes: (minutes: number) => string;
 
   // 서울관광재단 공식 정보
   foundationInfoTitle: string;
+  officialPageLabel: string;
+  officialPageLinkText: string;
   foundationInfoLoadingText: string;
   closedDaysLabel: string;
   usageFeeLabel: string;
