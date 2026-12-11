@@ -48,7 +48,7 @@ export const travelerMessagesEnglish: TravelerMessages = {
     S2: "AI is finding places in Seoul",
     S3: "Checking official Visit Seoul information",
     S4: "Making sure the places match",
-    S5: "Getting details from the Seoul tourism data MCP",
+    S5: "Getting official Seoul tourism details",
     S6: "Checking Seoul open data",
   },
 

@@ -47,7 +47,7 @@ export const travelerMessagesGerman: TravelerMessages = {
     S2: "KI sucht Orte in Seoul",
     S3: "Offizielle Visit-Seoul-Informationen werden geprüft",
     S4: "Orte werden abgeglichen",
-    S5: "Details werden aus dem MCP für Seouls Tourismusdaten geholt",
+    S5: "Offizielle Tourismusinfos zu Seoul werden geholt",
     S6: "Offene Daten der Stadt Seoul werden geprüft",
   },
 

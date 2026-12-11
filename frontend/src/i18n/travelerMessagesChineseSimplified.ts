@@ -46,7 +46,7 @@ export const travelerMessagesChineseSimplified: TravelerMessages = {
     S2: "AI 正在查找首尔地点",
     S3: "正在核对 Visit Seoul 官方信息",
     S4: "正在确认地点是否匹配",
-    S5: "正在从首尔旅游数据 MCP 获取详情",
+    S5: "正在获取首尔旅游官方信息",
     S6: "正在核对首尔开放数据",
   },
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { toLocalizedPlaceName } from "./toLocalizedPlaceName";
 import { Fragment } from "react";
 import type { AnalyzedPlace, RetrievalMode } from "@/api/seoulitApiTypes";
 import type { OfficialInfo } from "@/api/seoulitOfficialInfoApiTypes";
@@ -51,6 +52,7 @@ export function PlaceDetail({
   onFoundationInfoFound,
 }: PlaceDetailProps) {
   const resultMessages = getResultMessages(messages.uiLanguage);
+  const placeName = toLocalizedPlaceName(place, messages.uiLanguage);
   const isVerified = place.matchStatus === "MATCHED" && place.official !== null;
   const locatedPlace = isVerified ? null : (place.locatedPlace ?? null);
   const matchCandidates = place.matchCandidates ?? [];
@@ -66,7 +68,7 @@ export function PlaceDetail({
   const hasMap = hasPlaceDots(places);
   const hasCandidates = matchCandidates.length > 0 && locatedPlace === null;
   const subtitles = [
-    place.nameOriginal !== place.displayName ? place.nameOriginal : null,
+    place.nameOriginal !== placeName ? place.nameOriginal : null,
     messages.toCategoryName(toAnalyzedPlaceKind(place)),
   ].filter(Boolean);
 
@@ -79,10 +81,10 @@ export function PlaceDetail({
         {/* 시안 간격: 이름 > 16 > 원어 이름·분류 > 12 > 일치 줄 > 24 > 공식 정보 */}
         <header className="relative mb-2 flex flex-col pr-16">
           <h2 className="font-display text-feature font-bold! tracking-heading break-words text-text lg:text-section">
-            {place.displayName}
+            {placeName}
           </h2>
           <SaveButton
-            placeName={place.displayName}
+            placeName={placeName}
             category={["restaurant", "cafe"].includes(place.category ?? "") ? "RESTAURANT" : "ATTRACTION"}
             label={resultMessages.savePlaceLabel}
             details={{

@@ -5,6 +5,7 @@ export const waitingMessagesJapanese: WaitingMessages = {
   sceneStepLabel: "AIが動画のシーンを確認しています",
   checklistLabel: "場所探しの進行ステップ",
   viewVideoLabel: "動画を見る",
+  longWaitNotice: "一生懸命探しています。もう少しお待ちください",
   formatFoundPlaceCount: (placeCount) => `${placeCount}か所`,
   cardKindLabels: {
     EVENT: "いまのソウル",

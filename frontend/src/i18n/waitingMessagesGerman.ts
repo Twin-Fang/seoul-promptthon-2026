@@ -5,6 +5,7 @@ export const waitingMessagesGerman: WaitingMessages = {
   sceneStepLabel: "Die KI sieht sich die Videoszenen an",
   checklistLabel: "Schritte der Ortssuche",
   viewVideoLabel: "Video ansehen",
+  longWaitNotice: "Wir suchen gerade eifrig, bitte noch einen Moment Geduld",
   formatFoundPlaceCount: (placeCount) =>
     placeCount === 1 ? "1 Ort" : `${placeCount} Orte`,
   cardKindLabels: {
