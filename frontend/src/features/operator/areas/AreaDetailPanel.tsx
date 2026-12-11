@@ -1,13 +1,13 @@
 "use client";
 
+import { OperatorCategoryLabel } from "../OperatorCategoryLabel";
 import type { OperatorTodos, TrendArea } from "@/api/seoulitOperatorApiTypes";
 import { Badge } from "@/design/components/Badge";
 import { AreaCategoryBars } from "./AreaCategoryBars";
 import { AreaPlaceList } from "./AreaPlaceList";
 import { AreaTrendLine } from "./AreaTrendLine";
-import { toAreaCategoryLabel } from "./areaCategoryName";
 import { filterPlacesByCategory, findAreaTodoEntries, isNewlyAppearedForRanking } from "./areaDisplay";
-import { NEWLY_APPEARED_LABEL, toMultipleLabel, toPeriodChangeText } from "./areaGrowth";
+import { NEWLY_APPEARED_LABEL, toAreaChange, toPeriodChangeText } from "./areaGrowth";
 
 interface AreaDetailPanelProps {
   area: TrendArea;
@@ -23,7 +23,7 @@ function StatCell({ label, children, isHighlighted }: { label: string; children:
   return (
     <div className="flex flex-col gap-1 rounded-notice border border-border px-4 py-3">
       <dt className="text-xs text-text-muted">{label}</dt>
-      <dd className={isHighlighted ? "text-title whitespace-nowrap font-extrabold text-accent-text tabular-nums" : "text-title font-extrabold whitespace-nowrap text-text tabular-nums"}>
+      <dd className={isHighlighted ? "text-title font-extrabold text-accent-text tabular-nums" : "text-title font-extrabold text-text tabular-nums"}>
         {children}
       </dd>
     </div>
@@ -48,8 +48,8 @@ export function AreaDetailPanel({ area, categoryNames, categoryName, onCategoryS
         <p className="text-sm font-bold text-text">{toPeriodChangeText(area)}</p>
       </header>
       <dl className="grid grid-cols-3 gap-3">
-        <StatCell label="증가" isHighlighted={area.isRising}>
-          {toMultipleLabel(area)}
+        <StatCell label="이전 4주 대비" isHighlighted={area.isRising}>
+          {toAreaChange(area).label}
         </StatCell>
         <StatCell label="최근 4주">{area.recentVideoCount}개</StatCell>
         <StatCell label="이전 4주">{area.previousVideoCount}개</StatCell>
@@ -63,7 +63,7 @@ export function AreaDetailPanel({ area, categoryNames, categoryName, onCategoryS
         <AreaCategoryBars area={area} categoryNames={categoryNames} categoryName={categoryName} onCategorySelected={onCategorySelected} />
       </section>
       <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-extrabold text-text">대표 장소 ({categoryName === null ? "전체" : toAreaCategoryLabel(categoryName)})</h3>
+        <h3 className="text-sm font-extrabold text-text">대표 장소 {categoryName === null ? "(전체)" : <OperatorCategoryLabel category={categoryName} />}</h3>
         <AreaPlaceList places={places} todos={todos} />
       </section>
       <p className="rounded-notice border border-border px-4 py-3 text-center text-sm font-bold text-text">

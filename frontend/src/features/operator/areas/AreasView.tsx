@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import type { OperatorAreas, OperatorTodos } from "@/api/seoulitOperatorApiTypes";
 import type { RemoteResource } from "@/core/useRemoteResource";
+import { formatCount } from "@/core/seoulitFormatters";
+import { Icon } from "@/design/components/Icon";
 import { Button } from "@/design/components/Button";
 import { EmptyState } from "@/design/components/EmptyState";
 import { ErrorState } from "@/design/components/ErrorState";
@@ -30,7 +32,7 @@ interface AreasViewProps {
   todos: OperatorTodos | null;
 }
 
-/** 뜨는 지역 화면: 급상승·새로 등장 순위 > 분류 칩이 달린 원 지도 + 고른 지역 패널 > 전체 지역 표 */
+/** 뜨는 지역 화면: 집계 > 급상승·새로 등장 순위 > 분류 칩이 달린 원 지도 + 고른 지역 패널 > 전체 지역 표 */
 export function AreasView({ areasResource, todos }: AreasViewProps) {
   const { data, error, isFetching, reload } = areasResource;
   const [selectedName, setSelectedName] = useState<string | null>(null);
@@ -69,6 +71,19 @@ export function AreasView({ areasResource, todos }: AreasViewProps) {
         )}
         {data !== null && data.isAvailable && (
           <>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {([
+                ["video", "분석된 쇼츠", data.totalVideoCount],
+                ["mapPin", "지도 표시 지역", mapAreas.length],
+                ["trendingUp", "급상승 지역", mapAreas.filter((area) => area.isRising).length],
+                ["sparkles", "AI 추정 장소", data.aiEstimatedPlaceCount],
+              ] as const).map(([icon, label, count]) => (
+                <div key={label} className="rounded-notice border border-border bg-surface p-4">
+                  <dt className="flex items-center gap-2 text-sm text-text-muted"><Icon name={icon} className="size-4 shrink-0 text-accent-text" />{label}</dt>
+                  <dd className="mt-2 text-title font-extrabold text-text tabular-nums">{formatCount(count)}</dd>
+                </div>
+              ))}
+            </dl>
             {data.pendingPlaceCount > 0 && (
               <InlineStatus tone="info" action={<Button variant="outline" size="small" onClick={reload}>다시 확인</Button>}>
                 {data.pendingPlaceCount}곳은 지역을 확인하는 중입니다.

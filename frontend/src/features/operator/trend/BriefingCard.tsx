@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import type { OperatorBriefing } from "@/api/seoulitOperatorApiTypes";
 import { formatSeoulDateTime } from "@/core/seoulitFormatters";
 import { Icon } from "@/design/components/Icon";
@@ -9,76 +8,63 @@ interface BriefingCardProps {
   onViewSelected: (view: OperatorView) => void;
 }
 
-// 항목이 차례로 떠오르는 순서 계산용: 동향 3개 뒤에 먼저 할 일이 이어짐
-function toStaggerStyle(order: number): CSSProperties {
-  return { "--seoulit-stagger-order": order } as CSSProperties;
-}
-
-/** AI 브리핑: 요약 한 줄 + 눈에 띄는 동향 + 먼저 하면 좋은 일 (서버가 보관한 글, 만들지 못했으면 그리지 않음) */
+/** 요약, 관찰, 실행을 다른 위계로 표시해 읽은 뒤 바로 할 일로 이동할 수 있게 한다. */
 export function BriefingCard({ briefing, onViewSelected }: BriefingCardProps) {
-  if (!briefing.isAvailable || briefing.summary.trim() === "") {
-    return null;
-  }
+  if (!briefing.isAvailable || briefing.summary.trim() === "") return null;
+  const generatedAt = formatSeoulDateTime(briefing.generatedAt);
+
   return (
-    <section
-      aria-labelledby="briefing-title"
-      className="flex flex-col gap-5 rounded-notice border border-border bg-surface-muted px-6 py-5"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <h2
-          id="briefing-title"
-          className="inline-flex items-center gap-1.5 rounded-full bg-inverse px-3 py-1 text-xs font-extrabold text-on-inverse"
-        >
-          <Icon name="sparkles" className="size-3.5" />
-          AI 브리핑
-        </h2>
-        <span className="text-xs text-text-muted">
-          {formatSeoulDateTime(briefing.generatedAt)} 기준
-        </span>
-      </div>
-      <p className="seoulit-stagger animate-rise text-lead font-extrabold text-text">
-        {briefing.summary}
-      </p>
-      <div className="grid gap-5 md:grid-cols-2">
-        <div className="flex flex-col gap-2.5">
-          <h3 className="text-xs font-bold text-text-muted">눈에 띄는 동향</h3>
-          <ul className="flex flex-col gap-2.5">
-            {briefing.highlights.slice(0, 3).map((text, index) => (
-              <li
-                key={text}
-                style={toStaggerStyle(index + 1)}
-                className="seoulit-stagger animate-rise rounded-notice border border-border bg-surface px-4 py-3 text-sm font-semibold text-text"
-              >
-                {text}
-              </li>
-            ))}
-          </ul>
+    <section aria-labelledby="briefing-title" className="overflow-hidden rounded-notice border border-border bg-surface">
+      <header className="flex flex-col gap-3 border-b border-border bg-accent-soft/20 px-5 py-5 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="briefing-title" className="inline-flex items-center gap-2 text-sm font-extrabold text-text">
+            <span className="grid size-8 place-items-center rounded-control bg-accent-soft text-accent-text">
+              <Icon name="sparkles" className="size-4.5" />
+            </span>
+            AI 브리핑
+          </h2>
+          {generatedAt && <time dateTime={briefing.generatedAt} className="text-xs text-text-muted tabular-nums">{generatedAt} 기준</time>}
         </div>
-        <div className="flex flex-col gap-2.5">
-          <h3 className="text-xs font-bold text-text-muted">먼저 하면 좋은 일</h3>
-          <ul className="flex flex-col gap-2.5">
-            {briefing.priorities.slice(0, 3).map((text, index) => (
-              <li
-                key={text}
-                style={toStaggerStyle(index + 2)}
-                className="seoulit-stagger animate-rise"
-              >
-                <button
-                  type="button"
-                  onClick={() => onViewSelected("todo")}
-                  className="flex w-full items-center justify-between gap-3 rounded-notice border border-border bg-surface px-4 py-3 text-left text-sm font-semibold text-text transition-[border-color,transform] duration-(--seoulit-duration-fast) hover:border-text active:translate-y-px"
-                >
-                  {text}
-                  <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-bold text-accent-text">
-                    할 일
-                    <Icon name="chevronRight" className="size-3.5" />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+        <p className="max-w-5xl text-lead font-extrabold break-words text-text">{briefing.summary}</p>
+      </header>
+      {(briefing.highlights.length > 0 || briefing.priorities.length > 0) && (
+        <div className={briefing.highlights.length && briefing.priorities.length ? "grid divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0" : "grid"}>
+          {briefing.highlights.length > 0 && (
+            <section className="min-w-0 px-5 py-4 sm:px-6">
+              <h3 className="inline-flex items-center gap-2 font-bold text-text">
+                <Icon name="trendingUp" className="size-4 text-accent-text" />눈에 띄는 동향
+              </h3>
+              <ul className="mt-2 divide-y divide-border">
+                {briefing.highlights.map((highlight, order) => (
+                  <li key={`${order}:${highlight}`} className="flex items-start gap-2 py-2.5 text-sm break-words text-text">
+                    <Icon name="activity" className="mt-0.5 size-4 shrink-0 text-text-muted" />
+                    <span className="min-w-0">{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {briefing.priorities.length > 0 && (
+            <section className="min-w-0 px-5 py-4 sm:px-6">
+              <h3 className="inline-flex items-center gap-2 font-bold text-text">
+                <Icon name="checkSquare" className="size-4 text-accent-text" />먼저 할 일
+              </h3>
+              <ol className="mt-2 divide-y divide-border">
+                {briefing.priorities.map((priority, order) => (
+                  <li key={`${order}:${priority}`}>
+                    <button type="button" onClick={() => onViewSelected("todo")}
+                      className="grid min-h-11 w-full grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-control px-1 py-2 text-left text-sm text-text hover:bg-surface-muted">
+                      <span className="text-right text-xs font-bold text-accent-text tabular-nums">{order + 1}</span>
+                      <span className="break-words">{priority}</span>
+                      <Icon name="arrowRight" className="size-4 shrink-0 text-accent-text" />
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </div>
-      </div>
+      )}
     </section>
   );
 }

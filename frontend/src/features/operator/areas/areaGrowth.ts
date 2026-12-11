@@ -41,6 +41,18 @@ export function toMultipleLabel(area: AreaGrowthInput): string {
   return isNewlyAppeared(area) ? NEWLY_APPEARED_LABEL : `×${area.multiple.toFixed(1)}`;
 }
 
+/** 표본이 충분할 때만 배수를 표시하고 증감 방향은 실제 건수로 판단한다. */
+export function toAreaChange(
+  area: AreaGrowthInput,
+): { label: string; direction: "up" | "down" | "flat" } {
+  const delta = area.recentVideoCount - area.previousVideoCount;
+  const direction = delta > 0 ? "up" : delta < 0 ? "down" : "flat";
+  return {
+    direction,
+    label: direction === "flat" ? "보합" : toMultipleLabel(area),
+  };
+}
+
 /** 한 줄 요약 > "×2.5 (+9)" / "새로 등장 (+17)" */
 export function toGrowthText(area: AreaGrowthInput): string {
   const label = toMultipleLabel(area);

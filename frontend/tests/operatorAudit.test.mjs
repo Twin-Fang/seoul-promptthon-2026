@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isNewlyAppeared, isSmallSample, toGrowthText, toMultipleLabel } from "../src/features/operator/areas/areaGrowth.ts";
-import { toGrowthArrow, toNewlyAppearedRanking, toRisingRanking } from "../src/features/operator/areas/areaDisplay.ts";
+import { toGrowthIndicator, toNewlyAppearedRanking, toRisingRanking } from "../src/features/operator/areas/areaDisplay.ts";
 import { mergeAreaPlacesByName, mergeTopPlacesByName, normalizePlaceName } from "../src/features/operator/placeNameMerge.ts";
 import { toKoreanNeighborhoodName } from "../src/features/operator/todo/neighborhoodLabel.ts";
 import { toWeekRelativeLabel } from "../src/features/dashboard/weekRelativeLabel.ts";
@@ -29,10 +29,10 @@ test("배수 자리: 표본 적음 > 새로 등장 > 배수", () => {
 });
 
 test("표의 ▲는 급상승에만, 영상이 충분히 줄면 ▼", () => {
-  assert.equal(toGrowthArrow(area("a", 3, 6, true)), "▲");
-  assert.equal(toGrowthArrow(area("a", 3, 4, false)), "");
-  assert.equal(toGrowthArrow(area("a", 9, 4, false)), "▼");
-  assert.equal(toGrowthArrow(area("a", 9, 2, false)), "");
+  assert.equal(toGrowthIndicator(area("a", 3, 6, true)), "up");
+  assert.equal(toGrowthIndicator(area("a", 3, 4, false)), "none");
+  assert.equal(toGrowthIndicator(area("a", 9, 4, false)), "down");
+  assert.equal(toGrowthIndicator(area("a", 9, 2, false)), "none");
 });
 
 test("새로 등장 순위는 이전 0, 최근 3개 이상만 최근 영상 많은 순, 급상승 순위와 겹치지 않음", () => {

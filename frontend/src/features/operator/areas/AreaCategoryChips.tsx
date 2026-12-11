@@ -1,3 +1,4 @@
+import { OperatorCategoryLabel } from "../OperatorCategoryLabel";
 import { joinClassNames } from "@/design/joinClassNames";
 import { toAreaCategoryLabel } from "./areaCategoryName";
 
@@ -18,18 +19,18 @@ export function AreaCategoryChips({ categoryNames, categoryName, onCategorySelec
     <div role="group" aria-label="분류" className="flex flex-wrap gap-2">
       {options.map((option) => (
         <button
-          key={option.label}
+          key={option.value ?? "all"}
           type="button"
           aria-pressed={option.value === categoryName}
           onClick={() => onCategorySelected(option.value)}
           className={joinClassNames(
-            "rounded-full border px-3.5 py-1.5 text-sm font-bold transition-[background-color,border-color,transform] duration-(--seoulit-duration-fast) active:scale-[0.98]",
+            "inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm font-bold transition-[background-color,border-color,transform] duration-(--seoulit-duration-fast) active:scale-[0.98]",
             option.value === categoryName
               ? "border-inverse bg-inverse text-on-inverse"
               : "border-border bg-surface text-text hover:border-border-strong",
           )}
         >
-          {option.label}
+          {option.value === null ? option.label : <OperatorCategoryLabel category={option.value} />}
         </button>
       ))}
     </div>

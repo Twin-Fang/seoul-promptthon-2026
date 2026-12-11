@@ -1,6 +1,7 @@
+import { OperatorCategoryLabel } from "../OperatorCategoryLabel";
+import { formatCount } from "@/core/seoulitFormatters";
 import type { AreaPlace, OperatorTodos } from "@/api/seoulitOperatorApiTypes";
 import { Badge, type BadgeTone } from "@/design/components/Badge";
-import { toAreaCategoryLabel } from "./areaCategoryName";
 import { mergeAreaPlacesByName } from "../placeNameMerge";
 import { NO_ISSUE_STATUS_LABEL, placeStatusLabelByKind, toPlaceStatusLabel } from "./areaDisplay";
 
@@ -24,7 +25,7 @@ function toMergedStatusLabel(todos: OperatorTodos, placeKeys: readonly string[])
   return statusLabels.find((statusLabel) => statusLabel !== NO_ISSUE_STATUS_LABEL) ?? NO_ISSUE_STATUS_LABEL;
 }
 
-/** 대표 장소 목록: 같은 이름은 한 줄로 합쳐 영상 수 합산, 분류·영상 수, 할 일 목록에서 찾은 상태 칩 */
+/** 대표 장소 목록: 같은 이름은 한 줄로 합쳐 영상 수 합산, 분류·영상·조회수, 할 일 목록에서 찾은 상태 칩 */
 export function AreaPlaceList({ places, todos }: AreaPlaceListProps) {
   if (places.length === 0) {
     return <p className="text-sm text-text-muted">이 분류의 장소가 없습니다.</p>;
@@ -37,7 +38,7 @@ export function AreaPlaceList({ places, todos }: AreaPlaceListProps) {
           <li key={place.placeKey} className="flex items-start justify-between gap-3 rounded-notice border border-border px-4 py-3">
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="truncate text-base font-bold text-text">{place.displayName}</span>
-              <span className="text-sm text-text-muted">{toAreaCategoryLabel(place.category)} · 영상 {place.videoCount}개</span>
+              <span className="flex flex-wrap items-center gap-x-2 text-sm text-text-muted"><OperatorCategoryLabel category={place.category ?? "기타"} /><span className="tabular-nums">영상 {formatCount(place.videoCount)}개 · 조회 {formatCount(place.viewCount)}회</span></span>
             </div>
             {statusLabel !== null && <Badge tone={toneByStatusLabel[statusLabel] ?? "neutral"}>{statusLabel}</Badge>}
           </li>

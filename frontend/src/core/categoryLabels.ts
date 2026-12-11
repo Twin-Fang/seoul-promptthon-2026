@@ -61,3 +61,11 @@ export function toCategoryName(
     categoryCode
   );
 }
+
+/** 지역 응답에는 분류 코드와 한국어 이름이 모두 올 수 있어 기존 표시 이름도 인식한다. */
+export function toKoreanCategoryCode(category: string): string {
+  const normalized = category.trim().toLowerCase();
+  return Object.keys(koreanCategoryNameByCode).find(
+    (code) => code === normalized || koreanCategoryNameByCode[code] === normalized,
+  ) ?? normalized;
+}

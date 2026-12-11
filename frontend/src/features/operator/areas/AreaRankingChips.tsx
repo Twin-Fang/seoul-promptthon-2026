@@ -1,5 +1,6 @@
 import type { TrendArea } from "@/api/seoulitOperatorApiTypes";
 import { joinClassNames } from "@/design/joinClassNames";
+import { Icon } from "@/design/components/Icon";
 import { toGrowthText } from "./areaGrowth";
 
 interface AreaRankingChipsProps {
@@ -23,7 +24,7 @@ function ChipRow({ rowLabel, areas, selectedName, onAreaSelected, toChipValueTex
   if (areas.length === 0) return null;
   return (
     <nav aria-label={`${rowLabel} 순위`} className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 min-w-16 text-sm text-text-muted">{rowLabel}</span>
+      <span className="mr-1 inline-flex items-center gap-2 text-sm text-text-muted"><Icon name="trendingUp" className="size-4 text-accent-text" />{rowLabel}</span>
       {areas.map((area, rankIndex) => (
         <button
           key={area.name}
@@ -36,7 +37,7 @@ function ChipRow({ rowLabel, areas, selectedName, onAreaSelected, toChipValueTex
             area.name === selectedName ? "border-accent" : "border-border hover:border-border-strong",
           )}
         >
-          <span>{rankIndex + 1}. {area.name}</span>
+          <span className="min-w-5 text-right text-sm tabular-nums">{rankIndex + 1}</span><span>{area.name}</span>
           <span className="font-extrabold whitespace-nowrap text-accent-text tabular-nums">{toChipValueText(area)}</span>
         </button>
       ))}

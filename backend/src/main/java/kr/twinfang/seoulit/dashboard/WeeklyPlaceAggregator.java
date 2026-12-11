@@ -141,6 +141,8 @@ public class WeeklyPlaceAggregator {
                 placeMention.getEvidence(),
                 evidenceSource.name(),
                 video.getViewCount(),
+                video.getLikeCount(),
+                video.getCommentCount(),
                 isMarkedMismatch,
                 placeMention.getOfficialPlace() != null,
                 SeoulTime.toOffsetDateTime(placeMention.getAnalysis().getCreatedAt()));
