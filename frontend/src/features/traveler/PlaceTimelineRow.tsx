@@ -22,6 +22,9 @@ const ICON_NAME_BY_CATEGORY: Record<string, IconName> = {
   festival: "ticket",
 };
 
+// 넓은 화면에서 한 줄에 다 들어가는 장소 수
+const MAXIMUM_FITTING_PLACE_COUNT = 4;
+
 interface PlaceTimelineRowProps {
   analysis: AnalysisResponse;
   // 영상 등장 순
@@ -80,7 +83,13 @@ export function PlaceTimelineRow({
             const dotClassName = toPlaceDotClassName(placeIndex);
             const source = toPlaceSource(place, resultMessages);
             return (
-              <li key={place.placeMentionId} className="flex w-60 shrink-0 snap-start flex-col sm:w-80 lg:w-[calc((100%-3rem)/4)]">
+              <li
+                key={place.placeMentionId}
+                className={joinClassNames(
+                  "flex w-60 shrink-0 snap-start flex-col gap-3 sm:w-80",
+                  places.length > MAXIMUM_FITTING_PLACE_COUNT ? "lg:w-[calc((100%-4rem)/4.3)]" : "lg:w-[calc((100%-3rem)/4)]",
+                )}
+              >
                 <PlaceMomentDot
                   placeName={place.displayName}
                   moment={toPlaceMoment(place, analysis.timeline)}
@@ -101,7 +110,12 @@ export function PlaceTimelineRow({
                       : "border-transparent bg-surface-muted hover:border-border",
                   )}
                 >
-                  <span className="flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-base font-semibold text-text">
+                  <span
+                    className={joinClassNames(
+                      "flex items-center gap-2 rounded-full px-4 py-2.5 text-base font-semibold text-text",
+                      isSelected ? "bg-surface-muted" : "bg-surface",
+                    )}
+                  >
                     <Icon name={ICON_NAME_BY_CATEGORY[place.category ?? ""] ?? "mapPin"} className="size-5 text-brand" />
                     {place.category ? messages.toCategoryName(place.category) : resultMessages.placeRowLabel}
                   </span>
