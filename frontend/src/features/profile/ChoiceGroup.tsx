@@ -11,7 +11,7 @@ interface ChoiceGroupProps<Value extends string> {
   onPressed: (value: Value) => void;
 }
 
-/** 선택 알약 묶음: 고르면 분홍 2px 테두리·옅은 분홍 면 */
+/** 선택 알약 묶음: 고르면 두꺼운 분홍 테두리·옅은 분홍 면 */
 export function ChoiceGroup<Value extends string>({
   legend,
   options,

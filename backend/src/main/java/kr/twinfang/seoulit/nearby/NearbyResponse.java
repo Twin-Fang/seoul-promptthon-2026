@@ -3,14 +3,20 @@ package kr.twinfang.seoulit.nearby;
 import java.util.List;
 
 /**
- * 장소 주변 정보: 시설, 맛집, 행사·체험 (조회에 실패한 묶음은 빈 목록)
+ * 장소 주변 정보: 시설, 맛집, 행사, 가볼 만한 곳, 체험 프로그램 (조회에 실패한 묶음은 빈 목록)
  */
-public record NearbyResponse(List<NearbyFacility> facilities, List<NearbyPlace> restaurants, List<NearbyPlace> events) {
+public record NearbyResponse(
+        List<NearbyFacility> facilities,
+        List<NearbyPlace> restaurants,
+        List<NearbyPlace> events,
+        List<NearbyPlace> attractions,
+        List<NearbyPlace> programs) {
 
-    // type: subway, bus, bike, toilet
+    // type: subway, bus, bike, toilet, touristInformation
     public record NearbyFacility(String type, String name, int walkMinutes, int distanceMeters) {
     }
 
-    public record NearbyPlace(String title, String address, Integer walkMinutes) {
+    // venue: 행사·프로그램이 열리는 곳 이름 (이 둘의 address 는 자치구뿐인 경우가 있음)
+    public record NearbyPlace(String title, String address, String venue, Integer walkMinutes) {
     }
 }

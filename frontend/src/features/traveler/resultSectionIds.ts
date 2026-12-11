@@ -1,6 +1,6 @@
 // 머리줄 메뉴 순서 (시안 88:6093)
 export const RESULT_SECTION_IDS = [
-  "now", "visit", "food", "events", "directions", "safety", "programs", "shorts",
+  "now", "visit", "food", "events", "directions", "safety", "programs",
 ] as const;
 
 export type ResultSectionId = (typeof RESULT_SECTION_IDS)[number];

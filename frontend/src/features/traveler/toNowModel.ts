@@ -3,7 +3,6 @@ import type { CityNow } from "@/api/seoulitLiveInfoApiTypes";
 
 /** "지금 가도 괜찮을까요?" 구역이 그리는 값 (없는 값은 null > 카드 숨김) */
 export interface NowModel {
-  isSampleData: boolean;
   areaName: string | null;
   distanceMeters: number | null;
   crowd: { level: string; message: string | null; measuredTime: string | null } | null;
@@ -34,23 +33,21 @@ export function toNowModel(
   nearbyInfo: NearbyInfo | null,
 ): NowModel | null {
   const isLive = cityNow?.status === "ok";
-  // 서울 밖·측정값 없음(notFound)은 예시 값으로 채우지 않음
-  const fallback = !isLive && cityNow?.status !== "notFound" ? realtime : null;
+  // notFound(서울 밖·측정값 없음)는 비움, DEMO(예전 저장 결과)는 실측이 아니라 제외
+  const fallback = !isLive && cityNow?.status !== "notFound" && realtime?.dataSource !== "DEMO" ? realtime : null;
   const events = (isLive ? cityNow.events : null) ?? [];
   const eventNames = events.length > 0 ? events.map((event) => event.name) : (nearbyInfo?.events ?? []).map((event) => event.title);
   const crowdLevel = isLive ? cityNow.crowd?.level : fallback?.congestionLevel;
   const temperature = isLive ? cityNow.weather?.temperature : fallback?.temperatureCelsius?.toFixed(1);
-  const isSampleData = fallback?.dataSource === "DEMO";
-  const fallbackTime = isSampleData ? null : toClockTime(fallback?.measuredAt);
+  const fallbackTime = toClockTime(fallback?.measuredAt);
 
   const model: NowModel = {
-    isSampleData,
     areaName: (isLive ? cityNow.areaName : fallback?.areaName) ?? null,
     distanceMeters: (isLive ? cityNow.distanceMeters : fallback?.distanceMeters) ?? null,
     crowd: crowdLevel
       ? {
           level: crowdLevel,
-          message: (isLive ? cityNow.crowd?.message : isSampleData ? null : fallback?.congestionMessage) ?? null,
+          message: (isLive ? cityNow.crowd?.message : fallback?.congestionMessage) ?? null,
           measuredTime: isLive ? toClockTime(cityNow.crowd?.measuredAt) : fallbackTime,
         }
       : null,

@@ -53,6 +53,8 @@ export interface PlaceInfo {
   nearbyInfo: NearbyInfo | null;
   cityNow: CityNow | null;
   transit: Transit | null;
+  // 조회할 좌표가 있는지
+  hasPoint: boolean;
   // false: 장소를 아직 고르지 않아 교통을 조회하지 않음
   isTransitRequested: boolean;
   isLoading: boolean;
@@ -79,9 +81,10 @@ export function usePlaceInfo(
   );
   return {
     nearbyInfo: nearby.result,
-    // 실패한 조회는 unavailable 과 같게 (예시 값으로 대신)
+    // 실패한 조회는 null (해당 칸 숨김)
     cityNow: city.result,
     transit: transit.result,
+    hasPoint: pointKey !== null,
     isTransitRequested: transitKey !== null,
     isLoading: nearby.isLoading || city.isLoading,
     hasFailed: nearby.hasFailed,

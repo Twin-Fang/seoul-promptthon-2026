@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 장소 카드의 realtime 칸: 가까운 지역 이름·거리와 실시간 값
- * dataSource: LIVE 실제 도시데이터, DEMO 예시 값 (화면에 "예시 데이터" 배지)
+ * dataSource: LIVE 실제 도시데이터 (DEMO 는 예전 저장 결과에만 있음)
  */
 public record RealtimeAreaInfo(
         String areaName,

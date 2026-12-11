@@ -1,15 +1,20 @@
 /** 모의 모드 전용: 장소 주변·실시간 정보 예시 */
 import type { CityNow, Transit } from "../seoulitLiveInfoApiTypes";
 
-// 주변 정보 예시 (시설, 맛집, 행사)
+// 주변 정보 예시 (시설, 맛집, 행사, 가볼 만한 곳, 프로그램)
 export const mockNearbyInfo = {
   facilities: [
     { type: "subway", name: "Jongno 3-ga Exit 4", walkMinutes: 4, distanceMeters: 210 },
     { type: "bus", name: "Changdeokgung stop", walkMinutes: 3, distanceMeters: 160 },
     { type: "toilet", name: "Ikseon public toilet", walkMinutes: 2, distanceMeters: 90 },
   ],
-  restaurants: [{ title: "Ikseon Dumpling House", address: null, walkMinutes: 3 }],
-  events: [{ title: "Night walk at Unhyeongung", address: null, walkMinutes: 9 }],
+  restaurants: [{ title: "Ikseon Dumpling House", address: null, venue: null, walkMinutes: 3 }],
+  events: [{ title: "Night walk at Unhyeongung", address: null, venue: null, walkMinutes: 9 }],
+  attractions: [
+    { title: "Unhyeongung", address: "Jongno-gu", venue: null, walkMinutes: 6 },
+    { title: "Changdeokgung", address: "Jongno-gu", venue: null, walkMinutes: 11 },
+  ],
+  programs: [{ title: "Hanji craft class", address: "Jongno-gu", venue: "Seoul Craft Museum", walkMinutes: 12 }],
 };
 
 export const mockCityNow: CityNow = {

@@ -7,7 +7,7 @@ import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * 2차 확장 설정 묶음 (DEV-SPEC 11절): DB, 임베딩, 단가, 도시데이터 채움, 수집 한도, 대체 동작
+ * 2차 확장 설정 묶음 (DEV-SPEC 11절): DB, 임베딩, 단가, 수집 한도, 대체 동작
  * application.yml `seoulit.*` > 환경변수(.env)에서 주입
  */
 @ConfigurationProperties(prefix = "seoulit")
@@ -15,7 +15,6 @@ public record SeoulitExpansionProperties(
         Database database,
         Embedding embedding,
         Pricing pricing,
-        Citydata citydata,
         Collection collection,
         Fallback fallback) {
 
@@ -51,9 +50,6 @@ public record SeoulitExpansionProperties(
             double llmInputUsdPerMillionTokens,
             double llmOutputUsdPerMillionTokens,
             int manualMinutesPerVideoAssumption) {
-    }
-
-    public record Citydata(boolean isDemoFillEnabled) {
     }
 
     /**
