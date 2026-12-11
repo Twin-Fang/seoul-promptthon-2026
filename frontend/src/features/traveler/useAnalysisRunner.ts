@@ -47,14 +47,10 @@ export interface CompletedAnalysis {
   stepViews: PipelineStepView[];
 }
 
-// live 실제 이벤트, estimated 이벤트 없이 결과 대기(첫 단계에 머묾), finishing 스트림이 끊겨 일반 호출로 마무리 중
-export type ProgressMode = "live" | "estimated" | "finishing";
-
 export interface AnalysisRunnerState {
   isRunning: boolean;
-  progressMode: ProgressMode;
   runningStepViews: PipelineStepView[];
-  // 진행 중인 요청의 입력 (대기 화면의 영상 표시용)
+  // 진행 중인 요청의 입력 (영상 링크인지 보고 장면 읽기를 기다릴지 정함)
   runningInput: SubmittedInput | null;
   // 마지막으로 성공한 결과 (새 요청이 실패해도 유지)
   completed: CompletedAnalysis | null;
@@ -82,7 +78,6 @@ function readInitialState(): AnalysisRunnerState {
   const storedAnalysis = shareId === null ? null : readStoredAnalysis(shareId);
   return {
     isRunning: false,
-    progressMode: "live",
     runningStepViews: createInitialStepViews(),
     runningInput: null,
     completed: storedAnalysis,
@@ -129,7 +124,6 @@ export function useAnalysisRunner() {
     updateState((previousState) => ({
       ...previousState,
       isRunning: true,
-      progressMode: "live",
       runningStepViews: createInitialStepViews(),
       runningInput: submittedInput,
       lastError: null,
@@ -178,7 +172,6 @@ export function useAnalysisRunner() {
               : toEstimatedStepViews(0);
             updateState((previousState) => ({
               ...previousState,
-              progressMode: hasReceivedStepEvent ? "finishing" : "estimated",
               runningStepViews: stepViews,
             }));
           },

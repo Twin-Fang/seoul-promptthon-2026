@@ -82,6 +82,8 @@ export interface ResultMessages {
   chooseForTransitText: string;
   // 접힌 나머지 교통 카드 머리 줄
   formatMoreTransit: (count: number) => string;
+  // 접힌 나머지 편의·안전 카드 머리 줄
+  formatMoreFacilities: (count: number) => string;
   parkingTitle: string;
   // 편의와 안전 구역: 제목 줄 오른쪽 안내, 시설 종류별 출처
   safetyDisclaimerText: string;
@@ -175,6 +177,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     airGradeText: {},
     chooseForTransitText: "위에서 장소를 누르면 지금 교통 정보를 보여드려요.",
     formatMoreTransit: (count) => `주변 교통 ${count}곳 더 보기`,
+    formatMoreFacilities: (count) => `주변 시설 ${count}곳 더 보기`,
     parkingTitle: "주차장",
     safetyDisclaimerText: "안전•의료 위치 정보는 참고용이에요",
     facilitySourceText: { toilet: "서울시 공중화장실", touristInformation: "카카오 지도" },
@@ -269,6 +272,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     airGradeText: { 좋음: "Good", 보통: "Moderate", 나쁨: "Bad", "매우나쁨": "Very bad", "매우 나쁨": "Very bad" },
     chooseForTransitText: "Tap a place above to see live transit.",
     formatMoreTransit: (count) => `Show ${count} more nearby`,
+    formatMoreFacilities: (count) => `Show ${count} more facilities`,
     parkingTitle: "Parking",
     safetyDisclaimerText: "Safety and medical locations are for reference only",
     facilitySourceText: { toilet: "Seoul public toilets", touristInformation: "Kakao Map" },

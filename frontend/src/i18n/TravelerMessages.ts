@@ -9,6 +9,7 @@ import type {
 import type { LandingMessages } from "./LandingMessages";
 import type { StepDetailMessages } from "./StepDetailMessages";
 import type { VideoTimelineMessages } from "./VideoTimelineMessages";
+import type { WaitingMessages } from "./WaitingMessages";
 
 /**
  * 여행자 화면 문구 형태 (en, ko 가 같은 키를 채움)
@@ -20,8 +21,11 @@ export interface TravelerMessages {
   // 첫 화면 구역 문구 (별도 파일)
   landing: LandingMessages;
 
-  // 영상 타임라인·대기 화면 문구 (별도 파일)
+  // 영상 타임라인 문구 (별도 파일)
   videoTimeline: VideoTimelineMessages;
+
+  // 분석 대기 화면 문구 (별도 파일)
+  waiting: WaitingMessages;
 
   // 상단 바
   travelerScreenLinkLabel: string;
@@ -70,11 +74,6 @@ export interface TravelerMessages {
   captionToggleLabel: string;
 
   // 진행 표시
-  progressTitle: string;
-  // 진행 방식 3종 안내: 실제 이벤트, 추정, 마무리 중
-  liveProgressHint: string;
-  estimatedProgressHint: string;
-  finishingProgressHint: string;
   formatStepResultCount: (resultCount: number) => string;
   formatStepTokens: (inputTokenText: string, outputTokenText: string) => string;
   stepFailedText: string;
@@ -93,7 +92,6 @@ export interface TravelerMessages {
   formatElapsed: (elapsedText: string) => string;
   pastedCaptionTitle: string;
   untitledVideoTitle: string;
-  openVideoLabel: string;
   metadataHint: string;
   noPlaceTitle: string;
   noPlaceDescription: string;
