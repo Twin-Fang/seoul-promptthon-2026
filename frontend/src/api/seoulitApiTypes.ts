@@ -114,6 +114,36 @@ export type RealtimeUnavailableReason =
   | "KEY_NOT_CONFIGURED"
   | "FETCH_FAILED";
 
+// 관광 데이터 밖에서 위치만 확인한 가게
+export interface LocatedPlace {
+  // publicData: 음식점·카페 인허가, mapData: 카카오 지도 (저장되지 않음)
+  source: "publicData" | "mapData";
+  name: string;
+  businessType: string | null;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  phone: string | null;
+}
+
+// 장소 주변 정보 (실패한 묶음은 빈 목록)
+export interface NearbyInfo {
+  facilities: Array<{
+    type: "subway" | "bus" | "bike" | "toilet";
+    name: string;
+    walkMinutes: number;
+    distanceMeters: number;
+  }>;
+  restaurants: NearbyPlace[];
+  events: NearbyPlace[];
+}
+
+export interface NearbyPlace {
+  title: string;
+  address: string | null;
+  walkMinutes: number | null;
+}
+
 export interface AnalyzedPlace {
   placeMentionId: number;
   nameOriginal: string;
@@ -129,6 +159,7 @@ export interface AnalyzedPlace {
   // S4 에 넘긴 후보 (최대 5)
   matchCandidates?: MatchCandidate[];
   mapLinks?: PlaceMapLinks | null;
+  locatedPlace?: LocatedPlace | null;
 }
 
 export interface PipelineStep {

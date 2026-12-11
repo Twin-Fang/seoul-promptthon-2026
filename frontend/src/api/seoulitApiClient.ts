@@ -16,6 +16,8 @@ import type {
   EvaluationStartResponse,
   EvaluationStatus,
   McpInfo,
+  NearbyInfo,
+  UiLanguage,
   PlaceIndexRebuildResponse,
   PlaceIndexStatus,
   RouteResponse,
@@ -251,5 +253,22 @@ export function startEvaluation(
   return requestJson({
     method: "POST",
     path: `/api/dashboard/evaluation/${kind === "ACCURACY" ? "accuracy" : "injection"}/run`,
+  });
+}
+
+/** 좌표 주변의 시설·맛집·행사 */
+export function fetchNearbyInfo(
+  latitude: number,
+  longitude: number,
+  uiLanguage: UiLanguage,
+): Promise<NearbyInfo> {
+  const query = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    language: uiLanguage,
+  });
+  return requestJson<NearbyInfo>({
+    method: "GET",
+    path: `/api/places/nearby?${query.toString()}`,
   });
 }

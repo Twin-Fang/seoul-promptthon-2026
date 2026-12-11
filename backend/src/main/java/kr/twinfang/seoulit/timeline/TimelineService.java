@@ -53,12 +53,13 @@ public class TimelineService {
             AnalyzerResult analyzerResult = timelineAnalyzerClient.analyze(canonicalUrl);
             List<SegmentReading> readings = timelineSegmentReader.readAll(analyzerResult.segments(), callTrace);
             MergedTimeline mergedTimeline = timelineAssembler.mergeReadings(analyzerResult.segments(), readings);
-            List<OfficialPlaceView> officialViews = matchOfficialPlaces(mergedTimeline, uiLanguage, callTrace);
+            List<PlaceOutcome> placeOutcomes = matchPlaces(mergedTimeline, uiLanguage, callTrace);
             long elapsedMilliseconds = stopwatch.measureElapsedMilliseconds();
             log.info("[timeline] succeeded : video={} segments={} places={} {}ms", videoId,
                     mergedTimeline.segments().size(), mergedTimeline.places().size(), elapsedMilliseconds);
             return timelineResponseBuilder.build(
-                    mergedTimeline, officialViews, videoId, canonicalUrl, analyzerResult.title(),
+                    mergedTimeline, toOfficialViews(placeOutcomes),
+                    placeOutcomes.stream().map(PlaceOutcome::locatedPlace).toList(), videoId, canonicalUrl, analyzerResult.title(),
                     analyzerResult.durationSeconds(), elapsedMilliseconds);
         } finally {
             // 호출 기록 저장 (성공·실패 공통)
@@ -66,13 +67,18 @@ public class TimelineService {
         }
     }
 
-    // 합친 장소 > 재단 공식 정보 (대조 실패는 null, merged.places()와 같은 순서)
-    private List<OfficialPlaceView> matchOfficialPlaces(MergedTimeline mergedTimeline, String uiLanguage, CallTrace callTrace) {
+    // 합친 장소 > 대조 결과 (merged.places()와 같은 순서)
+    private List<PlaceOutcome> matchPlaces(MergedTimeline mergedTimeline, String uiLanguage, CallTrace callTrace) {
         TimeBudget timeBudget = TimeBudget.startWithSeconds(expansionProperties.fallback().analysisDeadlineSeconds());
         PlaceMatchingOutcome matchingOutcome = placeMatchingPipeline.matchAndEnrichPlaces(
                 mergedTimeline.places().stream().map(MergedTimeline.MergedPlace::extractedPlace).toList(),
                 uiLanguage, new PipelineStepRecorder(callTrace), callTrace, timeBudget);
-        return matchingOutcome.placeOutcomes().stream()
+        return matchingOutcome.placeOutcomes();
+    }
+
+    // 대조 실패는 null
+    private List<OfficialPlaceView> toOfficialViews(List<PlaceOutcome> placeOutcomes) {
+        return placeOutcomes.stream()
                 .map(PlaceOutcome::resolvedOfficialPlace)
                 .map(resolvedPlace -> resolvedPlace == null ? null : resolvedPlace.officialPlaceView())
                 .toList();

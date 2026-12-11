@@ -53,6 +53,31 @@ class DataServerResponseMapperTest {
                 .confirmedContentId()).isNull();
     }
 
+    // status publicData·mapData > 해당 목록의 첫 번째를 위치 확인 가게로
+    @Test
+    void readsLocatedPlaceFromBusinessesAndMapPlaces() throws Exception {
+        String matched = """
+                {"status":"mapData","places":[],
+                 "businesses":[{"id":"b-1","name":"어니언","businessType":"카페","address":"서울 종로구",
+                   "location":{"latitude":37.57,"longitude":126.98},"phone":"02-000-0000"}],
+                 "mapPlaces":[{"id":"1","name":"어니언 안국","category":"카페","address":"서울 종로구 계동길 5",
+                   "location":{"latitude":37.577,"longitude":126.986},"phone":null,
+                   "url":"https://place.map.kakao.com/1"}]}""";
+
+        LocatedPlace mapPlace = mapper.toMatchAnswer(objectMapper.readTree(matched)).locatedPlace();
+        LocatedPlace business = mapper
+                .toMatchAnswer(objectMapper.readTree(matched.replace("\"mapData\"", "\"publicData\"")))
+                .locatedPlace();
+
+        assertThat(mapPlace.name()).isEqualTo("어니언 안국");
+        assertThat(mapPlace.phone()).isNull();
+        assertThat(mapPlace.mapUrl()).isEqualTo("https://place.map.kakao.com/1");
+        assertThat(business.name()).isEqualTo("어니언");
+        assertThat(business.businessType()).isEqualTo("카페");
+        assertThat(mapper.toMatchAnswer(objectMapper.readTree(matched.replace("\"mapData\"", "\"unconfirmed\"")))
+                .locatedPlace()).isNull();
+    }
+
     @Test
     void keepsDataServerIdsAsBaseId() {
         assertThat(ContentIdParser.toBaseId("tour-132183")).isEqualTo("tour-132183");

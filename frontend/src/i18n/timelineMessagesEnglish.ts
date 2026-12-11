@@ -20,6 +20,7 @@ export const timelineMessagesEnglish: TimelineMessages = {
   speechLabel: "Heard",
   onScreenTextLabel: "On screen",
   officialBadge: "Official data",
+  locatedBadge: "Located",
   unverifiedBadge: "No official data",
   appearsAtLabel: "Appears at",
   backToHomeLink: "Find places",

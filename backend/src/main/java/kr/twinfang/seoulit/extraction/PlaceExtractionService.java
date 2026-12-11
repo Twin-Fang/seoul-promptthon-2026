@@ -147,7 +147,7 @@ public class PlaceExtractionService {
         return new ExtractedPlace(
                 extractedPlace.nameOriginal(), extractedPlace.nameKo(), extractedPlace.nameEn(),
                 extractedPlace.category(), extractedPlace.areaHint(), extractedPlace.evidence(),
-                extractedPlace.confidence(), evidenceSource);
+                extractedPlace.confidence(), evidenceSource, extractedPlace.areaHintKo());
     }
 
     private record ExtractionOutput(ExtractedPlaceList extractedPlaceList, boolean hasImage) {

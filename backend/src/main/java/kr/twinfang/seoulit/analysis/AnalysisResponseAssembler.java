@@ -3,6 +3,8 @@ package kr.twinfang.seoulit.analysis;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
+import kr.twinfang.seoulit.analysis.MapLinkBuilder.MapLinks;
+import kr.twinfang.seoulit.visitseoul.LocatedPlace;
 import kr.twinfang.seoulit.analysis.AnalysisResponse.MatchCandidateView;
 import kr.twinfang.seoulit.analysis.AnalysisResponse.PlaceCard;
 import kr.twinfang.seoulit.analysis.AnalysisResponse.RawModelOutputs;
@@ -99,7 +101,8 @@ public class AnalysisResponseAssembler {
                     RealtimeUnavailableReason.NOT_MATCHED,
                     evidenceSource,
                     matchCandidateViews,
-                    null);
+                    buildLocatedPlaceLinks(placeOutcome.locatedPlace()),
+                    placeOutcome.locatedPlace());
         }
         OfficialPlaceView officialPlaceView = placeOutcome.resolvedOfficialPlace().officialPlaceView();
         return new PlaceCard(
@@ -119,7 +122,21 @@ public class AnalysisResponseAssembler {
                         placeOutcome.resolvedOfficialPlace().officialPlace().getTitleKo(),
                         officialPlaceView.title(),
                         officialPlaceView.latitude(),
-                        officialPlaceView.longitude()));
+                        officialPlaceView.longitude()),
+                null);
+    }
+
+    // 위치만 확인한 가게의 지도 링크 (카카오가 준 장소 주소가 있으면 우선)
+    private MapLinks buildLocatedPlaceLinks(LocatedPlace locatedPlace) {
+        if (locatedPlace == null) {
+            return null;
+        }
+        MapLinks mapLinks = MapLinkBuilder.buildPlaceLinks(
+                locatedPlace.name(), locatedPlace.name(), locatedPlace.latitude(), locatedPlace.longitude());
+        if (mapLinks == null || locatedPlace.mapUrl() == null) {
+            return mapLinks;
+        }
+        return new MapLinks(mapLinks.googleMaps(), mapLinks.naverMap(), locatedPlace.mapUrl());
     }
 
     // isChosen: 대조가 끝까지 성립한 장소의 고른 후보만 true

@@ -25,7 +25,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 /**
- * 서울릿 데이터 서버 MCP 호출: match_place, get_place, get_data_status
+ * 서울릿 데이터 서버 MCP 호출: match_place, get_place, get_data_status, find_facilities, search_places
  * JSON-RPC tools/call 직접 호출 (초기화 절차 없음), Bearer 인증, 타임아웃 8초, 재시도 1회
  */
 @Slf4j
@@ -33,6 +33,8 @@ import org.springframework.web.client.RestClientException;
 public class VisitSeoulMcpClient {
 
     public static final String TOOL_MATCH_PLACE = "match_place";
+    public static final String TOOL_FIND_FACILITIES = "find_facilities";
+    public static final String TOOL_SEARCH_PLACES = "search_places";
     public static final String TOOL_GET_PLACE = "get_place";
     public static final String TOOL_GET_DATA_STATUS = "get_data_status";
     // 최초 1회 + 재시도 1회
@@ -41,6 +43,11 @@ public class VisitSeoulMcpClient {
     private static final String JSON_RPC_METHOD = "tools/call";
     // 두 형식 모두 허용 (MCP 규격)
     private static final String ACCEPT_HEADER_VALUE = "application/json, text/event-stream";
+    // 주변 정보: 시설 종류, 시설 반경, 장소 반경, 분류별 장소 수
+    private static final List<String> NEARBY_FACILITY_TYPES = List.of("subway", "bus", "bike", "toilet");
+    private static final int NEARBY_FACILITY_RADIUS_METERS = 500;
+    private static final int NEARBY_PLACE_RADIUS_METERS = 800;
+    private static final int NEARBY_PLACE_COUNT = 3;
     // match_place 동시 호출 상한 (데이터 서버 계약: 5개 이하)
     private static final int MAXIMUM_CONCURRENT_MATCH_COUNT = 5;
     // match_place 후보 수 (데이터 서버 계약 상한 10, 투어형 항목은 순위가 뒤라 5개면 누락) (#70)
@@ -79,8 +86,12 @@ public class VisitSeoulMcpClient {
         }
         Map<String, Object> toolArguments = new LinkedHashMap<>();
         toolArguments.put("names", names);
-        if (extractedPlace.areaHint() != null && !extractedPlace.areaHint().isBlank()) {
-            toolArguments.put("areaHints", List.of(extractedPlace.areaHint()));
+        // 동네 힌트: 로마자, 한글 (음식점·카페는 동네가 확인돼야 확정)
+        List<String> areaHints = Stream.of(extractedPlace.areaHint(), extractedPlace.areaHintKo())
+                .filter(areaHint -> areaHint != null && !areaHint.isBlank())
+                .toList();
+        if (!areaHints.isEmpty()) {
+            toolArguments.put("areaHints", areaHints);
         }
         putIfPresent(toolArguments, "context", truncateContext(extractedPlace.evidence()));
         toolArguments.put("language", VisitSeoulLanguages.KOREAN);
@@ -94,6 +105,35 @@ public class VisitSeoulMcpClient {
         } finally {
             matchPermits.release();
         }
+    }
+
+    /**
+     * 좌표 주변 시설: 지하철, 버스, 따릉이, 화장실 (실패하면 빈 값)
+     */
+    public Optional<JsonNode> findFacilities(double latitude, double longitude, String language, CallTrace callTrace) {
+        Map<String, Object> toolArguments = new LinkedHashMap<>();
+        toolArguments.put("latitude", latitude);
+        toolArguments.put("longitude", longitude);
+        toolArguments.put("types", NEARBY_FACILITY_TYPES);
+        toolArguments.put("radiusMeters", NEARBY_FACILITY_RADIUS_METERS);
+        // 종류마다 가장 가까운 1곳
+        toolArguments.put("limitPerType", 1);
+        toolArguments.put("language", language);
+        return Optional.ofNullable(callTool(PipelineStep.S7, TOOL_FIND_FACILITIES, toolArguments, callTrace));
+    }
+
+    /**
+     * 좌표 주변 장소·행사, 가까운 순 (실패하면 빈 값)
+     */
+    public Optional<JsonNode> searchNearbyPlaces(
+            double latitude, double longitude, List<String> categories, String language, CallTrace callTrace) {
+        Map<String, Object> toolArguments = new LinkedHashMap<>();
+        toolArguments.put("near", Map.of(
+                "latitude", latitude, "longitude", longitude, "radiusMeters", NEARBY_PLACE_RADIUS_METERS));
+        toolArguments.put("categories", categories);
+        toolArguments.put("language", language);
+        toolArguments.put("pageSize", NEARBY_PLACE_COUNT);
+        return Optional.ofNullable(callTool(PipelineStep.S7, TOOL_SEARCH_PLACES, toolArguments, callTrace));
     }
 
     /**
