@@ -44,3 +44,16 @@ def test_include_draft_flag_adds_draft_videos_but_never_rejected():
               {"videoId": "c", "labelStatus": "rejected"}]
 
     assert [v["videoId"] for v in runner.select_scorable_videos(videos, include_draft=True)] == ["a", "b"]
+
+
+# --- 최종 검토 반영 ---
+def test_runner_refuses_invalid_confirmed_videos_before_calling_the_server(tmp_path, monkeypatch):
+    import pytest
+    key = tmp_path / "key.json"
+    key.write_text(json.dumps({"videos": [{"videoId": "v1", "url": "u", "language": "ko", "labelStatus": "confirmed",
+                                          "hasPlaces": True, "places": []}]}), encoding="utf-8")
+    monkeypatch.setattr(runner, "call_timeline", lambda *a: pytest.fail("서버를 부르면 안 됨"))
+    monkeypatch.setattr("sys.argv", ["runner", str(key), str(tmp_path / "out"), "--base-url", "http://x"])
+
+    with pytest.raises(SystemExit):
+        runner.main()

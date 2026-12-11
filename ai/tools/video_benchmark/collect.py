@@ -26,15 +26,27 @@ def view_count_band(view_count: int | None) -> str:
     return ">=1m"
 
 
+def default_output_path(languages: list[str]) -> Path:
+    """언어 조합마다 파일이 달라 언어별 worker 가 서로의 파일을 덮어쓰지 않는다"""
+    return DATA_DIRECTORY / f"candidates-{'+'.join(languages)}.json"
+
+
 def collect_candidates(
-        search: Search, queries: dict[str, list[str]], per_language: int, existing_ids: set[str], collected_at: str
+        search: Search, queries: dict[str, list[str]], per_language: int, existing_ids: set[str], collected_at: str,
+        existing_candidates: list[dict[str, Any]] | None = None
 ) -> list[dict[str, Any]]:
     seen_ids = set(existing_ids)
     candidates: list[dict[str, Any]] = []
     for language, language_queries in queries.items():
         channel_counts: dict[str, int] = {}
+        for earlier in existing_candidates or []:
+            if earlier.get("language") == language:
+                key = (earlier.get("channel") or "").strip().lower()
+                channel_counts[key] = channel_counts.get(key, 0) + 1
         collected_for_language = 0
         for query in language_queries:
+            if collected_for_language >= per_language:
+                break
             for result in search(query, SEARCH_RESULTS_PER_QUERY):
                 if collected_for_language >= per_language:
                     break
@@ -90,18 +102,19 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--languages", required=True, help="쉼표로 구분한 언어 코드")
     parser.add_argument("--per-language", type=int, default=5)
-    parser.add_argument("--output", type=Path, default=DATA_DIRECTORY / "candidates.json")
+    parser.add_argument("--output", type=Path, default=None, help="기본: data/candidates-<언어>.json")
     arguments = parser.parse_args()
 
     all_queries = json.loads((DATA_DIRECTORY / "queries.json").read_text(encoding="utf-8"))
-    selected_queries = {language: all_queries[language] for language in arguments.languages.split(",")}
-    existing = json.loads(arguments.output.read_text(encoding="utf-8")) if arguments.output.exists() else []
+    languages = arguments.languages.split(",")
+    selected_queries = {language: all_queries[language] for language in languages}
+    output = arguments.output or default_output_path(languages)
+    existing = json.loads(output.read_text(encoding="utf-8")) if output.exists() else []
     new_candidates = collect_candidates(
         yt_dlp_search, selected_queries, arguments.per_language, {c["videoId"] for c in existing},
-        date.today().isoformat())
-    arguments.output.parent.mkdir(parents=True, exist_ok=True)
-    arguments.output.write_text(
-        json.dumps(existing + new_candidates, ensure_ascii=False, indent=1), encoding="utf-8")
+        date.today().isoformat(), existing)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(existing + new_candidates, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"새 후보 {len(new_candidates)}개 (누적 {len(existing) + len(new_candidates)}개)")
 
 

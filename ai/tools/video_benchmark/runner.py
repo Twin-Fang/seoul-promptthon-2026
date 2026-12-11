@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from tools.video_benchmark.validation import assert_valid_for_scoring
 from tools.video_benchmark.scoring import STAGES, VideoScore, score_video, summarize
 
 REQUEST_TIMEOUT_SECONDS = 600
@@ -121,6 +122,10 @@ def main() -> None:
 
     all_videos = json.loads(arguments.answer_key.read_text(encoding="utf-8"))["videos"]
     videos = select_scorable_videos(all_videos, arguments.include_draft)
+    try:
+        assert_valid_for_scoring(videos)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
     raw_directory = arguments.output_directory / "raw"
     collect_raw_responses(videos, raw_directory, arguments.base_url, arguments.max_calls, arguments.refresh)
     scored = score_all(videos, raw_directory)

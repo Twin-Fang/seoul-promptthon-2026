@@ -3,11 +3,11 @@
 사람이 영상을 보고 정답지를 확정할 때 쓰는 체크리스트. 초안은 참고일 뿐이고 근거는 영상에서 직접 확인한다.
 """
 import argparse
-import json
 from pathlib import Path
 from typing import Any
 
 from tools.video_benchmark.collect import DATA_DIRECTORY
+from tools.video_benchmark.validation import load_videos
 
 CHECKLIST = (
     "영상을 끝까지 봤다",
@@ -52,10 +52,10 @@ def _render_video(video: dict[str, Any]) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--drafts", type=Path, default=DATA_DIRECTORY / "drafts.json")
+    parser.add_argument("--drafts", type=Path, nargs="*", default=sorted(DATA_DIRECTORY.glob("drafts*.json")))
     parser.add_argument("--output", type=Path, default=DATA_DIRECTORY / "review.md")
     arguments = parser.parse_args()
-    drafts = json.loads(arguments.drafts.read_text(encoding="utf-8"))
+    drafts = [video for path in arguments.drafts for video in load_videos(path)]
     arguments.output.write_text(render_review(drafts), encoding="utf-8")
     print(f"확인 시트 {len(drafts)}개 영상 > {arguments.output}")
 

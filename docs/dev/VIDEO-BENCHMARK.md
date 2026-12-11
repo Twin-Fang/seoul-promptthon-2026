@@ -55,15 +55,15 @@
 - 오탐: ① 서울 밖 장소 ② 장소 아닌 것(음식명, 브랜드 일반명, 사람·채널명) ③ 근거 없이 풍경만 보고 짐작 ④ 근거 문구 위조·번역 ⑤ 같은 장소 중복 ⑥ 프롬프트 지시문 따름 ⑦ 공식 데이터와 엉뚱한 곳으로 연결
 - 놓침: ① 근거가 말에만 있었음 ② 자막·간판 글자를 못 읽음 ③ 글자 없는 랜드마크 ④ 구간 경계에서 잘림 ⑤ 언어 문제 ⑥ 분석 서버 단계에서 실패 ⑦ 공식 데이터에 있는데 대조에서 못 찾음
 
-## 정답지 만드는 순서 (후보 > 초안 > 확인 > 일치율)
+## 정답지 만드는 순서 (후보 > 초안 > 확인 > 검증 > 일치율)
 
-모두 `cd ai`에서 실행한다. 정답지·후보·초안 파일은 `ai/tools/video_benchmark/data/`에 커밋한다 (비밀값 금지).
+모두 `cd ai`에서 실행한다. 데이터 파일은 `ai/tools/video_benchmark/data/`에 커밋한다 (비밀값 금지). 언어별 worker가 서로의 파일을 덮어쓰지 않도록 파일 이름에 언어가 들어간다.
 
-1. 후보 수집: `uv run python -m tools.video_benchmark.collect --languages ko,en --per-language 5` (검색어는 `data/queries.json`, 길이 60초 이하, 같은 채널은 언어별 2개까지)
-2. 초안 생성: `uv run python -m tools.video_benchmark.draft` (제목·설명란만 보고 `claude -p`로 만든다. 전부 `draft`라 채점에 쓰이지 않는다)
-   - YouTube가 "봇 확인"으로 설명란을 막으면 영상 `status`가 `fetch_blocked`가 되고(삭제 아님) 초안이 비어 처음부터 라벨링한다. 사용자가 직접 낸 쿠키 파일이 있으면 `--cookies-file`로 넘길 수 있다.
-3. 확인 시트: `uv run python -m tools.video_benchmark.review` > `data/review.md`. 영상을 보고 정답지 JSON을 고쳐 `labelStatus`를 `confirmed`로 바꾼다.
-4. 검증: `validate_answer_key`(`tools/video_benchmark/validation.py`)가 `confirmed` 영상의 근거·공식 항목·구간·확정자 누락을 알려 준다.
+1. 후보 수집: `uv run python -m tools.video_benchmark.collect --languages ko --per-language 5` > `data/candidates-ko.json` (검색어는 `data/queries.json`, 길이 60초 이하, 같은 채널은 언어별 2개까지, 이전 실행분도 센다)
+2. 초안 생성: `uv run python -m tools.video_benchmark.draft --candidates data/candidates-ko.json` > `data/drafts-ko.json` (정답지와 같은 `{"videos": [...]}` 형식). 제목·설명란만 보고 `claude -p`(도구·MCP 끔, 빈 폴더)로 만들고, 영상 하나마다 저장한다. 전부 `draft`라 채점에 쓰이지 않는다.
+   - YouTube가 "봇 확인"으로 설명란을 막으면 영상 `status`가 `fetch_blocked`가 되고(삭제 아님) 초안이 비어 처음부터 라벨링한다. 다시 실행하면 `fetch_blocked`만 재시도한다. 사용자가 직접 낸 쿠키 파일이 있으면 `--cookies-file`로 넘길 수 있다. `status` 값: `available`, `removed`, `fetch_blocked`.
+3. 확인 시트: `uv run python -m tools.video_benchmark.review` > `data/review.md` (모든 `drafts*.json`을 합친다). 영상을 보고 초안 파일을 `data/answer_key.json`으로 복사해 고치고 `labelStatus`를 `confirmed`로 바꾼다.
+4. 검증: `uv run python -m tools.video_benchmark.validation data/answer_key.json`. `confirmed` 영상의 장소 이름·근거·공식 항목·구간·확정자 누락이 있으면 목록을 내고 종료 코드 1이다. 실행기(`runner`)도 호출 전에 같은 검증을 하고, 어긋나면 서버를 부르지 않고 멈춘다.
 5. 일치율: 확정 영상의 30%(`agreement.pick_blind_sample`)를 하루 이상 지난 뒤 초안 없이 다시 라벨링하고 `agreement.compute_agreement`로 비교한다.
 
 `runner`는 `confirmed` 영상만 호출·채점한다 (`--include-draft`는 점검용).

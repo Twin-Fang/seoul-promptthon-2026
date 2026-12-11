@@ -67,3 +67,34 @@ def test_each_candidate_records_query_language_and_status():
 def test_view_count_band_boundaries():
     assert [view_count_band(n) for n in (None, 0, 999, 1000, 9999, 10000, 99999, 100000, 999999, 1000000)] == [
         "unknown", "<1k", "<1k", "1k-10k", "1k-10k", "10k-100k", "10k-100k", "100k-1m", "100k-1m", ">=1m"]
+
+
+# --- 최종 검토 반영 ---
+def test_channel_cap_counts_candidates_from_earlier_runs():
+    earlier = [{"videoId": "x", "language": "ko", "channel": "ABC"}, {"videoId": "y", "language": "ko", "channel": "abc"}]
+
+    candidates = collect_candidates(fake_search({"q1": [result("a", "abc"), result("b", "other")]}), {"ko": ["q1"]}, 5,
+                                    {"x", "y"}, "2026-12-12", existing_candidates=earlier)
+
+    assert [c["videoId"] for c in candidates] == ["b"]
+
+
+def test_default_output_path_is_per_language_set():
+    from pathlib import Path
+
+    from tools.video_benchmark.collect import default_output_path
+    assert default_output_path(["ko"]).name == "candidates-ko.json"
+    assert default_output_path(["ko", "en"]).name == "candidates-ko+en.json"
+    assert isinstance(default_output_path(["ko"]), Path)
+
+
+def test_remaining_queries_are_not_searched_after_the_language_limit_is_reached():
+    searched = []
+
+    def search(query, limit):
+        searched.append(query)
+        return [result(f"{query}-{i}", f"c{query}{i}") for i in range(5)]
+
+    collect_candidates(search, {"ko": ["q1", "q2", "q3"]}, 3, set(), "2026-12-12")
+
+    assert searched == ["q1"]

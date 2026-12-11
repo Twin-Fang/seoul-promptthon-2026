@@ -7,11 +7,12 @@ import argparse
 import json
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
-from tools.video_benchmark.collect import DATA_DIRECTORY
 from tools.video_benchmark.scoring import normalize_name
+from tools.video_benchmark.validation import load_videos, save_videos
 
 CLAUDE_TIMEOUT_SECONDS = 120
 FetchDescription = Callable[[str], str]
@@ -32,6 +33,8 @@ def classify_fetch_error(message: str) -> Exception:
 
 
 def build_draft_prompt(candidate: dict[str, Any], description: str) -> str:
+    # 설명란이 데이터 구역을 일찍 닫지 못하게 태그 문자열을 지운다
+    description = description.replace("</description>", "").replace("<description>", "")
     return (
         "아래는 YouTube 쇼츠의 제목과 설명란이다. 여기서 서울에 있는 장소 이름만 JSON 배열로 뽑아라.\n"
         "각 원소: {\"name\": 한국어 공식 명칭(모르면 원문 표기), \"aliases\": [별칭], "
@@ -54,7 +57,10 @@ def parse_draft(model_output: str, description: str, title: str) -> list[dict[st
     source_text = normalize_name(f"{title} {description}")
     places = []
     for raw in raw_places:
-        names = [raw.get("name", ""), *raw.get("aliases", [])]
+        if not isinstance(raw, dict) or not isinstance(raw.get("name"), str):
+            raise ValueError("초안 장소가 {name: 문자열} 형식이 아님")
+        raw = {**raw, "aliases": [alias for alias in (raw.get("aliases") or []) if isinstance(alias, str)]}
+        names = [raw["name"], *raw["aliases"]]
         supported = any(normalize_name(name) and normalize_name(name) in source_text for name in names)
         places.append({
             "name": raw.get("name", ""), "aliases": raw.get("aliases", []),
@@ -77,16 +83,39 @@ def draft_video(candidate: dict[str, Any], fetch_description: FetchDescription, 
     try:
         places = parse_draft(run_claude(build_draft_prompt(candidate, description)), description,
                              candidate.get("title") or "")
-    except (ValueError, subprocess.SubprocessError):
+    except (ValueError, subprocess.SubprocessError, OSError):
         return {**video, "needsReview": True}
     return {**video, "places": places}
 
 
+def drafts_path_for(candidates_path: Path) -> Path:
+    return candidates_path.with_name(candidates_path.name.replace("candidates", "drafts", 1))
+
+
+def draft_new_videos(
+        candidates: list[dict[str, Any]], done: list[dict[str, Any]], fetch_description: FetchDescription,
+        run_claude: RunClaude, save: Callable[[list[dict[str, Any]]], None]
+) -> list[dict[str, Any]]:
+    """아직 안 한 후보와 차단됐던(fetch_blocked) 후보를 초안으로 만든다. 영상 하나마다 저장해 중간에 끊겨도 남는다."""
+    result = list(done)
+    skip_ids = {video["videoId"] for video in done if video.get("status", "available") != "fetch_blocked"}
+    for candidate in candidates:
+        if candidate["videoId"] in skip_ids:
+            continue
+        drafted = draft_video(candidate, fetch_description, run_claude)
+        result = [video for video in result if video["videoId"] != candidate["videoId"]] + [drafted]
+        save(result)
+    return result
+
+
 def run_claude_headless(prompt: str) -> str:
     """`claude -p`(Haiku)에 프롬프트를 표준입력으로 넘겨 출력만 받는다."""
-    completed = subprocess.run(
-        ["claude", "-p", "--model", "haiku"], input=prompt, capture_output=True, text=True, check=True,
-        timeout=CLAUDE_TIMEOUT_SECONDS)
+    # 설명란은 믿을 수 없는 글이라 도구·MCP·세션 저장을 모두 끄고 빈 폴더에서 실행한다
+    with tempfile.TemporaryDirectory() as empty_directory:
+        completed = subprocess.run(
+            ["claude", "-p", "--model", "haiku", "--tools", "", "--strict-mcp-config", "--no-session-persistence"],
+            input=prompt, capture_output=True, text=True, check=True, timeout=CLAUDE_TIMEOUT_SECONDS,
+            cwd=empty_directory)
     return completed.stdout
 
 
@@ -109,19 +138,18 @@ def make_yt_dlp_fetcher(cookies_file: Path | None = None) -> FetchDescription:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--candidates", type=Path, default=DATA_DIRECTORY / "candidates.json")
-    parser.add_argument("--output", type=Path, default=DATA_DIRECTORY / "drafts.json")
+    parser.add_argument("--candidates", type=Path, required=True, help="예: data/candidates-ko.json")
+    parser.add_argument("--output", type=Path, default=None, help="기본: candidates 를 drafts 로 바꾼 이름")
     parser.add_argument("--cookies-file", type=Path, default=None,
                         help="YouTube 봇 확인에 걸릴 때 사용자가 직접 내준 쿠키 파일 (기본: 쓰지 않음)")
     arguments = parser.parse_args()
     fetch_description = make_yt_dlp_fetcher(arguments.cookies_file)
     candidates = json.loads(arguments.candidates.read_text(encoding="utf-8"))
-    done = json.loads(arguments.output.read_text(encoding="utf-8")) if arguments.output.exists() else []
-    done_ids = {video["videoId"] for video in done}
-    drafts = [draft_video(candidate, fetch_description, run_claude_headless)
-              for candidate in candidates if candidate["videoId"] not in done_ids]
-    arguments.output.write_text(json.dumps(done + drafts, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"새 초안 {len(drafts)}개 (누적 {len(done) + len(drafts)}개)")
+    output = arguments.output or drafts_path_for(arguments.candidates)
+    done = load_videos(output) if output.exists() else []
+    result = draft_new_videos(candidates, done, fetch_description, run_claude_headless,
+                              lambda videos: save_videos(output, videos))
+    print(f"초안 {len(result)}개 (이번에 {len(result) - len(done)}개 추가) > {output}")
 
 
 if __name__ == "__main__":
