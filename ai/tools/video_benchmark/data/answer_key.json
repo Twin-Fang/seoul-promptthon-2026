@@ -1,0 +1,458 @@
+{
+ "videos": [
+  {
+   "videoId": "30Blp07ZBf8",
+   "url": "https://www.youtube.com/shorts/30Blp07ZBf8",
+   "language": "ko",
+   "title": "[ENG sub] 특별함이 일상이 되는 도시 서울특별시",
+   "channel": "서울시 · Seoul",
+   "durationSeconds": 54,
+   "viewCountBand": "100k-1m",
+   "searchQuery": "서울 여행 브이로그 쇼츠",
+   "collectedAt": "2026-12-12",
+   "status": "available",
+   "labelStatus": "confirmed",
+   "labeledBy": [
+    "Chuseok22"
+   ],
+   "places": [
+    {
+     "name": "한강",
+     "aliases": [
+      "Hangang"
+     ],
+     "startSeconds": 33,
+     "endSeconds": 54,
+     "evidenceKind": "visual_only",
+     "evidenceText": "강 위 선박과 수변 야경 (0:33-0:37, 0:51-0:54)",
+     "officialBaseId": "tour-822861",
+     "isInOfficialData": true,
+     "isAnswerUnknown": false,
+     "isOptional": true,
+     "source": "human"
+    },
+    {
+     "name": "서울달",
+     "aliases": [
+      "Seouldal",
+      "SEOULDAL"
+     ],
+     "startSeconds": 41,
+     "endSeconds": 54,
+     "evidenceKind": "caption",
+     "evidenceText": "달 모양 기구와 자막 (0:41-0:47, 0:51-0:54)",
+     "officialBaseId": "tour-3487744",
+     "isInOfficialData": true,
+     "isAnswerUnknown": false,
+     "isOptional": false,
+     "source": "human"
+    }
+   ],
+   "needsReview": false,
+   "uiLanguage": "ko",
+   "kind": "landmark_only",
+   "isSeoul": true,
+   "hasPlaces": true
+  },
+  {
+   "videoId": "JCuONwuHY_0",
+   "url": "https://www.youtube.com/shorts/JCuONwuHY_0",
+   "language": "ko",
+   "title": "연희동 VLOG쇼츠 | 핫플레이스 장소 | 핫플소개 | 연희동 맛집 | 라이라이 중화요리 | 바늘이야기 | 투라이프 |  ",
+   "channel": "민콩이네",
+   "durationSeconds": 34,
+   "viewCountBand": "<1k",
+   "searchQuery": "서울 맛집 추천 쇼츠",
+   "collectedAt": "2026-12-12",
+   "status": "available",
+   "labelStatus": "confirmed",
+   "labeledBy": [
+    "Chuseok22"
+   ],
+   "places": [
+    {
+     "name": "연희동",
+     "aliases": [
+      "Yeonhui-dong"
+     ],
+     "startSeconds": 1,
+     "endSeconds": 4,
+     "evidenceKind": "caption",
+     "evidenceText": "화면 제목 (0:01-0:04)",
+     "officialBaseId": null,
+     "isInOfficialData": false,
+     "isAnswerUnknown": false,
+     "isOptional": false,
+     "source": "human"
+    },
+    {
+     "name": "라이라이",
+     "aliases": [
+      "라이라이 중화요리"
+     ],
+     "startSeconds": 0,
+     "endSeconds": 15,
+     "evidenceKind": "visual_only",
+     "evidenceText": "외관과 식사 장면 (0:00-0:15)",
+     "officialBaseId": null,
+     "isInOfficialData": false,
+     "isAnswerUnknown": false,
+     "isOptional": false,
+     "source": "human"
+    },
+    {
+     "name": "투라이프",
+     "aliases": [
+      "TO LIFE"
+     ],
+     "startSeconds": 15,
+     "endSeconds": 19,
+     "evidenceKind": "signage",
+     "evidenceText": "TO LIFE 간판과 매장 외관 (0:15-0:19)",
+     "officialBaseId": null,
+     "isInOfficialData": false,
+     "isAnswerUnknown": false,
+     "isOptional": false,
+     "source": "human"
+    },
+    {
+     "name": "바늘이야기 연희점",
+     "aliases": [
+      "바늘이야기"
+     ],
+     "startSeconds": 26,
+     "endSeconds": 34,
+     "evidenceKind": "description",
+     "evidenceText": "뜨개실 장면과 제목 일치, 점포명은 프레임에서 읽지 못함 (0:26-0:34)",
+     "officialBaseId": null,
+     "isInOfficialData": false,
+     "isAnswerUnknown": false,
+     "isOptional": true,
+     "source": "human"
+    }
+   ],
+   "needsReview": false,
+   "uiLanguage": "ko",
+   "kind": "signage",
+   "isSeoul": true,
+   "hasPlaces": true
+  },
+  {
+   "videoId": "FtswBTumMUw",
+   "url": "https://www.youtube.com/shorts/FtswBTumMUw",
+   "language": "ko",
+   "title": "고대 맛집 클라스 [KTN 쇼츠] #Shorts",
+   "channel": "고려대학교 TV방송국 KTN",
+   "durationSeconds": 15,
+   "viewCountBand": "<1k",
+   "searchQuery": "서울 맛집 추천 쇼츠",
+   "collectedAt": "2026-12-12",
+   "status": "available",
+   "labelStatus": "confirmed",
+   "labeledBy": [
+    "Chuseok22"
+   ],
+   "places": [
+    {
+     "name": "오샬",
+     "aliases": [],
+     "startSeconds": 12,
+     "endSeconds": 15,
+     "evidenceKind": "visual_only",
+     "evidenceText": "마지막 장면, 같은 채널 본편의 오샬 챕터와 동일한 음식 장면 (약 0:12-0:15)",
+     "officialBaseId": null,
+     "isInOfficialData": false,
+     "isAnswerUnknown": false,
+     "isOptional": false,
+     "source": "human"
+    },
+    {
+     "name": "안암동",
+     "aliases": [
+      "안암"
+     ],
+     "startSeconds": 0,
+     "endSeconds": 15,
+     "evidenceKind": "caption",
+     "evidenceText": "화면의 '한 입, 안암' 표기, 구간 미확인(영상 전체로 둠)",
+     "officialBaseId": null,
+     "isInOfficialData": false,
+     "isAnswerUnknown": false,
+     "isOptional": true,
+     "source": "human"
+    },
+    {
+     "name": "고려대학교",
+     "aliases": [
+      "고대",
+      "고려대"
+     ],
+     "startSeconds": 0,
+     "endSeconds": 15,
+     "evidenceKind": "description",
+     "evidenceText": "#고려대, 캠퍼스는 식별 못 함, 구간 미확인(영상 전체로 둠)",
+     "officialBaseId": null,
+     "isInOfficialData": false,
+     "isAnswerUnknown": false,
+     "isOptional": true,
+     "source": "human"
+    }
+   ],
+   "needsReview": false,
+   "uiLanguage": "ko",
+   "kind": "caption_only",
+   "isSeoul": true,
+   "hasPlaces": true
+  },
+  {
+   "videoId": "Lh4qEM855IU",
+   "url": "https://www.youtube.com/shorts/Lh4qEM855IU",
+   "language": "ko",
+   "title": "서촌·북촌 한옥 골목 🏘️ 서울에서 가장 예쁜 골목 | Seochon Bukchon Seoul #Shorts",
+   "channel": null,
+   "durationSeconds": 35,
+   "viewCountBand": "unknown",
+   "searchQuery": "서울 골목 산책 쇼츠",
+   "collectedAt": "2026-12-12",
+   "status": "available",
+   "labelStatus": "confirmed",
+   "labeledBy": [
+    "Chuseok22"
+   ],
+   "places": [
+    {
+     "name": "서촌",
+     "aliases": [
+      "Seochon",
+      "서촌마을"
+     ],
+     "startSeconds": 1,
+     "endSeconds": 8,
+     "evidenceKind": "caption",
+     "evidenceText": "화면 제목 (0:01-0:08)",
+     "officialBaseId": "tour-2037020",
+     "isInOfficialData": true,
+     "isAnswerUnknown": false,
+     "isOptional": false,
+     "source": "human"
+    },
+    {
+     "name": "북촌한옥마을",
+     "aliases": [
+      "북촌",
+      "Bukchon",
+      "북촌 한옥마을"
+     ],
+     "startSeconds": 1,
+     "endSeconds": 8,
+     "evidenceKind": "caption",
+     "evidenceText": "화면 제목 (0:01-0:08)",
+     "officialBaseId": "tour-126537",
+     "isInOfficialData": true,
+     "isAnswerUnknown": false,
+     "isOptional": false,
+     "source": "human"
+    },
+    {
+     "name": "통인시장",
+     "aliases": [
+      "Tongin Market"
+     ],
+     "startSeconds": 5,
+     "endSeconds": 11,
+     "evidenceKind": "signage",
+     "evidenceText": "입구 간판과 시장 내부 (0:05-0:11)",
+     "officialBaseId": "tour-1590323",
+     "isInOfficialData": true,
+     "isAnswerUnknown": false,
+     "isOptional": false,
+     "source": "human"
+    }
+   ],
+   "needsReview": false,
+   "uiLanguage": "ko",
+   "kind": "caption_only",
+   "isSeoul": true,
+   "hasPlaces": true
+  },
+  {
+   "videoId": "4JrZ1TyHA-I",
+   "url": "https://www.youtube.com/shorts/4JrZ1TyHA-I",
+   "language": "ko",
+   "title": "#연희동성당#연희동#서대문구#서울성당#홍대근처#연희동산책#서울골목",
+   "channel": null,
+   "durationSeconds": 26,
+   "viewCountBand": "unknown",
+   "searchQuery": "서울 골목 산책 쇼츠",
+   "collectedAt": "2026-12-12",
+   "status": "available",
+   "labelStatus": "confirmed",
+   "labeledBy": [
+    "Chuseok22"
+   ],
+   "places": [
+    {
+     "name": "연희동성당",
+     "aliases": [
+      "연희동 성당",
+      "Yeonhui-dong Catholic Church"
+     ],
+     "startSeconds": 9,
+     "endSeconds": 19,
+     "evidenceKind": "signage",
+     "evidenceText": "담장에 붙은 성당명과 건물 외관 (0:09-0:19)",
+     "officialBaseId": null,
+     "isInOfficialData": false,
+     "isAnswerUnknown": false,
+     "isOptional": false,
+     "source": "human"
+    }
+   ],
+   "needsReview": false,
+   "uiLanguage": "ko",
+   "kind": "signage",
+   "isSeoul": true,
+   "hasPlaces": true
+  },
+  {
+   "videoId": "O56LBeEaack",
+   "url": "https://www.youtube.com/shorts/O56LBeEaack",
+   "language": "en",
+   "title": "Meerkat Cafe | Meerkat & Raccoon cafe Seoul | #shorts | cute animals | Raccoon Cafe | Meerkats",
+   "channel": "Healing Words",
+   "durationSeconds": 55,
+   "viewCountBand": "1k-10k",
+   "searchQuery": "seoul cafe tour shorts",
+   "collectedAt": "2026-12-12",
+   "status": "available",
+   "labelStatus": "confirmed",
+   "labeledBy": [
+    "Chuseok22"
+   ],
+   "places": [
+    {
+     "name": "홍대 미어캣 카페",
+     "aliases": [
+      "Meerkat Cafe",
+      "Hongdae"
+     ],
+     "startSeconds": 4,
+     "endSeconds": 55,
+     "evidenceKind": "description",
+     "evidenceText": "in Hongdae, Seoul, South Korea (카페 내부 0:04-0:55, 상호·지점은 식별 못 함)",
+     "officialBaseId": null,
+     "isInOfficialData": false,
+     "isAnswerUnknown": false,
+     "isOptional": false,
+     "source": "human"
+    }
+   ],
+   "needsReview": false,
+   "uiLanguage": "en",
+   "kind": "alley_cafe",
+   "isSeoul": true,
+   "hasPlaces": true
+  },
+  {
+   "videoId": "k8RvhE2Vx84",
+   "url": "https://www.youtube.com/shorts/k8RvhE2Vx84",
+   "language": "en",
+   "title": "Things You Must Do in Korea! #Shorts",
+   "channel": "Joyful Korea",
+   "durationSeconds": 14,
+   "viewCountBand": "<1k",
+   "searchQuery": "things to do in seoul shorts",
+   "collectedAt": "2026-12-12",
+   "status": "available",
+   "labelStatus": "confirmed",
+   "labeledBy": [
+    "Chuseok22"
+   ],
+   "places": [
+    {
+     "name": "경복궁",
+     "aliases": [
+      "Gyeongbokgung"
+     ],
+     "startSeconds": 5,
+     "endSeconds": 9,
+     "evidenceKind": "visual_only",
+     "evidenceText": "궁궐 문과 앞마당 구도 (약 0:05-0:09)",
+     "officialBaseId": "tour-126508",
+     "isInOfficialData": true,
+     "isAnswerUnknown": false,
+     "isOptional": false,
+     "source": "human"
+    }
+   ],
+   "needsReview": false,
+   "uiLanguage": "en",
+   "kind": "landmark_only",
+   "isSeoul": true,
+   "hasPlaces": true
+  },
+  {
+   "videoId": "Ri2jLzYOOdc",
+   "url": "https://www.youtube.com/shorts/Ri2jLzYOOdc",
+   "language": "en",
+   "title": "Seoul Food #shorts",
+   "channel": "John E Rieber",
+   "durationSeconds": 37,
+   "viewCountBand": "<1k",
+   "searchQuery": "seoul street food shorts",
+   "collectedAt": "2026-12-12",
+   "status": "available",
+   "labelStatus": "confirmed",
+   "labeledBy": [
+    "Chuseok22"
+   ],
+   "places": [],
+   "needsReview": false,
+   "uiLanguage": "en",
+   "kind": "no_places",
+   "isSeoul": true,
+   "hasPlaces": false
+  },
+  {
+   "videoId": "0AUyFk1K7Xc",
+   "url": "https://www.youtube.com/shorts/0AUyFk1K7Xc",
+   "language": "en",
+   "title": "Twigim Korean Street Food #shorts #food #streetfood #koreanstreetfood",
+   "channel": "Let'sEatHungryeros",
+   "durationSeconds": 40,
+   "viewCountBand": "<1k",
+   "searchQuery": "seoul street food shorts",
+   "collectedAt": "2026-12-12",
+   "status": "available",
+   "labelStatus": "draft",
+   "labeledBy": [
+    "Chuseok22"
+   ],
+   "places": [],
+   "needsReview": false,
+   "uiLanguage": "en",
+   "kind": "no_places",
+   "hasPlaces": false
+  },
+  {
+   "videoId": "0eoWvD5bZ7k",
+   "url": "https://www.youtube.com/shorts/0eoWvD5bZ7k",
+   "language": "en",
+   "title": "Seoul After Dark 🇰🇷  #seoul  #southkorea  #korea  #seoulnights  #streetfood  #shorts",
+   "channel": "NAZYA",
+   "durationSeconds": 47,
+   "viewCountBand": "<1k",
+   "searchQuery": "seoul street food shorts",
+   "collectedAt": "2026-12-12",
+   "status": "available",
+   "labelStatus": "draft",
+   "labeledBy": [
+    "Chuseok22"
+   ],
+   "places": [],
+   "needsReview": false,
+   "uiLanguage": "en",
+   "isSeoul": true
+  }
+ ]
+}

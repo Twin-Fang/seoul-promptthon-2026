@@ -68,12 +68,28 @@ const englishLanguageNameByCode: Record<string, string> = {
 
 /** 언어 코드 > 한국어 이름, 모르는 코드는 코드 그대로 */
 export function toKoreanLanguageName(languageCode: string): string {
-  return koreanLanguageNameByCode[languageCode] ?? languageCode;
+  return (
+    koreanLanguageNameByCode[languageCode] ??
+    koreanLanguageNameByCode[normalizeLanguageCode(languageCode)] ??
+    languageCode
+  );
+}
+
+// "OTHER", "zh-cn" 처럼 대소문자가 다른 코드도 같은 이름으로 (zh-CN 은 표 표기 그대로 찾고, 없으면 소문자)
+function normalizeLanguageCode(languageCode: string): string {
+  const [baseCode, regionCode] = languageCode.split("-");
+  return regionCode === undefined
+    ? baseCode.toLowerCase()
+    : `${baseCode.toLowerCase()}-${regionCode.toUpperCase()}`;
 }
 
 /** 언어 코드 > 영어 이름, 모르는 코드는 코드 그대로 */
 export function toEnglishLanguageName(languageCode: string): string {
-  return englishLanguageNameByCode[languageCode] ?? languageCode;
+  return (
+    englishLanguageNameByCode[languageCode] ??
+    englishLanguageNameByCode[normalizeLanguageCode(languageCode)] ??
+    languageCode
+  );
 }
 
 /** 언어 코드 > 화면 언어의 이름 (한국어·영어는 위 표, 그 밖의 화면 언어는 Intl 언어 이름, 모르는 코드는 코드 그대로) */

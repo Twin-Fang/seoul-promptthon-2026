@@ -7,7 +7,7 @@ import type { UiLanguage } from "@/core/uiLanguages";
 import type { OfficialPlaceExtras } from "./seoulitOfficialPlaceExtrasTypes";
 import type { VideoTimeline } from "./seoulitTimelineApiTypes";
 
-export type { NearbyDetail, NearbyInfo, NearbyPlace } from "./seoulitNearbyApiTypes";
+export type { NearbyBasicPlace, NearbyDetail, NearbyInfo, NearbyPlace } from "./seoulitNearbyApiTypes";
 
 export * from "./seoulitDashboardApiTypes";
 export * from "./seoulitEvaluationApiTypes";

@@ -1,4 +1,7 @@
+import type { ReactNode } from "react";
 import type { OfficialPlace } from "@/api/seoulitApiTypes";
+import type { IconName } from "@/design/components/Icon";
+import { FactTerm } from "@/features/shared/FactTerm";
 import { OpeningHoursText } from "./OpeningHoursText";
 import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
 import { ExternalLink } from "@/design/components/ExternalLink";
@@ -37,7 +40,7 @@ function SubwayStationRow({ station }: { station: OfficialSubwayStation }) {
 const toStations = (official: OfficialPlace, foundationSubwayInfo: string | null | undefined, uiLanguage: string) =>
   toOfficialSubwayStations(pickSubwayInfoText(official.subwayInfo, foundationSubwayInfo, uiLanguage === "ko"));
 
-/** 공식 정보 표 (시안 137:6588): 주소, 운영 정보, 가까운 역, 공식 외국어 (값이 있는 줄만) */
+/** 공식 정보 표 (Figma 137:6588): 주소, 운영 정보, 가까운 역, 공식 외국어 (값이 있는 줄만) */
 export function OfficialPlaceFacts({
   official,
   foundationSubwayInfo,
@@ -45,14 +48,16 @@ export function OfficialPlaceFacts({
 }: OfficialPlaceFactsProps) {
   const resultMessages = getResultMessages(messages.uiLanguage);
   const nearestStation = toStations(official, foundationSubwayInfo, messages.uiLanguage)[0];
-  const rows = [
-    { label: messages.addressLabel, content: official.address },
-    { label: resultMessages.operatingInfoLabel, content: official.operatingHours && <OpeningHoursText openingHoursText={official.operatingHours} /> },
+  const factRows: { iconName: IconName; label: string; content: ReactNode }[] = [
+    { iconName: "home", label: messages.addressLabel, content: official.address },
+    { iconName: "clock", label: resultMessages.operatingInfoLabel, content: official.operatingHours && <OpeningHoursText openingHoursText={official.operatingHours} /> },
     {
+      iconName: "train",
       label: resultMessages.nearestStationLabel,
       content: nearestStation && <SubwayStationRow station={nearestStation} />,
     },
     {
+      iconName: "globe",
       label: resultMessages.officialLanguagesLabel,
       content: official.availableLanguages.length > 0 && (
         <span className="flex flex-wrap gap-1">
@@ -68,15 +73,16 @@ export function OfficialPlaceFacts({
         </span>
       ),
     },
-  ].filter((row) => row.content);
+  ];
+  const rows = factRows.filter((row) => row.content);
 
   return (
     <div className="flex flex-col gap-6">
       <h3 className="text-lg leading-none font-semibold tracking-compact text-text-panel-title">{resultMessages.officialPanelTitle}</h3>
-      <dl className="grid grid-cols-[minmax(4.875rem,auto)_1fr] gap-x-6 gap-y-5 text-lg leading-none font-medium">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-5 text-lg leading-none font-medium">
         {rows.map((row) => (
           <div key={row.label} className="contents">
-            <dt className="tracking-heading text-text-subtitle">{row.label}</dt>
+            <FactTerm iconName={row.iconName} label={row.label} />
             <dd className="min-w-0 break-words whitespace-pre-line text-text">{row.content}</dd>
           </div>
         ))}

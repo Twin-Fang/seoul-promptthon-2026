@@ -3,6 +3,7 @@
  * 순수 함수 파일 (서버 응답 > 화면에 그릴 값)
  */
 import type { TopPlace, WeeklyReport } from "@/api/seoulitApiTypes";
+import { toEvidenceVideoKey } from "../placeNameMerge.ts";
 
 // 표에 보여 주는 장소 수, 상위 언어 칩 수, 반응 좋은 채널 수
 export const TOP_PLACE_ROW_COUNT = 12;
@@ -13,8 +14,10 @@ export const LANGUAGE_GAP_HIGHLIGHT_POINTS = 10;
 // 조회수를 만 단위로 줄여 보이는 기준
 const TEN_THOUSAND = 10000;
 const PERCENT_FACTOR = 100;
-// 재단 언어판이 있는 언어 (영상 언어 코드 기준, 중국어는 간체·번체를 하나로 봄)
-const EDITION_LANGUAGE_CODES = ["en", "ja", "zh", "ru"];
+// 비짓서울 언어판이 있는 언어 (영상 언어 코드 기준, 중국어는 간체·번체를 하나로 봄)
+const EDITION_LANGUAGE_CODES = ["en", "ja", "zh", "ru", "es", "fr", "de"];
+// 비교에서 빼는 코드: 한국어는 비짓서울 본문 언어(언어판 비중이 아니라 원본), 기타·미상은 언어가 아님
+const LANGUAGE_GAP_EXCLUDED_CODES = ["ko", "other", "unknown"];
 
 export type VisitSeoulFilter = "all" | "missingOnly";
 export const ALL_FILTER_VALUE = "all";
@@ -134,8 +137,13 @@ function isLanguageMissing(languageCode: string, missingLanguages: readonly stri
   );
 }
 
+/** 언어 코드 > 비짓서울에 그 언어판이 있는지 (대소문자 무시) */
+export function hasLanguageEdition(languageCode: string): boolean {
+  return EDITION_LANGUAGE_CODES.includes(languageCode.toLowerCase());
+}
+
 /**
- * 영상 언어 비중 vs 비짓서울 언어판 비중 (영상 많은 순)
+ * 영상 언어 비중 vs 비짓서울 언어판 비중 (영상 많은 순, 한국어·기타·미상은 비교하지 않음)
  * 언어판 비중 = 비짓서울에 있는 장소 중 그 언어판을 갖춘 비율 (언어판이 없는 언어는 0)
  */
 export function toLanguageGapRows(report: WeeklyReport): LanguageGapRow[] {
@@ -145,13 +153,13 @@ export function toLanguageGapRows(report: WeeklyReport): LanguageGapRow[] {
   }
   const registeredPlaces = report.topPlaces.filter((place) => place.isInVisitSeoul);
   return Object.entries(byLanguage)
-    .filter(([, videoCount]) => videoCount > 0)
+    .filter(([languageCode, videoCount]) => videoCount > 0 && !LANGUAGE_GAP_EXCLUDED_CODES.includes(languageCode.toLowerCase()))
     .sort(([, firstCount], [, secondCount]) => secondCount - firstCount)
     .map(([languageCode, videoCount]) => {
-      const hasEdition = EDITION_LANGUAGE_CODES.includes(languageCode);
+      const hasEdition = hasLanguageEdition(languageCode);
       const editionShareRatio =
         hasEdition && registeredPlaces.length > 0
-          ? registeredPlaces.filter((place) => !isLanguageMissing(languageCode, place.missingLanguages)).length /
+          ? registeredPlaces.filter((place) => !isLanguageMissing(languageCode.toLowerCase(), place.missingLanguages)).length /
             registeredPlaces.length
           : 0;
       const videoShareRatio = videoCount / total;
@@ -169,7 +177,8 @@ export function toLanguageGapRows(report: WeeklyReport): LanguageGapRow[] {
 export interface ChannelRow {
   channelTitle: string;
   videoCount: number;
-  viewCount: number;
+  // 조회수를 아는 영상이 하나도 없으면 null (0 과 구분)
+  viewCount: number | null;
 }
 
 /** 근거 영상 > 채널별 영상 수·조회수 합, 조회수 큰 순 상위 (같은 영상이 여러 장소에 있어도 한 번만) */
@@ -181,7 +190,7 @@ export function toTopChannels(
   const rowByChannel = new Map<string, ChannelRow>();
   for (const place of topPlaces) {
     for (const evidenceVideo of place.evidenceVideos) {
-      const videoKey = evidenceVideo.videoUrl ?? `mention:${evidenceVideo.placeMentionId}`;
+      const videoKey = toEvidenceVideoKey(evidenceVideo);
       if (
         evidenceVideo.isMarkedMismatch ||
         evidenceVideo.channelTitle === null ||
@@ -193,14 +202,16 @@ export function toTopChannels(
       const row = rowByChannel.get(evidenceVideo.channelTitle) ?? {
         channelTitle: evidenceVideo.channelTitle,
         videoCount: 0,
-        viewCount: 0,
+        viewCount: null,
       };
       row.videoCount += 1;
-      row.viewCount += evidenceVideo.viewCount ?? 0;
+      if (typeof evidenceVideo.viewCount === "number") {
+        row.viewCount = (row.viewCount ?? 0) + evidenceVideo.viewCount;
+      }
       rowByChannel.set(evidenceVideo.channelTitle, row);
     }
   }
   return [...rowByChannel.values()]
-    .sort((first, second) => second.viewCount - first.viewCount)
+    .sort((first, second) => (second.viewCount ?? -1) - (first.viewCount ?? -1))
     .slice(0, limit);
 }

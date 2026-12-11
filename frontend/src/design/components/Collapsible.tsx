@@ -56,7 +56,8 @@ export function Collapsible({
           isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
         )}
       >
-        <div className="min-h-0 overflow-hidden">{children}</div>
+        {/* relative: 접힌 내용 안의 absolute 요소(sr-only 등)도 여기서 잘려 문서 아래 빈 공간이 생기지 않음 */}
+        <div className="relative min-h-0 overflow-hidden">{children}</div>
       </div>
     </div>
   );

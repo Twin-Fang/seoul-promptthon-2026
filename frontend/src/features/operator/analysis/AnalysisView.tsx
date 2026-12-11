@@ -2,8 +2,9 @@
 
 import { Icon } from "@/design/components/Icon";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { WeeklyReport } from "@/api/seoulitApiTypes";
+import type { OperatorTodos } from "@/api/seoulitOperatorApiTypes";
 import { toCategoryName } from "@/core/categoryLabels";
 import { toKoreanLanguageName } from "@/core/languageLabels";
 import type { RemoteResource } from "@/core/useRemoteResource";
@@ -32,11 +33,16 @@ import {
 import { AnalysisInsightCards } from "./AnalysisInsightCards";
 import { AnalysisKeyNumbers } from "./AnalysisKeyNumbers";
 import { CollectionToolsSection } from "./CollectionToolsSection";
+import { ChartPanel } from "../ChartPanel";
 import { InterestScoreExplainer } from "./InterestScoreExplainer";
 import { TopPlacesAnalysisTable } from "./TopPlacesAnalysisTable";
+import { TopViewedPlacesChart } from "./TopViewedPlacesChart";
+import { UsageSection } from "./UsageSection";
 
 interface AnalysisViewProps {
   reportResource: RemoteResource<WeeklyReport>;
+  // 최근 3개월 할 일 응답 (조회수 많은 장소 그래프용, 아직 못 불러왔거나 실패하면 null 이라 그 칸은 그리지 않음)
+  todos: OperatorTodos | null;
   weekLabel: string;
   onWeekShiftRequested: (weekOffset: number) => void;
 }
@@ -46,9 +52,10 @@ const visitSeoulFilterOptions = [
   { value: "missingOnly", label: "없는 곳만" },
 ];
 
-/** 콘텐츠 분석 화면: 필터 > 숫자 4개 > 관심 지수 설명 > TOP 장소 표 > 아래 카드 3개 > 접힌 수집·연동 도구 */
+/** 콘텐츠 분석 화면: 필터 > 숫자 4개 > TOP 장소 표(관심 지수 설명 접힘) > 카드 3개 > 조회수 많은 장소(3개월) > 이용자 > 접힌 수집·연동 도구 */
 export function AnalysisView({
   reportResource,
+  todos,
   weekLabel,
   onWeekShiftRequested,
 }: AnalysisViewProps) {
@@ -61,7 +68,15 @@ export function AnalysisView({
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   // 패널을 열 때마다 새로 그림 (이전 장소에서 바꾼 표시 상태 초기화)
   const [drawerOpenCount, setDrawerOpenCount] = useState(0);
-  const { data: report, error, reload } = reportResource;
+  const { data: fetchedReport, error, reload } = reportResource;
+  // 이름이 같은 장소는 한 줄로 합친 리포트 (숫자·표·카드가 모두 같은 합친 값을 씀)
+  const report = useMemo(
+    () =>
+      fetchedReport === null
+        ? null
+        : { ...fetchedReport, topPlaces: mergeTopPlacesByName(fetchedReport.topPlaces) },
+    [fetchedReport],
+  );
 
   const onPlaceSelected = (place: EvidencePlace) => {
     setSelectedPlace(place);
@@ -91,9 +106,7 @@ export function AnalysisView({
     })),
   ];
   const isReportEmpty = report !== null && isWeeklyReportEmpty(report);
-  // 이름이 같은 장소는 한 줄로 합친 뒤 거르고 자름
-  const mergedTopPlaces = report === null ? [] : mergeTopPlacesByName(report.topPlaces);
-  const placeRows = selectTopPlaceRows(mergedTopPlaces, filter);
+  const placeRows = report === null ? [] : selectTopPlaceRows(report.topPlaces, filter);
 
   return (
     <>
@@ -170,12 +183,18 @@ export function AnalysisView({
                   // 조건이 바뀌면 행이 다시 차례로 나타남
                   key={`${filter.category}:${filter.language}:${filter.visitSeoul}`}
                   places={placeRows}
-                  highestInterestScore={findHighestInterestScore(mergedTopPlaces)}
+                  highestInterestScore={findHighestInterestScore(report.topPlaces)}
                   onPlaceSelected={onPlaceSelected}
                 />
               )}
             </section>
             <AnalysisInsightCards report={report} />
+            {todos !== null && (
+              <ChartPanel title="조회수 많은 장소" periodLabel="최근 3개월" description="회색은 최근 비짓서울에 등록된 곳, 조회수를 모르는 곳은 뺍니다">
+                <TopViewedPlacesChart todos={todos} />
+              </ChartPanel>
+            )}
+            <UsageSection />
           </>
         )}
         <CollectionToolsSection reportResource={reportResource} weekLabel={weekLabel} />

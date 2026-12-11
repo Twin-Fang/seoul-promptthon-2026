@@ -61,6 +61,46 @@ class NearbyServiceTest {
                 .containsExactly("https://tong.visitkorea.or.kr/a.jpg", "https://tong.visitkorea.or.kr/b.jpg", null);
     }
 
+    @Test
+    void passesBasicPlaceValuesInDetail() throws JsonProcessingException {
+        String placeJson = "{\"title\": \"창덕궁\", \"imageUrl\": \"http://tong.visitkorea.or.kr/a.jpg\","
+                + "\"address\": \"종로구 율곡로\", \"venue\": \"본관\", \"category\": \"attraction\", \"subcategory\": \"restaurant\","
+                + "\"source\": \"tourApi\", \"homepage\": \"https://example.com\","
+                + "\"period\": {\"startsOn\": \"2026-01-01\", \"endsOn\": \"2026-02-01\"},"
+                + "\"price\": {\"isFree\": false, \"text\": \"3000원\"}, \"openingHours\": \"09:00-18:00\","
+                + "\"location\": {\"latitude\": 37.5792, \"longitude\": 126.991},"
+                + "\"openStatus\": {\"state\": \"open\", \"opensAt\": \"09:00\", \"closesAt\": \"18:00\"}}";
+
+        NearbyDetailResponse.BasicPlace basicPlace =
+                NearbyService.toDetail(Optional.of(new ObjectMapper().readTree(placeJson)), "ko").place();
+
+        assertThat(basicPlace.title()).isEqualTo("창덕궁");
+        // 목록과 같은 변환: http 사진은 https 로
+        assertThat(basicPlace.imageUrl()).isEqualTo("https://tong.visitkorea.or.kr/a.jpg");
+        assertThat(basicPlace.categoryCode()).isEqualTo("attraction");
+        assertThat(basicPlace.categoryName()).isEqualTo(TourismCategoryNames.toDisplayName("restaurant", "ko"));
+        assertThat(basicPlace.isFree()).isFalse();
+        assertThat(basicPlace.priceText()).isEqualTo("3000원");
+        assertThat(basicPlace.startsOn()).isEqualTo("2026-01-01");
+        assertThat(basicPlace.endsOn()).isEqualTo("2026-02-01");
+        assertThat(basicPlace.latitude()).isEqualTo(37.5792);
+        assertThat(basicPlace.longitude()).isEqualTo(126.991);
+        assertThat(basicPlace.openStatus().state()).isEqualTo("open");
+        assertThat(basicPlace.openStatus().closesAt()).isEqualTo("18:00");
+    }
+
+    @Test
+    void leavesMissingBasicPlaceValuesNull() throws JsonProcessingException {
+        NearbyDetailResponse detail =
+                NearbyService.toDetail(Optional.of(new ObjectMapper().readTree("{\"title\": \"가\"}")), "ko");
+
+        assertThat(detail.place().latitude()).isNull();
+        assertThat(detail.place().openStatus()).isNull();
+        assertThat(detail.place().imageUrl()).isNull();
+        // 조회 실패는 장소 기본 값 없음 (기존 필드는 그대로 비어 있음)
+        assertThat(NearbyService.toDetail(Optional.empty(), "ko").place()).isNull();
+    }
+
     // 시설의 주소·전화·속성 전달, URL 인코딩된 전화 해석
     @Test
     void passesFacilityContactAndAttributes() throws JsonProcessingException {

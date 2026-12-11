@@ -2,6 +2,7 @@
  * 모의 API (개발 도구): 경로별 고정 응답, NEXT_PUBLIC_USE_MOCK_API=1 일 때만 불러옴
  * 실제 모드에서는 이 파일을 불러오지 않음
  */
+import { resolveMockNearbyDetail } from "./mockNearbyDetailFixture";
 import { mockCityNow, mockNearbyInfo, mockTransit } from "./mockPlaceInfoFixture";
 import { SeoulitApiError } from "../SeoulitApiError";
 import type { AnalysisRequest, AnalysisResponse } from "../seoulitApiTypes";
@@ -62,6 +63,10 @@ export async function resolveMockJson<ResponseBody>(
   if (pathWithoutQuery === "/api/places/nearby") {
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
     return mockNearbyInfo as ResponseBody;
+  }
+  if (pathWithoutQuery === "/api/places/nearby-detail") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return resolveMockNearbyDetail(new URLSearchParams(path.split("?")[1] ?? "").get("placeId") ?? "") as ResponseBody;
   }
   if (pathWithoutQuery === "/api/seoul-cards") {
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);

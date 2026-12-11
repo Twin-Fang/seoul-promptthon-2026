@@ -9,13 +9,13 @@ export const mockNearbyInfo = {
     { type: "touristInformation", name: "광장시장 관광안내소", walkMinutes: 2, distanceMeters: 90 },
     { type: "toilet", name: "시장 동문 쪽 공중화장실", walkMinutes: 1, distanceMeters: 60 },
   ],
-  restaurants: [{ title: "Ikseon Dumpling House", address: null, venue: null, walkMinutes: 3 }],
-  events: [{ title: "Night walk at Unhyeongung", address: null, venue: null, walkMinutes: 9 }],
+  restaurants: [{ id: "tour-2378061", title: "Ikseon Dumpling House", address: null, venue: null, walkMinutes: 3 }],
+  events: [{ id: "event-c530327e31b65030", title: "Night walk at Unhyeongung", address: null, venue: null, walkMinutes: 9 }],
   attractions: [
-    { title: "Unhyeongung", address: "Jongno-gu", venue: null, walkMinutes: 6 },
-    { title: "Changdeokgung", address: "Jongno-gu", venue: null, walkMinutes: 11 },
+    { id: "tour-130284", title: "Unhyeongung", address: "Jongno-gu", venue: null, walkMinutes: 6 },
+    { id: "tour-1000001", title: "Changdeokgung", address: "Jongno-gu", venue: null, walkMinutes: 11 },
   ],
-  programs: [{ title: "Hanji craft class", address: "Jongno-gu", venue: "Seoul Craft Museum", walkMinutes: 12 }],
+  programs: [{ id: "program-S2600001", title: "Hanji craft class", address: "Jongno-gu", venue: "Seoul Craft Museum", walkMinutes: 12 }],
 };
 
 export const mockCityNow: CityNow = {

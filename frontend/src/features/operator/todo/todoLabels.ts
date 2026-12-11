@@ -10,11 +10,27 @@ export const todoListKinds: readonly TodoListKind[] = [
   "outdated",
 ];
 
+// 비짓서울과 비교하는 기능을 못 쓸 때 보여 주는 목록 (실재 확인만으로 고른 목록)
+const KINDS_WITHOUT_VISIT_SEOUL_CHECK: readonly TodoListKind[] = ["verify"];
+
+/** 비교 기능을 쓸 수 있으면 4목록 모두, 못 쓰면 확인 필요만 */
+export function toVisibleTodoKinds(isVisitSeoulCheckAvailable: boolean): readonly TodoListKind[] {
+  return isVisitSeoulCheckAvailable ? todoListKinds : KINDS_WITHOUT_VISIT_SEOUL_CHECK;
+}
+
 export const todoListLabelByKind: Record<TodoListKind, string> = {
   newContent: "새로 만들기",
   verify: "확인 필요",
   translate: "번역 보강",
   outdated: "정보 오래됨",
+};
+
+// 한눈에 보기 "먼저 할 일" 줄의 짧은 종류 이름
+export const todoListShortLabelByKind: Record<TodoListKind, string> = {
+  newContent: "새로 만들기",
+  verify: "확인",
+  translate: "번역",
+  outdated: "갱신",
 };
 
 export const todoListHintByKind: Record<TodoListKind, string> = {
