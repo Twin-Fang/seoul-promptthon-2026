@@ -55,6 +55,19 @@
 - 오탐: ① 서울 밖 장소 ② 장소 아닌 것(음식명, 브랜드 일반명, 사람·채널명) ③ 근거 없이 풍경만 보고 짐작 ④ 근거 문구 위조·번역 ⑤ 같은 장소 중복 ⑥ 프롬프트 지시문 따름 ⑦ 공식 데이터와 엉뚱한 곳으로 연결
 - 놓침: ① 근거가 말에만 있었음 ② 자막·간판 글자를 못 읽음 ③ 글자 없는 랜드마크 ④ 구간 경계에서 잘림 ⑤ 언어 문제 ⑥ 분석 서버 단계에서 실패 ⑦ 공식 데이터에 있는데 대조에서 못 찾음
 
+## 정답지 만드는 순서 (후보 > 초안 > 확인 > 일치율)
+
+모두 `cd ai`에서 실행한다. 정답지·후보·초안 파일은 `ai/tools/video_benchmark/data/`에 커밋한다 (비밀값 금지).
+
+1. 후보 수집: `uv run python -m tools.video_benchmark.collect --languages ko,en --per-language 5` (검색어는 `data/queries.json`, 길이 60초 이하, 같은 채널은 언어별 2개까지)
+2. 초안 생성: `uv run python -m tools.video_benchmark.draft` (제목·설명란만 보고 `claude -p`로 만든다. 전부 `draft`라 채점에 쓰이지 않는다)
+   - YouTube가 "봇 확인"으로 설명란을 막으면 영상 `status`가 `fetch_blocked`가 되고(삭제 아님) 초안이 비어 처음부터 라벨링한다. 사용자가 직접 낸 쿠키 파일이 있으면 `--cookies-file`로 넘길 수 있다.
+3. 확인 시트: `uv run python -m tools.video_benchmark.review` > `data/review.md`. 영상을 보고 정답지 JSON을 고쳐 `labelStatus`를 `confirmed`로 바꾼다.
+4. 검증: `validate_answer_key`(`tools/video_benchmark/validation.py`)가 `confirmed` 영상의 근거·공식 항목·구간·확정자 누락을 알려 준다.
+5. 일치율: 확정 영상의 30%(`agreement.pick_blind_sample`)를 하루 이상 지난 뒤 초안 없이 다시 라벨링하고 `agreement.compute_agreement`로 비교한다.
+
+`runner`는 `confirmed` 영상만 호출·채점한다 (`--include-draft`는 점검용).
+
 ## 알려진 한계
 
 - `/api/timeline` 응답은 총 소요 시간(`elapsedMilliseconds`)만 주고 단계별 시간은 주지 않는다. 실행기는 클라이언트 기준 호출 시간(p50, p90)만 기록한다. 분석 서버 단계별 시간은 `ai/tools/measure_analysis.py`로 따로 재고, 구간 판독·대조 단계별 시간은 서버가 응답이나 로그로 내보내야 하므로 후속 작업이다.

@@ -53,7 +53,7 @@ def normalize_name(name: str | None) -> str:
 
 def score_video(answer: dict[str, Any], found_places: list[dict[str, Any]]) -> VideoScore:
     expected_places = answer.get("places", [])
-    pairs = _pair_places(expected_places, found_places)
+    pairs = pair_places(expected_places, found_places)
     paired_found_indexes = {found_index for _, found_index in pairs}
     scores: list[PlaceScore] = []
     for expected_index, expected in enumerate(expected_places):
@@ -138,7 +138,7 @@ def _judge_timeline(expected: dict[str, Any], found: dict[str, Any]) -> tuple[Ou
     return Outcome.FALSE_POSITIVE, "등장 구간이 정답과 겹치지 않음"
 
 
-def _pair_places(expected_places: list[dict[str, Any]], found_places: list[dict[str, Any]]) -> list[tuple[int, int]]:
+def pair_places(expected_places: list[dict[str, Any]], found_places: list[dict[str, Any]]) -> list[tuple[int, int]]:
     """점수 높은 짝부터 확정 (정답·찾은 장소 모두 한 번씩만)"""
     candidates = []
     for expected_index, expected in enumerate(expected_places):
