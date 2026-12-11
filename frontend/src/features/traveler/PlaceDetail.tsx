@@ -15,6 +15,8 @@ import { PlaceAppearances } from "./PlaceAppearances";
 import { PlaceDetailMap } from "./PlaceDetailMap";
 import { PlaceFeedback } from "./PlaceFeedback";
 import { PlaceMapLinkPills } from "./PlaceMapLinkPills";
+import { PlaceSceneEvidence } from "./PlaceSceneEvidence";
+import type { PlaceMoment } from "./toPlaceMoment";
 import { toAnalyzedPlaceKind } from "./toAnalyzedPlaceKind";
 
 interface PlaceDetailProps {
@@ -28,6 +30,8 @@ interface PlaceDetailProps {
   messages: TravelerMessages;
   // 영상 속 등장 구간 (타임라인에 없는 장소는 undefined)
   videoAppearance?: VideoTimeline["places"][number];
+  // 처음 나온 장면 (캡처·글자·말)
+  moment?: PlaceMoment;
   onSeekRequested: (seconds: number) => void;
 }
 
@@ -40,6 +44,7 @@ export function PlaceDetail({
   retrievalMode,
   messages,
   videoAppearance,
+  moment,
   onSeekRequested,
 }: PlaceDetailProps) {
   const resultMessages = getResultMessages(messages.uiLanguage);
@@ -85,6 +90,8 @@ export function PlaceDetail({
             onSeekRequested={onSeekRequested}
           />
         )}
+
+        {moment && <PlaceSceneEvidence moment={moment} messages={messages} />}
 
         <section className="flex flex-col gap-5 rounded-field bg-surface-muted p-6">
           {isVerified && place.official !== null ? (

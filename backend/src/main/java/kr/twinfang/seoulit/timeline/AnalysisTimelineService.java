@@ -19,6 +19,7 @@ import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.common.Stopwatch;
 import kr.twinfang.seoulit.common.TimeBudget;
 import kr.twinfang.seoulit.config.SeoulitExpansionProperties;
+import kr.twinfang.seoulit.sceneimage.SceneImageStorage;
 import kr.twinfang.seoulit.timeline.TimelinePlaceMerger.ExistingPlace;
 import kr.twinfang.seoulit.timeline.TimelinePlaceMerger.NameMatch;
 import kr.twinfang.seoulit.video.VideoPlatform;
@@ -28,7 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * 저장된 분석에 영상 타임라인 더하기: 저장분 확인 > 타임라인 분석 > 이름 합치기 > 새 장소만 S3~S6 > 저장
+ * 저장된 분석에 영상 타임라인 더하기: 저장분 확인 > 타임라인 분석 > 이름 합치기 > 새 장소만 S3~S6 > 장면 캡처 저장 > 저장
  * 같은 공유 ID의 동시 요청은 1건만 분석 (서버 1대 기준), 접속이 끊겨도 분석은 끝까지 저장
  */
 @Slf4j
@@ -46,6 +47,7 @@ public class AnalysisTimelineService {
     private final PlaceMatchingPipeline placeMatchingPipeline;
     private final VideoUrlParser videoUrlParser;
     private final SeoulitExpansionProperties expansionProperties;
+    private final SceneImageStorage sceneImageStorage;
 
     // 분석 중인 공유 ID > 결과
     private final Map<String, CompletableFuture<AnalysisResponse>> runningByShareId = new ConcurrentHashMap<>();
@@ -99,10 +101,14 @@ public class AnalysisTimelineService {
                     timelineService.readTimeline(canonicalUrl, uiLanguage, callTrace);
             NameMatch nameMatch = timelinePlaceMerger.matchByName(
                     reading.timeline(), findExistingPlaces(savedResponse));
+            List<PlaceOutcome> newPlaceOutcomes = matchNewPlaces(nameMatch, uiLanguage, callTrace);
+            // 저장 트랜잭션 밖에서 올림 (DB 연결을 붙잡지 않음)
+            List<String> sceneImageUrls = sceneImageStorage.saveScenes(
+                    shareId,
+                    reading.timeline().segments().stream().map(MergedTimeline.MergedSegment::imageBase64).toList());
             AnalysisResponse mergedResponse = timelineResultStore.saveMergedTimeline(
-                    savedResponse, reading.timeline(), nameMatch,
-                    matchNewPlaces(nameMatch, uiLanguage, callTrace),
-                    reading.analyzerResult().durationSeconds(), callTrace);
+                    savedResponse, reading.timeline(), nameMatch, newPlaceOutcomes,
+                    reading.analyzerResult().durationSeconds(), sceneImageUrls, callTrace);
             isSaved = true;
             log.info("[timeline merge] succeeded : analysis={} new={} {}ms", savedResponse.analysisId(),
                     mergedResponse.places().size() - savedResponse.places().size(),

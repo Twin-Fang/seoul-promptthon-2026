@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.dashboard;
 
+import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import kr.twinfang.seoulit.common.KoreanCodeLabels;
@@ -15,15 +16,15 @@ class EngineStatusDrillTraceTest {
 
     @Test
     void marksUnknownModelNameAsDrillTrace() {
-        assertThat(EngineStatusService.isDrillModel("claude-invalid-model-b", PRIMARY_MODEL, SECONDARY_MODEL))
+        assertThat(EngineStatusService.isDrillModel("claude-invalid-model-b", Set.of(PRIMARY_MODEL, SECONDARY_MODEL)))
                 .isTrue();
     }
 
     @Test
     void keepsConfiguredModelsAndUnrecordedModelAsRealFailures() {
-        assertThat(EngineStatusService.isDrillModel(SECONDARY_MODEL, PRIMARY_MODEL, SECONDARY_MODEL)).isFalse();
-        assertThat(EngineStatusService.isDrillModel(PRIMARY_MODEL, PRIMARY_MODEL, SECONDARY_MODEL)).isFalse();
-        assertThat(EngineStatusService.isDrillModel(null, PRIMARY_MODEL, SECONDARY_MODEL)).isFalse();
+        assertThat(EngineStatusService.isDrillModel(SECONDARY_MODEL, Set.of(PRIMARY_MODEL, SECONDARY_MODEL))).isFalse();
+        assertThat(EngineStatusService.isDrillModel(PRIMARY_MODEL, Set.of(PRIMARY_MODEL, SECONDARY_MODEL))).isFalse();
+        assertThat(EngineStatusService.isDrillModel(null, Set.of(PRIMARY_MODEL, SECONDARY_MODEL))).isFalse();
     }
 
     @Test

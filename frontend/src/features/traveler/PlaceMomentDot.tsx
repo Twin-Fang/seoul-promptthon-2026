@@ -32,7 +32,7 @@ export function PlaceMomentDot({
 }: PlaceMomentDotProps) {
   // 카드를 띄울 화면 좌표 (null 이면 닫힘)
   const [cardPosition, setCardPosition] = useState<{ top: number; left: number } | null>(null);
-  const hasReason = Boolean(moment.evidence || moment.seenSummary || moment.thumbnailBase64);
+  const hasReason = Boolean(moment.evidence || moment.seenSummary || moment.imageSource);
 
   // 스크롤하면 위치가 어긋나므로 닫기 (카드 줄의 가로 스크롤 포함)
   useEffect(() => {
@@ -100,10 +100,10 @@ export function PlaceMomentDot({
             style={cardPosition}
             className="pointer-events-none fixed z-50 flex w-72 animate-rise flex-col gap-3 rounded-panel border border-border bg-surface p-4 text-left shadow-float"
           >
-            {moment.thumbnailBase64 && (
+            {moment.imageSource && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={`data:image/jpeg;base64,${moment.thumbnailBase64}`}
+                src={moment.imageSource}
                 alt=""
                 className="aspect-video w-full rounded-field object-cover"
               />
@@ -116,6 +116,11 @@ export function PlaceMomentDot({
               )}
             </span>
             <span className="label-caps">{reasonTitle}</span>
+            {moment.visibleTexts.length > 0 && (
+              <span className="line-clamp-2 text-sm font-semibold break-words text-text">
+                {moment.visibleTexts.join(" · ")}
+              </span>
+            )}
             {moment.seenSummary && <span className="text-sm break-words text-text">{moment.seenSummary}</span>}
             {moment.evidence && (
               <span className="text-sm break-words text-text-muted">“{moment.evidence}”</span>

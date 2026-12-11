@@ -62,4 +62,7 @@ public interface AnalysisRepository extends JpaRepository<Analysis, Long> {
      */
     @Query("select analysis.id from Analysis analysis where analysis.createdAt < :cutoff")
     List<Long> findIdsCreatedBefore(@Param("cutoff") Instant cutoff);
+
+    @Query("select analysis.shareId from Analysis analysis where analysis.id in :analysisIds")
+    List<String> findShareIdsByIds(@Param("analysisIds") List<Long> analysisIds);
 }

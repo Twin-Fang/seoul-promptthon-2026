@@ -8,10 +8,10 @@ import java.util.List;
  */
 public record VideoTimeline(double durationSeconds, List<Scene> segments, List<PlaceAppearance> places) {
 
-    // 장면 1건 (thumbnailBase64: 방금 분석한 응답에만 있음, 저장하지 않음)
+    // 장면 1건 (thumbnailBase64: 방금 분석한 응답에만 있음, imageUrl: 저장소에 둔 캡처 경로, 없으면 null)
     public record Scene(
             double startSeconds, double endSeconds, String speechText, String seenSummary, List<String> visibleTexts,
-            List<Long> placeMentionIds, String thumbnailBase64) {
+            List<Long> placeMentionIds, String thumbnailBase64, String imageUrl) {
     }
 
     // isFoundInVideo: 첫 분석에는 없고 영상 화면·음성에서 새로 찾은 장소
@@ -27,7 +27,7 @@ public record VideoTimeline(double durationSeconds, List<Scene> segments, List<P
                 segments.stream()
                         .map(scene -> new Scene(
                                 scene.startSeconds(), scene.endSeconds(), scene.speechText(), scene.seenSummary(),
-                                scene.visibleTexts(), scene.placeMentionIds(), null))
+                                scene.visibleTexts(), scene.placeMentionIds(), null, scene.imageUrl()))
                         .toList(),
                 places);
     }

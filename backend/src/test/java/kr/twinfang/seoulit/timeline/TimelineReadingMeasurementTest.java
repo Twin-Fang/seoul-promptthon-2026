@@ -20,10 +20,12 @@ import kr.twinfang.seoulit.config.SeoulitExpansionProperties;
 import kr.twinfang.seoulit.config.SeoulitProperties;
 import kr.twinfang.seoulit.extraction.VideoTextSanitizer;
 import kr.twinfang.seoulit.llm.ClaudeClient;
+import kr.twinfang.seoulit.llm.LlmTaskSettings;
 import kr.twinfang.seoulit.llm.PromptTemplateLoader;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.mock.env.MockEnvironment;
 
 /**
  * 판독 단계 수동 측정 (실제 Claude 호출, 평소 테스트에서는 건너뜀)
@@ -34,7 +36,7 @@ import org.springframework.beans.factory.ObjectProvider;
 class TimelineReadingMeasurementTest {
 
     private static final int READING_TIMEOUT_SECONDS = 60;
-    private static final String DEFAULT_MODEL = "claude-opus-5-5";
+    private static final String DEFAULT_MODEL = "claude-sonnet-5-5";
 
     @Test
     void measureReadingOfSavedSegments() throws Exception {
@@ -90,11 +92,11 @@ class TimelineReadingMeasurementTest {
                 .build();
         ObjectProvider<AnthropicClient> clientProvider = mock(ObjectProvider.class);
         when(clientProvider.getIfAvailable()).thenReturn(anthropicClient);
-        SeoulitProperties properties = mock(SeoulitProperties.class);
-        when(properties.llm()).thenReturn(new SeoulitProperties.Llm(
-                "measure", System.getenv().getOrDefault("LLM_MODEL", DEFAULT_MODEL), READING_TIMEOUT_SECONDS));
+        MockEnvironment environment = new MockEnvironment()
+                .withProperty("LLM_MODEL_TIMELINE", System.getenv().getOrDefault("LLM_MODEL", DEFAULT_MODEL));
         ClaudeClient claudeClient = new ClaudeClient(
-                clientProvider, properties, mock(SeoulitExpansionProperties.class, RETURNS_DEEP_STUBS));
+                clientProvider, mock(SeoulitProperties.class),
+                new LlmTaskSettings(environment, mock(SeoulitExpansionProperties.class, RETURNS_DEEP_STUBS)));
         TimelineProperties timelineProperties = mock(TimelineProperties.class);
         when(timelineProperties.readingConcurrency()).thenReturn(concurrency);
         return new TimelineSegmentReader(
