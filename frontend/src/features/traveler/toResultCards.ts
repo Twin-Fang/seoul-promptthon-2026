@@ -12,9 +12,6 @@ export interface ResultCard {
   imageUrl?: string | null;
 }
 
-// 편의 구역에 두는 시설 (나머지는 이동 수단)
-const COMFORT_FACILITY_TYPES = ["toilet", "touristInformation"];
-
 const toWalkText = (walkMinutes: number | null, messages: TravelerMessages) =>
   walkMinutes === null ? "" : messages.formatWalkMinutes(walkMinutes);
 
@@ -40,7 +37,7 @@ const toPlaceCard =
   description: [toWalkText(place.walkMinutes, messages), place.venue ?? place.address].filter(Boolean).join(" · "),
 });
 
-/** 실제 응답 > 가볼 만한 곳, 맛집, 행사, 편의, 이동 시설, 프로그램 카드 (없으면 빈 목록 > 구역 숨김) */
+/** 실제 응답 > 가볼 만한 곳, 맛집, 행사, 프로그램 카드 (없으면 빈 목록 > 구역 숨김) */
 export function toResultCards(
   nearbyInfo: NearbyInfo | null,
   cityNow: CityNow | null,
@@ -63,15 +60,5 @@ export function toResultCards(
     })),
   ];
   const programs = (nearbyInfo?.programs ?? []).map(toPlaceCard("sparkles", labels.programs, labels.free, messages));
-  const toFacilityCard = (facility: NearbyInfo["facilities"][number]): ResultCard => ({
-    iconName: COMFORT_FACILITY_TYPES.includes(facility.type) ? "info" : "signpost",
-    label: messages.nearbyFacilityTypeText[facility.type],
-    title: facility.name,
-    description: toWalkText(facility.walkMinutes, messages),
-  });
-  const facilities = nearbyInfo?.facilities ?? [];
-  // 편의 구역(화장실·관광안내소)과 이동 수단(지하철·버스·자전거)으로 나눔
-  const safety = facilities.filter((facility) => COMFORT_FACILITY_TYPES.includes(facility.type)).map(toFacilityCard);
-  const moves = facilities.filter((facility) => !COMFORT_FACILITY_TYPES.includes(facility.type)).map(toFacilityCard);
-  return { spots, restaurants, events, safety, moves, programs };
+  return { spots, restaurants, events, programs };
 }

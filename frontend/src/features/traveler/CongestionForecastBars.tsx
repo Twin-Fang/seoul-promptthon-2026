@@ -58,15 +58,19 @@ export function CongestionForecastBars({
   });
   const toHourText = (isoDateTime: string) => toClockTime(isoDateTime)?.slice(0, 2) ?? "";
 
+  const resultMessages = getResultMessages(messages.uiLanguage);
+
   return (
-    <div className="flex flex-col gap-4 rounded-field bg-surface-muted p-5">
+    // 판 높이는 왼쪽 2x2 카드 전체 높이에 맞춰 늘어남 (시안 426)
+    <div className="flex h-full min-h-106.5 flex-col rounded-field bg-surface-muted px-6 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-13">
       <div>
-        <p className="font-display text-title font-bold break-keep text-text">
-          {getResultMessages(messages.uiLanguage).formatCalmestTime(toHourText(forecasts[calmestIndex].time))}
+        <p className="font-display text-feature leading-8 font-bold tracking-heading break-keep text-text">
+          {resultMessages.formatCalmestTime(toHourText(forecasts[calmestIndex].time))}
         </p>
-        <p className="text-sm text-text-muted">{getResultMessages(messages.uiLanguage).forecastHint}</p>
+        <p className="mt-3 text-lg leading-none font-medium tracking-compact text-text">{resultMessages.forecastHint}</p>
       </div>
-      <ol aria-label={messages.forecastLabel} className="flex flex-1 items-stretch gap-1.5">
+      {/* 막대 폭 최대 60, 간격 12: 13개면 924 로 가운데 정렬 (시안 137:6767) */}
+      <ol aria-label={messages.forecastLabel} className="mt-auto flex items-end justify-center gap-1 sm:gap-3">
         {forecasts.map((forecast, forecastIndex) => {
           const levelText =
             messages.congestionLevelText[forecast.level] ?? forecast.level;
@@ -76,9 +80,8 @@ export function CongestionForecastBars({
             : levelText;
           const isCalmest = forecastIndex === calmestIndex;
           return (
-            <li key={forecast.time} title={barTitle} className="flex h-full min-w-0 flex-1 flex-col items-center gap-1.5">
-              {/* 부모 높이가 min-height 뿐이어도 % 높이가 먹도록 막대는 absolute */}
-              <span className="relative min-h-32 w-full flex-1">
+            <li key={forecast.time} title={barTitle} className="flex min-w-0 max-w-15 flex-1 flex-col items-center">
+              <span className="relative h-43.75 w-full">
                 <span
                   className={joinClassNames(
                     "absolute inset-x-0 bottom-0 origin-bottom animate-grow-y rounded-notice",
@@ -87,13 +90,14 @@ export function CongestionForecastBars({
                   style={{ height: `${barTiers[forecastIndex].heightPercent}%` }}
                 />
               </span>
+              {/* 시각 줄 높이 28: 한산한 시각은 청록 알약 (시안 137:6798) */}
               <span
                 className={joinClassNames(
-                  "rounded-full px-1.5 py-0.5 font-mono text-xs tabular-nums",
-                  isCalmest ? "bg-tag-teal font-bold text-on-photo" : "text-text-muted",
+                  "mt-1.5 flex h-7 items-center justify-center rounded-full text-xs leading-none whitespace-nowrap tabular-nums sm:text-base",
+                  isCalmest ? "bg-tag-teal px-3 font-medium text-on-photo" : "tracking-compact text-text-subtitle",
                 )}
               >
-                {getResultMessages(messages.uiLanguage).formatHourTick(toHourText(forecast.time))}
+                {resultMessages.formatHourTick(toHourText(forecast.time))}
               </span>
               <span className="sr-only">{levelText}</span>
             </li>
