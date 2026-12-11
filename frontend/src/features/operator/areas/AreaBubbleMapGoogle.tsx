@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { GOOGLE_MAP_STYLES } from "@/design/maps/googleMapStyles";
 import {
   loadGoogleMaps,
   subscribeGoogleMapsFailure,
@@ -60,6 +61,8 @@ export function AreaBubbleMapGoogle({
         const map = new maps.Map(containerRef.current, {
           center: { lat: areas[0].latitude, lng: areas[0].longitude },
           zoom: MAXIMUM_FIT_ZOOM_LEVEL,
+          styles: GOOGLE_MAP_STYLES,
+          clickableIcons: false,
           mapTypeControl: false,
           streetViewControl: false,
           // 페이지 스크롤을 가로채지 않음
