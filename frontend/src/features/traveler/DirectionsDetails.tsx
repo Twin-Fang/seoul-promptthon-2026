@@ -1,4 +1,5 @@
 import { formatDistance } from "@/core/seoulitFormatters";
+import { Collapsible } from "@/design/components/Collapsible";
 import { Icon, type IconName } from "@/design/components/Icon";
 import { getPlaceFactMessages } from "@/i18n/PlaceFactMessages";
 import { getResultMessages } from "@/i18n/ResultMessages";
@@ -11,6 +12,9 @@ const ICON_NAME_BY_TRANSIT_KIND: Record<TransitKind, IconName> = {
   bike: "bicycle",
   parking: "parking",
 };
+
+// 카드 하나에 보이는 도착 줄 수 (시안 2줄, 나머지는 전체 데이터)
+const MAXIMUM_ARRIVAL_ROW_COUNT = 2;
 
 // 머리 알약 아이콘 크기 (Figma SF Symbol 폭: 지하철 19, 버스 23, 따릉이 31, 주차 20 / 높이 19)
 const ICON_SIZE_CLASS_BY_TRANSIT_KIND: Record<TransitKind, string> = {
@@ -36,9 +40,12 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
   const toKindText = (kind: TransitKind) =>
     kind === "parking" ? resultMessages.parkingTitle : messages.nearbyFacilityTypeText[kind];
 
-  return (
+  // 수단별 가장 가까운 첫 카드만 바로 보임 (시안 4칸)
+  const primaryCards = cards.filter((card, cardIndex) => cards.findIndex((other) => other.kind === card.kind) === cardIndex);
+  const otherCards = cards.filter((card) => !primaryCards.includes(card));
+  const toCardList = (listedCards: TransitCard[]) => (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {cards.map((card, cardIndex) => {
+      {listedCards.map((card, cardIndex) => {
         const details = [
           card.lineNames?.join(", "),
           card.exitNumber &&
@@ -86,7 +93,7 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
             )}
             {card.rows.length > 0 && (
               <ul className="mt-6 flex w-full flex-col gap-2">
-                {card.rows.map((row, rowIndex) => (
+                {card.rows.slice(0, MAXIMUM_ARRIVAL_ROW_COUNT).map((row, rowIndex) => (
                   <li key={rowIndex} className="flex min-h-14 items-center justify-between gap-3 rounded-notice bg-surface px-5 text-base leading-none tracking-compact">
                     {card.kind === "bus" && row.label ? (
                       <span className="-ml-2 flex shrink-0 items-center gap-3">
@@ -114,5 +121,16 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
         );
       })}
     </ul>
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      {toCardList(primaryCards)}
+      {otherCards.length > 0 && (
+        <Collapsible summary={resultMessages.formatMoreTransit(otherCards.length)}>
+          <div className="pt-4">{toCardList(otherCards)}</div>
+        </Collapsible>
+      )}
+    </div>
   );
 }

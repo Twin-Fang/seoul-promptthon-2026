@@ -24,7 +24,6 @@ export interface TravelerMessages {
 
   // 상단 바
   travelerScreenLinkLabel: string;
-  languageToggleLabel: string;
   themeToggleLabel: string;
 
   // 위치만 확인한 가게

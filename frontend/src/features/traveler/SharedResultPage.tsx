@@ -5,12 +5,10 @@ import { fetchSharedAnalysis } from "@/api/seoulitApiClient";
 import { toSeoulitApiError, type SeoulitApiError } from "@/api/SeoulitApiError";
 import type { AnalysisResponse } from "@/api/seoulitApiTypes";
 import { removeLegacySectionHash } from "@/core/resultAddress";
-import { runWithCrossFade } from "@/core/runWithCrossFade";
 import { formatSeoulDateTime } from "@/core/seoulitFormatters";
 import { useDocumentLanguage } from "@/core/useDocumentLanguage";
 import { usePrepaintRelease } from "@/core/usePrepaintRelease";
 import { useUiLanguage } from "@/core/useUiLanguage";
-import { Button } from "@/design/components/Button";
 import { Card } from "@/design/components/Card";
 import { EmptyState } from "@/design/components/EmptyState";
 import { ErrorState } from "@/design/components/ErrorState";
@@ -34,7 +32,7 @@ interface SharedResultPageProps {
 
 /** 공유 결과 화면 (/r/{shareId}): 저장된 결과를 읽기 전용으로, 내 영상으로 해 보기 버튼 */
 export function SharedResultPage({ shareId }: SharedResultPageProps) {
-  const [uiLanguage, setUiLanguage] = useUiLanguage();
+  const [uiLanguage] = useUiLanguage();
   const [reloadCount, setReloadCount] = useState(0);
   const [viewState, setViewState] = useState<SharedResultViewState>({
     phase: "loading",
@@ -81,20 +79,6 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
         currentScreen="traveler"
         themeToggleLabel={messages.themeToggleLabel}
         travelerScreenLinkLabel={messages.travelerScreenLinkLabel}
-        trailingContent={
-          <Button
-            variant="outline"
-            size="small"
-            className="sm:h-10 sm:px-5"
-            onClick={() =>
-              runWithCrossFade(() =>
-                setUiLanguage(uiLanguage === "en" ? "ko" : "en"),
-              )
-            }
-          >
-            {messages.languageToggleLabel}
-          </Button>
-        }
       />
       <main className="flex-1 bg-canvas">
         <div className="mx-auto flex w-full max-w-result flex-col gap-7 px-4 py-7 sm:px-8 lg:px-20">

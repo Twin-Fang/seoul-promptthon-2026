@@ -37,5 +37,4 @@ export const timelineMessagesKorean: TimelineMessages = {
   backToHomeLink: "장소 찾기",
   videoPlayerTitle: "영상 플레이어",
   themeToggleLabel: "화면 모드 바꾸기",
-  languageButtonLabel: "English",
 };

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SeoulitLogo } from "@/design/components/SeoulitLogo";
+import { HeaderActions } from "@/features/shared/HeaderActions";
 import type { LandingMessages } from "@/i18n/LandingMessages";
 import { HeroBackground } from "./HeroBackground";
 import { HeroPager } from "./HeroPager";
@@ -8,8 +9,6 @@ import { useSlideRotation } from "./useSlideRotation";
 
 interface HomeHeroProps {
   messages: LandingMessages;
-  languageButtonLabel: string;
-  onLanguageToggleRequested: () => void;
   // 검색창 자리
   searchBar: ReactNode;
   onInspirationSelected: (query: string | null) => void;
@@ -18,8 +17,6 @@ interface HomeHeroProps {
 /** 히어로: 사진 판(로고·언어 > 제목 > 검색창 > 추천 입력) + 아래 점 (Figma 231:320, 1920 기준 수치는 2xl) */
 export function HomeHero({
   messages,
-  languageButtonLabel,
-  onLanguageToggleRequested,
   searchBar,
   onInspirationSelected,
 }: HomeHeroProps) {
@@ -32,15 +29,9 @@ export function HomeHero({
       <section className="relative flex min-h-[max(40rem,calc(100svh-1rem))] flex-col overflow-hidden rounded-card text-on-photo sm:rounded-hero">
         <HeroBackground activeSlideIndex={activeSlideIndex} />
 
-        <header className="relative flex items-center justify-between gap-4 px-6 pt-7 sm:px-10 2xl:px-15.5 2xl:pt-12">
+        <header className="relative z-10 flex items-center justify-between gap-4 px-6 pt-7 sm:px-10 2xl:px-15.5 2xl:pt-12">
           <SeoulitLogo className="h-5 sm:h-6" />
-          <button
-            type="button"
-            onClick={onLanguageToggleRequested}
-            className="h-11 cursor-pointer rounded-control border border-on-photo px-5 text-sm font-semibold uppercase 2xl:h-12 2xl:w-31.25 2xl:px-0 2xl:text-lg transition-all duration-(--seoulit-duration-base) ease-spring hover:scale-105 hover:bg-field-on-photo hover:text-field-on-photo-text active:scale-95"
-          >
-            {languageButtonLabel}
-          </button>
+          <HeaderActions tone="onPhoto" />
         </header>
 
         <div className="relative flex flex-col items-center px-4 pt-16 text-center 2xl:pt-34.75">

@@ -12,7 +12,6 @@ export const travelerMessagesKorean: TravelerMessages = {
   videoTimeline: videoTimelineMessagesKorean,
 
   travelerScreenLinkLabel: "장소 찾기",
-  languageToggleLabel: "English",
   themeToggleLabel: "라이트 / 다크 모드 전환",
 
   urlInputLabel: "YouTube 링크",
