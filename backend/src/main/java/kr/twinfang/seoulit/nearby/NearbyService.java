@@ -112,7 +112,8 @@ public class NearbyService {
 
     private List<NearbyResponse.NearbyPlace> searchPlaces(NearbyQuery query, List<String> categories, int placeCount) {
         return toPlaces(visitSeoulMcpClient.searchNearbyPlaces(
-                query.latitude(), query.longitude(), categories, placeCount, query.language(), query.callTrace()));
+                query.latitude(), query.longitude(), categories, placeCount, query.language(), query.callTrace()),
+                query.language());
     }
 
     // 분류별 검색에 공통인 값
@@ -171,7 +172,7 @@ public class NearbyService {
         return node.hasNonNull(fieldName) ? node.get(fieldName).asBoolean() : null;
     }
 
-    static List<NearbyResponse.NearbyPlace> toPlaces(Optional<JsonNode> content) {
+    static List<NearbyResponse.NearbyPlace> toPlaces(Optional<JsonNode> content, String language) {
         return content.map(found -> StreamSupport.stream(found.path("items").spliterator(), false)
                         .map(place -> new NearbyResponse.NearbyPlace(
                                 toNullableText(place, "id"),
@@ -180,7 +181,7 @@ public class NearbyService {
                                 toNullableText(place, "venue"),
                                 place.hasNonNull("walkMinutes") ? place.get("walkMinutes").asInt() : null,
                                 SecureImageUrl.from(place.path("imageUrl").asText("")),
-                                toNullableText(place, "subcategory"),
+                                TourismCategoryNames.toDisplayName(toNullableText(place, "subcategory"), language),
                                 place.path("price").hasNonNull("isFree")
                                         ? place.path("price").get("isFree").asBoolean()
                                         : null,
