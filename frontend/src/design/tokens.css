@@ -281,6 +281,7 @@
   --animate-ken-burns: seoulit-ken-burns 14s ease-out both;
   --animate-drift: seoulit-drift 28s linear infinite;
   --animate-spin-slow: seoulit-spin 6s linear infinite;
+  --animate-spin-ring: seoulit-spin 0.9s linear infinite;
   --animate-ripple: seoulit-ripple 2.4s ease-out infinite;
   --animate-float: seoulit-float 4s ease-in-out infinite;
   --animate-shimmer: seoulit-shimmer 1.4s linear infinite;
