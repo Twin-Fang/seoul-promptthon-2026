@@ -58,7 +58,7 @@ class SeoulCardMatcherTest {
                 {"title":"2026 서울빛초롱축제","venue":"청계천 일대",
                  "period":{"startsOn":"2026-12-11","endsOn":"2027-01-31"},
                  "imageUrl":"http://culture.seoul.go.kr/a.jpg","summary":null,
-                 "url":"https://culture.seoul.go.kr/event/1"}""");
+                 "homepage":"https://culture.seoul.go.kr/event/1"}""");
 
         SeoulCard card = SeoulCardMatcher.toCard(item, SeoulCardType.EVENT, "서울빛초롱축제");
 
@@ -81,7 +81,7 @@ class SeoulCardMatcherTest {
     @Test
     void keepsOnlyHttpWebsiteUrl() throws JsonProcessingException {
         JsonNode unsafeItem = objectMapper.readTree("""
-                {"title":"행사","url":"javascript:alert(1)"}""");
+                {"title":"행사","homepage":"javascript:alert(1)"}""");
         JsonNode plainItem = objectMapper.readTree("""
                 {"title":"행사","url":"http://example.org/e"}""");
 
