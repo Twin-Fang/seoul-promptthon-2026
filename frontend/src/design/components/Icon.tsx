@@ -29,7 +29,15 @@ export type IconName =
   | "video"
   | "people"
   | "sun"
-  | "search";
+  | "search"
+  | "camera"
+  | "cup"
+  | "glass"
+  | "basket"
+  | "frame"
+  | "tree"
+  | "moon"
+  | "bed";
 
 interface IconProps {
   name: IconName;
@@ -70,6 +78,14 @@ const pathByIconName: Record<IconName, string> = {
   people: "M8 8a2 2 0 100-4 2 2 0 000 4zM16 8a2 2 0 100-4 2 2 0 000 4zM5 20l1.500-9h3l1.500 9M13 20l1.500-9h3l1.500 9",
   sun: "M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
   search: "M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4",
+  camera: "M4 8h4l2-3h4l2 3h4v11H4zM12 16.5a3 3 0 100-6 3 3 0 000 6z",
+  cup: "M5 9h11v6a5 5 0 01-5 5h-1a5 5 0 01-5-5zM16 11h1.5a2.5 2.5 0 010 5H16M9 3v3M12 3v3",
+  glass: "M5 4h14l-7 8zM12 12v8M8 20h8",
+  basket: "M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6M9 14v2M15 14v2",
+  frame: "M4 5h16v14H4zM7 16l4-5 3 3 2-2 2 4",
+  tree: "M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4",
+  moon: "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.500z",
+  bed: "M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6M7 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 };
 
 /** 선 아이콘: 글자색을 따르는 24x24 SVG (장식용, 보조 기술에는 숨김) */
