@@ -1,6 +1,7 @@
 import { formatDistance } from "@/core/seoulitFormatters";
 import { Collapsible } from "@/design/components/Collapsible";
 import { Icon, type IconName } from "@/design/components/Icon";
+import { listFoldMessages } from "@/i18n/listFoldMessages";
 import { getPlaceFactMessages } from "@/i18n/PlaceFactMessages";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
@@ -130,7 +131,10 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
     <div className="flex flex-col gap-6">
       {toCardList(primaryCards)}
       {otherCards.length > 0 && (
-        <Collapsible summary={resultMessages.formatMoreTransit(otherCards.length)}>
+        <Collapsible
+          summary={resultMessages.formatMoreTransit(otherCards.length)}
+          openSummary={listFoldMessages[messages.uiLanguage].collapseLabel}
+        >
           <div className="pt-4">{toCardList(otherCards)}</div>
         </Collapsible>
       )}

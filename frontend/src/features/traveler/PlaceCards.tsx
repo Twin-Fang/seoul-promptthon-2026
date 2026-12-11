@@ -24,6 +24,11 @@ interface PlaceCardsProps {
   messages: TravelerMessages;
 }
 
+interface SpotCardRowProps extends PlaceCardsProps {
+  // 상세 정보 버튼: 가볼 만한 곳만 (행사는 지도 버튼만)
+  isDetailButtonShown: boolean;
+}
+
 // 카드 사진 위 하트 (사진 위에서는 테두리 없음)
 function CardSaveButton({ card, messages }: { card: ResultCard; messages: TravelerMessages }) {
   return (
@@ -42,14 +47,22 @@ function CardSaveButton({ card, messages }: { card: ResultCard; messages: Travel
   );
 }
 
-// 카드 아래 행동: 상세 정보(상세 창), 홈페이지, 지도
-export function CardActions({ card, messages }: { card: ResultCard; messages: TravelerMessages }) {
+// 카드 아래 행동: 상세 정보(상세 창, 시안은 가볼 만한 곳만), 홈페이지, 지도
+export function CardActions({
+  card,
+  messages,
+  isDetailButtonShown = true,
+}: {
+  card: ResultCard;
+  messages: TravelerMessages;
+  isDetailButtonShown?: boolean;
+}) {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const resultMessages = getResultMessages(messages.uiLanguage);
   const linkUrl = toSafeExternalUrl(card.linkUrl ?? null);
   return (
     <span className="flex flex-wrap gap-2">
-      {card.place && (
+      {card.place && isDetailButtonShown && (
         <>
           <button
             type="button"
@@ -84,13 +97,14 @@ export function CardActions({ card, messages }: { card: ResultCard; messages: Tr
   );
 }
 
-const cardTitleClassName = "font-display text-subhead leading-tight font-semibold tracking-heading break-words text-text";
+// 시안 줄 높이: 제목 24, 본문 16
+const cardTitleClassName = "font-display text-subhead leading-none font-semibold tracking-heading break-words text-text";
 // 카드에 보일 영업시간 최대 줄 수 (전체는 상세 창)
 const MAXIMUM_OPENING_HOURS_CARD_LINES = 2;
-const cardTextClassName = "text-base leading-tight break-words text-text-subtle";
+const cardTextClassName = "text-base leading-none break-words text-text-subtle";
 
 /** 가볼 만한 곳, 행사와 문화: 가로 줄 사진 카드 460 (넘치면 화살표) */
-export function SpotCardRow({ cards, messages }: PlaceCardsProps) {
+export function SpotCardRow({ cards, messages, isDetailButtonShown }: SpotCardRowProps) {
   const resultMessages = getResultMessages(messages.uiLanguage);
   return (
     <HorizontalScroller
@@ -122,7 +136,7 @@ export function SpotCardRow({ cards, messages }: PlaceCardsProps) {
               <RawDataList data={card.rawData} messages={messages} />
             </div>
             <span className="mt-auto pt-3">
-              <CardActions card={card} messages={messages} />
+              <CardActions card={card} messages={messages} isDetailButtonShown={isDetailButtonShown} />
             </span>
           </div>
         </li>
@@ -184,7 +198,7 @@ function FoodCardItems({ cards, messages }: PlaceCardsProps) {
               <SourceTag source={card.place?.source} messages={messages} appearance="chip" />
             </span>
             <span className="mt-auto self-end pt-3">
-              <CardActions card={card} messages={messages} />
+              <CardActions card={card} messages={messages} isDetailButtonShown={false} />
             </span>
           </div>
         </li>
