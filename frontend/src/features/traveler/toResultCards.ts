@@ -20,16 +20,23 @@ export interface ResultCard {
 const toWalkText = (walkMinutes: number | null, messages: TravelerMessages) =>
   walkMinutes === null ? "" : messages.formatWalkMinutes(walkMinutes);
 
-// 분류 칩에 넣을 수 있는 길이 (넘으면 구역 이름)
-const MAXIMUM_CHIP_LENGTH = 12;
+// 분류 칩에 넣을 수 있는 길이 (넘으면 숨김)
+const MAXIMUM_CATEGORY_NAME_LENGTH = 12;
+// 영문 대문자 2~3자 분류 코드 (FD, EV, VE 등)
+const CATEGORY_CODE_PATTERN = /^[A-Z]{2,3}$/;
 
-/** 칩 문구: 분류[, 무료] (분류명은 한국어 원문이라 한국어 화면만, 값이 없으면 구역 이름) */
-function toChipText(place: NearbyPlace, fallbackLabel: string, freeText: string, messages: TravelerMessages) {
-  // "축제-문화/예술" > "축제"
-  const kindName = messages.uiLanguage === "ko" ? place.subcategory?.split("-")[0].trim() : undefined;
-  // 한글 분류명만 (VE, FD 같은 분류 코드는 구역 이름)
-  const hasKindName = kindName !== undefined && kindName.length <= MAXIMUM_CHIP_LENGTH && /[가-힣]/.test(kindName);
-  const label = hasKindName ? kindName : fallbackLabel;
+/** 분류 > 표시 이름: "축제-문화/예술" > "축제", 코드·빈 값·긴 값은 undefined (변환의 원본은 백엔드, 여기는 방어용) */
+export function toDisplayCategoryName(subcategory: string | null | undefined) {
+  const name = subcategory?.split("-")[0].trim();
+  if (!name || name.length > MAXIMUM_CATEGORY_NAME_LENGTH || CATEGORY_CODE_PATTERN.test(name)) {
+    return undefined;
+  }
+  return name;
+}
+
+/** 칩 문구: 분류[, 무료] (분류명이 없거나 코드가 새면 구역 이름) */
+function toChipText(place: NearbyPlace, fallbackLabel: string, freeText: string) {
+  const label = toDisplayCategoryName(place.subcategory) ?? fallbackLabel;
   return place.isFree === true ? `${label}, ${freeText}` : label;
 }
 
@@ -38,7 +45,7 @@ const toPlaceCard =
   (iconName: IconName, label: string, freeText: string, messages: TravelerMessages) =>
   (place: NearbyPlace): ResultCard => ({
   iconName,
-  label: toChipText(place, label, freeText, messages),
+  label: toChipText(place, label, freeText),
   title: place.title,
   imageUrl: place.imageUrl,
   place,
