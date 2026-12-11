@@ -11,6 +11,7 @@ import {
 import { Button } from "@/design/components/Button";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { MetricCard } from "@/design/components/MetricCard";
+import { AccuracyMetricsChart } from "./charts/OperationsCharts";
 import { EvaluationCaseModal } from "./EvaluationCaseModal";
 import { toEvaluationSetText } from "./evaluationLabels";
 
@@ -32,10 +33,9 @@ export function EvaluationAccuracyBody({ accuracy }: EvaluationAccuracyBodyProps
     return (
       <div className="flex flex-col gap-2">
         <p className="label-caps">정확도 평가</p>
-        <p className="text-sm text-text-muted">
-          아직 실행한 적이 없습니다. 정답을 적어 둔 캡션 20건으로 추출과 대조를
-          채점합니다.
-        </p>
+        <InlineStatus tone="info" isMuted>
+          아직 실행한 적이 없습니다
+        </InlineStatus>
       </div>
     );
   }
@@ -61,6 +61,7 @@ export function EvaluationAccuracyBody({ accuracy }: EvaluationAccuracyBodyProps
           놓친 것으로 채점했습니다.
         </InlineStatus>
       )}
+      <AccuracyMetricsChart metrics={metrics} />
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-5">
         <MetricCard
           label="추출 정밀도"

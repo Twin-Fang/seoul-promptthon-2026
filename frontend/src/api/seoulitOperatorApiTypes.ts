@@ -84,3 +84,77 @@ export interface OperatorUpdates {
   totalCount: number;
   updates: VisitSeoulUpdate[];
 }
+
+/** 조사 지역 1곳의 뜨는 정도 (visitRate·shortsRate는 %, multiple = shortsRate ÷ visitRate) */
+export interface TrendArea {
+  name: string;
+  latitude: number;
+  longitude: number;
+  visitRate: number;
+  videoCount: number;
+  shortsRate: number;
+  multiple: number;
+  isRising: boolean;
+  aiEstimatedPlaceCount: number;
+  // 할 일 항목의 placeKey와 같은 값
+  placeKeys: string[];
+}
+
+/** 실태조사에 없는 지역 1곳 (방문율이 없어 배수를 계산하지 않음) */
+export interface OutsideArea {
+  name: string;
+  videoCount: number;
+  placeKeys: string[];
+}
+
+/** 뜨는 지역. isAvailable이 false면 숫자는 0, 문자열은 빈 값, 목록은 비어 있음 */
+export interface OperatorAreas {
+  isAvailable: boolean;
+  source: string;
+  sourceUrl: string;
+  sampleSize: number;
+  totalVideoCount: number;
+  minimumVideoCount: number;
+  risingMultiple: number;
+  pendingPlaceCount: number;
+  aiEstimatedPlaceCount: number;
+  areas: TrendArea[];
+  outsideAreas: OutsideArea[];
+}
+
+export type FestivalSource = "visitSeoul" | "seoulCulturalEvent";
+
+/** 축제·행사 1건 (distanceMeters는 지역을 골랐을 때만, url·imageUrl은 없을 수 있음) */
+export interface Festival {
+  source: FestivalSource;
+  id: string;
+  title: string;
+  startsOn: string;
+  endsOn: string;
+  distanceMeters: number | null;
+  url: string | null;
+  imageUrl: string | null;
+}
+
+/** 축제·행사 한 쪽. requiresArea가 true면 지역을 골라야 목록이 보임 (isAvailable false면 데이터 서버에서 받지 못함) */
+export interface OperatorFestivals {
+  isAvailable: boolean;
+  requiresArea: boolean;
+  areaNames: string[];
+  page: number;
+  hasNext: boolean;
+  totalCount: number | null;
+  festivals: Festival[];
+}
+
+/**
+ * AI 브리핑: 이번 주 달라진 점과 먼저 할 일 (서버가 만들어 보관한 글, 화면을 열 때마다 만들지 않음)
+ * isAvailable이 false면 만들지 못한 것 (글은 비어 있음)
+ */
+export interface OperatorBriefing {
+  isAvailable: boolean;
+  generatedAt: string;
+  summary: string;
+  highlights: string[];
+  priorities: string[];
+}

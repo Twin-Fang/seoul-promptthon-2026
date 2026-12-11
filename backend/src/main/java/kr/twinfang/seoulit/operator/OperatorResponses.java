@@ -3,6 +3,7 @@ package kr.twinfang.seoulit.operator;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import kr.twinfang.seoulit.operator.OperatorDataTypes.Festival;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitSeoulUpdate;
 import kr.twinfang.seoulit.operator.OperatorPlace.OperatorVideo;
 
@@ -124,5 +125,28 @@ public final class OperatorResponses {
             int aiEstimatedPlaceCount,
             List<TrendArea> areas,
             List<OutsideArea> outsideAreas) {
+    }
+
+    /**
+     * 축제·행사 API 응답. isAvailable이 false면 데이터 서버에서 받지 못한 것 (목록은 비어 있음)
+     * requiresArea: 위치 없이 전체 조회가 안 되어 areaNames 중 하나를 골라야 함
+     * totalCount는 데이터 서버가 주지 않으면 null
+     */
+    public record FestivalResponse(
+            boolean isAvailable,
+            boolean requiresArea,
+            List<String> areaNames,
+            int page,
+            boolean hasNext,
+            Integer totalCount,
+            List<Festival> festivals) {
+    }
+
+    /**
+     * AI 브리핑 API 응답. isAvailable이 false면 만들지 못한 것 (summary는 빈 문자열, 목록은 비어 있음)
+     * generatedAt: 만든 시각(+09:00), 캐시된 응답은 처음 만든 시각
+     */
+    public record BriefingResponse(
+            boolean isAvailable, String generatedAt, String summary, List<String> highlights, List<String> priorities) {
     }
 }

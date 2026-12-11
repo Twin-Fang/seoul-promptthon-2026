@@ -75,6 +75,17 @@ class OperatorAccessTest {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/admin/operator/updates")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/admin/operator/areas")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/admin/operator/briefing")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void reportsBriefingUnavailableWhenNothingToSummarize() throws Exception {
+        mockMvc.perform(asAdmin(get("/api/admin/operator/briefing")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isAvailable").value(false))
+                .andExpect(jsonPath("$.summary").value(""))
+                .andExpect(jsonPath("$.highlights").isEmpty())
+                .andExpect(jsonPath("$.priorities").isEmpty());
     }
 
     @Test

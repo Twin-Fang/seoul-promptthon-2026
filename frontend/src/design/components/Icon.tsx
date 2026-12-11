@@ -47,7 +47,12 @@ export type IconName =
   | "checkSquare"
   | "bell"
   | "download"
-  | "play";
+  | "trendingUp"
+  | "calendar"
+  | "play"
+  | "barChart"
+  | "activity"
+  | "sliders";
 
 interface IconProps {
   name: IconName;
@@ -106,7 +111,12 @@ const pathByIconName: Record<IconName, string> = {
   checkSquare: "M9 11l3 3 8-8M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h10",
   bell: "M6 9a6 6 0 0112 0c0 7 2 8 2 8H4s2-1 2-8M10 21h4",
   download: "M12 4v11M7 11l5 5 5-5M5 20h14",
+  trendingUp: "M3 17l6-6 4 4 8-8M15 7h6v6",
+  calendar: "M4 6a1 1 0 011-1h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1zM4 10h16M8 3v4M16 3v4",
   play: "M8 5l11 7-11 7z",
+  barChart: "M5 20V11M12 20V4M19 20v-6",
+  activity: "M3 12h4l3-8 4 16 3-8h4",
+  sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
   bed: "M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6M7 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 };
 

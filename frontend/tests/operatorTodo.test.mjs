@@ -66,8 +66,9 @@ const items = [
 ];
 const keysOf = (list) => list.map((todoItem) => todoItem.placeKey);
 
-test("old report links open the legacy view", () => {
-  assert.equal(readOperatorView("?weekStart=2026-12-07"), "legacy");
+test("old report links open the content analysis view", () => {
+  assert.equal(readOperatorView("?weekStart=2026-12-07"), "analysis");
+  assert.equal(readOperatorView("?view=legacy"), "analysis");
   assert.equal(readOperatorView(""), "todo");
   assert.equal(readOperatorView("?view=areas"), "areas");
   assert.equal(readOperatorView("?view=zzz"), "todo");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { OperatorTodos, TodoItem } from "@/api/seoulitOperatorApiTypes";
 import { Button } from "@/design/components/Button";
 import { EmptyState } from "@/design/components/EmptyState";
@@ -39,10 +39,12 @@ function focusTableRow(placeKey: string) {
 interface TodoContentProps {
   todos: OperatorTodos;
   onReloadRequested: () => void;
+  // 표 아래에 붙는 요약 블록
+  children?: ReactNode;
 }
 
 /** 할 일 본문: 머리(내려받기) > 건수 요약 > 거르기·표 + 오른쪽에 붙는 상세 패널 */
-export function TodoContent({ todos, onReloadRequested }: TodoContentProps) {
+export function TodoContent({ todos, onReloadRequested, children }: TodoContentProps) {
   const visibleKinds = todos.isVisitSeoulCheckAvailable
     ? todoListKinds
     : KINDS_WITHOUT_VISIT_SEOUL_CHECK;
@@ -172,6 +174,7 @@ export function TodoContent({ todos, onReloadRequested }: TodoContentProps) {
           onPageChanged={list.changePage}
           onItemSelected={(item) => setSelectedPlaceKey(item.placeKey)}
         />
+        {children}
       </div>
       {selectedItem !== null && (
         <TodoDetailPanel
