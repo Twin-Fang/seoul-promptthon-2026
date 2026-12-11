@@ -57,13 +57,14 @@ class SeoulCardMatcherTest {
         JsonNode item = objectMapper.readTree("""
                 {"title":"2026 서울빛초롱축제","venue":"청계천 일대",
                  "period":{"startsOn":"2026-12-11","endsOn":"2027-01-31"},
-                 "imageUrl":"http://culture.seoul.go.kr/a.jpg","summary":null}""");
+                 "imageUrl":"http://culture.seoul.go.kr/a.jpg","summary":null,
+                 "url":"https://culture.seoul.go.kr/event/1"}""");
 
         SeoulCard card = SeoulCardMatcher.toCard(item, SeoulCardType.EVENT, "서울빛초롱축제");
 
         assertThat(card).isEqualTo(new SeoulCard(
                 SeoulCardType.EVENT, "서울빛초롱축제", "2026-12-11", "2027-01-31", "청계천 일대", null,
-                "https://culture.seoul.go.kr/a.jpg"));
+                "https://culture.seoul.go.kr/a.jpg", "https://culture.seoul.go.kr/event/1"));
     }
 
     @Test
@@ -74,7 +75,19 @@ class SeoulCardMatcherTest {
         SeoulCard card = SeoulCardMatcher.toCard(item, SeoulCardType.ATTRACTION, "경복궁");
 
         assertThat(card).isEqualTo(new SeoulCard(
-                SeoulCardType.ATTRACTION, "경복궁", null, null, "서울 종로구 사직로 161", "조선의 법궁", null));
+                SeoulCardType.ATTRACTION, "경복궁", null, null, "서울 종로구 사직로 161", "조선의 법궁", null, null));
+    }
+
+    @Test
+    void keepsOnlyHttpWebsiteUrl() throws JsonProcessingException {
+        JsonNode unsafeItem = objectMapper.readTree("""
+                {"title":"행사","url":"javascript:alert(1)"}""");
+        JsonNode plainItem = objectMapper.readTree("""
+                {"title":"행사","url":"http://example.org/e"}""");
+
+        assertThat(SeoulCardMatcher.toCard(unsafeItem, SeoulCardType.EVENT, "행사").websiteUrl()).isNull();
+        assertThat(SeoulCardMatcher.toCard(plainItem, SeoulCardType.EVENT, "행사").websiteUrl())
+                .isEqualTo("http://example.org/e");
     }
 
     private JsonNode searchResultWithTitles(String... titles) throws JsonProcessingException {
