@@ -1,3 +1,4 @@
+import { judgeStepMessagesKorean } from "./judgeStepMessagesKorean";
 import { toCategoryName } from "@/core/categoryLabels";
 import { toKoreanLanguageName } from "@/core/languageLabels";
 import { landingMessagesKorean } from "./landingMessagesKorean";
@@ -156,7 +157,8 @@ export const travelerMessagesKorean: TravelerMessages = {
     KEYWORD: "키워드",
     BOTH: "의미 + 키워드",
   },
-  candidateChosenBadge: "선택",
+  candidateChosenBadge: "선택됨",
+  judgeSteps: judgeStepMessagesKorean,
   similarityLabel: "유사도",
   noSimilarityText: "키워드 일치",
   noCandidateChosenText: "이 후보 중 같은 장소로 판정된 곳이 없습니다.",
