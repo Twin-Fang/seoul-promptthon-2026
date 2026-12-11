@@ -29,12 +29,14 @@ interface AreasViewProps {
   areasResource: RemoteResource<OperatorAreas>;
   // 장소 상태·지역의 할 일을 찾는 데 씀 (아직 못 불러왔으면 null)
   todos: OperatorTodos | null;
+  // 한눈에 보기에서 눌러 온 지역 (처음 고른 지역, 없으면 기본 지역)
+  initialSelectedName: string | null;
 }
 
 /** 뜨는 지역 화면: 집계 > 급상승·새로 등장 순위 > 분류 칩이 달린 원 지도 + 고른 지역 패널 > 전체 지역 표 */
-export function AreasView({ areasResource, todos }: AreasViewProps) {
+export function AreasView({ areasResource, todos, initialSelectedName }: AreasViewProps) {
   const { data, error, isFetching, reload } = areasResource;
-  const [selectedName, setSelectedName] = useState<string | null>(null);
+  const [selectedName, setSelectedName] = useState<string | null>(initialSelectedName);
   const [categoryName, setCategoryName] = useState<string | null>(null);
   const mapAreas = useMemo(() => (data === null ? [] : toMapAreas(data.areas)), [data]);
   const categoryNames = useMemo(() => collectCategoryNames(mapAreas), [mapAreas]);

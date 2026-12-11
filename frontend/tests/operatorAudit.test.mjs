@@ -72,11 +72,35 @@ test("TOP 장소: 같은 이름은 점수·영상·제출을 합치고 근거 �
   ]);
   assert.equal(merged.placeKey, "b");
   assert.equal(merged.interestScore, 80);
-  assert.equal(merged.videoCount, 4);
+  // 합 4 - 겹친 영상 1 (근거 2번이 두 곳에 있음)
+  assert.equal(merged.videoCount, 3);
   assert.equal(merged.submittedCount, 2);
   assert.deepEqual(merged.evidenceVideos.map((v) => v.placeMentionId), [1, 2, 3]);
   assert.deepEqual(merged.languageShare, { en: 0.75, ja: 0.25 });
   assert.equal(other.placeKey, "c");
+});
+
+test("TOP 장소: 비짓서울 상태는 등록이 확인된 쪽 기준, 같은 영상 주소는 한 번만 센다", () => {
+  const evidence = (id, videoUrl, source = "COLLECTED", viewCount = null) => ({ placeMentionId: id, videoUrl, source, viewCount, isMarkedMismatch: false });
+  const place = (placeKey, interestScore, videoCount, isInVisitSeoul, missingLanguages, evidenceVideos) => ({
+    rank: 1, placeKey, displayName: "북촌한옥마을", category: "attraction", interestScore, videoCount, submittedCount: 0,
+    languageShare: { en: 1 }, isInVisitSeoul, missingLanguages, evidenceVideos,
+  });
+  const [merged] = mergeTopPlacesByName([
+    place("a", 50, 3, false, [], [evidence(1, "https://y/1"), evidence(2, "https://y/2", "SUBMITTED", 10)]),
+    place("b", 20, 2, true, ["ja"], [evidence(3, "https://y/2", "SUBMITTED", 10), evidence(4, "https://y/4")]),
+  ]);
+  assert.equal(merged.placeKey, "a"); // 점수 높은 쪽이 대표
+  assert.equal(merged.isInVisitSeoul, true); // 등록 확인된 쪽 기준
+  assert.deepEqual(merged.missingLanguages, ["ja"]);
+  assert.equal(merged.videoCount, 4); // 3 + 2 - 겹친 영상 1
+  assert.equal(merged.submittedCount, 0);
+  assert.deepEqual(merged.evidenceVideos.map((video) => video.placeMentionId), [1, 2, 4]);
+  // 어느 쪽도 등록 확인이 없으면 비짓서울에 없음 그대로
+  const [unregistered] = mergeTopPlacesByName([place("c", 5, 1, false, [], []), place("d", 4, 1, false, [], [])]);
+  assert.equal(unregistered.isInVisitSeoul, false);
+  // 이름이 다른 장소는 합치지 않음
+  assert.equal(mergeTopPlacesByName([place("e", 5, 1, true, [], []), { ...place("f", 4, 1, true, [], []), displayName: "북촌 한옥 카페" }]).length, 2);
 });
 
 test("동네 이름은 한국어로, 모르면 그대로", () => {

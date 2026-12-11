@@ -38,7 +38,7 @@ const formatWholeCount = (count: number) => formatCount(Math.round(count));
 const CARD_CLASS_NAME =
   "flex h-full w-full flex-col gap-3 rounded-notice border border-border bg-surface px-5 py-4 text-left";
 
-/** 숫자 카드: 색 아이콘 칸 + 이름, 큰 숫자(올라가는 움직임), 짧은 힌트 (동향·할 일·콘텐츠 분석 공통) */
+/** 숫자 카드: 색 아이콘 칸 + 이름, 큰 숫자(올라가는 움직임), 짧은 힌트 (한눈에 보기·할 일·콘텐츠 분석 공통) */
 export function KeyNumberCard({
   label,
   iconName,

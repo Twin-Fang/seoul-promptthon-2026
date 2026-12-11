@@ -24,6 +24,7 @@
   /* 홈 시안 전용 연한 글자: 데이터 카드 설명(#848484), 구역 부제(#b3b3b3) */
   --seoulit-text-subtle: light-dark(#848484, #8e8e95);
   --seoulit-text-faint: light-dark(#b3b3b3, #6c6c73);
+  --seoulit-icon-faint: light-dark(#cecece, #5a5a61); /* 정보 줄 이름 앞 아이콘 (Figma 275:6327) */
   /* 결과 화면 시안: 패널 제목(#575757), 장소 카드 시각(#b7b7b7) */
   --seoulit-text-panel-title: light-dark(#575757, #a1a1a8);
   --seoulit-text-timestamp: light-dark(#b7b7b7, #6c6c73);
@@ -102,8 +103,7 @@
   --seoulit-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   /* 목록 카드가 차례로 나타나는 간격 */
   --seoulit-stagger-step: 60ms;
-  /* 도장 누름 (크기 1.15 > 1 + 기울기 자리잡기) */
-  --seoulit-duration-stamp: 200ms;
+  --seoulit-duration-stamp: 200ms; /* 도장 누름 (크기 1.15 > 1 + 기울기 자리잡기) */
   /* 지도 장소 원, 고른 것 (Figma 137:6688): 지름 34, 흰 테두리 2, 번짐 그림자 30(번짐 반경 30 = 흐림 표준편차 15), 깜빡임 2초 */
   --seoulit-place-dot-selected-size: 2.125rem;
   --seoulit-place-dot-selected-border: 0.125rem;
@@ -148,6 +148,7 @@
   --color-text-muted: var(--seoulit-text-muted);
   --color-text-subtle: var(--seoulit-text-subtle);
   --color-text-faint: var(--seoulit-text-faint);
+  --color-icon-faint: var(--seoulit-icon-faint);
   --color-text-panel-title: var(--seoulit-text-panel-title);
   --color-text-timestamp: var(--seoulit-text-timestamp);
   --color-input-border: var(--seoulit-input-border);

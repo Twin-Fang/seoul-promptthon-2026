@@ -15,14 +15,11 @@ import { TodoSummary } from "./TodoSummary";
 import { TodoTabs } from "./TodoTabs";
 import type { TodoListKind } from "./todoFilter";
 import { toDottedDate } from "./todoFormatters";
-import { todoListKinds } from "./todoLabels";
+import { toVisibleTodoKinds } from "./todoLabels";
 import { buildTodoSummaryCards } from "./todoMetrics";
 import { toTodoStatus } from "./todoStatus";
 import { useRelatedContent } from "./useRelatedContent";
 import { useTodoListState } from "./useTodoListState";
-
-// 비짓서울과 비교하는 기능을 못 쓸 때 보여 주는 목록 (실재 확인만으로 고른 목록)
-const KINDS_WITHOUT_VISIT_SEOUL_CHECK: readonly TodoListKind[] = ["verify"];
 
 /** 할 일 화면 머리의 한 줄: 기간 · 분석한 쇼츠 수 */
 function toTodoSubtitle(todos: OperatorTodos): string {
@@ -39,23 +36,28 @@ function focusTableRow(placeKey: string) {
   });
 }
 
+export interface TodoFocus {
+  kind: TodoListKind;
+  placeKey: string;
+}
+
 interface TodoContentProps {
   todos: OperatorTodos;
+  // 처음 열 목록과 항목 (없으면 새로 만들기 목록)
+  initialFocus: TodoFocus | null;
   onReloadRequested: () => void;
 }
 
-/** 할 일 본문: 머리(내려받기) > 필터 줄 > 요약 숫자 > 탭 > 표 + 오른쪽 서랍 */
-export function TodoContent({ todos, onReloadRequested }: TodoContentProps) {
-  const visibleKinds = todos.isVisitSeoulCheckAvailable
-    ? todoListKinds
-    : KINDS_WITHOUT_VISIT_SEOUL_CHECK;
-  const [requestedKind, setRequestedKind] =
-    useState<TodoListKind>("newContent");
-  const [selectedPlaceKey, setSelectedPlaceKey] = useState<string | null>(null);
+/** 할 일 본문: 머리(내려받기) > 요약 숫자 > 탭 > 필터 줄 > 표 + 오른쪽 서랍 */
+export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoContentProps) {
+  const visibleKinds = toVisibleTodoKinds(todos.isVisitSeoulCheckAvailable);
+  // 한눈에 보기에서 항목을 눌러 왔으면 그 목록과 항목(서랍)을 바로 엶
+  const [requestedKind, setRequestedKind] = useState<TodoListKind>(initialFocus?.kind ?? "newContent");
+  const [selectedPlaceKey, setSelectedPlaceKey] = useState<string | null>(initialFocus?.placeKey ?? null);
   const selectedKind = visibleKinds.includes(requestedKind)
     ? requestedKind
     : visibleKinds[0];
-  const list = useTodoListState(todos[selectedKind], selectedKind);
+  const list = useTodoListState(todos, selectedKind);
   // 다시 불러와 목록이 바뀌어도 같은 장소를 찾아 보여 줌
   const selectedItem: TodoItem | null =
     todos[selectedKind].find((item) => item.placeKey === selectedPlaceKey) ??
@@ -121,11 +123,6 @@ export function TodoContent({ todos, onReloadRequested }: TodoContentProps) {
   return (
     <>
       {header}
-      <TodoFilterBar
-        filter={list.filter}
-        options={list.filterOptions}
-        onFilterChanged={list.changeFilter}
-      />
       <div className="flex flex-col gap-5 px-4 pt-5.5 pb-14 sm:px-7">
         {!todos.isVisitSeoulCheckAvailable && (
           <InlineStatus tone="warning">
@@ -148,17 +145,19 @@ export function TodoContent({ todos, onReloadRequested }: TodoContentProps) {
         <TodoSummary cards={buildTodoSummaryCards(todos)} />
         <TodoTabs
           kinds={visibleKinds}
-          countByKind={{
-            newContent: todos.newContent.length,
-            verify: todos.verify.length,
-            translate: todos.translate.length,
-            outdated: todos.outdated.length,
-          }}
+          countByKind={list.visibleCountByKind}
           selectedKind={selectedKind}
           onKindSelected={(kind) => {
             setRequestedKind(kind);
             setSelectedPlaceKey(null);
           }}
+        />
+        <TodoFilterBar
+          filter={list.filter}
+          options={list.filterOptions}
+          isFiltered={list.isFiltered}
+          onFilterChanged={list.changeFilter}
+          onFilterCleared={list.clearFilter}
         />
         <TodoListPanel
           kind={selectedKind}
