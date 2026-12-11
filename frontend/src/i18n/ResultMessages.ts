@@ -46,6 +46,9 @@ export interface ResultMessages {
   menuLabel: string;
   nearbySpotsTitle: string;
   nearbyFoodTitle: string;
+  otherShortsTitle: string;
+  formatShortStartLabel: (timeText: string) => string;
+  formatViewCount: (viewCount: number) => string;
   nearbyCultureTitle: string;
   viewOnMapLabel: string;
   savePlaceLabel: string;
@@ -121,6 +124,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     menuLabel: "결과 구역",
     nearbySpotsTitle: "근처 가볼 만한 곳",
     nearbyFoodTitle: "근처 맛집과 카페",
+    otherShortsTitle: "이 장소가 나온 다른 쇼츠",
+    formatShortStartLabel: (timeText) => `${timeText}부터 보기`,
+    formatViewCount: (viewCount) => `조회수 ${viewCount.toLocaleString("ko-KR")}회`,
     nearbyCultureTitle: "근처 행사와 문화",
     viewOnMapLabel: "지도에서 보기",
     savePlaceLabel: "장소 저장",
@@ -197,6 +203,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     menuLabel: "Result sections",
     nearbySpotsTitle: "Nearby places to visit",
     nearbyFoodTitle: "Nearby food and cafes",
+    otherShortsTitle: "Other Shorts featuring this place",
+    formatShortStartLabel: (timeText) => `Watch from ${timeText}`,
+    formatViewCount: (viewCount) => `${viewCount.toLocaleString("en-US")} views`,
     nearbyCultureTitle: "Nearby events and culture",
     viewOnMapLabel: "View on map",
     savePlaceLabel: "Save place",

@@ -6,6 +6,7 @@ import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { DirectionsDetails } from "./DirectionsDetails";
 import { NowSection } from "./NowSection";
 import { FoodCardList, SpotCardRow } from "./PlaceCards";
+import { PlaceShortsSection } from "./PlaceShortsSection";
 import { PlaceMapLinkPills } from "./PlaceMapLinkPills";
 import { InfoCardGrid, ResultCardSection } from "./ResultCardSection";
 import type { ResultSectionContent } from "./toResultSectionContent";
@@ -15,11 +16,13 @@ interface ResultSectionsProps {
   content: ResultSectionContent;
   isLoading: boolean;
   hasFailed: boolean;
+  // 지금 보는 YouTube 영상 ID (다른 쇼츠 목록에서 제외)
+  currentVideoId?: string | null;
   messages: TravelerMessages;
 }
 
 /** 상세 아래 구역: 지금 > 가볼 만한 곳 > 맛집 > 행사 > 가는 방법 > 편의·안전 > 프로그램 (실제 값이 있는 구역만) */
-export function ResultSections({ place, content, isLoading, hasFailed, messages }: ResultSectionsProps) {
+export function ResultSections({ place, content, isLoading, hasFailed, currentVideoId = null, messages }: ResultSectionsProps) {
   const resultMessages = getResultMessages(messages.uiLanguage);
   const { sectionNames } = resultMessages;
   const { nowModel, cards, transitCards, transitFetchedAt, hasTransitHint, availableSectionIds } = content;
@@ -59,6 +62,7 @@ export function ResultSections({ place, content, isLoading, hasFailed, messages 
           {place.mapLinks && <PlaceMapLinkPills mapLinks={place.mapLinks} messages={messages} />}
         </ResultCardSection>
       )}
+      <PlaceShortsSection place={place} currentVideoId={currentVideoId} messages={messages} />
       {cards.safety.length > 0 && (
         <ResultCardSection sectionId="safety" title={sectionNames.safety}>
           <InfoCardGrid cards={cards.safety} />

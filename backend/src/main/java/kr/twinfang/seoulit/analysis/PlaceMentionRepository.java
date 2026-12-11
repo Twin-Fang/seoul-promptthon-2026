@@ -2,6 +2,7 @@ package kr.twinfang.seoulit.analysis;
 
 import java.time.Instant;
 import java.util.List;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -44,6 +45,27 @@ public interface PlaceMentionRepository extends JpaRepository<PlaceMention, Long
             where placeMention.placeKey = :placeKey and placeMention.analysis.video.id = :videoId
             """)
     List<PlaceMention> findByPlaceKeyAndVideoId(@Param("placeKey") String placeKey, @Param("videoId") Long videoId);
+
+    /**
+     * 장소 키의 다른 영상 언급 후보: 최신 분석순 (실패 분석, 오매칭 표시, SAMPLE 영상, 캡션 입력 제외)
+     */
+    @Query("""
+            select placeMention from PlaceMention placeMention
+            join fetch placeMention.analysis analysis
+            join fetch analysis.video video
+            where placeMention.placeKey = :placeKey
+              and placeMention.isMarkedMismatch = false
+              and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
+              and analysis.responseJson is not null
+              and video.source <> kr.twinfang.seoulit.video.VideoSource.SAMPLE
+              and video.platform = kr.twinfang.seoulit.video.VideoPlatform.YOUTUBE
+              and video.externalVideoId <> :excludedExternalVideoId
+            order by analysis.createdAt desc
+            """)
+    List<PlaceMention> findShortsCandidatesByPlaceKey(
+            @Param("placeKey") String placeKey,
+            @Param("excludedExternalVideoId") String excludedExternalVideoId,
+            Pageable pageable);
 
     long countByMatchStatus(MatchStatus matchStatus);
 
