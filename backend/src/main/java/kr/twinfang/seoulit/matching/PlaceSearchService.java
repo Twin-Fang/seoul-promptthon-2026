@@ -52,11 +52,16 @@ public class PlaceSearchService {
                 .filter(placeIndex -> answers.get(placeIndex).locatedPlace() != null)
                 .forEach(placeIndex -> locatedPlaceByPlaceIndex.put(
                         placeIndex, answers.get(placeIndex).locatedPlace()));
+        Map<Integer, List<String>> verifiedSourcesByPlaceIndex = new HashMap<>();
+        IntStream.range(0, answers.size())
+                .forEach(placeIndex -> verifiedSourcesByPlaceIndex.put(
+                        placeIndex, answers.get(placeIndex).verifiedSources()));
         return new PlaceSearchResult(
                 answers.stream().map(PlaceSearchService::toMatchCandidates).toList(),
                 findDefaultRetrievalMode(),
                 confirmedContentIdByPlaceIndex,
-                locatedPlaceByPlaceIndex);
+                locatedPlaceByPlaceIndex,
+                verifiedSourcesByPlaceIndex);
     }
 
     /**

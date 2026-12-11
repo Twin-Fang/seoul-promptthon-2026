@@ -51,7 +51,7 @@ public class VisitSeoulMcpClient {
     // 두 형식 모두 허용 (MCP 규격)
     private static final String ACCEPT_HEADER_VALUE = "application/json, text/event-stream";
     // 주변 정보: 시설 종류, 시설 반경, 장소 반경, 분류별 장소 수
-    private static final List<String> NEARBY_FACILITY_TYPES = List.of("subway", "bus", "bike", "toilet");
+    private static final List<String> NEARBY_FACILITY_TYPES = List.of("subway", "bus", "bike", "toilet", "touristInformation");
     private static final int NEARBY_FACILITY_RADIUS_METERS = 500;
     private static final int NEARBY_PLACE_RADIUS_METERS = 800;
     private static final int NEARBY_PLACE_COUNT = 3;

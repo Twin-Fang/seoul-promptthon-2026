@@ -109,16 +109,19 @@ public record AnalysisResponse(
             String evidenceSource,
             List<MatchCandidateView> matchCandidates,
             MapLinks mapLinks,
-            LocatedPlace locatedPlace) {
+            LocatedPlace locatedPlace,
+            // 데이터 서버가 장소를 확인해 준 출처 (예전 저장 결과는 null)
+            List<String> verifiedSources) {
 
-        // 지도 링크도 같은 출처의 좌표라 함께 제거
+        // 지도 링크·확인 출처도 같은 조회에서 나와 함께 제거
         PlaceCard withoutLocatedPlace() {
             if (locatedPlace == null) {
                 return this;
             }
             return new PlaceCard(
                     placeMentionId, nameOriginal, displayName, category, evidence, confidence, matchStatus, official,
-                    realtime, realtimeUnavailableReason, evidenceSource, matchCandidates, null, null);
+                    realtime, realtimeUnavailableReason, evidenceSource, matchCandidates, null, null,
+                    List.of());
         }
     }
 

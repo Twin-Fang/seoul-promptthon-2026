@@ -8,7 +8,12 @@ export interface NowModel {
   distanceMeters: number | null;
   crowd: { level: string; message: string | null; measuredTime: string | null } | null;
   forecasts: Array<{ time: string; level: string }>;
-  weather: { temperature: string; message: string | null; measuredTime: string | null } | null;
+  weather: {
+    temperature: string;
+    message: string | null;
+    sunsetTime: string | null;
+    measuredTime: string | null;
+  } | null;
   air: { grade: string; pm25: string | null; measuredTime: string | null } | null;
   eventCount: number;
   firstEventName: string | null;
@@ -56,6 +61,7 @@ export function toNowModel(
       ? {
           temperature,
           message: (isLive ? cityNow.weather?.precipitationMessage : fallback?.precipitationMessage) ?? null,
+          sunsetTime: isLive ? toClockTime(cityNow.weather?.sunset) : null,
           measuredTime: isLive ? toClockTime(cityNow.weather?.observedAt) : fallbackTime,
         }
       : null,
