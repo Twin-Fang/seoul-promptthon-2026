@@ -6,23 +6,13 @@ import {
   toSeoulitApiError,
   toSeoulitApiErrorFromResponse,
 } from "./SeoulitApiError";
+import { readAdminToken, saveAdminToken } from "@/core/adminSessionStore";
 import type {
   AnalysisRequest,
   AnalysisResponse,
-  CollectionResult,
-  CollectionSource,
-  EngineStatus,
-  EvaluationKind,
-  EvaluationStartResponse,
-  EvaluationStatus,
-  McpInfo,
   NearbyInfo,
   UiLanguage,
-  PlaceIndexRebuildResponse,
-  PlaceIndexStatus,
   RouteResponse,
-  WeeklyReport,
-  WeeklyReportSummary,
 } from "./seoulitApiTypes";
 import type {
   TimelineRequest,
@@ -35,6 +25,9 @@ export const isMockApiEnabled = process.env.NEXT_PUBLIC_USE_MOCK_API === "1";
 // 실시간 단계 스트림만 직접 부를 백엔드 주소 (비우면 같은 출처 프록시)
 const STREAM_ORIGIN = process.env.NEXT_PUBLIC_STREAM_ORIGIN ?? "";
 const ANALYSIS_STREAM_PATH = "/api/analyses/stream";
+// 관리자 API: 세션 토큰을 붙이는 경로
+const ADMIN_PATH_PREFIX = "/api/admin/";
+export const ADMIN_LOGIN_PATH = `${ADMIN_PATH_PREFIX}login`;
 
 interface ApiRequestOptions {
   method: "GET" | "POST";
@@ -47,13 +40,21 @@ interface ApiRequestOptions {
 }
 
 /** 요청 1건: 헤더 구성 > 호출 > 실패 시 공통 오류 변환 */
-async function sendRequest(options: ApiRequestOptions): Promise<Response> {
+export async function sendRequest(options: ApiRequestOptions): Promise<Response> {
   const headers: Record<string, string> = {};
   if (options.acceptHeader !== undefined) {
     headers.Accept = options.acceptHeader;
   }
   if (options.requestBody !== undefined) {
     headers["Content-Type"] = "application/json";
+  }
+
+  const isAdminSessionRequest =
+    options.path.startsWith(ADMIN_PATH_PREFIX) &&
+    options.path !== ADMIN_LOGIN_PATH;
+  const adminToken = isAdminSessionRequest ? readAdminToken() : null;
+  if (adminToken !== null) {
+    headers.Authorization = `Bearer ${adminToken}`;
   }
 
   let response: Response;
@@ -71,13 +72,17 @@ async function sendRequest(options: ApiRequestOptions): Promise<Response> {
   } catch (caughtError) {
     throw toSeoulitApiError(caughtError);
   }
+  // 세션 만료·서버 재시작 > 로그인 화면으로
+  if (response.status === 401 && isAdminSessionRequest) {
+    saveAdminToken(null);
+  }
   if (!response.ok) {
     throw await toSeoulitApiErrorFromResponse(response);
   }
   return response;
 }
 
-async function requestJson<ResponseBody>(
+export async function requestJson<ResponseBody>(
   options: ApiRequestOptions,
 ): Promise<ResponseBody> {
   if (isMockApiEnabled) {
@@ -88,20 +93,13 @@ async function requestJson<ResponseBody>(
   return (await response.json()) as ResponseBody;
 }
 
-async function requestBlob(path: string): Promise<Blob> {
+export async function requestBlob(path: string): Promise<Blob> {
   if (isMockApiEnabled) {
     const { resolveMockBlob } = await import("./mock/mockSeoulitApi");
     return resolveMockBlob(path);
   }
   const response = await sendRequest({ method: "GET", path });
   return response.blob();
-}
-
-/** weekStart(yyyy-MM-dd) 쿼리, 없으면 서버가 이번 주로 처리 */
-function toWeekStartQuery(weekStart: string | null): string {
-  return weekStart === null
-    ? ""
-    : `?weekStart=${encodeURIComponent(weekStart)}`;
 }
 
 // ───── 여행자 ─────
@@ -159,100 +157,6 @@ export function createRoute(analysisId: number): Promise<RouteResponse> {
     method: "POST",
     path: "/api/routes",
     requestBody: { analysisId },
-  });
-}
-
-// ───── 대시보드 ─────
-
-export function fetchWeeklyReport(
-  weekStart: string | null,
-): Promise<WeeklyReport> {
-  return requestJson({
-    method: "GET",
-    path: `/api/dashboard/weekly-report${toWeekStartQuery(weekStart)}`,
-  });
-}
-
-export function createWeeklyReportSummary(
-  weekStart: string,
-): Promise<WeeklyReportSummary> {
-  return requestJson({
-    method: "POST",
-    path: `/api/dashboard/weekly-report/summary${toWeekStartQuery(weekStart)}`,
-  });
-}
-
-export function downloadWeeklyReportCsv(weekStart: string): Promise<Blob> {
-  return requestBlob(
-    `/api/dashboard/weekly-report.csv${toWeekStartQuery(weekStart)}`,
-  );
-}
-
-export function downloadWeeklyReportMarkdown(weekStart: string): Promise<Blob> {
-  return requestBlob(
-    `/api/dashboard/weekly-report.md${toWeekStartQuery(weekStart)}`,
-  );
-}
-
-export function runVideoCollection(
-  source: CollectionSource,
-): Promise<CollectionResult> {
-  return requestJson({
-    method: "POST",
-    path: "/api/dashboard/collections",
-    requestBody: { source },
-  });
-}
-
-/** 오매칭 표시·해제 (응답 본문은 쓰지 않음) */
-export async function markPlaceMentionMismatch(
-  placeMentionId: number,
-  isMismatch: boolean,
-): Promise<void> {
-  const path = `/api/dashboard/place-mentions/${placeMentionId}/mismatch`;
-  if (isMockApiEnabled) {
-    const { resolveMockJson } = await import("./mock/mockSeoulitApi");
-    await resolveMockJson(path, { isMismatch });
-    return;
-  }
-  await sendRequest({ method: "POST", path, requestBody: { isMismatch } });
-}
-
-export function fetchEngineStatus(): Promise<EngineStatus> {
-  return requestJson({ method: "GET", path: "/api/dashboard/engine-status" });
-}
-
-export function fetchPlaceIndexStatus(): Promise<PlaceIndexStatus> {
-  return requestJson({
-    method: "GET",
-    path: "/api/dashboard/place-index/status",
-  });
-}
-
-export function rebuildPlaceIndex(): Promise<PlaceIndexRebuildResponse> {
-  return requestJson({
-    method: "POST",
-    path: "/api/dashboard/place-index/rebuild",
-  });
-}
-
-export function fetchMcpInfo(): Promise<McpInfo> {
-  return requestJson({ method: "GET", path: "/api/dashboard/mcp-info" });
-}
-
-// ───── 평가 ─────
-
-export function fetchEvaluationStatus(): Promise<EvaluationStatus> {
-  return requestJson({ method: "GET", path: "/api/dashboard/evaluation" });
-}
-
-/** 평가 시작 (kind: ACCURACY 정확도, INJECTION 인젝션 회귀), 결과는 조회로 확인 */
-export function startEvaluation(
-  kind: EvaluationKind,
-): Promise<EvaluationStartResponse> {
-  return requestJson({
-    method: "POST",
-    path: `/api/dashboard/evaluation/${kind === "ACCURACY" ? "accuracy" : "injection"}/run`,
   });
 }
 

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 실행은 백그라운드, 화면은 조회를 되풀이해 진행을 확인
  */
 @RestController
-@RequestMapping("/api/dashboard/evaluation")
+@RequestMapping("/api/admin/evaluation")
 @RequiredArgsConstructor
 public class EvaluationController {
 

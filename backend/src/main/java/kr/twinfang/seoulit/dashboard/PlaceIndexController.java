@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
  * RAG 색인 API (DEV-SPEC 11.2): 색인 만들기 시작, 상태 조회
  */
 @RestController
-@RequestMapping("/api/dashboard/place-index")
+@RequestMapping("/api/admin/place-index")
 @RequiredArgsConstructor
 public class PlaceIndexController {
 

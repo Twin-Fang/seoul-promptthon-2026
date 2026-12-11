@@ -60,7 +60,7 @@ seoulit:
 
 - 워크플로가 컨테이너를 `SPRING_PROFILES_ACTIVE=prod` 로 띄우므로 위 파일이 읽히고, 그 파일이 서버의 `backend.env` 를 불러온다.
 - `backend.env` 가 없거나 읽을 수 없으면 백엔드가 기동에 실패하고, 워크플로가 이전 이미지로 되돌린다 (H2로 조용히 뜨는 사고 방지).
-- `backend.env` 의 키는 `backend/.env.example` 과 같다. 운영 값 차이: `DATABASE_URL=jdbc:postgresql://172.17.0.1:5430/seoulit`. 전에 쓰던 `ADMIN_PASSWORD`, `ADMIN_PASSWORD_REQUIRED` 줄은 더 읽지 않으므로 지워도 된다.
+- `backend.env` 의 키는 `backend/.env.example` 과 같다. 운영 값 차이: `DATABASE_URL=jdbc:postgresql://172.17.0.1:5430/seoulit`. 관리자 화면 로그인은 `ADMIN_USERNAME`(비우면 `admin`)과 `ADMIN_PASSWORD` 를 읽는다. `ADMIN_PASSWORD` 가 없으면 관리자 기능은 전부 거부된다. `ADMIN_PASSWORD_REQUIRED` 줄은 읽지 않는다.
 - `ENV_FILE` 내용: `BACKEND_ORIGIN=http://172.17.0.1:8097`, `NEXT_PUBLIC_EXAMPLE_VIDEO_URL=...`. 둘 다 빌드 결과에 굳으므로 바꾸면 프론트를 다시 배포해야 한다.
 
 ## 3. GitHub Secrets (이름만)
@@ -99,7 +99,7 @@ NAS의 docker 는 PATH에 없다: `/var/packages/ContainerManager/target/usr/bin
    - WebSocket 을 쓰지 않으므로 사용자 지정 머리글은 필요 없다.
 3. **인증서** (제어판 > 보안 > 인증서): Let's Encrypt 로 `seoulit.suhsaechan.kr` 발급 → 설정에서 위 443 규칙에 연결. 같은 도메인은 168시간에 5회까지만 발급된다.
 
-연결 후 확인: `https://seoulit.suhsaechan.kr/api/dashboard/auth-status` 가 `{"isPasswordRequired":false}` (항상 같은 값, 상태 확인용).
+연결 후 확인: `https://seoulit.suhsaechan.kr/api/admin/auth-status` 가 `{"isPasswordRequired":true}` (항상 같은 값, 상태 확인용).
 
 ## 6. 배포 흐름
 
@@ -116,7 +116,7 @@ NAS의 docker 는 PATH에 없다: `/var/packages/ContainerManager/target/usr/bin
 |---|---|---|
 | 빌드 | `backend/` 에서 `./gradlew clean build -x test` → `backend/Dockerfile` 이 jar 를 이미지로 | `frontend/Dockerfile` 이 이미지 안에서 `npm ci` · `next build` (standalone) |
 | 교체 | 이미지 pull → 기존 컨테이너 제거 → 새 컨테이너 시작 (수 초 끊김) | 같음 |
-| 성공 판정 | `http://localhost:8097/api/dashboard/auth-status` 가 200 (20초 대기 후 3초 간격 20회), 안 되면 로그의 `Tomcat started on port` | 시작 10초 뒤에도 실행 중 |
+| 성공 판정 | `http://localhost:8097/api/admin/auth-status` 가 200 (20초 대기 후 3초 간격 20회), 안 되면 로그의 `Tomcat started on port` | 시작 10초 뒤에도 실행 중 |
 
 첫 배포는 백엔드가 먼저 떠 있지 않아도 프론트가 뜬다. 프론트는 요청이 올 때 백엔드를 부른다.
 
@@ -146,8 +146,8 @@ D=/var/packages/ContainerManager/target/usr/bin/docker
 sudo $D ps --filter name=seoul-promptthon-2026
 sudo $D logs --tail 200 -f seoul-promptthon-2026               # 백엔드
 sudo $D logs --tail 200 -f seoul-promptthon-2026-front-deploy  # 프론트
-curl -s http://localhost:8097/api/dashboard/auth-status         # 백엔드 직접
-curl -s http://localhost:3011/api/dashboard/auth-status         # 프론트 경유
+curl -s http://localhost:8097/api/admin/auth-status         # 백엔드 직접
+curl -s http://localhost:3011/api/admin/auth-status         # 프론트 경유
 ```
 
 에이전트는 `/pro-ssh` 로 저장된 서버 `synology-chan4760` 에 접속한다. 배포 실행 기록은 GitHub Actions 의 두 워크플로.
@@ -171,8 +171,8 @@ curl -s http://localhost:3011/api/dashboard/auth-status         # 프론트 경�
 
 - 프론트 워크플로는 러너에서 `npm run build` 를 한 번 하고 Docker 안에서 한 번 더 한다 (템플릿 단계, 결과는 같고 시간만 더 든다).
 - 실시간 단계 스트림(SSE): Next.js 는 `compress: false` 로 바로 흘려보내지만 DSM 역방향 프록시(nginx)가 모아서 보낼 수 있다. 첫 배포 뒤 공개 주소에서 단계가 하나씩 뜨는지 확인하고, 한꺼번에 뜨면 백엔드 스트림 응답에 `X-Accel-Buffering: no` 머리글을 넣는다.
-- **대시보드(`/dashboard`, `/api/dashboard/**`)는 비밀번호·로그인 없이 열려 있다.** 공개 주소를 아는 누구나 볼 수 있고, API 호출을 쓰는 버튼(수집 실행, AI 요약, 평가 실행, 검색 색인 다시 만들기)도 누를 수 있다. 막아야 하면 DSM 역방향 프록시의 접근 제어 프로필 등 앞단에서 막는다.
-- `/api/dashboard/auth-status` 는 워크플로 성공 판정이 부르므로 남겨 두었다. 항상 `{"isPasswordRequired":false}` 를 돌려준다.
+- **관리자 화면(`/admin`, `/api/admin/**`)은 아이디·비밀번호 로그인이 필요하다.** 값은 서버의 `backend.env` `ADMIN_USERNAME`, `ADMIN_PASSWORD` 에 둔다. 바꾼 뒤에는 컨테이너를 다시 시작한다.
+- `/api/admin/auth-status` 는 워크플로 성공 판정이 부르므로 인증 없이 열려 있다. 항상 `{"isPasswordRequired":true}` 를 돌려준다.
 - `/mcp` 는 운영에서 토큰이 필요하다(2026-11-25 설정). 토큰 없이는 401, `Authorization: Bearer <토큰>` 으로 호출한다. 값은 서버의 `backend.env` `MCP_SERVER_TOKEN` 에 있고 사본은 자격 저장소 `seoulit-mcp-token` 에 있다. `MCP_SERVER_TOKEN` 을 비우면 인증 없이 열리므로 비우지 않는다.
 - 공식 장소 데이터는 서울릿 데이터 서버 MCP 에서 받는다. 서버의 `backend.env` 에 `DATA_SERVER_TOKEN` 이 있어야 한다(없으면 모든 장소가 미확인). 주소를 바꿀 때만 `DATA_SERVER_URL` 을 넣는다. 사본은 자격 저장소 `seoulit-data-token`.
 - `SEOUL_OPENAPI_KEY` 가 비어 있으면 혼잡 정보가 나오지 않는다.

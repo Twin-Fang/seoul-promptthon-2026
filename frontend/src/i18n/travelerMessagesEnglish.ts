@@ -10,8 +10,6 @@ export const travelerMessagesEnglish: TravelerMessages = {
   landing: landingMessagesEnglish,
 
   travelerScreenLinkLabel: "Find places",
-  dashboardScreenLinkLabel: "Foundation dashboard",
-  dashboardScreenShortLabel: "Dashboard",
   languageToggleLabel: "한국어",
   themeToggleLabel: "Switch light / dark mode",
 

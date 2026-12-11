@@ -2,7 +2,7 @@
  * 대시보드 이동 관련: 보조 내비 구역, 리포트 링크의 주 시작일 쿼리, 오늘 날짜
  */
 
-// 리포트 링크의 주 시작일 쿼리 이름 (/dashboard?weekStart=yyyy-MM-dd)
+// 리포트 링크의 주 시작일 쿼리 이름 (/admin?weekStart=yyyy-MM-dd)
 export const WEEK_START_QUERY_NAME = "weekStart";
 const WEEK_START_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 

@@ -12,7 +12,7 @@ The rules require core code to be built on site. `backend/` and `frontend/` hold
 | 폴더 | 내용 | 주소 |
 |---|---|---|
 | `backend/` | Spring Boot API. 엔진 전체(수집, Claude 추출, 재단 MCP 대조, 도시데이터 결합, 주간 집계, 평가) | http://localhost:8080 |
-| `frontend/` | Next.js 화면. 여행자 화면 `/`, 재단 대시보드 `/dashboard` | http://localhost:3000 |
+| `frontend/` | Next.js 화면. 여행자 화면 `/`, 재단 대시보드 `/admin` | http://localhost:3000 |
 | `docs/dev/` | [PRD](docs/dev/PRD.md), [ERD](docs/dev/ERD.md), [개발 명세서](docs/dev/DEV-SPEC.md), [운영 안내서](docs/dev/OPERATIONS.md) | |
 | `docs/compliance/` | [SBOM, 라이선스 점검, 비밀값 스캔 기록](docs/compliance/README.md) | |
 | `scripts/` | `check-licenses.sh` (SBOM 재생성 + 라이선스 점검) | |
@@ -89,7 +89,7 @@ Ollama 호환 API 하나면 됩니다. 요청 `POST {EMBEDDING_BASE_URL}/api/emb
 
 ### 처음 실행한 뒤 할 일
 
-1. `/dashboard`를 엽니다.
+1. `backend/.env` 에 `ADMIN_PASSWORD` 를 넣고 `/admin`에서 로그인합니다 (아이디는 `ADMIN_USERNAME`, 비우면 `admin`).
 2. (PostgreSQL + 임베딩 서버를 쓸 때) "검색 색인 (RAG)"에서 **색인 다시 만들기**를 누릅니다. 재단 공식 장소를 내려받아 색인하며 몇 분 걸립니다.
 3. "수집과 내보내기"에서 **샘플 수집 실행**을 누릅니다. 예시 캡션 12건을 실제 엔진으로 처리해 순위표를 채웁니다 (Claude 호출 비용 발생).
 4. (YouTube 키가 있을 때) **YouTube 수집 실행**으로 최근 7일 쇼츠를 모읍니다. 검색 호출은 1회 수집에 최대 9회(할당량 900 단위)입니다.

@@ -5,7 +5,7 @@ import {
   createWeeklyReportSummary,
   downloadWeeklyReportCsv,
   downloadWeeklyReportMarkdown,
-} from "@/api/seoulitApiClient";
+} from "@/api/seoulitAdminApiClient";
 import { toSeoulitApiError } from "@/api/SeoulitApiError";
 import { saveBlobAsFile } from "@/core/saveBlobAsFile";
 import { Button } from "@/design/components/Button";

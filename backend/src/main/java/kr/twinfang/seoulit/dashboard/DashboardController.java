@@ -21,10 +21,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 재단 대시보드 API: 주간 리포트, 요약, 내려받기, 수집, 오매칭 표시, 엔진 상태
- * 인증 없이 열림 (주소를 아는 누구나 호출 가능)
+ * 관리자 인증 필요 (admin/AdminWebConfig)
  */
 @RestController
-@RequestMapping("/api/dashboard")
+@RequestMapping("/api/admin")
 @RequiredArgsConstructor
 public class DashboardController {
 
@@ -39,12 +39,6 @@ public class DashboardController {
     private final VideoCollectionService videoCollectionService;
     private final PlaceMentionReviewService placeMentionReviewService;
     private final EngineStatusService engineStatusService;
-
-    // 배포 워크플로 상태 확인용으로 유지 (항상 false, PROJECT-SPRING-SIMPLE-CICD.yaml 이 호출)
-    @GetMapping("/auth-status")
-    public AuthStatusResponse findAuthStatus() {
-        return new AuthStatusResponse(false);
-    }
 
     @GetMapping("/weekly-report")
     public WeeklyReportResponse findWeeklyReport(
@@ -97,9 +91,6 @@ public class DashboardController {
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.attachment().filename(fileName).build().toString())
                 .body(fileContent);
-    }
-
-    public record AuthStatusResponse(boolean isPasswordRequired) {
     }
 
     /**
