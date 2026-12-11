@@ -61,7 +61,7 @@ export function SeoulCardCarousel({ cards, uiLanguage, messages }: SeoulCardCaro
     <section className="flex flex-col items-center gap-6">
       <div
         className={joinClassNames(
-          "relative h-120 w-full overflow-hidden rounded-field text-on-photo lg:h-193.5",
+          "relative h-120 w-full overflow-hidden rounded-field text-on-photo mask-r-from-85% lg:h-193.5",
           imageUrl === null && toPlaceDotClassName(activeIndex),
         )}
       >

@@ -144,17 +144,15 @@ function TravelerScreen({
       <div
         className={joinClassNames(
           "z-40 mx-auto w-full max-w-result px-4 py-3 sm:px-10 lg:sticky lg:py-0",
-          // 대기 화면 시안: 위 32, 높이 72 (결과 화면은 위 12)
-          isWaitingForAnalysis ? "lg:top-8" : "lg:top-3",
+          // 시안: 위 32, 높이 72 (홈 머리줄과 같은 껍데기)
+          "lg:top-8",
         )}
       >
         <div
           className={joinClassNames(
-            "w-full px-4 py-3 sm:px-8 lg:py-0",
-            isWaitingForAnalysis && "lg:flex lg:min-h-18 lg:items-center",
+            "w-full px-4 py-3 sm:px-8 lg:flex lg:min-h-18 lg:items-center lg:py-0",
             // 흰 반투명 면 + 가는 선 + 흐림 한 겹의 알약 (스크롤과 무관하게 항상)
             toFloatingBarSurfaceClassName(true),
-            "border border-border/60",
           )}
         >
           <VideoSearchForm

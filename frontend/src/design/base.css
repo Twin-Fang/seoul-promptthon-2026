@@ -82,11 +82,21 @@ h4 {
 
 /* 입력은 안쪽 input 대신 바깥 테두리 상자에 초점 표시 */
 .seoulit-field:focus-within {
-  border-color: var(--color-text);
-  outline: 1px solid var(--color-text);
+  border-color: var(--color-accent-soft);
+  outline: 2px solid var(--color-accent-soft);
 }
 
 .seoulit-field :focus-visible {
+  outline: none;
+}
+
+/* 사진 위 검색창: 안쪽 input 의 기본 검은 테두리 대신 바깥 상자에 분홍 링 */
+.seoulit-hero-field:focus-within {
+  border-color: var(--color-accent-soft);
+  outline: 2px solid var(--color-accent-soft);
+}
+
+.seoulit-hero-field :focus-visible {
   outline: none;
 }
 
