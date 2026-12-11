@@ -3,18 +3,28 @@ import { joinClassNames } from "@/design/joinClassNames";
 import { toGrowthText } from "./areaGrowth";
 
 interface AreaRankingChipsProps {
-  ranking: TrendArea[];
+  // 급상승 지역 (배수 높은 순)
+  risingAreas: TrendArea[];
+  // 새로 등장한 지역 (이전 4주 0, 최근 영상 많은 순)
+  newlyAppearedAreas: TrendArea[];
   selectedName: string | null;
   onAreaSelected: (name: string) => void;
 }
 
-/** 급상승 순위 칩 줄: "1. 망원동 ×3.7 (+9)", 누르면 그 지역 선택 */
-export function AreaRankingChips({ ranking, selectedName, onAreaSelected }: AreaRankingChipsProps) {
-  if (ranking.length === 0) return null;
+interface ChipRowProps {
+  rowLabel: string;
+  areas: TrendArea[];
+  selectedName: string | null;
+  onAreaSelected: (name: string) => void;
+  toChipValueText: (area: TrendArea) => string;
+}
+
+function ChipRow({ rowLabel, areas, selectedName, onAreaSelected, toChipValueText }: ChipRowProps) {
+  if (areas.length === 0) return null;
   return (
-    <nav aria-label="급상승 순위" className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-sm text-text-muted">급상승 순위</span>
-      {ranking.map((area, rankIndex) => (
+    <nav aria-label={`${rowLabel} 순위`} className="flex flex-wrap items-center gap-2">
+      <span className="mr-1 min-w-16 text-sm text-text-muted">{rowLabel}</span>
+      {areas.map((area, rankIndex) => (
         <button
           key={area.name}
           type="button"
@@ -27,9 +37,26 @@ export function AreaRankingChips({ ranking, selectedName, onAreaSelected }: Area
           )}
         >
           <span>{rankIndex + 1}. {area.name}</span>
-          <span className="font-extrabold whitespace-nowrap text-accent-text tabular-nums">{toGrowthText(area)}</span>
+          <span className="font-extrabold whitespace-nowrap text-accent-text tabular-nums">{toChipValueText(area)}</span>
         </button>
       ))}
     </nav>
+  );
+}
+
+/** 순위 칩 줄: "급상승" 한 줄 + "새로 등장" 한 줄 (둘 다 없으면 줄 전체를 숨김), 누르면 그 지역 선택 */
+export function AreaRankingChips({ risingAreas, newlyAppearedAreas, selectedName, onAreaSelected }: AreaRankingChipsProps) {
+  if (risingAreas.length === 0 && newlyAppearedAreas.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      <ChipRow rowLabel="급상승" areas={risingAreas} selectedName={selectedName} onAreaSelected={onAreaSelected} toChipValueText={toGrowthText} />
+      <ChipRow
+        rowLabel="새로 등장"
+        areas={newlyAppearedAreas}
+        selectedName={selectedName}
+        onAreaSelected={onAreaSelected}
+        toChipValueText={(area) => `최근 4주 ${area.recentVideoCount}개`}
+      />
+    </div>
   );
 }

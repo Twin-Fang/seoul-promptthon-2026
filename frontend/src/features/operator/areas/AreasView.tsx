@@ -20,6 +20,7 @@ import {
   pickDefaultArea,
   toAreasSubtitle,
   toMapAreas,
+  toNewlyAppearedRanking,
   toRisingRanking,
 } from "./areaDisplay";
 
@@ -29,14 +30,15 @@ interface AreasViewProps {
   todos: OperatorTodos | null;
 }
 
-/** 뜨는 지역 화면: 급상승 순위 > 분류 칩이 달린 원 지도 + 고른 지역 패널 > 전체 지역 표 */
+/** 뜨는 지역 화면: 급상승·새로 등장 순위 > 분류 칩이 달린 원 지도 + 고른 지역 패널 > 전체 지역 표 */
 export function AreasView({ areasResource, todos }: AreasViewProps) {
   const { data, error, isFetching, reload } = areasResource;
   const [selectedName, setSelectedName] = useState<string | null>(null);
   const [categoryName, setCategoryName] = useState<string | null>(null);
   const mapAreas = useMemo(() => (data === null ? [] : toMapAreas(data.areas)), [data]);
   const categoryNames = useMemo(() => collectCategoryNames(mapAreas), [mapAreas]);
-  const ranking = useMemo(() => toRisingRanking(mapAreas), [mapAreas]);
+  const risingAreas = useMemo(() => toRisingRanking(mapAreas), [mapAreas]);
+  const newlyAppearedAreas = useMemo(() => toNewlyAppearedRanking(mapAreas), [mapAreas]);
   const selectedArea =
     mapAreas.find((area) => area.name === selectedName) ?? pickDefaultArea(mapAreas);
   const shownSelectedName = selectedArea?.name ?? null;
@@ -76,7 +78,7 @@ export function AreasView({ areasResource, todos }: AreasViewProps) {
               <EmptyState title="지도에 그릴 지역이 없습니다" description="최근 8주 안에 쇼츠가 나온 지역이 아직 없습니다." />
             ) : (
               <>
-                <AreaRankingChips ranking={ranking} selectedName={shownSelectedName} onAreaSelected={setSelectedName} />
+                <AreaRankingChips risingAreas={risingAreas} newlyAppearedAreas={newlyAppearedAreas} selectedName={shownSelectedName} onAreaSelected={setSelectedName} />
                 <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_26rem]">
                   <div className={isFetching ? "flex min-w-0 flex-col gap-5 opacity-60 transition-opacity" : "flex min-w-0 flex-col gap-5 transition-opacity"}>
                     <div className="flex flex-col gap-3 rounded-notice border border-border bg-surface-muted p-4">
