@@ -37,6 +37,7 @@ export function applyBubbleStates(
       count,
       radiusRem: toBubbleRadius(count, maximumCount),
       isRising: area.isRising,
+      isGrowing: area.recentVideoCount > area.previousVideoCount,
       isSelected: area.name === selectedName,
       isLabelVisible: visibleLabelNames === undefined || visibleLabelNames.has(area.name),
       deltaText: toBubbleDeltaText(area),

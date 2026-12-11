@@ -11,7 +11,7 @@ import {
   mockRouteResponse,
 } from "./mockAnalysisFixture";
 import { mockSeoulCards } from "./mockSeoulCardFixture";
-import { mockEngineStatus, mockWeeklyReport } from "./mockDashboardFixture";
+import { mockEngineStatus, mockSavedPlaceStatistics, mockWeeklyReport } from "./mockDashboardFixture";
 import {
   mockOperatorAreas,
   mockOperatorBriefing,
@@ -138,6 +138,9 @@ function resolveMockDashboardJson(pathWithoutQuery: string, path: string): unkno
   }
   if (pathWithoutQuery === "/api/admin/operator/related") {
     return resolveMockRelatedContent(new URLSearchParams(path.split("?")[1] ?? "").get("name") ?? "");
+  }
+  if (pathWithoutQuery === "/api/admin/saved-places/statistics") {
+    return mockSavedPlaceStatistics;
   }
   if (pathWithoutQuery === "/api/admin/login") {
     return { token: "mock-session-token", expiresAtEpochSeconds: 4102444800 };

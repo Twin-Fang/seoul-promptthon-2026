@@ -133,7 +133,6 @@ public class WeeklyReportService {
         return new VideoCounts(
                 videoById.size(),
                 countBySource(videoById, VideoSource.COLLECTED),
-                countBySource(videoById, VideoSource.SAMPLE),
                 countBySource(videoById, VideoSource.SUBMITTED),
                 videoCountByLanguage);
     }

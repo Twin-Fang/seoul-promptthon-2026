@@ -15,7 +15,7 @@ export interface AreaBubbleMapProps {
   onAreaSelected: (name: string) => void;
 }
 
-/** 지역 원 지도: 원 크기 = 쇼츠 수, 급상승은 강조색. 구글 지도, 키가 없거나 실패하면 OpenStreetMap */
+/** 지역 원 지도: 원 크기 = 쇼츠 수, 급상승은 진한 분홍, 늘어난 곳은 연한 분홍. 구글 지도, 키가 없거나 실패하면 OpenStreetMap */
 export function AreaBubbleMap(props: AreaBubbleMapProps) {
   const [hasGoogleFailed, setHasGoogleFailed] = useState(false);
   return GOOGLE_MAPS_API_KEY && !hasGoogleFailed ? (

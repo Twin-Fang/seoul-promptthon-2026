@@ -6,7 +6,6 @@
 export interface VideoCounts {
   total: number;
   collected: number;
-  sample: number;
   submitted: number;
   byLanguage: Record<string, number>;
 }
@@ -18,8 +17,8 @@ export interface FoundationDataStatus {
   pendingFailureCount: number | null;
 }
 
-// SUBMITTED 여행자 제출, COLLECTED 수집, SAMPLE 샘플
-export type VideoSource = "SUBMITTED" | "COLLECTED" | "SAMPLE";
+// SUBMITTED 여행자 제출, COLLECTED 수집
+export type VideoSource = "SUBMITTED" | "COLLECTED";
 
 export interface EvidenceVideo {
   placeMentionId: number;
@@ -122,7 +121,7 @@ export interface WeeklyReportSummary {
   isTemplateSummary?: boolean;
 }
 
-export type CollectionSource = "SAMPLE" | "YOUTUBE";
+export type CollectionSource = "YOUTUBE";
 
 export interface CollectionRequest {
   source: CollectionSource;

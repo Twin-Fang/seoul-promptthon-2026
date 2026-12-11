@@ -136,7 +136,7 @@ flowchart TB
 | 저장소 | 내용 |
 |---|---|
 | PostgreSQL `seoulit` | `video`, `analysis`, `place_mention`, `official_place`, `call_log`, `official_place_index`(벡터) |
-| 리소스 파일 | 프롬프트 원문 3개, 도시데이터 지역 좌표표, 샘플 캡션 |
+| 리소스 파일 | 프롬프트 원문 3개, 도시데이터 지역 좌표표 |
 | 메모리 | 속도 제한용 IP 해시(10분), 도시데이터 5분 캐시, 동기화 상태 10분 캐시 |
 
 `DATABASE_URL`이 없으면 H2 파일 DB로 뜨고 벡터 색인은 꺼진다(팀원 로컬 실행용).
