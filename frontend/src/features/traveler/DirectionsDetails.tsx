@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/design/components/Icon";
 import { getPlaceFactMessages } from "@/i18n/PlaceFactMessages";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
-import type { TransitCard, TransitKind } from "./toTransitCards";
+import { splitTransitCards, type TransitCard, type TransitKind } from "./toTransitCards";
 
 const ICON_NAME_BY_TRANSIT_KIND: Record<TransitKind, IconName> = {
   subway: "train",
@@ -40,11 +40,10 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
   const toKindText = (kind: TransitKind) =>
     kind === "parking" ? resultMessages.parkingTitle : messages.nearbyFacilityTypeText[kind];
 
-  // 수단별 가장 가까운 첫 카드만 바로 보임 
-  const primaryCards = cards.filter((card, cardIndex) => cards.findIndex((other) => other.kind === card.kind) === cardIndex);
-  const otherCards = cards.filter((card) => !primaryCards.includes(card));
+  // 첫 줄 대표 카드(지하철 2, 버스 1, 따릉이 1)만 바로 보이고 나머지는 접음
+  const { primaryCards, foldedCards: otherCards } = splitTransitCards(cards);
   const toCardList = (listedCards: TransitCard[]) => (
-    <ul className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {listedCards.map((card, cardIndex) => {
         const details = [
           card.lineNames?.join(", "),
@@ -67,28 +66,31 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
               <Icon name={ICON_NAME_BY_TRANSIT_KIND[card.kind]} className={`${ICON_SIZE_CLASS_BY_TRANSIT_KIND[card.kind]} text-tag-teal`} />
               {toKindText(card.kind)}
             </p>
-            <p className="mt-3 flex flex-wrap items-center gap-2 font-display text-lg font-bold tracking-heading break-words text-text">
-              {card.lineNumbers.map((lineNumber) => (
-                <span
-                  key={lineNumber}
-                  style={{ backgroundColor: `var(--seoulit-subway-line-${lineNumber})` }}
-                  className="flex size-5 items-center justify-center rounded-full text-xs leading-none font-semibold text-on-photo"
-                >
-                  {lineNumber}
-                </span>
-              ))}
-              {card.name}
-            </p>
+            {/* 이름 줄: 왼쪽 이름, 오른쪽 대수 (같은 줄) */}
+            <div className="mt-3 flex w-full items-start justify-between gap-3">
+              <p className="flex min-w-0 flex-wrap items-center gap-2 font-display text-lg font-bold tracking-heading break-words text-text">
+                {card.lineNumbers.map((lineNumber) => (
+                  <span
+                    key={lineNumber}
+                    style={{ backgroundColor: `var(--seoulit-subway-line-${lineNumber})` }}
+                    className="flex size-5 items-center justify-center rounded-full text-xs leading-none font-semibold text-on-photo"
+                  >
+                    {lineNumber}
+                  </span>
+                ))}
+                {card.name}
+              </p>
+              {(count !== undefined || capacity !== undefined) && (
+                <p className="flex shrink-0 items-baseline gap-1.5 text-right tracking-heading whitespace-nowrap text-text">
+                  {count !== undefined && <strong className="text-xl font-bold tabular-nums">{formatCount(count)}</strong>}
+                  {capacity !== undefined && <span className="text-sm font-light">{count !== undefined && "/ "}{formatCount(capacity)}</span>}
+                </p>
+              )}
+            </div>
             {details.length > 0 && <p className="mt-1.5 text-sm font-medium tracking-compact text-text">{details.join(", ")}</p>}
             {(card.stopNumber || card.address) && (
               <p className="mt-1 text-sm break-words text-text-subtitle">
                 {[card.stopNumber && `${factMessages.stopNumberLabel} ${card.stopNumber}`, card.address].filter(Boolean).join(" · ")}
-              </p>
-            )}
-            {(count !== undefined || capacity !== undefined) && (
-              <p className="mt-3 flex flex-wrap items-baseline gap-1.5 tracking-heading text-text">
-                {count !== undefined && <strong className="text-2xl font-bold tabular-nums">{formatCount(count)}</strong>}
-                {capacity !== undefined && <span className="text-base font-light">{count !== undefined && "/ "}{formatCount(capacity)}</span>}
               </p>
             )}
             {card.rows.length > 0 && (
@@ -106,15 +108,15 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
                       <span className="min-w-0 font-medium break-keep text-text-subtitle">{row.label}</span>
                     )}
                     <span className="flex min-w-0 flex-col items-end gap-1 py-1.5 text-right">
-                      <span className="font-semibold break-keep text-text">{row.valueText}</span>
-                      {row.directionText && <span className="text-xs text-text-subtitle">{factMessages.formatToward(row.directionText)}</span>}
+                      <span className="max-w-full truncate font-semibold text-text">{row.valueText}</span>
+                      {row.directionText && <span className="max-w-full truncate text-xs text-text-subtitle">{factMessages.formatToward(row.directionText)}</span>}
                     </span>
                   </li>
                 ))}
               </ul>
             )}
             {/* 출처 줄 (재단 공식 정보에서 온 카드는 공식 출처) */}
-            <p className="pt-3 text-xs leading-none tracking-compact text-text-subtitle">
+            <p className="mt-auto pt-3 text-xs leading-none tracking-compact text-text-subtitle">
               {card.isOfficialSource ? resultMessages.officialTransitSourceText : resultMessages.transitSourceText[card.kind]}
             </p>
           </li>

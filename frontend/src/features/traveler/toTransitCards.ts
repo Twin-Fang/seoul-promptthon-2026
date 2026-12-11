@@ -206,3 +206,23 @@ export function toTransitCards(
   return [...groups.flatMap((group) => group.slice(0, 1)), ...groups.flatMap((group) => group.slice(1))]
     .filter((card) => Boolean(card.name.trim()));
 }
+
+// 첫 줄에 바로 보이는 수단별 최대 카드 수 (지하철 2, 버스 1, 따릉이 1: 데스크톱 4열 한 줄)
+const MAXIMUM_PRIMARY_CARD_COUNT_BY_KIND: Record<TransitKind, number> = { subway: 2, bus: 1, bike: 1, parking: 0 };
+
+/** 카드 전부 > 첫 줄 대표 카드 / "더 보기"로 접을 카드 (가까운 순 유지, 대표가 하나도 없으면 첫 카드를 대표로) */
+export function splitTransitCards(cards: TransitCard[]): { primaryCards: TransitCard[]; foldedCards: TransitCard[] } {
+  const shownCountByKind: Record<TransitKind, number> = { subway: 0, bus: 0, bike: 0, parking: 0 };
+  const isPrimary = cards.map((card) => {
+    if (shownCountByKind[card.kind] >= MAXIMUM_PRIMARY_CARD_COUNT_BY_KIND[card.kind]) return false;
+    shownCountByKind[card.kind] += 1;
+    return true;
+  });
+  // 대표가 없으면(주차장만 있는 경우) 첫 카드를 대표로
+  if (cards.length > 0 && !isPrimary.includes(true)) isPrimary[0] = true;
+  const kindOrder: TransitKind[] = ["subway", "bus", "bike", "parking"];
+  const primaryCards = cards
+    .filter((_, index) => isPrimary[index])
+    .sort((first, second) => kindOrder.indexOf(first.kind) - kindOrder.indexOf(second.kind));
+  return { primaryCards, foldedCards: cards.filter((_, index) => !isPrimary[index]) };
+}
