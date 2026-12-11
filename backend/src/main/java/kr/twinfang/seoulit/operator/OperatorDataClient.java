@@ -204,17 +204,7 @@ public class OperatorDataClient {
         toolArguments.put("page", page);
         toolArguments.put("pageSize", FESTIVAL_PAGE_SIZE);
         return toolCaller.callTool(TOOL_FIND_FESTIVALS, toolArguments)
-                .map(answer -> new FestivalPage(
-                        answer.path("status").asText(STATUS_UNAVAILABLE),
-                        answer.path("page").asInt(page),
-                        answer.path("pageSize").asInt(FESTIVAL_PAGE_SIZE),
-                        answer.path("hasNext").asBoolean(false),
-                        readInteger(answer, "totalCount"),
-                        readList(answer.path("festivals"), festival -> new Festival(
-                                readText(festival, "source"), readText(festival, "id"), readText(festival, "title"),
-                                readText(festival, "startsOn"), readText(festival, "endsOn"),
-                                readInteger(festival, "distanceMeters"), readText(festival, "url"),
-                                readText(festival, "imageUrl")))));
+                .map(answer -> toFestivalPage(answer, source, page));
     }
 
     @PreDestroy
@@ -296,6 +286,25 @@ public class OperatorDataClient {
         }
         toolArguments.put("language", VisitSeoulLanguages.KOREAN);
         return toolArguments;
+    }
+
+    private FestivalPage toFestivalPage(JsonNode answer, String source, int page) {
+        List<Festival> festivals = readList(answer.path("festivals"), festival -> new Festival(
+                readText(festival, "source"), readText(festival, "id"), readText(festival, "title"),
+                readText(festival, "startsOn"), readText(festival, "endsOn"),
+                readInteger(festival, "distanceMeters"), readText(festival, "url"),
+                readText(festival, "imageUrl")));
+        // 지금 배포된 도구(쪽 정보 없는 응답)는 sources를 무시하므로 여기서 거름
+        boolean needsSourceFilter = !answer.has("hasNext") && source != null && !source.isBlank();
+        return new FestivalPage(
+                answer.path("status").asText(STATUS_UNAVAILABLE),
+                answer.path("page").asInt(page),
+                answer.path("pageSize").asInt(FESTIVAL_PAGE_SIZE),
+                answer.path("hasNext").asBoolean(false),
+                readInteger(answer, "totalCount"),
+                needsSourceFilter
+                        ? festivals.stream().filter(festival -> source.equals(festival.source())).toList()
+                        : festivals);
     }
 
     private VisitSeoulCheck toVisitSeoulCheck(JsonNode result) {

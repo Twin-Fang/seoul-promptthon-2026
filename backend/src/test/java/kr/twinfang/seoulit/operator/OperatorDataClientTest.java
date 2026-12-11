@@ -262,6 +262,18 @@ class OperatorDataClientTest {
     }
 
     @Test
+    void filtersBySourceWhenTheOldFestivalFormatIgnoresIt() {
+        OperatorDataClient client = createClient(call -> Optional.of(readJson("""
+                {"status":"ok","festivals":[
+                  {"source":"visitSeoul","id":"F1"},
+                  {"source":"seoulCulturalEvent","id":"E1"}]}""")));
+
+        Optional<FestivalPage> result = client.findFestivals(37.56, 126.98, "seoulCulturalEvent", 1);
+
+        assertThat(result.orElseThrow().festivals()).extracting(Festival::id).containsExactly("E1");
+    }
+
+    @Test
     void readsPageFieldsOfExtendedFestivalAnswer() {
         OperatorDataClient client = createClient(call -> Optional.of(readJson("""
                 {"status":"ok","page":2,"pageSize":20,"hasNext":true,"totalCount":57,"festivals":[
