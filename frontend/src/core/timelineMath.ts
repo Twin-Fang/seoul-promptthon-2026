@@ -41,3 +41,8 @@ export function formatClockText(seconds: number): string {
   const restSeconds = wholeSeconds % SECONDS_PER_MINUTE;
   return `${minutes}:${String(restSeconds).padStart(2, "0")}`;
 }
+
+/** 타임라인 눈금용 시각 "00:10" */
+export function formatTimestampText(seconds: number): string {
+  return formatClockText(seconds).padStart(5, "0");
+}
