@@ -1,4 +1,5 @@
 import type { AnalyzedPlace } from "@/api/seoulitApiTypes";
+import { formatSeoulClockTime } from "@/core/seoulitFormatters";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
@@ -21,7 +22,7 @@ interface ResultSectionsProps {
 export function ResultSections({ place, content, isLoading, hasFailed, messages }: ResultSectionsProps) {
   const resultMessages = getResultMessages(messages.uiLanguage);
   const { sectionNames } = resultMessages;
-  const { nowModel, cards, liveTransit, hasTransitHint, availableSectionIds } = content;
+  const { nowModel, cards, transitCards, transitFetchedAt, hasTransitHint, availableSectionIds } = content;
 
   return (
     <div className="flex flex-col gap-16">
@@ -48,17 +49,13 @@ export function ResultSections({ place, content, isLoading, hasFailed, messages 
         </ResultCardSection>
       )}
       {availableSectionIds.includes("directions") && (
-        <ResultCardSection sectionId="directions" title={sectionNames.directions}>
-          {place.official?.subwayInfo && (
-            <p className="text-base whitespace-pre-line text-text">{place.official.subwayInfo}</p>
-          )}
-          {cards.moves.length > 0 && <InfoCardGrid cards={cards.moves} />}
+        <ResultCardSection
+          sectionId="directions"
+          title={sectionNames.directions}
+          asideText={transitFetchedAt !== null ? resultMessages.formatAsOf(formatSeoulClockTime(transitFetchedAt)) : undefined}
+        >
+          {transitCards.length > 0 && <DirectionsDetails cards={transitCards} messages={messages} />}
           {hasTransitHint && <p className="text-sm text-text-muted">{resultMessages.chooseForTransitText}</p>}
-          {liveTransit && (
-            <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4 *:flex *:flex-col *:gap-2 *:rounded-field *:bg-surface-muted *:p-5">
-              <DirectionsDetails transit={liveTransit} messages={messages} />
-            </div>
-          )}
           {place.mapLinks && <PlaceMapLinkPills mapLinks={place.mapLinks} messages={messages} />}
         </ResultCardSection>
       )}

@@ -23,6 +23,9 @@ export interface ResultMessages {
   officialLanguagesLabel: string;
   moreInfoTitle: string;
   formatAsOf: (timeText: string) => string;
+  formatExit: (exitNumber: string) => string;
+  // 실시간 교통 카드의 출처
+  transitSourceText: Record<"subway" | "bus" | "bike" | "parking", string>;
   nearbyEventLabel: string;
   freeText: string;
   noMapText: string;
@@ -64,10 +67,7 @@ export interface ResultMessages {
   // 대기질·예보 원문(한국어) > 표시 문구
   airGradeText: Record<string, string>;
   chooseForTransitText: string;
-  subwayArrivalTitle: string;
-  busArrivalTitle: string;
   parkingTitle: string;
-  bikeTitle: string;
   formatParked: (parkedCount: number, capacity: number) => string;
   formatBikes: (bikeCount: number) => string;
   openStateText: Record<"open" | "break" | "closed", string>;
@@ -98,7 +98,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     operatingInfoLabel: "운영 정보",
     officialLanguagesLabel: "공식 외국어",
     moreInfoTitle: "자세한 정보",
-    formatAsOf: (timeText) => `${timeText} 기준`,
+    formatAsOf: (timeText) => `오늘 ${timeText} 기준`,
+    formatExit: (exitNumber) => `${exitNumber}번 출구`,
+    transitSourceText: { subway: "서울시 지하철 실시간 도착정보", bus: "서울시 버스 실시간 도착정보", bike: "서울시 따릉이 실시간 정보", parking: "서울시 실시간 주차 정보" },
     nearbyEventLabel: "주변 행사",
     freeText: "무료",
     noMapText: "이 장소는 위 지도 링크에서 확인해 주세요",
@@ -139,10 +141,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatFineDust: (pm25Text) => `초미세먼지 ${pm25Text}µg/m³`,
     airGradeText: {},
     chooseForTransitText: "위에서 장소를 누르면 지금 교통 정보를 보여드려요.",
-    subwayArrivalTitle: "지하철 도착",
-    busArrivalTitle: "버스 도착",
     parkingTitle: "주차장",
-    bikeTitle: "따릉이",
     formatParked: (parkedCount, capacity) => `${capacity}면 중 ${parkedCount}대 주차`,
     formatBikes: (bikeCount) => `${bikeCount}대 있음`,
     openStateText: { open: "영업 중", break: "브레이크타임", closed: "영업 종료" },
@@ -175,7 +174,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     operatingInfoLabel: "Hours",
     officialLanguagesLabel: "Official languages",
     moreInfoTitle: "More details",
-    formatAsOf: (timeText) => `As of ${timeText}`,
+    formatAsOf: (timeText) => `As of ${timeText} today`,
+    formatExit: (exitNumber) => `Exit ${exitNumber}`,
+    transitSourceText: { subway: "Seoul real-time subway arrivals", bus: "Seoul real-time bus arrivals", bike: "Seoul public bike live data", parking: "Seoul live parking data" },
     nearbyEventLabel: "Nearby events",
     freeText: "Free",
     noMapText: "Check this place with the map links",
@@ -216,10 +217,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatFineDust: (pm25Text) => `PM2.5 ${pm25Text}µg/m³`,
     airGradeText: { 좋음: "Good", 보통: "Moderate", 나쁨: "Bad", "매우나쁨": "Very bad", "매우 나쁨": "Very bad" },
     chooseForTransitText: "Tap a place above to see live transit.",
-    subwayArrivalTitle: "Subway arrivals",
-    busArrivalTitle: "Bus arrivals",
     parkingTitle: "Parking",
-    bikeTitle: "Public bikes",
     formatParked: (parkedCount, capacity) => `${parkedCount} of ${capacity} spaces taken`,
     formatBikes: (bikeCount) => `${bikeCount} available`,
     openStateText: { open: "Open now", break: "On break", closed: "Closed" },

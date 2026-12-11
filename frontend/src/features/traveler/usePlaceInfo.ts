@@ -55,6 +55,8 @@ export interface PlaceInfo {
   transit: Transit | null;
   // 조회할 좌표가 있는지
   hasPoint: boolean;
+  // 교통을 실제로 받아 온 시각 (제목의 "기준" 표시)
+  transitFetchedAt: string | null;
   // false: 장소를 아직 고르지 않아 교통을 조회하지 않음
   isTransitRequested: boolean;
   isLoading: boolean;
@@ -77,13 +79,14 @@ export function usePlaceInfo(
   );
   const transitKey = pointKey !== null && isChosenByUser ? `transit:${pointKey}` : null;
   const transit = useCachedRequest(transitKey, () =>
-    fetchTransit(latitude as number, longitude as number),
+    fetchTransit(latitude as number, longitude as number).then((result) => ({ result, fetchedAt: new Date().toISOString() })),
   );
   return {
     nearbyInfo: nearby.result,
     // 실패한 조회는 null (해당 칸 숨김)
     cityNow: city.result,
-    transit: transit.result,
+    transit: transit.result?.result ?? null,
+    transitFetchedAt: transit.result?.fetchedAt ?? null,
     hasPoint: pointKey !== null,
     isTransitRequested: transitKey !== null,
     isLoading: nearby.isLoading || city.isLoading,

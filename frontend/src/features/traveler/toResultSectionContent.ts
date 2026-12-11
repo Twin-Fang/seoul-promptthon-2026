@@ -5,6 +5,7 @@ import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { RESULT_SECTION_IDS, type ResultSectionId } from "./resultSectionIds";
 import { toNowModel } from "./toNowModel";
 import { toResultCards } from "./toResultCards";
+import { toTransitCards } from "./toTransitCards";
 import type { PlaceInfo } from "./usePlaceInfo";
 
 // 그릴 줄이 하나라도 있는 교통 응답
@@ -28,6 +29,8 @@ export function toResultSectionContent(place: AnalyzedPlace, placeInfo: PlaceInf
     [place.displayName, place.nameOriginal, place.official?.title ?? ""],
   );
   const liveTransit = isTransitRequested && transit?.status === "ok" && hasTransitLine(transit) ? transit : null;
+  const transitCards = toTransitCards(liveTransit, nearbyInfo?.facilities ?? [], place.official?.subwayInfo ?? null);
+  const transitFetchedAt = liveTransit ? placeInfo.transitFetchedAt : null;
   // 장소를 아직 누르지 않음 > 누르면 교통이 나온다는 안내
   const hasTransitHint = hasPoint && !isTransitRequested;
   const hasContentById: Record<ResultSectionId, boolean> = {
@@ -35,19 +38,15 @@ export function toResultSectionContent(place: AnalyzedPlace, placeInfo: PlaceInf
     visit: cards.spots.length > 0,
     food: cards.restaurants.length > 0,
     events: cards.events.length > 0,
-    directions:
-      Boolean(place.official?.subwayInfo) ||
-      Boolean(place.mapLinks) ||
-      cards.moves.length > 0 ||
-      liveTransit !== null ||
-      hasTransitHint,
+    directions: transitCards.length > 0 || Boolean(place.mapLinks) || hasTransitHint,
     safety: cards.safety.length > 0,
     programs: cards.programs.length > 0,
   };
   return {
     nowModel,
     cards,
-    liveTransit,
+    transitCards,
+    transitFetchedAt,
     hasTransitHint,
     availableSectionIds: RESULT_SECTION_IDS.filter((sectionId) => hasContentById[sectionId]),
   };
