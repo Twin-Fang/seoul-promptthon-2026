@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 장소 주변 정보: 좌표 검증 > 시설·맛집·행사 조회 > 화면 형식 변환 (저장하지 않음)
+ * 장소 주변 정보: 좌표 검증 > 시설·맛집·행사·가볼 만한 곳·프로그램 조회 > 화면 형식 변환 (저장하지 않음)
  */
 @Service
 @RequiredArgsConstructor
@@ -26,7 +26,12 @@ public class NearbyService {
     private static final double MINIMUM_LONGITUDE = 126.0;
     private static final double MAXIMUM_LONGITUDE = 128.0;
     private static final List<String> RESTAURANT_CATEGORIES = List.of("restaurant");
-    private static final List<String> EVENT_CATEGORIES = List.of("event", "program");
+    private static final List<String> EVENT_CATEGORIES = List.of("event");
+    private static final List<String> ATTRACTION_CATEGORIES = List.of("attraction");
+    private static final List<String> PROGRAM_CATEGORIES = List.of("program");
+    // 분류별 장소 수, 가볼 만한 곳은 가로 카드 줄이라 더 많이
+    private static final int NEARBY_PLACE_COUNT = 3;
+    private static final int NEARBY_ATTRACTION_COUNT = 6;
     private static final String MESSAGE_COORDINATES_OUT_OF_RANGE = "Coordinates must be in Seoul.";
 
     private final VisitSeoulMcpClient visitSeoulMcpClient;
@@ -43,16 +48,26 @@ public class NearbyService {
                 : VisitSeoulLanguages.ENGLISH;
         CallTrace callTrace = new CallTrace();
         try {
+            NearbyQuery query = new NearbyQuery(latitude, longitude, language, callTrace);
             return new NearbyResponse(
                     toFacilities(visitSeoulMcpClient.findFacilities(latitude, longitude, language, callTrace)),
-                    toPlaces(visitSeoulMcpClient.searchNearbyPlaces(
-                            latitude, longitude, RESTAURANT_CATEGORIES, language, callTrace)),
-                    toPlaces(visitSeoulMcpClient.searchNearbyPlaces(
-                            latitude, longitude, EVENT_CATEGORIES, language, callTrace)));
+                    searchPlaces(query, RESTAURANT_CATEGORIES, NEARBY_PLACE_COUNT),
+                    searchPlaces(query, EVENT_CATEGORIES, NEARBY_PLACE_COUNT),
+                    searchPlaces(query, ATTRACTION_CATEGORIES, NEARBY_ATTRACTION_COUNT),
+                    searchPlaces(query, PROGRAM_CATEGORIES, NEARBY_PLACE_COUNT));
         } finally {
             // 호출 기록 저장 (성공·실패 공통)
             analysisResultStore.saveCallsWithoutAnalysis(callTrace);
         }
+    }
+
+    private List<NearbyResponse.NearbyPlace> searchPlaces(NearbyQuery query, List<String> categories, int placeCount) {
+        return toPlaces(visitSeoulMcpClient.searchNearbyPlaces(
+                query.latitude(), query.longitude(), categories, placeCount, query.language(), query.callTrace()));
+    }
+
+    // 분류별 검색에 공통인 값
+    private record NearbyQuery(double latitude, double longitude, String language, CallTrace callTrace) {
     }
 
     static List<NearbyResponse.NearbyFacility> toFacilities(Optional<JsonNode> content) {
@@ -71,6 +86,7 @@ public class NearbyService {
                         .map(place -> new NearbyResponse.NearbyPlace(
                                 place.path("title").asText(),
                                 place.hasNonNull("address") ? place.get("address").asText() : null,
+                                place.hasNonNull("venue") ? place.get("venue").asText() : null,
                                 place.hasNonNull("walkMinutes") ? place.get("walkMinutes").asInt() : null))
                         .toList())
                 .orElse(List.of());

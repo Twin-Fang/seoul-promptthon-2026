@@ -27,7 +27,7 @@ export function EngineStatusBody({ engineStatus }: EngineStatusBodyProps) {
     {
       name: "서울 실시간 도시데이터",
       isConfigured: keys.isSeoulOpenApiConfigured,
-      fallbackText: "일부 지역은 예시 값",
+      fallbackText: "데이터 서버로 조회",
     },
     {
       name: "임베딩 서버",

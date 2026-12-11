@@ -17,8 +17,8 @@ import { PlaceDetail } from "./PlaceDetail";
 import { PlaceTimelineRow } from "./PlaceTimelineRow";
 import { ResultMenu } from "./ResultMenu";
 import { ResultSections } from "./ResultSections";
-import { RESULT_SECTION_IDS, type ResultSectionId } from "./resultSectionIds";
 import { RouteSection } from "./RouteSection";
+import { toResultSectionContent } from "./toResultSectionContent";
 import { toSuspiciousSignalText } from "./toSuspiciousSignalText";
 import { usePlaceInfo } from "./usePlaceInfo";
 import { VideoHeader } from "./VideoHeader";
@@ -75,14 +75,10 @@ export function AnalysisResultCards({
     selectedPlace !== undefined && selectedPlace.placeMentionId === chosenPlaceId,
   );
   const hasRouteSection = !isReadOnly && analysis.places.length > 0;
-  // 장소가 있으면 모든 구역이 있음 (없는 값은 예시)
-  const availableSectionIds = useMemo(
-    () => new Set<ResultSectionId>(selectedPlace ? RESULT_SECTION_IDS : []),
-    [selectedPlace],
-  );
+  const sectionContent = selectedPlace ? toResultSectionContent(selectedPlace, placeInfo, messages) : null;
   const menu = (
     <ResultMenu
-      availableIds={availableSectionIds}
+      availableIds={sectionContent?.availableSectionIds ?? []}
       uiLanguage={messages.uiLanguage}
     />
   );
@@ -155,8 +151,14 @@ export function AnalysisResultCards({
         )
       )}
 
-      {selectedPlace && (
-        <ResultSections place={selectedPlace} placeInfo={placeInfo} messages={messages} />
+      {selectedPlace && sectionContent && (
+        <ResultSections
+          place={selectedPlace}
+          content={sectionContent}
+          isLoading={placeInfo.isLoading}
+          hasFailed={placeInfo.hasFailed}
+          messages={messages}
+        />
       )}
 
       {analysis.timeline && (

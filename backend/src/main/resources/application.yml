@@ -88,8 +88,6 @@ seoulit:
     llm-output-usd-per-million-tokens: ${LLM_OUTPUT_USD_PER_MTOK:20.0}
     # 영상 1개를 사람이 보고 옮겨 적는 시간 (가정값)
     manual-minutes-per-video-assumption: 3
-  citydata:
-    is-demo-fill-enabled: true
   collection:
     # 언어별 영상 수 한도
     youtube-video-count-per-language: ${YOUTUBE_VIDEO_COUNT_PER_LANGUAGE:10}

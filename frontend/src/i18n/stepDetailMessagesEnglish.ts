@@ -20,18 +20,8 @@ export const stepDetailMessagesEnglish: StepDetailMessages = {
     `${matchedCount} of ${placeCount} matched`,
   formatOfficialDetails: (officialDetailCount) =>
     `${officialDetailCount} official ${officialDetailCount === 1 ? "detail" : "details"}`,
-  formatCrowd: (liveCount, sampleCount) => {
-    if (liveCount === 0 && sampleCount === 0) {
-      return "no crowd data nearby";
-    }
-    const crowdParts = [
-      ...(liveCount > 0 ? [`${liveCount} live`] : []),
-      ...(sampleCount > 0
-        ? [`${sampleCount} sample ${sampleCount === 1 ? "value" : "values"}`]
-        : []),
-    ];
-    return `crowd: ${crowdParts.join(", ")}`;
-  },
+  formatCrowd: (liveCount) =>
+    liveCount === 0 ? "no crowd data nearby" : `crowd: ${liveCount} live`,
   fallbackTextByKind: {
     SAVED_RESULT: "saved result used",
     SECONDARY_MODEL: "answered by the backup model",

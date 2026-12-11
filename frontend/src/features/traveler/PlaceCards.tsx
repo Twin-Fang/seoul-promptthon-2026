@@ -7,11 +7,11 @@ import { Icon } from "@/design/components/Icon";
 import { joinClassNames } from "@/design/joinClassNames";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
-import type { ExampleCard } from "./resultExamples";
 import { toPlaceDotClassName } from "./toPlaceSource";
+import type { ResultCard } from "./toResultCards";
 
 interface PlaceCardsProps {
-  cards: ExampleCard[];
+  cards: ResultCard[];
   messages: TravelerMessages;
 }
 
@@ -46,7 +46,7 @@ function MapLink({ placeName, messages }: { placeName: string; messages: Travele
 }
 
 // 사진 자리: 사진이 없어 순서 색 판 + 분류 아이콘, 위에 분류 칩
-function CardVisual({ card, cardIndex }: { card: ExampleCard; cardIndex: number }) {
+function CardVisual({ card, cardIndex }: { card: ResultCard; cardIndex: number }) {
   return (
     <span
       aria-hidden
@@ -59,7 +59,7 @@ function CardVisual({ card, cardIndex }: { card: ExampleCard; cardIndex: number 
 
 const labelChipClassName = "rounded-full bg-surface px-4 py-1.5 text-sm font-semibold text-text";
 
-/** 가볼 만한 곳: 가로 줄 사진 카드 (넘치면 화살표) */
+/** 가볼 만한 곳, 행사와 문화: 가로 줄 사진 카드 (넘치면 화살표) */
 export function SpotCardRow({ cards, messages }: PlaceCardsProps) {
   const resultMessages = getResultMessages(messages.uiLanguage);
   return (

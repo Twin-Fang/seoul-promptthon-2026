@@ -1,12 +1,10 @@
 import type { AnalysisResponse } from "@/api/seoulitApiTypes";
 import { formatDuration } from "@/core/seoulitFormatters";
 import { Badge } from "@/design/components/Badge";
-import { ExampleTag } from "@/design/components/ExampleTag";
 import { ExternalLink } from "@/design/components/ExternalLink";
 import { Icon } from "@/design/components/Icon";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
-import { getResultExamples } from "./resultExamples";
 import { toCleanVideoTitle } from "./toCleanVideoTitle";
 
 interface VideoHeaderProps {
@@ -50,12 +48,6 @@ export function VideoHeader({ analysis, messages }: VideoHeaderProps) {
         {video.url && (
           <span className="border-l border-border pl-3">
             <ExternalLink externalUrl={video.url}>{messages.openVideoLabel}</ExternalLink>
-          </span>
-        )}
-        {isFromVideo && (
-          <span className="flex flex-wrap items-center gap-x-3 border-l border-border pl-3">
-            {getResultExamples(messages.uiLanguage).videoFacts.join(" · ")}
-            <ExampleTag label={getResultMessages(messages.uiLanguage).exampleLabel} />
           </span>
         )}
         {analysis.isCachedResult === true && (

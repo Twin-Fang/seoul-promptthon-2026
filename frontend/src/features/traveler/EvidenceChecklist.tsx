@@ -1,10 +1,8 @@
 import type { AnalyzedPlace } from "@/api/seoulitApiTypes";
-import { ExampleTag } from "@/design/components/ExampleTag";
 import { Icon } from "@/design/components/Icon";
 import { joinClassNames } from "@/design/joinClassNames";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
-import { getResultExamples } from "./resultExamples";
 
 interface EvidenceChecklistProps {
   place: AnalyzedPlace;
@@ -16,10 +14,9 @@ interface CheckItem {
   title: string;
   description: string;
   isConfirmed: boolean;
-  isExample?: boolean;
 }
 
-/** 교차 확인 항목: 응답의 근거 + (공식 일치 장소) 아직 연동 전인 출처의 예시 */
+/** 교차 확인 항목: 응답에 담긴 근거만 */
 function toCheckItems(
   place: AnalyzedPlace,
   isFoundInVideo: boolean,
@@ -87,11 +84,6 @@ function toCheckItems(
       isConfirmed: false,
     });
   }
-  if (official !== null) {
-    for (const example of getResultExamples(messages.uiLanguage).checkItems) {
-      items.push({ ...example, isConfirmed: false, isExample: true });
-    }
-  }
   return items;
 }
 
@@ -114,10 +106,7 @@ export function EvidenceChecklist({ place, isFoundInVideo, messages }: EvidenceC
               <Icon name={item.isConfirmed ? "check" : "info"} className="size-4" />
             </span>
             <span className="min-w-0">
-              <span className="flex flex-wrap items-center gap-2 text-base font-semibold break-words text-text">
-                {item.title}
-                {item.isExample && <ExampleTag label={getResultMessages(messages.uiLanguage).exampleLabel} />}
-              </span>
+              <span className="block text-base font-semibold break-words text-text">{item.title}</span>
               <span className="block text-sm break-words text-text-muted">{item.description}</span>
             </span>
           </li>

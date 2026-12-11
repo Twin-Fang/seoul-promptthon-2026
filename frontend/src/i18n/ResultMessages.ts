@@ -34,10 +34,9 @@ export interface ResultMessages {
   editProfileButton: string;
   summarySectionTitle: string;
   menuLabel: string;
-  // 예시 값 칸의 작은 표시
-  exampleLabel: string;
   nearbySpotsTitle: string;
   nearbyFoodTitle: string;
+  nearbyCultureTitle: string;
   viewOnMapLabel: string;
   savePlaceLabel: string;
   sectionNames: Record<ResultSectionId, string>;
@@ -104,12 +103,12 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     editProfileButton: "수정",
     summarySectionTitle: "영상 요약과 공유",
     menuLabel: "결과 구역",
-    exampleLabel: "예시",
     nearbySpotsTitle: "근처 가볼 만한 곳",
     nearbyFoodTitle: "근처 맛집과 카페",
+    nearbyCultureTitle: "근처 행사와 문화",
     viewOnMapLabel: "지도에서 보기",
     savePlaceLabel: "장소 저장",
-    sectionNames: { now: "지금 이 곳", visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", directions: "가는 방법", safety: "편의와 안전", programs: "프로그램", shorts: "다른 쇼츠" },
+    sectionNames: { now: "지금 이 곳", visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", directions: "가는 방법", safety: "편의와 안전", programs: "프로그램" },
     feedbackQuestion: "이 결과가 맞나요?",
     feedbackYes: "맞아요",
     feedbackNo: "달라요",
@@ -174,12 +173,12 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     editProfileButton: "Edit",
     summarySectionTitle: "Video summary and sharing",
     menuLabel: "Result sections",
-    exampleLabel: "Example",
     nearbySpotsTitle: "Nearby places to visit",
     nearbyFoodTitle: "Nearby food and cafes",
+    nearbyCultureTitle: "Nearby events and culture",
     viewOnMapLabel: "View on map",
     savePlaceLabel: "Save place",
-    sectionNames: { now: "Right now", visit: "Places to visit", food: "Food and cafes", events: "Events and culture", directions: "Getting there", safety: "Comfort and safety", programs: "Programs", shorts: "More shorts" },
+    sectionNames: { now: "Right now", visit: "Places to visit", food: "Food and cafes", events: "Events and culture", directions: "Getting there", safety: "Comfort and safety", programs: "Programs" },
     feedbackQuestion: "Is this result right?",
     feedbackYes: "Yes",
     feedbackNo: "No",
