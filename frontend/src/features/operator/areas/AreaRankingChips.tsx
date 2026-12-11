@@ -1,6 +1,6 @@
 import type { TrendArea } from "@/api/seoulitOperatorApiTypes";
 import { joinClassNames } from "@/design/joinClassNames";
-import { toMultipleText } from "./areaDisplay";
+import { toGrowthText } from "./areaGrowth";
 
 interface AreaRankingChipsProps {
   ranking: TrendArea[];
@@ -8,7 +8,7 @@ interface AreaRankingChipsProps {
   onAreaSelected: (name: string) => void;
 }
 
-/** 급상승 순위 칩 줄: "1. 망원동 3.7배", 누르면 그 지역 선택 */
+/** 급상승 순위 칩 줄: "1. 망원동 ×3.7 (+9)", 누르면 그 지역 선택 */
 export function AreaRankingChips({ ranking, selectedName, onAreaSelected }: AreaRankingChipsProps) {
   if (ranking.length === 0) return null;
   return (
@@ -27,7 +27,7 @@ export function AreaRankingChips({ ranking, selectedName, onAreaSelected }: Area
           )}
         >
           <span>{rankIndex + 1}. {area.name}</span>
-          <span className="font-extrabold text-accent-text tabular-nums">{toMultipleText(area.multiple)}</span>
+          <span className="font-extrabold whitespace-nowrap text-accent-text tabular-nums">{toGrowthText(area)}</span>
         </button>
       ))}
     </nav>

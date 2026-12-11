@@ -9,6 +9,12 @@ export interface BubbleState {
   radiusRem: number;
   isRising: boolean;
   isSelected: boolean;
+  // 이름을 항상 보일지 (아니면 원에 올릴 때만)
+  isLabelVisible: boolean;
+  // 이름 옆 증가량 "+17" (늘지 않았으면 빈 글자)
+  deltaText: string;
+  // 원 설명 글 "이전 4주 0 → 최근 4주 17 (+17)"
+  changeText: string;
 }
 
 export interface BubbleElement {
@@ -17,7 +23,7 @@ export interface BubbleElement {
 }
 
 const ROOT_CLASS_NAME =
-  "absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 transition-[width,height] duration-(--seoulit-duration-slow) ease-out";
+  "group absolute hover:z-10 top-0 left-0 -translate-x-1/2 -translate-y-1/2 transition-[width,height] duration-(--seoulit-duration-slow) ease-out";
 const CIRCLE_BASE_CLASS_NAME =
   "absolute inset-0 flex cursor-pointer items-center justify-center rounded-full border text-xs font-extrabold text-text tabular-nums transition-colors duration-(--seoulit-duration-base)";
 const RISING_CLASS_NAME = "border-accent bg-accent/35";
@@ -26,7 +32,10 @@ const SELECTED_CLASS_NAME = "border-2 border-inverse";
 const RING_CLASS_NAME =
   "pointer-events-none absolute inset-0 animate-ripple rounded-full border-2 border-accent";
 const NAME_CLASS_NAME =
-  "seoulit-area-label pointer-events-none absolute top-full left-1/2 mt-0.5 -translate-x-1/2 whitespace-nowrap";
+  "seoulit-area-label pointer-events-none absolute top-full left-1/2 mt-0.5 -translate-x-1/2 whitespace-nowrap transition-opacity duration-(--seoulit-duration-fast)";
+const NAME_VISIBLE_CLASS_NAME = "opacity-100";
+// 겹치는 이름은 숨기고 원에 올리면 보임
+const NAME_HIDDEN_CLASS_NAME = "opacity-0 group-hover:opacity-100";
 
 function createElementWithClass(className: string): HTMLElement {
   const element = document.createElement("div");
@@ -54,12 +63,14 @@ export function createBubbleElement(
 
   return {
     root,
-    update: ({ count, radiusRem, isRising, isSelected }) => {
+    update: ({ count, radiusRem, isRising, isSelected, isLabelVisible, deltaText, changeText }) => {
       const diameterRem = `${radiusRem * 2}rem`;
       root.style.width = diameterRem;
       root.style.height = diameterRem;
       circle.textContent = String(count);
-      circle.title = `${areaName} · 쇼츠 ${count}개`;
+      circle.title = `${areaName} · 쇼츠 ${count}개 · ${changeText}`;
+      name.textContent = deltaText === "" ? areaName : `${areaName} ${deltaText}`;
+      name.className = [NAME_CLASS_NAME, isLabelVisible || isSelected ? NAME_VISIBLE_CLASS_NAME : NAME_HIDDEN_CLASS_NAME].join(" ");
       circle.className = [
         CIRCLE_BASE_CLASS_NAME,
         isRising ? RISING_CLASS_NAME : REGULAR_CLASS_NAME,
