@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SEOULIT 결과 화면 시안 5종</title>
+<title>SEOULIT 결과 화면 시안</title>
 <meta name="claude:search" content="SEOULIT 분석 결과 화면의 데스크톱 디자인 시안 5종을 탭으로 넘겨 보는 페이지. 지도 중심, 하루 코스, 카드 격자, 영상 연동, 한 곳씩 크게 보기 구성을 비교한다. 흰 바탕에 분홍 포인트와 꽃 문양을 쓴다.">
 <link rel="stylesheet" href="common.css">
 <style>
@@ -30,7 +30,8 @@
 <div class="stage" id="stage"><iframe class="frame" id="frame" title="시안 미리보기"></iframe></div>
 <script>
   const VARIANTS = [
-    { key: "v1", file: "1-map.html", name: "1. 지도에서 찾기", good: "장소의 위치 관계가 바로 보이고, 목록을 누르면 지도가 따라와요", weak: "상세 정보가 640px 왼쪽 칸에 길게 쌓여요", when: "여러 곳을 지도에서 비교하는 사람" },
+    { key: "v1b", file: "1-map-full.html", name: "1. 지도에서 찾기 (피드백 반영)", good: "장면 카드로 장소를 고르고, 지도 밑에 관광 정보가 모두 이어져요", weak: "정보가 많아 스크롤이 길어요", when: "지금 발전시키는 안" },
+    { key: "v1", file: "1-map.html", name: "1. 지도에서 찾기 (처음 안)", good: "장소의 위치 관계가 바로 보이고, 목록을 누르면 지도가 따라와요", weak: "상세 정보가 640px 왼쪽 칸에 길게 쌓여요", when: "여러 곳을 지도에서 비교하는 사람" },
     { key: "v2", file: "2-course.html", name: "2. 하루 코스", good: "언제 어디로 갈지가 한 번에 정해져요. 혼잡 예측이 가장 잘 살아요", weak: "가게와 미확인 장소가 아래로 밀려요", when: "영상대로 걸어 보고 싶은 사람" },
     { key: "v3", file: "3-cards.html", name: "3. 한눈에 보기", good: "홈의 둥근 판 구성과 가장 닮았고, 5곳을 한 화면에서 훑어요", weak: "상세는 한 번 눌러야 보여요", when: "가장 단순한 첫인상이 필요할 때" },
     { key: "v4", file: "4-video.html", name: "4. 영상 따라 보기", good: "‘영상에서 본 그곳’이라는 서비스 약속이 화면에 그대로 드러나요", weak: "타임라인 분석(/api/timeline)을 결과 화면에 합쳐야 해요", when: "발표 시연에서 차별점을 보여줄 때" },

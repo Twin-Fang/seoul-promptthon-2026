@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 1. 지도에서 찾기 (피드백 반영)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="full.css">
+</head>
+<body>
+<main>
+  <section class="intro">
+    <h1 id="title"></h1>
+    <p id="summary"></p>
+    <div class="video-facts" id="videoFacts"></div>
+  </section>
+  <section class="taste" id="taste" aria-label="내 정보와 취향"></section>
+  <section class="found" aria-label="영상에서 찾은 장소">
+    <div class="found-head"><h2>영상에 나온 순서예요</h2><span class="num" id="duration"></span></div>
+    <div class="track" id="track"></div>
+    <div class="scene-cards" id="places" role="tablist"></div>
+  </section>
+  <div class="detail-row">
+    <div class="place-head" id="placeHead"></div>
+    <aside class="side" id="side" aria-label="지도">
+      <div id="map"></div>
+      <div class="legend"><span><i class="l-here"></i>지금 보는 장소</span><span><i class="l-spot"></i>가볼 만한 곳</span><span><i class="l-food"></i>맛집·카페</span><span><i class="l-event"></i>행사·문화</span></div>
+      <div class="course" id="course"></div>
+    </aside>
+  </div>
+  <nav class="section-nav" id="sectionNav" aria-label="장소 정보 바로 가기"></nav>
+  <div id="sections"></div>
+  <p class="footnote">내 정보, 판독 의견, 가고 싶어요 같은 반응은 개인을 알 수 없는 집계로만 서울관광재단에 전달돼요. 이 화면의 영상, 장소 정보, 혼잡도, 가게, 행사, 프로그램은 모두 예시 데이터예요.</p>
+</main>
+<div class="modal" id="profile" role="dialog" aria-label="내 정보 고치기"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="full-data-video.js"></script>
+<script src="full-data-public.js"></script>
+<script src="full-adapter.js"></script>
+<script src="ui.js"></script>
+<script src="full-sections.js"></script>
+<script src="full-map.js"></script>
+<script>
+  UI.mountChrome();
+  const PUBLIC = window.SEOULIT_PUBLIC;
+  const NEARBY_KINDS = ["spot", "food", "event"];
+  const byId = (id) => document.getElementById(id);
+
+  let state = {
+    placeId: "market",
+    sort: "taste",
+    weekendOnly: false,
+    showRoute: false,
+    interests: new Set(["food", "night"]),
+    conditions: new Set(),
+    wanted: new Set(),
+    feedback: {},
+    profile: { nationality: "일본", age: "20대", gender: "여성" },
+  };
+  const current = () => PLACES.find((p) => p.id === state.placeId);
+  const toggled = (set, value) => new Set(set.has(value) ? [...set].filter((v) => v !== value) : [...set, value]);
+
+  const map = createTourMap(byId("map"), {
+    onPickPlace: (id) => selectPlace(id),
+    onPickItem: (id) => {
+      const card = document.querySelector(`[data-item="${id}"]`);
+      if (!card) return;
+      document.querySelectorAll("[data-item]").forEach((el) => el.classList.toggle("on", el === card));
+      card.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+    },
+  });
+
+  function renderIntro() {
+    const found = PLACES.filter((p) => p.status !== "unverified").length;
+    byId("title").textContent = `이 영상에서 장소 ${found}곳을 찾았어요`;
+    byId("summary").textContent = `${UI.countByStatus("official")}곳은 서울관광재단 공식 정보와 일치하고, ${UI.countByStatus("store")}곳은 다른 공공데이터로 확인했어요. 단서 ${UI.countByStatus("unverified")}개는 확인하지 못했어요.`;
+    byId("videoFacts").innerHTML = `<b>${VIDEO.title}</b><span>${VIDEO.channel}</span><span>${VIDEO.language} 영상</span><span>조회수 ${VIDEO.views}</span>`;
+    byId("duration").textContent = `영상 길이 0${VIDEO.duration}`;
+  }
+
+  const chipRow = (list, selected, attribute) =>
+    list.map((item) => `<button class="pill" ${attribute}="${item.id}" aria-pressed="${selected.has(item.id)}">${item.label}</button>`).join("");
+
+  function renderTaste() {
+    const { nationality, age, gender } = state.profile;
+    const summary = [nationality, age, gender].filter(Boolean).join(", ") || "입력하지 않았어요";
+    byId("taste").innerHTML = `<div class="taste-row"><b>내 정보</b><span>${summary}</span><button class="btn btn-line btn-small" data-open="profile">고치기</button></div>
+      <div class="taste-row"><b>좋아하는 것</b>${chipRow(PUBLIC.interests, state.interests, "data-interest")}</div>
+      <div class="taste-row"><b>여행 조건</b>${chipRow(PUBLIC.conditions, state.conditions, "data-condition")}</div>`;
+  }
+
+  function renderProfileForm() {
+    const choice = (field, options) => options.map((o) => `<button class="pill" data-field="${field}" data-value="${o}" aria-pressed="${state.profile[field] === o}">${o}</button>`).join("");
+    const nations = PUBLIC.profileOptions.nationalities.map((n) => `<option ${state.profile.nationality === n ? "selected" : ""}>${n}</option>`).join("");
+    byId("profile").innerHTML = `<button class="close" data-close aria-label="닫기">×</button><h2>내 정보 고치기</h2><p class="sub">알려 주시면 근처 추천과 정보 순서를 맞춰 드려요</p>
+      <div class="taste-row"><b>국적</b><select id="nationality"><option value="">선택하지 않음</option>${nations}</select></div>
+      <div class="taste-row"><b>연령대</b>${choice("age", PUBLIC.profileOptions.ages)}</div>
+      <div class="taste-row"><b>성별</b>${choice("gender", PUBLIC.profileOptions.genders)}</div>
+      <button class="btn btn-primary" data-close>저장하기</button>`;
+  }
+
+  function renderPlaces() {
+    byId("places").innerHTML = PLACES.map((p) => SECTIONS.placeCard(p, state)).join("");
+    byId("track").innerHTML = PLACES.map((p) => `<button data-place="${p.id}" style="left:${(p.appearsAt / VIDEO.durationSeconds) * 100}%" aria-pressed="${p.id === state.placeId}" aria-label="${p.evidence[0].at} ${p.name}">${UI.flower(p, 26)}</button>`).join("");
+  }
+
+  const renderHead = () => { byId("placeHead").innerHTML = SECTIONS.head(current(), state); };
+
+  function renderSections() {
+    const place = current();
+    const keys = place.status === "unverified" ? [] : SECTIONS.orderFor(state);
+    byId("sectionNav").hidden = keys.length === 0;
+    byId("sectionNav").innerHTML = keys.map((key, i) => `<button data-jump="${key}" aria-current="${i === 0}">${SECTIONS.labels[key]}</button>`).join("");
+    byId("sections").innerHTML = keys.map((key) => SECTIONS.build(key, place, state)).join("");
+    document.querySelectorAll("[data-section]").forEach((el) => observer.observe(el));
+  }
+
+  /** 한 섹션만 다시 그림 (스크롤 위치 유지) */
+  function renderSection(key) {
+    byId(`sec-${key}`).outerHTML = SECTIONS.build(key, current(), state);
+    observer.observe(byId(`sec-${key}`));
+  }
+
+  function renderMap() {
+    const place = current();
+    const items = place.coords && place.extra ? NEARBY_KINDS.flatMap((kind) => SECTIONS.aroundItems(place, state, kind)) : [];
+    map.update({ current: place, items, courseIds: state.showRoute ? COURSE.stops.map((s) => s.id) : [] });
+  }
+
+  function renderCourse() {
+    const names = COURSE.stops.map((s) => `${s.time} ${UI.byId(s.id).name}`).join(", ");
+    byId("course").innerHTML = state.showRoute
+      ? `<div><strong>전체 ${COURSE.total}</strong><small>${names}</small></div><button class="btn btn-line btn-small" data-route>접기</button><button class="btn btn-dark btn-small">길찾기</button>`
+      : `<div><strong>공식 확인 장소 3곳을 하루 코스로</strong><small>덜 붐비는 시각 순서로 이어 드려요</small></div><button class="btn btn-primary" data-route>${UI.icons.route}코스로 묶기</button>`;
+  }
+
+  function renderPlaceViews() {
+    renderPlaces();
+    renderHead();
+    renderSections();
+    renderMap();
+  }
+
+  function selectPlace(id) {
+    state = { ...state, placeId: id, weekendOnly: false };
+    renderPlaceViews();
+  }
+
+  // 스크롤 위치에 맞춰 바로가기 강조
+  const observer = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting).forEach((e) => {
+      document.querySelectorAll("[data-jump]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.jump === e.target.dataset.section)));
+    });
+  }, { rootMargin: "-190px 0px -60% 0px" });
+
+  function applyTaste(changes) {
+    state = { ...state, ...changes };
+    renderTaste();
+    renderPlaceViews();
+  }
+
+  const ACTIONS = {
+    place: (el) => selectPlace(el.dataset.place),
+    jump: (el) => byId(`sec-${el.dataset.jump}`).scrollIntoView({ behavior: "smooth" }),
+    sort: (el) => {
+      state = { ...state, sort: el.dataset.sort };
+      NEARBY_KINDS.forEach(renderSection);
+    },
+    want: (el) => {
+      state = { ...state, wanted: toggled(state.wanted, el.dataset.want) };
+      const on = state.wanted.has(el.dataset.want);
+      el.setAttribute("aria-pressed", String(on));
+      el.title = on ? "가고 싶어요 담음" : "가고 싶어요";
+      el.textContent = on ? "♥" : "♡";
+    },
+    locate: (el) => {
+      byId("side").scrollIntoView({ behavior: "smooth", block: "start" });
+      map.locate(el.dataset.locate);
+    },
+    weekend: (el) => { state = { ...state, weekendOnly: el.dataset.weekend === "true" }; renderSection("program"); },
+    feedback: (el) => { state = { ...state, feedback: { ...state.feedback, [state.placeId]: el.dataset.feedback } }; renderHead(); },
+    interest: (el) => applyTaste({ interests: toggled(state.interests, el.dataset.interest) }),
+    condition: (el) => applyTaste({ conditions: toggled(state.conditions, el.dataset.condition) }),
+    route: () => { state = { ...state, showRoute: !state.showRoute }; renderCourse(); renderMap(); },
+    field: (el) => {
+      state = { ...state, profile: { ...state.profile, [el.dataset.field]: el.dataset.value } };
+      renderProfileForm();
+      renderTaste();
+    },
+  };
+
+  // 캡처 단계에서 처리: 창을 여닫는 공통 처리(ui.js)와 겹치지 않고, 다시 그려도 대상이 남음
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || !button.closest("main, #profile")) return;
+    const name = Object.keys(ACTIONS).find((key) => button.dataset[key] !== undefined);
+    if (!name) return;
+    if (name === "field") event.stopPropagation();
+    ACTIONS[name](button);
+  }, true);
+  document.addEventListener("change", (event) => {
+    if (event.target.id !== "nationality") return;
+    state = { ...state, profile: { ...state.profile, nationality: event.target.value } };
+    renderTaste();
+  });
+
+  renderIntro();
+  renderTaste();
+  renderProfileForm();
+  renderCourse();
+  renderPlaceViews();
+</script>
+</body>
+</html>
