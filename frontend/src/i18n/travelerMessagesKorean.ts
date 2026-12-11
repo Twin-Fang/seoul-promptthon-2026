@@ -4,12 +4,14 @@ import { landingMessagesKorean } from "./landingMessagesKorean";
 import { stepDetailMessagesKorean } from "./stepDetailMessagesKorean";
 import type { TravelerMessages } from "./TravelerMessages";
 import { videoTimelineMessagesKorean } from "./videoTimelineMessagesKorean";
+import { waitingMessagesKorean } from "./waitingMessagesKorean";
 
 /** 여행자 화면 문구: 한국어 */
 export const travelerMessagesKorean: TravelerMessages = {
   uiLanguage: "ko",
   landing: landingMessagesKorean,
   videoTimeline: videoTimelineMessagesKorean,
+  waiting: waitingMessagesKorean,
 
   travelerScreenLinkLabel: "장소 찾기",
   languageToggleLabel: "English",
@@ -31,11 +33,6 @@ export const travelerMessagesKorean: TravelerMessages = {
   exampleLinkLabel: "YouTube 쇼츠 링크",
   captionToggleLabel: "캡션 넣기 · 고치기",
 
-  progressTitle: "영상 글을 읽는 중",
-  liveProgressHint: "서버가 단계를 끝낼 때마다 불이 켜집니다.",
-  estimatedProgressHint:
-    "단계별 진행을 받지 못해 결과를 기다리는 중입니다.",
-  finishingProgressHint: "거의 끝났습니다. 남은 단계를 마무리하는 중입니다.",
   formatStepResultCount: (resultCount) => `결과 ${resultCount}건`,
   formatStepTokens: (inputTokenText, outputTokenText) =>
     `토큰 입력 ${inputTokenText} / 출력 ${outputTokenText}`,
@@ -59,7 +56,6 @@ export const travelerMessagesKorean: TravelerMessages = {
   formatElapsed: (elapsedText) => `${elapsedText} 걸림`,
   pastedCaptionTitle: "붙여 넣은 캡션",
   untitledVideoTitle: "제목 없는 영상",
-  openVideoLabel: "영상 열기",
   metadataHint:
     "이 영상은 제목만 읽을 수 있었습니다. 캡션이나 설명 글도 붙여 넣으면 결과가 좋아집니다.",
   noPlaceTitle: "서울 장소를 찾지 못했습니다",

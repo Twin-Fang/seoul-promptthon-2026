@@ -2,122 +2,83 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { formatTimestampText } from "@/core/timelineMath";
-import { ExternalLink } from "@/design/components/ExternalLink";
-import { Icon } from "@/design/components/Icon";
-import type { TravelerMessages } from "@/i18n/TravelerMessages";
-import type { PipelineStepView, PipelineStepViewStatus } from "./pipelineStepViews";
-import { WaitingStepList, type WaitingStep } from "./WaitingStepList";
+import type { UiLanguage } from "@/api/seoulitApiTypes";
+import type { SeoulCard } from "@/api/seoulitSeoulCardApiTypes";
+import type { WaitingMessages } from "@/i18n/WaitingMessages";
+import { FoundPlaceChips } from "./FoundPlaceChips";
+import { SeoulCardCarousel } from "./SeoulCardCarousel";
+import type { FoundPlaceChip } from "./toFoundPlaceChips";
+import { WaitingProgress } from "./WaitingProgress";
+import { toActiveStageKey, type WaitingStage, type WaitingStageKey } from "./waitingStages";
 
 interface AnalysisLoadingProps {
-  stepViews: PipelineStepView[];
-  // 영상 장면 판독 단계 (YouTube 영상이 아니면 null)
-  sceneStepStatus: PipelineStepViewStatus | null;
-  // 어떤 영상인지 (제목을 받기 전에는 주소, 캡션만 넣었으면 null)
-  videoTitle: string | null;
-  videoUrl: string | null;
-  // 진행 방식 안내 한 줄 (걸리는 시간)
-  hint: string;
-  messages: TravelerMessages;
+  stages: WaitingStage[];
+  chips: FoundPlaceChip[];
+  isWaitingForMorePlaces: boolean;
+  cards: SeoulCard[];
+  uiLanguage: UiLanguage;
+  messages: WaitingMessages;
 }
 
-// 꽃 뒤로 퍼지는 원의 시작 시각 차이 (초)
-const RIPPLE_DELAYS_SECONDS = [0, 0.8, 1.6];
+type ActiveStageKey = WaitingStageKey | "done";
 
-/** 화면에 뜬 뒤 지난 초 */
-function useElapsedSeconds(): number {
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+/** 지금 진행 중인 단계에 머문 초 (단계가 바뀐 렌더부터 0 으로 읽어 막대가 튀지 않음) */
+function useActiveStageSeconds(activeStageKey: ActiveStageKey): number {
+  const [stageSeconds, setStageSeconds] = useState<{ stageKey: ActiveStageKey; seconds: number }>({
+    stageKey: activeStageKey,
+    seconds: 0,
+  });
   useEffect(() => {
-    const startedAtMilliseconds = Date.now();
     const timerId = window.setInterval(() => {
-      setElapsedSeconds(Math.floor((Date.now() - startedAtMilliseconds) / 1000));
+      setStageSeconds((current) => ({
+        stageKey: activeStageKey,
+        seconds: current.stageKey === activeStageKey ? current.seconds + 1 : 1,
+      }));
     }, 1000);
     return () => window.clearInterval(timerId);
-  }, []);
-  return elapsedSeconds;
+  }, [activeStageKey]);
+  return stageSeconds.stageKey === activeStageKey ? stageSeconds.seconds : 0;
 }
 
-/** 분석 대기 화면: 꽃 > 지금 하는 일 > 어떤 영상 > 걸리는 시간·지난 시간 > 단계 목록 (글 분석부터 장면 판독까지 한 흐름) */
+/** 분석 대기 화면: 꽃과 제목 > 진행 막대와 단계 > 지금까지 찾은 곳 > 서울 소식 카드 */
 export function AnalysisLoading({
-  stepViews,
-  sceneStepStatus,
-  videoTitle,
-  videoUrl,
-  hint,
+  stages,
+  chips,
+  isWaitingForMorePlaces,
+  cards,
+  uiLanguage,
   messages,
 }: AnalysisLoadingProps) {
-  const elapsedSeconds = useElapsedSeconds();
-  const sceneMessages = messages.videoTimeline;
-  const steps: WaitingStep[] = stepViews.map((stepView) => ({
-    stepKey: stepView.stepId,
-    label:
-      messages.pipelineStepLabelByStepId[stepView.stepId] ??
-      stepView.serverLabel ??
-      stepView.stepId,
-    status: stepView.status,
-  }));
-  if (sceneStepStatus !== null) {
-    steps.push({
-      stepKey: "scene",
-      label: sceneMessages.sceneStepLabel,
-      status: sceneStepStatus,
-    });
-  }
-  const activeStep = steps.find((step) => step.status === "active");
-  const headingText =
-    sceneStepStatus === "active"
-      ? sceneMessages.pendingTitle
-      : (activeStep?.label ?? messages.progressTitle);
+  const activeStageKey = toActiveStageKey(stages);
+  const activeSeconds = useActiveStageSeconds(activeStageKey);
+  const headingText = messages.headings[activeStageKey];
 
   return (
-    <section className="flex animate-fade flex-col items-center gap-3 text-center">
-      <div aria-hidden className="relative flex size-20 items-center justify-center">
-        {RIPPLE_DELAYS_SECONDS.map((delaySeconds) => (
-          <span
-            key={delaySeconds}
-            className="absolute inset-3 animate-ripple rounded-full bg-accent-soft"
-            style={{ animationDelay: `${delaySeconds}s` }}
-          />
-        ))}
-        <span className="relative animate-bloom">
-          <Image
-            src="/home/flower-emblem.png"
-            alt=""
-            width={52}
-            height={52}
-            unoptimized
-            className="animate-spin-slow"
-          />
-        </span>
+    <section className="flex animate-fade flex-col gap-7">
+      <div className="flex items-center gap-3.5">
+        <Image
+          src="/home/flower-emblem.png"
+          alt=""
+          width={44}
+          height={44}
+          unoptimized
+          className="shrink-0 animate-spin-slow"
+        />
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2
+            role="status"
+            // 단계가 바뀔 때마다 새로 떠오름
+            key={headingText}
+            className="animate-rise text-title tracking-tight break-keep"
+          >
+            {headingText}
+          </h2>
+          <p className="text-sm text-text-muted break-keep">{cards.length === 0 ? messages.introTextWithoutCards : messages.introText}</p>
+        </div>
       </div>
-
-      <div className="flex max-w-full flex-col items-center gap-1">
-        <h2
-          role="status"
-          // 단계가 바뀔 때마다 새로 떠오름
-          key={headingText}
-          className="animate-rise text-title tracking-tight break-keep"
-        >
-          {headingText}
-        </h2>
-        {videoTitle !== null && (
-          <p className="flex max-w-full items-center gap-2 text-base text-text">
-            <Icon name="video" className="size-5 shrink-0 text-brand" />
-            <span className="truncate">{videoTitle}</span>
-            {videoUrl !== null && (
-              <span className="shrink-0 border-l border-border pl-2">
-                <ExternalLink externalUrl={videoUrl}>{messages.openVideoLabel}</ExternalLink>
-              </span>
-            )}
-          </p>
-        )}
-        <p className="text-sm text-text-muted">
-          {hint} · {sceneMessages.elapsedLabel}{" "}
-          <span className="tabular-nums">{formatTimestampText(elapsedSeconds)}</span>
-        </p>
-      </div>
-
-      <WaitingStepList steps={steps} listLabel={messages.pipelineTitle} />
+      <WaitingProgress stages={stages} activeSeconds={activeSeconds} messages={messages} />
+      <FoundPlaceChips chips={chips} isWaitingForMore={isWaitingForMorePlaces} messages={messages} />
+      <SeoulCardCarousel cards={cards} uiLanguage={uiLanguage} messages={messages} />
     </section>
   );
 }

@@ -4,12 +4,14 @@ import { landingMessagesEnglish } from "./landingMessagesEnglish";
 import { stepDetailMessagesEnglish } from "./stepDetailMessagesEnglish";
 import type { TravelerMessages } from "./TravelerMessages";
 import { videoTimelineMessagesEnglish } from "./videoTimelineMessagesEnglish";
+import { waitingMessagesEnglish } from "./waitingMessagesEnglish";
 
 /** 여행자 화면 문구: 영어 (기본) */
 export const travelerMessagesEnglish: TravelerMessages = {
   uiLanguage: "en",
   landing: landingMessagesEnglish,
   videoTimeline: videoTimelineMessagesEnglish,
+  waiting: waitingMessagesEnglish,
 
   travelerScreenLinkLabel: "Find places",
   languageToggleLabel: "한국어",
@@ -31,11 +33,6 @@ export const travelerMessagesEnglish: TravelerMessages = {
   exampleLinkLabel: "YouTube Shorts link",
   captionToggleLabel: "Add or edit a caption",
 
-  progressTitle: "Reading the video",
-  liveProgressHint: "Each step lights up as the server finishes it.",
-  estimatedProgressHint:
-    "Step updates are unavailable. Waiting for the result.",
-  finishingProgressHint: "Almost there. Finishing the remaining steps.",
   formatStepResultCount: (resultCount) =>
     resultCount === 1 ? "1 result" : `${resultCount} results`,
   formatStepTokens: (inputTokenText, outputTokenText) =>
@@ -62,7 +59,6 @@ export const travelerMessagesEnglish: TravelerMessages = {
   formatElapsed: (elapsedText) => `Done in ${elapsedText}`,
   pastedCaptionTitle: "Pasted caption",
   untitledVideoTitle: "Untitled video",
-  openVideoLabel: "Open video",
   metadataHint:
     "Only the title of this video could be read. Paste the caption or description as well for better results.",
   noPlaceTitle: "No Seoul places found",
