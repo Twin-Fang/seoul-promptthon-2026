@@ -32,10 +32,7 @@ import { toSearchBoxFormValues } from "./toSearchBoxFormValues";
 import { toSharedInput, type SharedInput } from "./toSharedInput";
 import { TravelerFooter } from "./TravelerFooter";
 import { useAnalysisRunner, type SubmittedInput } from "./useAnalysisRunner";
-import {
-  VideoSearchForm,
-  type VideoSearchFormValues,
-} from "./VideoSearchForm";
+import { VideoSearchForm, type VideoSearchFormValues } from "./VideoSearchForm";
 
 /** 공유 시트·딥링크로 들어온 입력 (?url=, ?text=, ?title=), 없으면 null */
 function readSharedInputFromLocation(): SharedInput | null {
@@ -109,7 +106,9 @@ function TravelerScreen({
   };
 
   // 홈에서 누른 검색: 처음 한 번만 내 정보 창을 거친 뒤 시작 (null 이면 창 닫힘)
-  const [pendingSearch, setPendingSearch] = useState<SubmittedInput | null>(null);
+  const [pendingSearch, setPendingSearch] = useState<SubmittedInput | null>(
+    null,
+  );
   const startHomeSearch = (search: SubmittedInput) => {
     onAnalysisRequested(search);
   };
@@ -138,39 +137,47 @@ function TravelerScreen({
     runnerState.lastError !== null;
   return hasResultView ? (
     <>
-      <div
-        className={joinClassNames(
-          "z-40 mx-auto w-full max-w-result px-4 py-3 sm:px-8 lg:sticky lg:top-3 lg:py-0",
-          // 흰 반투명 면 + 가는 선 + 흐림 한 겹의 알약 (스크롤과 무관하게 항상)
-          toFloatingBarSurfaceClassName(true),
-          "border border-border/60",
-        )}
-      >
-        <VideoSearchForm
-          messages={messages}
-          appearance="compact"
-          formValues={formValues}
-          onFormValuesChanged={setFormValues}
-          isSubmitting={runnerState.isRunning}
-          onAnalysisRequested={(videoUrl, captionText) =>
-            onAnalysisRequested({ videoUrl, captionText, uiLanguage })
-          }
-          leading={
-            <>
-              <TravelerHomeLink onTravelerHomeRequested={onNewSearchRequested}>
-                <SeoulitLogo className="h-5 text-text" />
-              </TravelerHomeLink>
-              {/* 좁은 화면에서는 아래 줄, 넓은 화면에서는 가운데 */}
-              <div ref={setMenuSlot} className="order-last w-full min-w-0 2xl:order-none 2xl:w-auto 2xl:flex-1" />
-            </>
-          }
-          trailing={
-            <div className="ml-auto flex items-center gap-2 md:ml-0">
-              <ThemeToggle label={messages.themeToggleLabel} />
-              <HeaderActions />
-            </div>
-          }
-        />
+      {/* 바깥: 내용 폭 기준 양옆 여백(내용보다 넓게), 안쪽: 알약 면 한 겹 */}
+      <div className="z-40 mx-auto w-full max-w-result px-2 py-3 lg:sticky lg:top-3 lg:px-10 lg:py-0">
+        <div
+          className={joinClassNames(
+            "w-full px-4 py-3 sm:px-8 lg:py-0",
+            // 흰 반투명 면 + 가는 선 + 흐림 한 겹의 알약 (스크롤과 무관하게 항상)
+            toFloatingBarSurfaceClassName(true),
+            "border border-border/60",
+          )}
+        >
+          <VideoSearchForm
+            messages={messages}
+            appearance="compact"
+            formValues={formValues}
+            onFormValuesChanged={setFormValues}
+            isSubmitting={runnerState.isRunning}
+            onAnalysisRequested={(videoUrl, captionText) =>
+              onAnalysisRequested({ videoUrl, captionText, uiLanguage })
+            }
+            leading={
+              <>
+                <TravelerHomeLink
+                  onTravelerHomeRequested={onNewSearchRequested}
+                >
+                  <SeoulitLogo className="h-5 text-text" />
+                </TravelerHomeLink>
+                {/* 좁은 화면에서는 아래 줄, 넓은 화면에서는 가운데 */}
+                <div
+                  ref={setMenuSlot}
+                  className="order-last w-full min-w-0 2xl:order-none 2xl:flex 2xl:w-auto 2xl:flex-1 2xl:justify-center"
+                />
+              </>
+            }
+            trailing={
+              <div className="ml-auto flex items-center gap-2 md:ml-0">
+                <ThemeToggle label={messages.themeToggleLabel} />
+                <HeaderActions />
+              </div>
+            }
+          />
+        </div>
       </div>
       <AnalysisResultView
         menuSlot={menuSlot}
@@ -215,7 +222,10 @@ export function TravelerPage() {
 
   // 로고·"장소 찾기"·"새로 찾기": 보관한 결과를 지우고 첫 화면으로
   const onLandingRequested = () => {
-    removeSessionSnapshot(getBrowserSessionStorage(), LAST_ANALYSIS_STORAGE_KEY);
+    removeSessionSnapshot(
+      getBrowserSessionStorage(),
+      LAST_ANALYSIS_STORAGE_KEY,
+    );
     setLandingResetCount((previousCount) => previousCount + 1);
     window.scrollTo({ top: 0 });
   };
