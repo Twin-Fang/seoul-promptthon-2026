@@ -37,6 +37,8 @@ export interface NearbyInfo {
 
 // 주변 장소 1곳의 추가 정보 (GET /api/places/nearby-detail)
 export interface NearbyDetail {
+  // 상세 조회가 사진을 주면 좋아요 카드가 사용 (현재 응답에는 없을 수 있음)
+  imageUrl?: string | null;
   summary: string | null;
   closedDays: string | null;
   phone: string | null;

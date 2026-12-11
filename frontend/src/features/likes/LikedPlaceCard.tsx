@@ -1,5 +1,6 @@
 import type { UiLanguage } from "@/api/seoulitApiTypes";
 import type { SavedPlaceDetail } from "@/core/savedPlaceDetails";
+import { useLikedPlaceInfo } from "@/core/useLikedPlaceInfo";
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
 import { cardPlainButtonClassName, PlaceCardPhoto } from "@/features/shared/PlaceCardPhoto";
 import { SaveButton } from "@/features/shared/SaveButton";
@@ -23,11 +24,13 @@ export function LikedPlaceCard({ placeName, detail, uiLanguage }: LikedPlaceCard
       ? detail.label
       : likesMessages[uiLanguage].categoryNames[detail.category]
     : null;
+  const { photoUrls } = useLikedPlaceInfo(detail, placeName, uiLanguage);
   const sourceName = detail?.source ? resultMessages.sourceNameBySource[detail.source] : undefined;
   return (
     <li className="flex animate-rise flex-col overflow-hidden rounded-field bg-surface-muted">
       <PlaceCardPhoto
-        imageUrl={detail?.imageUrl}
+        imageUrl={photoUrls[0]}
+        alternativeImageUrls={photoUrls.slice(1)}
         iconName={category === "RESTAURANT" ? "cutlery" : category === "EVENT" ? "ticket" : "landmark"}
         fallbackClassName="bg-tag-teal"
         chipText={chipText}

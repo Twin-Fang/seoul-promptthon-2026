@@ -58,3 +58,42 @@ export function buildMockTimelineResponse(
     },
   };
 }
+
+/** 좋아요 화면 확인용 공유 결과: 공식 사진 있는 장소(31), 첫 장면 캡처만 있는 장소(32), 둘 다 없는 장소(33) */
+export function buildMockLikedAnalysis(baseAnalysis: AnalysisResponse): AnalysisResponse {
+  const analysis = buildMockTimelineResponse({ ...baseAnalysis, uiLanguage: "ko" });
+  return {
+    ...analysis,
+    places: analysis.places.map((place) =>
+      place.placeMentionId === 31 && place.official
+        ? {
+            ...place,
+            official: {
+              ...place.official,
+              extras: {
+                imageUrl: "https://api.visitseoul.net/mock/official.jpg",
+                homepage: null,
+                phone: null,
+                closedDays: "Mondays",
+                audience: null,
+                priceText: null,
+                isFree: null,
+                startsOn: null,
+                endsOn: null,
+                venue: null,
+                reservationStatus: null,
+                accessibility: null,
+                titles: [],
+              },
+            },
+          }
+        : place,
+    ),
+    timeline: analysis.timeline && {
+      ...analysis.timeline,
+      segments: analysis.timeline.segments.map((segment) =>
+        segment.placeMentionIds.includes(32) ? { ...segment, imageUrl: "/home/hero-deoksugung.jpg" } : segment,
+      ),
+    },
+  };
+}
