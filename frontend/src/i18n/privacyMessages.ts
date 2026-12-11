@@ -44,6 +44,15 @@ const privacyMessagesByLanguage: Record<UiLanguage, PrivacyMessages> = {
           "브라우저에 저장한 정보는 브라우저의 사이트 데이터 삭제로 지울 수 있습니다.",
         ],
       },
+      {
+        heading: "하트로 저장한 장소",
+        lines: [
+          "하트를 누르면 장소 이름, 분류, 누른 시각, 보고 있던 분석 결과, 화면 언어를 서버에 저장합니다.",
+          "같은 하트를 두 번 세지 않으려고 브라우저가 만든 무작위 값을 해시로 바꿔 함께 저장합니다. 이름, 연락처, IP 주소, 위에서 입력한 정보는 연결하지 않습니다.",
+          "어떤 장소가 많이 저장되는지 집계해 관광 안내를 개선하는 데 씁니다.",
+          "하트를 해제하면 서버 기록도 삭제하고, 남은 기록은 누른 날부터 90일 뒤 삭제합니다.",
+        ],
+      },
       { heading: "문의처", lines: ["팀 확정 필요"] },
     ],
   },
@@ -78,6 +87,15 @@ const privacyMessagesByLanguage: Record<UiLanguage, PrivacyMessages> = {
           "If you do not agree, your answers stay in this browser and are not sent to the server.",
           "Records on the server cannot be traced to you, so we cannot delete one on request. They are deleted when the period ends.",
           "You can remove what is saved in your browser by clearing this site's data.",
+        ],
+      },
+      {
+        heading: "Places you save with the heart",
+        lines: [
+          "When you tap a heart, we store the place name, its category, the time, the result you were viewing and the screen language.",
+          "So that one heart is not counted twice, we also store a hash of a random value made by your browser. It is not linked to your name, contact details, IP address or the answers above.",
+          "We use it to see which places people save and improve travel guidance.",
+          "Removing the heart deletes the record. Other records are deleted 90 days after you tapped.",
         ],
       },
       { heading: "Contact", lines: ["To be decided by the team"] },

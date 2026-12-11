@@ -6,13 +6,14 @@
 export const WEEK_START_QUERY_NAME = "weekStart";
 const WEEK_START_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-// 보조 내비 구역 8개
+// 보조 내비 구역 9개
 export const sectionLinks = [
   { sectionId: "summary", label: "요약" },
   { sectionId: "places", label: "관심 장소" },
   { sectionId: "todo", label: "할 일" },
   { sectionId: "themes", label: "주제" },
   { sectionId: "cost", label: "처리 비용" },
+  { sectionId: "saved", label: "하트" },
   { sectionId: "evaluation", label: "평가" },
   { sectionId: "engine", label: "엔진" },
   { sectionId: "integration", label: "연동" },

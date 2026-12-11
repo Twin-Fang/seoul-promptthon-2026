@@ -16,3 +16,7 @@ export const PROFILE_DIALOG_ANSWERED_STORAGE_KEY = "seoulit.travelerProfile.isAn
 export const SENT_PROFILE_STORAGE_KEY = "seoulit.travelerProfile.lastSent";
 // localStorage: 하트로 저장한 장소 이름 목록 (JSON 배열)
 export const SAVED_PLACES_STORAGE_KEY = "seoulit.savedPlaces";
+// localStorage: 그중 서버에 저장된 장소 이름 목록 (다르면 다시 전송)
+export const SYNCED_SAVED_PLACES_STORAGE_KEY = "seoulit.savedPlaces.synced";
+// localStorage: 하트의 익명 구분용 무작위 값 (서버에는 해시만 저장)
+export const SAVED_PLACE_CLIENT_TOKEN_STORAGE_KEY = "seoulit.savedPlaces.clientToken";

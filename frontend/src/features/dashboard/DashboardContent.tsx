@@ -30,6 +30,7 @@ import { PlaceTodoLists } from "./PlaceTodoLists";
 import { ProcessingCostBody } from "./ProcessingCostBody";
 import { ProfileStatisticsSection } from "./ProfileStatisticsSection";
 import { ReportTools } from "./ReportTools";
+import { SavedPlacesSection } from "./SavedPlacesSection";
 import { shiftWeekStart } from "./shiftWeekStart";
 import { ThemesAndFoodsBody } from "./ThemesAndFoodsBody";
 import { TopPlacesTable } from "./TopPlacesTable";
@@ -265,13 +266,12 @@ export function DashboardContent() {
           )}
         </DashboardSection>
 
+        <SavedPlacesSection />
         <ProfileStatisticsSection />
         <EvaluationSection
           isLlmConfigured={integrationKeys?.isLlmConfigured ?? null}
         />
-
         <PlaceIndexSection retrieval={engineStatusResource.data?.retrieval} />
-
         <DashboardSection
           title="엔진 상태"
           description="서버가 실제로 잰 값입니다. 영상 글을 읽는 Claude에는 도구 권한이 없고, 외부 호출은 모두 코드가 합니다."
@@ -279,7 +279,6 @@ export function DashboardContent() {
         >
           {(engineStatus) => <EngineStatusBody engineStatus={engineStatus} />}
         </DashboardSection>
-
         <McpInfoSection />
       </div>
 
