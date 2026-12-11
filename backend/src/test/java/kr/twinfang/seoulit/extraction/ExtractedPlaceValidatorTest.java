@@ -104,6 +104,33 @@ class ExtractedPlaceValidatorTest {
     }
 
     @Test
+    void dropsLowConfidencePlaces() {
+        ExtractedPlace lowPlace = new ExtractedPlace(
+                "that cafe", "", "", PlaceCategory.RESTAURANT, "", "that cafe", ExtractionConfidence.LOW);
+        ExtractedPlace missingConfidence =
+                new ExtractedPlace("some shop", "", "", PlaceCategory.SHOPPING, "", "some shop", null);
+
+        assertThat(extractedPlaceValidator.validatePlaces(
+                        new ExtractedPlaceList(List.of(lowPlace, missingConfidence), false, "en")))
+                .isEmpty();
+    }
+
+    @Test
+    void dropsNeighborhoodNamesButKeepsPlacesInTheNeighborhood() {
+        List<ExtractedPlace> validPlaces = extractedPlaceValidator.validatePlaces(new ExtractedPlaceList(
+                List.of(
+                        createAreaPlace("Ikseon-dong", "익선동", "Ikseon-dong", "Ikseon", "익선"),
+                        createAreaPlace("延南洞", "", "Yeonnam-dong", "Yeonnam", ""),
+                        createAreaPlace("성수", "성수", "", "", "성수"),
+                        createAreaPlace("북촌한옥마을", "북촌한옥마을", "Bukchon Hanok Village", "Bukchon", "북촌"),
+                        createAreaPlace("명동성당", "명동성당", "Myeongdong Cathedral", "Myeongdong", "명동")),
+                false,
+                "ko"));
+
+        assertThat(validPlaces).extracting(ExtractedPlace::nameOriginal).containsExactly("북촌한옥마을", "명동성당");
+    }
+
+    @Test
     void returnsEmptyListWhenStructureIsMissing() {
         assertThat(extractedPlaceValidator.validatePlaces(null)).isEmpty();
         assertThat(extractedPlaceValidator.validatePlaces(new ExtractedPlaceList(null, true, "en"))).isEmpty();
@@ -115,6 +142,13 @@ class ExtractedPlaceValidatorTest {
         assertThat(extractedPlaceValidator.normalizeContentLanguage(" JA ")).isEqualTo("ja");
         assertThat(extractedPlaceValidator.normalizeContentLanguage("fr")).isEqualTo("other");
         assertThat(extractedPlaceValidator.normalizeContentLanguage(null)).isEqualTo("other");
+    }
+
+    private ExtractedPlace createAreaPlace(
+            String nameOriginal, String nameKo, String nameEn, String areaHint, String areaHintKo) {
+        return new ExtractedPlace(
+                nameOriginal, nameKo, nameEn, PlaceCategory.ATTRACTION, areaHint, nameOriginal,
+                ExtractionConfidence.HIGH, EvidenceSource.TEXT, areaHintKo);
     }
 
     private ExtractedPlaceList createList(ExtractedPlace extractedPlace) {

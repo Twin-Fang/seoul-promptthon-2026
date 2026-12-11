@@ -17,6 +17,11 @@ class TimelineAssemblerTest {
                 nameOriginal, "", nameEn, PlaceCategory.ATTRACTION, "", nameOriginal, ExtractionConfidence.HIGH);
     }
 
+    private static ExtractedPlace lowPlace(String nameOriginal) {
+        return new ExtractedPlace(
+                nameOriginal, "", "", PlaceCategory.ATTRACTION, "", nameOriginal, ExtractionConfidence.LOW);
+    }
+
     private static AnalyzerSegment segment(double startSeconds, double endSeconds) {
         return new AnalyzerSegment(startSeconds, endSeconds, "", "image");
     }
@@ -47,6 +52,36 @@ class TimelineAssemblerTest {
     void dropsPlacesWithoutAnyName() {
         MergedTimeline merged = timelineAssembler.mergeReadings(
                 List.of(segment(0, 1)), List.of(reading("x", place("", "")))) ;
+
+        assertThat(merged.places()).isEmpty();
+    }
+
+    @Test
+    void dropsPlacesThatAreLowConfidenceInEverySegment() {
+        MergedTimeline merged = timelineAssembler.mergeReadings(
+                List.of(segment(0, 1)), List.of(reading("x", lowPlace("그 카페"))));
+
+        assertThat(merged.places()).isEmpty();
+        assertThat(merged.segments().get(0).placeKeys()).isEmpty();
+    }
+
+    @Test
+    void keepsEveryAppearanceWhenOneSegmentReadsThePlaceClearly() {
+        MergedTimeline merged = timelineAssembler.mergeReadings(
+                List.of(segment(0, 1), segment(1, 2)),
+                List.of(reading("", lowPlace("블란서미술관")), reading("", place("블란서미술관", ""))));
+
+        assertThat(merged.places()).hasSize(1);
+        assertThat(merged.places().get(0).appearances()).hasSize(2);
+    }
+
+    @Test
+    void dropsNeighborhoodNames() {
+        ExtractedPlace neighborhood = new ExtractedPlace(
+                "Seongsu-dong", "", "", PlaceCategory.ATTRACTION, "Seongsu", "Seongsu-dong", ExtractionConfidence.HIGH);
+
+        MergedTimeline merged = timelineAssembler.mergeReadings(
+                List.of(segment(0, 1)), List.of(reading("", neighborhood)));
 
         assertThat(merged.places()).isEmpty();
     }

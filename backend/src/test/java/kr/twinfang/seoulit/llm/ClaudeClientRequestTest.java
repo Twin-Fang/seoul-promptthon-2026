@@ -30,8 +30,8 @@ class ClaudeClientRequestTest {
     void buildsRequestWithLowEffortStructuredOutputAndFallbacks() {
         MessageCreateParams messageCreateParams = claudeClient
                 .buildMessageCreateParams(new LlmRequest<>(
-                        LlmTask.EXTRACTION, PipelineStep.S2, "extract_places", "system prompt", "<video_text>\nhi\n</video_text>",
-                        ExtractedPlaceList.class, 4000))
+                        LlmTask.TIMELINE_READING, PipelineStep.S2, "read_timeline_segment", "system prompt",
+                        "<video_text>\nhi\n</video_text>", ExtractedPlaceList.class, 4000))
                 .rawParams();
 
         OutputConfig outputConfig = messageCreateParams.outputConfig().orElseThrow();
@@ -42,6 +42,31 @@ class ClaudeClientRequestTest {
         assertThat(messageCreateParams._additionalBodyProperties()).containsEntry("fallbacks", JsonValue.from("default"));
         assertThat(messageCreateParams._additionalHeaders().values("anthropic-beta"))
                 .containsExactly("server-side-fallback-2026-07-01");
+    }
+
+    @Test
+    void sendsMediumEffortToHaikuOnlyForExtraction() {
+        MessageCreateParams messageCreateParams = claudeClient
+                .buildMessageCreateParams(new LlmRequest<>(
+                        LlmTask.EXTRACTION, PipelineStep.S2, "extract_places", "system prompt", "text",
+                        ExtractedPlaceList.class, 4000))
+                .rawParams();
+
+        assertThat(messageCreateParams.model().asString()).isEqualTo(LlmModelIds.HAIKU);
+        assertThat(messageCreateParams.outputConfig().orElseThrow().effort()).contains(OutputConfig.Effort.MEDIUM);
+        assertThat(messageCreateParams._additionalBodyProperties()).doesNotContainKey("fallbacks");
+    }
+
+    // 2차 모델이나 환경변수로 Sonnet을 써도 effort는 low
+    @Test
+    void keepsLowEffortWhenExtractionRunsOnSonnet() {
+        MessageCreateParams messageCreateParams = claudeClient
+                .buildMessageCreateParams(new LlmRequest<>(
+                        LlmTask.EXTRACTION, PipelineStep.S2, "extract_places", "system prompt", "text",
+                        ExtractedPlaceList.class, 4000), LlmModelIds.SONNET)
+                .rawParams();
+
+        assertThat(messageCreateParams.outputConfig().orElseThrow().effort()).contains(OutputConfig.Effort.LOW);
     }
 
     @Test
@@ -58,24 +83,25 @@ class ClaudeClientRequestTest {
 
     @Test
     void replacesModelByTaskSettingAndSkipsServerFallbackForHaiku() {
-        MockEnvironment environment = new MockEnvironment().withProperty("LLM_MODEL_EXTRACTION", LlmModelIds.HAIKU);
+        MockEnvironment environment = new MockEnvironment().withProperty("LLM_MODEL_TIMELINE", LlmModelIds.HAIKU);
         LlmTaskSettings taskSettings = LlmTaskSettingsFixture.create(environment);
         MessageCreateParams messageCreateParams = new ClaudeClient(null, null, taskSettings)
                 .buildMessageCreateParams(new LlmRequest<>(
-                        LlmTask.EXTRACTION, PipelineStep.S2, "extract_places", "system prompt", "text",
-                        ExtractedPlaceList.class, 4000))
+                        LlmTask.TIMELINE_READING, PipelineStep.S2, "read_timeline_segment", "system prompt", "text",
+                        ExtractedPlaceList.class, 1500))
                 .rawParams();
 
         assertThat(messageCreateParams.model().asString()).isEqualTo(LlmModelIds.HAIKU);
         assertThat(messageCreateParams._additionalBodyProperties()).doesNotContainKey("fallbacks");
-        assertThat(taskSettings.findModel(LlmTask.TIMELINE_READING)).isEqualTo(LlmModelIds.SONNET);
+        assertThat(taskSettings.findModel(LlmTask.EXTRACTION)).isEqualTo(LlmModelIds.HAIKU);
     }
 
     @Test
     void picksDifferentFallbackModelWhenItEqualsPrimaryModel() {
         LlmTaskSettings taskSettings = LlmTaskSettingsFixture.create();
 
-        assertThat(taskSettings.findFallbackModel(LlmTask.EXTRACTION)).isEqualTo(LlmModelIds.HAIKU);
+        assertThat(taskSettings.findFallbackModel(LlmTask.TIMELINE_READING)).isEqualTo(LlmModelIds.HAIKU);
+        assertThat(taskSettings.findFallbackModel(LlmTask.EXTRACTION)).isEqualTo(LlmModelIds.SONNET);
     }
 
     @Test
