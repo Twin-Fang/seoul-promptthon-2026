@@ -23,6 +23,9 @@ export const travelerMessagesKorean: TravelerMessages = {
   captionPlaceholder:
     "인스타그램 릴스라면 캡션이나 설명 글을 붙여 넣으세요. 한 번 읽고 저장하지 않습니다.",
   eitherInputHint: "링크와 캡션 중 하나만 있어도 됩니다.",
+  // 결과 머리줄 입력 칸(시안): 안내 문구와 버튼
+  compactInputPlaceholder: "쇼츠 링크나 장소 설명을 입력하세요",
+  compactAnalyzeButton: "분석하기",
   findButton: "장소 찾기",
   emptyInputMessage: "YouTube 링크나 캡션을 먼저 넣어 주세요.",
   invalidLinkMessage:

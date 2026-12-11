@@ -23,6 +23,9 @@ export const travelerMessagesEnglish: TravelerMessages = {
   captionPlaceholder:
     "Instagram Reel? Paste its caption or description here. It is read once and not stored.",
   eitherInputHint: "A link or a caption alone is enough.",
+  // 결과 머리줄 입력 칸(시안): 안내 문구와 버튼
+  compactInputPlaceholder: "Enter a Shorts link or place description",
+  compactAnalyzeButton: "Analyze",
   findButton: "Find places",
   emptyInputMessage: "Paste a YouTube link or a caption first.",
   invalidLinkMessage:

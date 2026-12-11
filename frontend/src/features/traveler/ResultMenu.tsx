@@ -59,8 +59,9 @@ export function ResultMenu({ availableIds, uiLanguage }: ResultMenuProps) {
             onClick={(event) => scrollToSectionWithoutHash(event, toResultAnchorId(sectionId))}
             aria-current={isActive ? "location" : undefined}
             className={joinClassNames(
-              "rounded-full px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
-              isActive ? "bg-brand text-on-photo" : "text-text hover:bg-surface-muted",
+              // 선택은 분홍 알약(굵게), 나머지는 회색 중간 굵기
+              "rounded-full px-5 py-3.5 text-base leading-none whitespace-nowrap transition-colors",
+              isActive ? "bg-brand font-semibold text-on-photo" : "font-medium text-text-muted hover:bg-surface-muted",
             )}
           >
             {sectionNames[sectionId]}
