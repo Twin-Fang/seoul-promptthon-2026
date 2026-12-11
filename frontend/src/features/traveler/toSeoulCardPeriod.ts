@@ -1,6 +1,6 @@
 /** 서울 소식 카드의 기간 문구: 날짜는 YYYY-MM-DD 를 UTC 로 읽어 월·일만 씀 (시간대에 따라 하루 밀리지 않게) */
 import type { UiLanguage } from "@/api/seoulitApiTypes";
-import { toIntlLocale } from "@/core/uiLanguages";
+import { toIntlLocale } from "../../core/uiLanguages.ts";
 
 function parseUtcDate(dateText: string): Date {
   return new Date(`${dateText}T00:00:00Z`);
