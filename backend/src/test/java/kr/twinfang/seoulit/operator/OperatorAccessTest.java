@@ -64,6 +64,43 @@ class OperatorAccessTest {
         mockMvc.perform(get("/api/admin/operator/todos")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/admin/operator/related").param("name", "감꽃당"))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/admin/operator/updates")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void rejectsUpdatePageBelowOne() throws Exception {
+        mockMvc.perform(asAdmin(get("/api/admin/operator/updates").param("page", "0")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+    }
+
+    @Test
+    void returnsUpdatesFromDataServerWithShape() throws Exception {
+        when(visitSeoulMcpClient.callTool(eq("list_visit_seoul_updates"), eq(Map.of("page", 2, "pageSize", 20))))
+                .thenReturn(Optional.of(objectMapper.readTree("""
+                        {"page":2,"pageSize":20,"hasNext":false,"totalCount":21,
+                         "updates":[{"cid":"1001","type":"UPDATE","occurredAt":"2026-12-01T09:30:00+09:00","title":null,"url":null}]}
+                        """)));
+
+        mockMvc.perform(asAdmin(get("/api/admin/operator/updates").param("page", "2")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isAvailable").value(true))
+                .andExpect(jsonPath("$.page").value(2))
+                .andExpect(jsonPath("$.pageSize").value(20))
+                .andExpect(jsonPath("$.hasNext").value(false))
+                .andExpect(jsonPath("$.totalCount").value(21))
+                .andExpect(jsonPath("$.updates[0].cid").value("1001"))
+                .andExpect(jsonPath("$.updates[0].type").value("UPDATE"))
+                .andExpect(jsonPath("$.updates[0].title").isEmpty())
+                .andExpect(jsonPath("$.updates[0].url").isEmpty());
+    }
+
+    @Test
+    void reportsUpdatesUnavailableWhenToolIsMissing() throws Exception {
+        mockMvc.perform(asAdmin(get("/api/admin/operator/updates")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isAvailable").value(false))
+                .andExpect(jsonPath("$.updates").isEmpty());
     }
 
     @Test

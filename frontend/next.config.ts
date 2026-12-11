@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 // Spring 백엔드 주소 (기본 로컬 8080)
 const backendOrigin = process.env.BACKEND_ORIGIN ?? "http://localhost:8080";
 
+// 데이터 서버 주소: 있을 때만 비짓서울 웹훅을 그쪽으로 전달 (기본값 없음, 받는 쪽이 없으면 공개 POST 가 밖으로 나가지 않게)
+const dataServerOrigin = process.env.DATA_SERVER_ORIGIN;
+
 // 수집 실행은 1분 이상 걸림 > 프록시 대기 한도 (5분)
 const BACKEND_PROXY_TIMEOUT_MILLISECONDS = 300_000;
 
@@ -69,6 +72,15 @@ const nextConfig: NextConfig = {
   // 브라우저는 같은 출처 /api 만 호출, 실제 처리는 Spring
   async rewrites() {
     return [
+      // 비짓서울 새 소식 웹훅: 본문과 헤더를 그대로 데이터 서버에 전달 (일반 API 규칙보다 먼저 와야 함)
+      ...(dataServerOrigin
+        ? [
+            {
+              source: "/api/webhooks/visitseoul",
+              destination: `${dataServerOrigin}/webhooks/visitseoul`,
+            },
+          ]
+        : []),
       {
         source: "/api/:path*",
         destination: `${backendOrigin}/api/:path*`,

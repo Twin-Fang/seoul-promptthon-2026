@@ -36,15 +36,37 @@ export interface OperatorMenuEntry {
   label: string;
 }
 
-// 지금 열려 있는 메뉴 (뜨는 지역·축제·소식 화면은 만들어질 때 여기에 추가)
+const todoMenuEntry: OperatorMenuEntry = { view: "todo", label: "할 일" };
+// 비짓서울 새 소식은 데이터 서버에 도구가 있을 때만 나타남
+const newsMenuEntry: OperatorMenuEntry = {
+  view: "news",
+  label: "비짓서울 새 소식",
+};
+const legacyMenuEntry: OperatorMenuEntry = { view: "legacy", label: "기존 구역" };
+
+// 항상 열려 있는 메뉴 (뜨는 지역·축제 화면은 만들어질 때 여기에 추가)
 export const operatorMenuEntries: readonly OperatorMenuEntry[] = [
-  { view: "todo", label: "할 일" },
-  { view: "legacy", label: "기존 구역" },
+  todoMenuEntry,
+  legacyMenuEntry,
 ];
 
+/** 지금 보여 줄 메뉴: 새 소식을 쓸 수 있을 때만 할 일과 기존 구역 사이에 넣음 */
+export function toVisibleMenuEntries(
+  isNewsAvailable: boolean,
+): readonly OperatorMenuEntry[] {
+  return isNewsAvailable
+    ? [todoMenuEntry, newsMenuEntry, legacyMenuEntry]
+    : operatorMenuEntries;
+}
+
 /** 열려 있지 않은 화면 주소로 들어오면 할 일 화면 */
-export function toAvailableOperatorView(view: OperatorView): OperatorView {
-  return operatorMenuEntries.some((entry) => entry.view === view)
+export function toAvailableOperatorView(
+  view: OperatorView,
+  isNewsAvailable: boolean,
+): OperatorView {
+  return toVisibleMenuEntries(isNewsAvailable).some(
+    (entry) => entry.view === view,
+  )
     ? view
     : "todo";
 }

@@ -65,3 +65,22 @@ export interface RelatedContent {
   status: RelatedContentStatus;
   items: RelatedItem[];
 }
+
+/** 비짓서울 새 소식 1건 (type: PUBLISH 등록, UPDATE 수정, UNPUBLISH 삭제, occurredAt은 ISO 시각) */
+export interface VisitSeoulUpdate {
+  cid: string;
+  type: string;
+  occurredAt: string;
+  title: string | null;
+  url: string | null;
+}
+
+/** 비짓서울 새 소식 한 쪽, 최신순. isAvailable이 false면 데이터 서버에서 받지 못한 것 (목록은 비어 있음) */
+export interface OperatorUpdates {
+  isAvailable: boolean;
+  page: number;
+  pageSize: number;
+  hasNext: boolean;
+  totalCount: number;
+  updates: VisitSeoulUpdate[];
+}

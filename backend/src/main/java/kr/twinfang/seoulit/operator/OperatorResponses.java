@@ -3,6 +3,7 @@ package kr.twinfang.seoulit.operator;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitSeoulUpdate;
 import kr.twinfang.seoulit.operator.OperatorPlace.OperatorVideo;
 
 /**
@@ -59,5 +60,17 @@ public final class OperatorResponses {
             List<TodoItem> verify,
             List<TodoItem> translate,
             List<TodoItem> outdated) {
+    }
+
+    /**
+     * 비짓서울 새 소식 한 쪽. isAvailable이 false면 데이터 서버에서 받지 못한 것 (목록은 비어 있음)
+     */
+    public record UpdateResponse(
+            boolean isAvailable,
+            int page,
+            int pageSize,
+            boolean hasNext,
+            int totalCount,
+            List<VisitSeoulUpdate> updates) {
     }
 }
