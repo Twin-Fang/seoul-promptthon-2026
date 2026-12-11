@@ -1,5 +1,6 @@
 "use client";
 
+import { OpeningHoursText } from "./OpeningHoursText";
 import { useEffect, useRef, useState } from "react";
 import { fetchOfficialInfo } from "@/api/seoulitApiClient";
 import type { OfficialInfo } from "@/api/seoulitOfficialInfoApiTypes";
@@ -95,7 +96,7 @@ export function FoundationInfoPanel({
     { label: getResultMessages(uiLanguage).nearestStationLabel, factText: info.subwayInfo },
     { label: factMessages.categoryLabel, factText: info.categoryPath },
     { label: factMessages.businessDaysLabel, factText: info.businessDays },
-    { label: messages.operatingHoursLabel, factText: info.hours },
+    { label: messages.operatingHoursLabel, factText: info.hours && <OpeningHoursText openingHoursText={info.hours} /> },
     { label: messages.closedDaysLabel, factText: info.closedDays },
     { label: messages.usageFeeLabel, factText: info.usageFee },
     { label: messages.phoneLabel, factText: info.phone },

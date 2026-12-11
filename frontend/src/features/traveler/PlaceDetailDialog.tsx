@@ -1,5 +1,6 @@
 "use client";
 
+import { OpeningHoursText } from "./OpeningHoursText";
 import { useEffect, useState } from "react";
 import { fetchNearbyDetail } from "@/api/seoulitApiClient";
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
@@ -59,7 +60,7 @@ export function PlaceDetailDialog({ card, place, isOpen, messages, onCloseReques
     { label: labels.address, text: place.address },
     { label: labels.walk, text: place.walkMinutes === null ? null : messages.formatWalkMinutes(place.walkMinutes) },
     { label: labels.price, text: place.priceText ?? (place.isFree ? labels.free : null) },
-    { label: labels.hours, text: place.openingHours },
+    { label: labels.hours, text: place.openingHours && <OpeningHoursText openingHoursText={place.openingHours} /> },
     { label: labels.closedDays, text: detail?.closedDays },
     { label: labels.audience, text: detail?.audience },
     { label: labels.reservation, text: detail?.reservationStatus },
