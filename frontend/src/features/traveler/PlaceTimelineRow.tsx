@@ -1,6 +1,7 @@
 import type { AnalysisResponse, AnalyzedPlace } from "@/api/seoulitApiTypes";
 import { formatClockText } from "@/core/timelineMath";
 import { Button } from "@/design/components/Button";
+import { HorizontalScroller } from "@/design/components/HorizontalScroller";
 import { Icon, type IconName } from "@/design/components/Icon";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { joinClassNames } from "@/design/joinClassNames";
@@ -8,6 +9,8 @@ import { getResultMessages } from "@/i18n/ResultMessages";
 import { getTimelineMessages } from "@/i18n/getTimelineMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { EstimatedTimelineProgress } from "./EstimatedTimelineProgress";
+import { PlaceMomentDot } from "./PlaceMomentDot";
+import { toPlaceMoment } from "./toPlaceMoment";
 import { toPlaceDotClassName, toPlaceSource } from "./toPlaceSource";
 import type { VideoTimelineStatus } from "./useVideoTimeline";
 
@@ -29,7 +32,7 @@ interface PlaceTimelineRowProps {
   messages: TravelerMessages;
 }
 
-/** 색 점 타임라인 + 장소 카드 가로 줄 (분석 대기 중에는 같은 자리에서 진행 표시) */
+/** 색 점 타임라인 + 장소 카드 가로 줄: 넓은 화면 4개, 넘치면 좌우 스크롤 (분석 대기 중에는 같은 자리에서 진행 표시) */
 export function PlaceTimelineRow({
   analysis,
   places,
@@ -67,27 +70,26 @@ export function PlaceTimelineRow({
         </p>
       )}
       {places.length > 0 && (
-        <ol className="flex snap-x gap-4 overflow-x-auto pb-4">
+        <HorizontalScroller
+          previousLabel={resultMessages.previousPlacesLabel}
+          nextLabel={resultMessages.nextPlacesLabel}
+          focusedIndex={places.findIndex((place) => place.placeMentionId === selectedPlaceId)}
+        >
           {places.map((place, placeIndex) => {
             const isSelected = place.placeMentionId === selectedPlaceId;
             const dotClassName = toPlaceDotClassName(placeIndex);
             const source = toPlaceSource(place, resultMessages);
             return (
-              <li key={place.placeMentionId} className="flex w-60 shrink-0 snap-start flex-col sm:w-80">
-                <div aria-hidden className="relative flex h-14 items-center justify-center">
-                  <span className="absolute -inset-x-2 h-0.5 bg-border" />
-                  {isSelected && (
-                    <span className={joinClassNames("absolute size-10 rounded-full blur-md", dotClassName)} />
-                  )}
-                  <span
-                    className={joinClassNames(
-                      "relative rounded-full transition-all duration-(--seoulit-duration-base)",
-                      isSelected ? "size-8" : "size-5",
-                      isPending && "animate-pulse-dot",
-                      dotClassName,
-                    )}
-                  />
-                </div>
+              <li key={place.placeMentionId} className="flex w-60 shrink-0 snap-start flex-col sm:w-80 lg:w-[calc((100%-3rem)/4)]">
+                <PlaceMomentDot
+                  placeName={place.displayName}
+                  moment={toPlaceMoment(place, analysis.timeline)}
+                  dotClassName={dotClassName}
+                  isSelected={isSelected}
+                  isPending={isPending}
+                  reasonTitle={resultMessages.momentReasonTitle}
+                  onSelected={() => onPlaceSelected(place.placeMentionId)}
+                />
                 <button
                   type="button"
                   aria-pressed={isSelected}
@@ -117,7 +119,7 @@ export function PlaceTimelineRow({
               </li>
             );
           })}
-        </ol>
+        </HorizontalScroller>
       )}
     </section>
   );

@@ -5,6 +5,9 @@ import type { ResultSectionId } from "@/features/traveler/resultSectionIds";
 export interface ResultMessages {
   formatFoundTitle: (placeCount: number, isFromVideo: boolean) => string;
   placeRowLabel: string;
+  previousPlacesLabel: string;
+  nextPlacesLabel: string;
+  momentReasonTitle: string;
   // 카드의 확인 출처 라벨
   officialSourceText: string;
   publicDataSourceText: string;
@@ -69,6 +72,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatFoundTitle: (placeCount, isFromVideo) =>
       `${isFromVideo ? "영상" : "글"}에서 장소 ${placeCount}곳을 찾았어요`,
     placeRowLabel: "찾은 장소",
+    previousPlacesLabel: "이전 장소 보기",
+    nextPlacesLabel: "다음 장소 보기",
+    momentReasonTitle: "이렇게 찾았어요",
     officialSourceText: "공식정보 일치",
     publicDataSourceText: "공공데이터로 확인",
     mapDataSourceText: "지도에서 위치 확인",
@@ -132,6 +138,9 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatFoundTitle: (placeCount, isFromVideo) =>
       `We found ${placeCount} ${placeCount === 1 ? "place" : "places"} in this ${isFromVideo ? "video" : "text"}`,
     placeRowLabel: "Places found",
+    previousPlacesLabel: "Previous places",
+    nextPlacesLabel: "More places",
+    momentReasonTitle: "How we found it",
     officialSourceText: "Matches official info",
     publicDataSourceText: "Confirmed by public data",
     mapDataSourceText: "Located on a map",
