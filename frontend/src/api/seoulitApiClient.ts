@@ -14,6 +14,7 @@ import type {
   UiLanguage,
   RouteResponse,
 } from "./seoulitApiTypes";
+import type { OfficialInfoResponse } from "./seoulitOfficialInfoApiTypes";
 import type {
   TimelineRequest,
   TimelineResponse,
@@ -174,5 +175,17 @@ export function fetchNearbyInfo(
   return requestJson<NearbyInfo>({
     method: "GET",
     path: `/api/places/nearby?${query.toString()}`,
+  });
+}
+
+/** 서울관광재단 공식 정보 1건 (contentId 는 공식 장소의 데이터 서버 ID) */
+export function fetchOfficialInfo(
+  contentId: string,
+  uiLanguage: UiLanguage,
+): Promise<OfficialInfoResponse> {
+  const query = new URLSearchParams({ contentId, language: uiLanguage });
+  return requestJson<OfficialInfoResponse>({
+    method: "GET",
+    path: `/api/places/official-info?${query.toString()}`,
   });
 }

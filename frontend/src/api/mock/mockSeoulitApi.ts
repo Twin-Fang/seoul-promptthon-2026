@@ -41,6 +41,9 @@ function resolveMockDashboardJson(pathWithoutQuery: string): unknown {
   if (pathWithoutQuery === "/api/routes") {
     return mockRouteResponse;
   }
+  if (pathWithoutQuery === "/api/places/official-info") {
+    return { status: "notFound", info: null };
+  }
   if (pathWithoutQuery === "/api/admin/login") {
     return { token: "mock-session-token", expiresAtEpochSeconds: 4102444800 };
   }

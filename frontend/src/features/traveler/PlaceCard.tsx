@@ -3,6 +3,7 @@ import { Badge } from "@/design/components/Badge";
 import { Card } from "@/design/components/Card";
 import { PlaceStamp } from "@/design/components/PlaceStamp";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
+import { FoundationInfoPanel } from "./FoundationInfoPanel";
 import { LocatedPlaceFacts } from "./LocatedPlaceFacts";
 import { MatchDecision } from "./MatchDecision";
 import { NearbyPanel } from "./NearbyPanel";
@@ -91,7 +92,15 @@ export function PlaceCard({
             </header>
 
             {isVerified && place.official !== null ? (
-              <OfficialPlaceFacts official={place.official} messages={messages} />
+              <>
+                <OfficialPlaceFacts official={place.official} messages={messages} />
+                {place.official.contentId && (
+                  <FoundationInfoPanel
+                    contentId={place.official.contentId}
+                    messages={messages}
+                  />
+                )}
+              </>
             ) : locatedPlace ? (
               <LocatedPlaceFacts locatedPlace={locatedPlace} messages={messages} />
             ) : (

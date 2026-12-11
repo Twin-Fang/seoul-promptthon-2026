@@ -40,6 +40,13 @@ export interface TravelerMessages {
   nearbyFacilityTypeText: Record<"subway" | "bus" | "bike" | "toilet", string>;
   formatWalkMinutes: (minutes: number) => string;
 
+  // 서울관광재단 공식 정보
+  foundationInfoTitle: string;
+  foundationInfoLoadingText: string;
+  closedDaysLabel: string;
+  usageFeeLabel: string;
+  homepageLabel: string;
+
   // 입력 폼
   urlInputLabel: string;
   urlInputPlaceholder: string;
