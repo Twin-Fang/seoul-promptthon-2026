@@ -38,6 +38,8 @@
   --seoulit-tag-orange: #ffa300;
   --seoulit-tag-purple: light-dark(#7810dd, #9a46f0);
   --seoulit-tag-pink: #ff2266;
+  /* 날씨 값 파랑 */
+  --seoulit-weather: light-dark(#0083d6, #3fb4ff);
 
   /* 사진 위: 글자, 반투명 면, 사진을 가라앉히는 막, 흰 입력창 안 글자 */
   --seoulit-on-photo: #ffffff;
@@ -139,6 +141,7 @@
   --color-tag-orange: var(--seoulit-tag-orange);
   --color-tag-purple: var(--seoulit-tag-purple);
   --color-tag-pink: var(--seoulit-tag-pink);
+  --color-weather: var(--seoulit-weather);
   --color-on-photo: var(--seoulit-on-photo);
   --color-on-photo-glass: var(--seoulit-on-photo-glass);
   --color-photo-scrim: var(--seoulit-photo-scrim);
@@ -203,6 +206,8 @@
 
   /* 폭: 첫 화면 1112, 결과·대시보드 1280, 글줄 */
   --container-landing: 69.5rem;
+  /* 분석 결과 화면 (시안 1920 기준) */
+  --container-result: 120rem;
   /* 홈 구역 폭 (시안 1920 기준): 방법 카드 2장, 데이터 카드 4열 */
   --container-showcase: 107rem;
   --container-gallery: 114.5rem;

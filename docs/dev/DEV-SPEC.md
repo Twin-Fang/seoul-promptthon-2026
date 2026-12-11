@@ -573,7 +573,41 @@ data: {"code":"LLM_FAILED","message":"..."}
   - `naverMap`은 한국어 공식 제목 우선(없으면 화면 언어 제목). `kakaoMap`의 이름은 화면 언어 제목이며 이름 안의 쉼표는 공백으로 바꾼다. 제목은 URL 인코딩(공백 `%20`).
 - `POST /api/routes` 응답에 `googleMapsDirectionsUrl` 추가: `https://www.google.com/maps/dir/?api=1&origin=<첫 곳>&destination=<마지막 곳>&waypoints=<중간 곳들, %7C 구분>&travelmode=transit` (좌표는 `위도%2C경도`, 방문 순서 그대로).
 
-### 11.11 구현 메모 (명세와 다른 점)
+### 11.11 분석 결과의 영상 타임라인
+
+| 메서드·경로 | 하는 일 |
+|---|---|
+| `POST /api/analyses/shared/{shareId}/timeline` | 저장된 YouTube 분석에 영상 타임라인을 더해 합친 분석 응답 반환. 본문 없음, 분석 요청과 같은 IP 해시당 분당 5회. 없으면 `NOT_FOUND`, YouTube 영상이 아니면 `INVALID_INPUT` |
+
+- 흐름: 타임라인 분석 > 기존 장소 카드와 이름 키 비교 > 새 장소만 S3~S6 > 저장(새 장소는 `place_mention` 에도) > 반환. 새 장소가 다른 이름이지만 같은 공식 장소면 카드를 늘리지 않는다.
+- 이미 저장된 타임라인이 있으면 재분석 없이 반환. 같은 `shareId` 의 동시 요청은 1건만 분석(서버 1대 기준). 요청 접속이 끊겨도 분석 결과는 저장된다.
+- 분석 언어(`en`, `ko`)를 그대로 쓴다. 장면 설명(`seenSummary`)도 그 언어다.
+- 응답에 `uiLanguage` 와 `timeline`(없으면 null)이 추가된다. `GET /api/analyses/shared/{shareId}` 에도 포함된다.
+
+```json
+"timeline": {
+  "durationSeconds": 36.0,
+  "segments": [{ "startSeconds": 0, "endSeconds": 5, "speechText": "", "seenSummary": "", "visibleTexts": [], "placeMentionIds": [31], "thumbnailBase64": null }],
+  "places": [{ "placeMentionId": 31, "appearances": [{ "startSeconds": 0, "endSeconds": 5 }], "isFoundInVideo": false }]
+}
+```
+
+- 저장하지 않는 것: 위치만 확인한 가게 정보(`locatedPlace`), 장면 이미지(`thumbnailBase64`, 방금 분석한 응답에만 있음).
+
+### 11.12 결과 의견 (이 결과가 맞나요?)
+
+`POST /api/analyses/shared/{shareId}/places/{placeMentionId}/feedback` > 본문 `{"isCorrect": true}` > 204
+
+- 언급이 해당 공유 결과의 것이 아니면 `NOT_FOUND`, IP 해시당 분당 20회 초과는 `RATE_LIMITED`
+- `place_feedback` 표에 기록만 함. 주간 집계와 오매칭 표시(실무자 전용)에는 영향 없음
+
+### 11.13 실시간 정보 (지금 가도 괜찮을까요, 가는 방법)
+
+- `GET /api/places/city-now?latitude=&longitude=` > 데이터 서버 `get_city_now` 응답 그대로 (혼잡도·12시간 예측, 날씨, 대기질, 주변 행사)
+- `GET /api/places/transit?latitude=&longitude=` > `get_transit` 응답 그대로 (지하철·버스 도착, 주차장, 따릉이)
+- 호출 실패는 `{"status":"unavailable"}` (200), 화면은 해당 카드·구역을 숨김. 저장하지 않음, IP 해시당 분당 60회
+
+### 11.14 구현 메모 (명세와 다른 점)
 
 - `POST /api/admin/place-index/rebuild`는 기본이 이어 하기(색인된 `content_id` 건너뜀)다. `?isFullRebuild=true`를 주면 비우고 다시 만든다. RAG가 꺼졌거나 이미 도는 중이면 `{ "isStarted": false }`.
 - 색인 상태 응답에 `indexedCountsByLanguage`(언어 > 분류 > 건수)가 추가로 들어간다. `expectedCount`는 이번 실행에서 재단 MCP로 내려받은 건수이며, 실행 전에는 `indexedCount`와 같다.

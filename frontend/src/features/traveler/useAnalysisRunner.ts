@@ -17,6 +17,10 @@ import {
 } from "@/core/sessionSnapshot";
 import { LAST_ANALYSIS_STORAGE_KEY } from "@/core/storageKeys";
 import {
+  mergeTimelineResponse,
+  withoutTimelineImages,
+} from "@/core/videoTimelineData";
+import {
   applyStepEvent,
   createInitialStepViews,
   PIPELINE_STEP_IDS,
@@ -220,5 +224,31 @@ export function useAnalysisRunner() {
     }
   }, []);
 
-  return { state, startAnalysis };
+  // 늦게 도착한 타임라인은 같은 공유 ID 의 결과에만 합침
+  const mergeTimeline = useCallback(
+    (shareId: string, timelineResponse: AnalysisResponse) => {
+      setState((previousState) => {
+        if (previousState.completed?.analysis.shareId !== shareId) {
+          return previousState;
+        }
+        const completed: CompletedAnalysis = {
+          ...previousState.completed,
+          analysis: mergeTimelineResponse(
+            previousState.completed.analysis,
+            timelineResponse,
+          ),
+        };
+        writeSessionSnapshot(
+          getBrowserSessionStorage(),
+          LAST_ANALYSIS_STORAGE_KEY,
+          { ...completed, analysis: withoutTimelineImages(completed.analysis) },
+          new Date().toISOString(),
+        );
+        return { ...previousState, completed };
+      });
+    },
+    [],
+  );
+
+  return { state, startAnalysis, mergeTimeline };
 }

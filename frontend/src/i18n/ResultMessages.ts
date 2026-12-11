@@ -1,0 +1,168 @@
+import type { UiLanguage } from "@/api/seoulitApiTypes";
+import type { ResultSectionId } from "@/features/traveler/resultSectionIds";
+
+/** 결과 화면 문구: 머리글, 장소 카드 줄, 상세, 교차 확인 목록 */
+export interface ResultMessages {
+  formatFoundTitle: (placeCount: number, isFromVideo: boolean) => string;
+  placeRowLabel: string;
+  // 카드의 확인 출처 라벨
+  officialSourceText: string;
+  publicDataSourceText: string;
+  mapDataSourceText: string;
+  missingSourceText: string;
+  officialMatchText: string;
+  officialPanelTitle: string;
+  nearestStationLabel: string;
+  locatedPanelTitle: string;
+  openMapButton: string;
+  noMapText: string;
+  checkListTitle: string;
+  visitSeoulCheck: string;
+  visitSeoulMissing: string;
+  languageCheckTitle: string;
+  formatLanguageCheck: (languageNames: string) => string;
+  realtimeCheckTitle: string;
+  formatRealtimeCheck: (areaName: string) => string;
+  publicDataCheckTitle: string;
+  publicDataCheck: string;
+  mapDataCheckTitle: string;
+  mapDataCheck: string;
+  profileRowLabel: string;
+  editProfileButton: string;
+  summarySectionTitle: string;
+  menuLabel: string;
+  sectionNames: Record<ResultSectionId, string>;
+  feedbackQuestion: string;
+  feedbackYes: string;
+  feedbackNo: string;
+  feedbackThanks: string;
+  feedbackFailed: string;
+  nowTitle: string;
+  congestionLabel: string;
+  weatherLabel: string;
+  formatEventCount: (eventCount: number) => string;
+  formatCalmestTime: (hourText: string) => string;
+  airLabel: string;
+  forecastHint: string;
+  formatHourTick: (hourText: string) => string;
+  formatFineDust: (pm25Text: string) => string;
+  // 대기질·예보 원문(한국어) > 표시 문구
+  airGradeText: Record<string, string>;
+  subwayArrivalTitle: string;
+  busArrivalTitle: string;
+  parkingTitle: string;
+  bikeTitle: string;
+  formatParked: (parkedCount: number, capacity: number) => string;
+  formatBikes: (bikeCount: number) => string;
+}
+
+const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
+  ko: {
+    formatFoundTitle: (placeCount, isFromVideo) =>
+      `${isFromVideo ? "영상" : "글"}에서 장소 ${placeCount}곳을 찾았어요`,
+    placeRowLabel: "찾은 장소",
+    officialSourceText: "공식정보 일치",
+    publicDataSourceText: "공공데이터로 확인",
+    mapDataSourceText: "지도에서 위치 확인",
+    missingSourceText: "공식 데이터에 없음",
+    officialMatchText: "서울관광재단 공식 정보와 일치해요",
+    officialPanelTitle: "Visit Seoul 공식 정보",
+    nearestStationLabel: "가까운 역",
+    locatedPanelTitle: "위치 확인 정보",
+    openMapButton: "지도에서 열기",
+    noMapText: "이 장소는 위 지도 링크에서 확인해 주세요",
+    checkListTitle: "공공데이터 교차 확인",
+    visitSeoulCheck: "공식 관광 정보에 등록돼 있어요",
+    visitSeoulMissing: "공식 관광 정보에서 찾지 못했어요",
+    languageCheckTitle: "다국어 소개",
+    formatLanguageCheck: (languageNames) => `${languageNames} 소개가 있어요`,
+    realtimeCheckTitle: "서울 실시간 도시데이터",
+    formatRealtimeCheck: (areaName) => `${areaName} 측정값이 있어요`,
+    publicDataCheckTitle: "음식점·카페 인허가 데이터",
+    publicDataCheck: "영업 신고 정보로 위치를 확인했어요",
+    mapDataCheckTitle: "카카오 지도",
+    mapDataCheck: "지도 검색으로 위치를 확인했어요",
+    profileRowLabel: "내 정보",
+    editProfileButton: "수정",
+    summarySectionTitle: "영상 요약과 공유",
+    menuLabel: "결과 구역",
+    sectionNames: { now: "지금 이 곳", visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", directions: "가는 방법", safety: "편의와 안전" },
+    feedbackQuestion: "이 결과가 맞나요?",
+    feedbackYes: "맞아요",
+    feedbackNo: "달라요",
+    feedbackThanks: "의견을 받았어요",
+    feedbackFailed: "보내지 못했어요. 다시 눌러 주세요",
+    nowTitle: "지금 가도 괜찮을까요?",
+    congestionLabel: "혼잡도",
+    weatherLabel: "날씨",
+    formatEventCount: (eventCount) => `${eventCount}개`,
+    formatCalmestTime: (hourText) => `덜 붐비는 시간: ${hourText}시`,
+    airLabel: "대기질",
+    forecastHint: "시간대별 예상 혼잡도예요.",
+    formatHourTick: (hourText) => `${hourText}시`,
+    formatFineDust: (pm25Text) => `초미세먼지 ${pm25Text}µg/m³`,
+    airGradeText: {},
+    subwayArrivalTitle: "지하철 도착",
+    busArrivalTitle: "버스 도착",
+    parkingTitle: "주차장",
+    bikeTitle: "따릉이",
+    formatParked: (parkedCount, capacity) => `${capacity}면 중 ${parkedCount}대 주차`,
+    formatBikes: (bikeCount) => `${bikeCount}대 있음`,
+  },
+  en: {
+    formatFoundTitle: (placeCount, isFromVideo) =>
+      `We found ${placeCount} ${placeCount === 1 ? "place" : "places"} in this ${isFromVideo ? "video" : "text"}`,
+    placeRowLabel: "Places found",
+    officialSourceText: "Matches official info",
+    publicDataSourceText: "Confirmed by public data",
+    mapDataSourceText: "Located on a map",
+    missingSourceText: "Not in official data",
+    officialMatchText: "Matches Seoul Tourism Organization information",
+    officialPanelTitle: "Visit Seoul official info",
+    nearestStationLabel: "Nearest station",
+    locatedPanelTitle: "Location details",
+    openMapButton: "Open in maps",
+    noMapText: "Check this place with the map links",
+    checkListTitle: "Cross-checked with public data",
+    visitSeoulCheck: "Listed in the official tourism information",
+    visitSeoulMissing: "Not found in the official tourism information",
+    languageCheckTitle: "Multilingual guides",
+    formatLanguageCheck: (languageNames) => `Available in ${languageNames}`,
+    realtimeCheckTitle: "Seoul real-time city data",
+    formatRealtimeCheck: (areaName) => `Live readings for ${areaName}`,
+    publicDataCheckTitle: "Restaurant and cafe licence data",
+    publicDataCheck: "Location confirmed from the business registration",
+    mapDataCheckTitle: "Kakao Map",
+    mapDataCheck: "Location confirmed by map search",
+    profileRowLabel: "About you",
+    editProfileButton: "Edit",
+    summarySectionTitle: "Video summary and sharing",
+    menuLabel: "Result sections",
+    sectionNames: { now: "Right now", visit: "Places to visit", food: "Food and cafes", events: "Events and culture", directions: "Getting there", safety: "Comfort and safety" },
+    feedbackQuestion: "Is this result right?",
+    feedbackYes: "Yes",
+    feedbackNo: "No",
+    feedbackThanks: "Thanks for telling us",
+    feedbackFailed: "Could not send. Please try again",
+    nowTitle: "Is now a good time to go?",
+    congestionLabel: "Crowds",
+    weatherLabel: "Weather",
+    formatEventCount: (eventCount) => `${eventCount}`,
+    formatCalmestTime: (hourText) => `Least crowded around ${hourText}:00`,
+    airLabel: "Air quality",
+    forecastHint: "Expected crowding by hour",
+    formatHourTick: (hourText) => hourText,
+    formatFineDust: (pm25Text) => `PM2.5 ${pm25Text}µg/m³`,
+    airGradeText: { 좋음: "Good", 보통: "Moderate", 나쁨: "Bad", "매우나쁨": "Very bad", "매우 나쁨": "Very bad" },
+    subwayArrivalTitle: "Subway arrivals",
+    busArrivalTitle: "Bus arrivals",
+    parkingTitle: "Parking",
+    bikeTitle: "Public bikes",
+    formatParked: (parkedCount, capacity) => `${parkedCount} of ${capacity} spaces taken`,
+    formatBikes: (bikeCount) => `${bikeCount} available`,
+  },
+};
+
+export function getResultMessages(uiLanguage: UiLanguage): ResultMessages {
+  return resultMessagesByLanguage[uiLanguage];
+}

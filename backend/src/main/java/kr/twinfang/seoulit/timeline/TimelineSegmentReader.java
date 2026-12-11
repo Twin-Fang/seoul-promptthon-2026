@@ -31,6 +31,8 @@ public class TimelineSegmentReader {
     private static final String FRAME_MEDIA_TYPE = "image/jpeg";
     private static final String NO_SPEECH_TEXT = "(no speech)";
     private static final long MAXIMUM_OUTPUT_TOKENS = 1500;
+    // 프롬프트의 장면 설명 언어 자리
+    private static final String SUMMARY_LANGUAGE_PLACEHOLDER = "{{summaryLanguage}}";
 
     private final ClaudeClient claudeClient;
     private final VideoTextSanitizer videoTextSanitizer;
@@ -49,12 +51,14 @@ public class TimelineSegmentReader {
     /**
      * 구간 순서대로 판독 결과 반환 (실패한 구간은 null)
      */
-    public List<SegmentReading> readAll(List<AnalyzerSegment> segments, CallTrace callTrace) {
+    public List<SegmentReading> readAll(List<AnalyzerSegment> segments, String uiLanguage, CallTrace callTrace) {
+        String languagePrompt = systemPrompt.replace(
+                SUMMARY_LANGUAGE_PLACEHOLDER, "ko".equals(uiLanguage) ? "한국어" : "영어");
         Semaphore concurrencyLimit = new Semaphore(timelineProperties.readingConcurrency());
         List<Future<SegmentReading>> futures = new ArrayList<>();
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             for (AnalyzerSegment segment : segments) {
-                futures.add(executor.submit(() -> readWithLimit(segment, callTrace, concurrencyLimit)));
+                futures.add(executor.submit(() -> readWithLimit(segment, languagePrompt, callTrace, concurrencyLimit)));
             }
         }
         List<SegmentReading> readings = futures.stream().map(this::getOrNull).toList();
@@ -64,22 +68,23 @@ public class TimelineSegmentReader {
         return readings;
     }
 
-    private SegmentReading readWithLimit(AnalyzerSegment segment, CallTrace callTrace, Semaphore concurrencyLimit)
+    private SegmentReading readWithLimit(
+            AnalyzerSegment segment, String languagePrompt, CallTrace callTrace, Semaphore concurrencyLimit)
             throws InterruptedException {
         concurrencyLimit.acquire();
         try {
-            return read(segment, callTrace);
+            return read(segment, languagePrompt, callTrace);
         } finally {
             concurrencyLimit.release();
         }
     }
 
-    private SegmentReading read(AnalyzerSegment segment, CallTrace callTrace) {
+    private SegmentReading read(AnalyzerSegment segment, String languagePrompt, CallTrace callTrace) {
         String speechText = segment.speechText() == null || segment.speechText().isBlank()
                 ? NO_SPEECH_TEXT
                 : segment.speechText();
         LlmRequest<SegmentReading> request = new LlmRequest<>(
-                PipelineStep.S2, OPERATION_NAME, systemPrompt, videoTextSanitizer.wrapAsVideoText(speechText),
+                PipelineStep.S2, OPERATION_NAME, languagePrompt, videoTextSanitizer.wrapAsVideoText(speechText),
                 SegmentReading.class, MAXIMUM_OUTPUT_TOKENS,
                 LlmImage.createFromBase64(segment.imageBase64(), FRAME_MEDIA_TYPE));
         return claudeClient.requestStructuredOutput(request, callTrace);

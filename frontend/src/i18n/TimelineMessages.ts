@@ -9,6 +9,9 @@ export interface TimelineMessages {
   loadingLabel: string;
   loadingHint: string;
   errorTitle: string;
+  // 서버 영어 문구 대신 코드별 안내
+  errorTextByCode: Record<string, string>;
+  unknownErrorText: string;
   retryButton: string;
   timelineHeading: string;
   scenesLabel: string;
