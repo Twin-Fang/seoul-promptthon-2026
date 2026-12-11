@@ -121,6 +121,33 @@ class RealtimeAreaServiceFallbackTest {
         assertThat(realtimeResult.realtime().congestionLevel()).isEqualTo("여유");
     }
 
+    // 분석 중 같은 지점 장소들이 동시에 조회해도 get_city_now는 1건
+    @Test
+    void callsCityNowOnceForConcurrentRequestsOfSamePoint() throws Exception {
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        when(visitSeoulMcpClient.fetchCityNow(anyDouble(), anyDouble(), any())).thenAnswer(invocation -> {
+            release.await(5, java.util.concurrent.TimeUnit.SECONDS);
+            return Optional.of(new ObjectMapper().readTree(CITY_NOW_OK));
+        });
+        RealtimeAreaService service = createService();
+        java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newFixedThreadPool(6);
+        try {
+            var futures = java.util.stream.IntStream.range(0, 6)
+                    .mapToObj(requestNumber -> executor.submit(
+                            () -> service.findRealtimeArea(IKSEON_LATITUDE, IKSEON_LONGITUDE, new CallTrace())))
+                    .toList();
+            Thread.sleep(300);
+            release.countDown();
+            for (var future : futures) {
+                assertThat(future.get().realtime().congestionLevel()).isEqualTo("여유");
+            }
+        } finally {
+            executor.shutdown();
+        }
+
+        verify(visitSeoulMcpClient, times(1)).fetchCityNow(anyDouble(), anyDouble(), any());
+    }
+
     private void answerCityNow(String responseJson) {
         try {
             JsonNode content = new ObjectMapper().readTree(responseJson);
