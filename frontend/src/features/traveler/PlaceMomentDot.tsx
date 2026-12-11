@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { formatTimestampText } from "@/core/timelineMath";
 import { joinClassNames } from "@/design/joinClassNames";
@@ -11,6 +11,19 @@ import type { PlaceMoment } from "./toPlaceMoment";
 // 사유 카드 폭(w-72)과 화면 끝 여백
 const CARD_WIDTH_PIXELS = 288;
 const VIEWPORT_MARGIN_PIXELS = 8;
+// 캡처가 있는 카드의 대략 높이 (아래 공간이 모자라면 점 위에 띄움)
+const CARD_ESTIMATED_HEIGHT_PIXELS = 360;
+
+/** 점 위치 > 카드 좌표: 가로는 점 가운데(화면 안), 세로는 점 아래 (모자라고 위가 더 넓으면 위) */
+function toCardPosition(anchorRect: DOMRect): CSSProperties {
+  const centeredLeft = anchorRect.left + anchorRect.width / 2 - CARD_WIDTH_PIXELS / 2;
+  const maximumLeft = window.innerWidth - CARD_WIDTH_PIXELS - VIEWPORT_MARGIN_PIXELS;
+  const left = Math.max(VIEWPORT_MARGIN_PIXELS, Math.min(centeredLeft, maximumLeft));
+  const spaceBelow = window.innerHeight - anchorRect.bottom;
+  return spaceBelow < CARD_ESTIMATED_HEIGHT_PIXELS && anchorRect.top > spaceBelow
+    ? { left, bottom: window.innerHeight - anchorRect.top }
+    : { left, top: anchorRect.bottom };
+}
 
 interface PlaceMomentDotProps {
   placeName: string;
@@ -35,7 +48,7 @@ export function PlaceMomentDot({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const cardId = useId();
   // 카드를 띄울 화면 좌표 (null 이면 닫힘)
-  const [cardPosition, setCardPosition] = useState<{ top: number; left: number } | null>(null);
+  const [cardPosition, setCardPosition] = useState<CSSProperties | null>(null);
   const isOpen = cardPosition !== null;
   const hasReason = Boolean(
     moment.evidence || moment.seenSummary || moment.speechText || moment.imageSource || moment.visibleTexts.length,
@@ -44,12 +57,7 @@ export function PlaceMomentDot({
   const openCard = () => {
     const anchorRect = buttonRef.current?.getBoundingClientRect();
     if (!hasReason || !anchorRect) return;
-    const centeredLeft = anchorRect.left + anchorRect.width / 2 - CARD_WIDTH_PIXELS / 2;
-    const maximumLeft = window.innerWidth - CARD_WIDTH_PIXELS - VIEWPORT_MARGIN_PIXELS;
-    setCardPosition({
-      top: anchorRect.bottom,
-      left: Math.max(VIEWPORT_MARGIN_PIXELS, Math.min(centeredLeft, maximumLeft)),
-    });
+    setCardPosition(toCardPosition(anchorRect));
   };
   const closeCard = () => setCardPosition(null);
 
@@ -62,12 +70,7 @@ export function PlaceMomentDot({
         setCardPosition(null);
         return;
       }
-      const centeredLeft = anchorRect.left + anchorRect.width / 2 - CARD_WIDTH_PIXELS / 2;
-      const maximumLeft = window.innerWidth - CARD_WIDTH_PIXELS - VIEWPORT_MARGIN_PIXELS;
-      setCardPosition({
-        top: anchorRect.bottom,
-        left: Math.max(VIEWPORT_MARGIN_PIXELS, Math.min(centeredLeft, maximumLeft)),
-      });
+      setCardPosition(toCardPosition(anchorRect));
     };
     const closeOnOutsidePress = (event: PointerEvent) => {
       if (!buttonRef.current?.contains(event.target as Node)) setCardPosition(null);
