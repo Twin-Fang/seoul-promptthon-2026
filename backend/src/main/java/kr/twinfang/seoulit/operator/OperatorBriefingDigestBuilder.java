@@ -9,9 +9,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import kr.twinfang.seoulit.common.KoreanCodeLabels;
 import kr.twinfang.seoulit.common.OutputTextCleaner;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitSeoulUpdate;
+import kr.twinfang.seoulit.operator.OperatorResponses.AreaPlace;
 import kr.twinfang.seoulit.operator.OperatorResponses.AreaResponse;
 import kr.twinfang.seoulit.operator.OperatorResponses.TodoItem;
 import kr.twinfang.seoulit.operator.OperatorResponses.TodoResponse;
@@ -21,17 +23,22 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 브리핑 요약 입력(digest) JSON: 기간, 쇼츠 수, 할 일 종류별 건수, 영상 많은 장소, 언어별 영상 합계, 떠오르는 지역, 새 소식
- * 같은 장소는 한 번만(할 일 종류 합침), 외부에서 온 이름·제목은 태그·URL 제거 후 길이 제한
+ * 브리핑 요약 입력(digest) JSON: 기간, 쇼츠 수, 할 일 종류별 건수, 많이 나온 장소, 언어별 영상 합계, 뜨는 지역(급상승·새로 등장), 새 소식
+ * 많이 나온 장소는 지역별 장소 목록 기준(같은 placeKey는 한 번), 외부에서 온 이름·제목은 태그·URL 제거 후 길이 제한
  */
 @Component
 @RequiredArgsConstructor
 public class OperatorBriefingDigestBuilder {
 
-    private static final int MAXIMUM_TOP_PLACE_COUNT = 6;
-    private static final int MAXIMUM_RISING_AREA_COUNT = 5;
+    private static final int MAXIMUM_POPULAR_PLACE_COUNT = 6;
+    private static final int MAXIMUM_TRENDING_AREA_COUNT = 5;
     private static final int MAXIMUM_UPDATE_COUNT = 10;
     private static final int MAXIMUM_EXTERNAL_TEXT_LENGTH = 100;
+    // 많이 나온 장소의 집계 기간 (지역 자료가 없으면 할 일 목록 기준)
+    private static final String POPULAR_PLACES_PERIOD_AREAS = "최근 8주";
+    private static final String POPULAR_PLACES_PERIOD_TODOS = "최근 3개월, 할 일 목록에 있는 장소만";
+    private static final String TREND_RISING = "급상승";
+    private static final String TREND_NEWLY_APPEARED = "새로 등장";
     private static final String KIND_NEW_CONTENT = "새로 만들 콘텐츠";
     private static final String KIND_VERIFY = "확인 필요";
     private static final String KIND_TRANSLATE = "번역 보강";
@@ -44,22 +51,21 @@ public class OperatorBriefingDigestBuilder {
      */
     public Optional<String> build(TodoResponse todos, AreaResponse areas, UpdateResponse updates) {
         Map<String, MergedPlace> placeByKey = mergePlaces(todos);
-        List<TrendArea> risingAreas = selectRisingAreas(areas);
+        List<TrendingAreaRow> trendingAreas = selectTrendingAreas(areas);
+        List<PopularPlaceRow> popularPlaces = selectPopularPlaces(areas, placeByKey);
         List<VisitSeoulUpdate> recentUpdates = selectUpdates(updates);
-        if (placeByKey.isEmpty() && risingAreas.isEmpty() && recentUpdates.isEmpty()) {
+        if (placeByKey.isEmpty() && trendingAreas.isEmpty() && recentUpdates.isEmpty()) {
             return Optional.empty();
         }
         Map<String, Object> digest = new LinkedHashMap<>();
         digest.put("period", todos.periodStart() + " ~ " + todos.periodEnd());
         digest.put("analyzedShortsCount", todos.totalVideoCount());
         digest.put("todoCountByKind", countTodosByKind(todos));
-        digest.put("topPlaces", placeByKey.values().stream()
-                .sorted(TOP_PLACE_ORDER)
-                .limit(MAXIMUM_TOP_PLACE_COUNT)
-                .map(this::toPlaceRow)
-                .toList());
+        digest.put("popularPlacesPeriod", popularPlaces.isEmpty() || popularPlaces.get(0).isFromAreas()
+                ? POPULAR_PLACES_PERIOD_AREAS : POPULAR_PLACES_PERIOD_TODOS);
+        digest.put("popularPlaces", popularPlaces.stream().map(this::toPlaceRow).toList());
         digest.put("videoCountByLanguage", sumVideoCountByLanguage(placeByKey));
-        digest.put("risingAreas", risingAreas.stream().map(this::toAreaRow).toList());
+        digest.put("trendingAreas", trendingAreas.stream().map(this::toAreaRow).toList());
         digest.put("updates", recentUpdates.stream().map(this::toUpdateRow).toList());
         try {
             return Optional.of(objectMapper.writeValueAsString(digest));
@@ -80,11 +86,40 @@ public class OperatorBriefingDigestBuilder {
         }
     }
 
-    // 할 일 화면과 같은 순서: 영상 많은 순, 같으면 조회수 순 (조회수 높은 영상 1개가 맨 앞에 오지 않게)
-    private static final Comparator<MergedPlace> TOP_PLACE_ORDER =
-            Comparator.comparingInt((MergedPlace place) -> place.item.videoCount())
-                    .thenComparingLong(place -> place.item.viewCount())
+    // 많이 나온 장소 1곳: 영상 수·조회수는 isFromAreas 면 최근 8주, 아니면 할 일 목록의 값
+    private record PopularPlaceRow(
+            String name, String neighborhood, int videoCount, long viewCount, MergedPlace todoPlace, boolean isFromAreas) {
+    }
+
+    // 뜨는 지역 1곳: 급상승(이전 4주 대비 크게 증가) 또는 새로 등장(이전 4주 0 > 최근 4주 1 이상)
+    private record TrendingAreaRow(TrendArea area, String trend) {
+    }
+
+    // 영상 많은 순, 같으면 조회수 순 (조회수 높은 영상 1개가 맨 앞에 오지 않게)
+    private static final Comparator<PopularPlaceRow> POPULAR_PLACE_ORDER =
+            Comparator.comparingInt(PopularPlaceRow::videoCount)
+                    .thenComparingLong(PopularPlaceRow::viewCount)
                     .reversed();
+
+    // 지역별 장소 목록 > 같은 placeKey 1건으로 합쳐 영상 많은 순 (지역 자료가 없으면 할 일 장소 기준)
+    private List<PopularPlaceRow> selectPopularPlaces(AreaResponse areas, Map<String, MergedPlace> placeByKey) {
+        Map<String, PopularPlaceRow> rowByPlaceKey = new LinkedHashMap<>();
+        if (areas.isAvailable()) {
+            for (TrendArea area : areas.areas()) {
+                for (AreaPlace place : area.places()) {
+                    rowByPlaceKey.putIfAbsent(place.placeKey(), new PopularPlaceRow(
+                            place.displayName(), area.name(), place.videoCount(), place.viewCount(),
+                            placeByKey.get(place.placeKey()), true));
+                }
+            }
+        }
+        if (rowByPlaceKey.isEmpty()) {
+            placeByKey.forEach((placeKey, place) -> rowByPlaceKey.put(placeKey, new PopularPlaceRow(
+                    place.item.displayName(), place.item.areaHint(), place.item.videoCount(), place.item.viewCount(),
+                    place, false)));
+        }
+        return rowByPlaceKey.values().stream().sorted(POPULAR_PLACE_ORDER).limit(MAXIMUM_POPULAR_PLACE_COUNT).toList();
+    }
 
     // 할 일 4목록 > 장소별 1건 (목록 순서: 새 콘텐츠, 확인, 번역, 오래됨)
     private Map<String, MergedPlace> mergePlaces(TodoResponse todos) {
@@ -131,35 +166,47 @@ public class OperatorBriefingDigestBuilder {
         return videoCountByLanguage;
     }
 
-    private Map<String, Object> toPlaceRow(MergedPlace place) {
+    private Map<String, Object> toPlaceRow(PopularPlaceRow place) {
+        MergedPlace todoPlace = place.todoPlace();
         Map<String, Object> placeRow = new LinkedHashMap<>();
-        placeRow.put("name", cleanExternalText(place.item.displayName()));
-        placeRow.put("neighborhood", cleanExternalText(place.item.areaHint()));
-        placeRow.put("viewCount", place.item.viewCount());
-        placeRow.put("videoCount", place.item.videoCount());
-        placeRow.put("todoKinds", place.todoKinds);
-        placeRow.put("missingLanguages", place.missingLanguages);
-        placeRow.put("lastUpdatedOn", place.lastUpdatedOn == null ? "" : place.lastUpdatedOn);
+        placeRow.put("name", cleanExternalText(place.name()));
+        placeRow.put("neighborhood", cleanExternalText(place.neighborhood()));
+        placeRow.put("viewCount", place.viewCount());
+        placeRow.put("videoCount", place.videoCount());
+        placeRow.put("todoKinds", todoPlace == null ? Set.of() : todoPlace.todoKinds);
+        placeRow.put("missingLanguages", todoPlace == null ? Set.of() : todoPlace.missingLanguages);
+        placeRow.put("lastUpdatedOn", todoPlace == null || todoPlace.lastUpdatedOn == null ? "" : todoPlace.lastUpdatedOn);
         return placeRow;
     }
 
-    private List<TrendArea> selectRisingAreas(AreaResponse areas) {
+    // 급상승(배수 높은 순) 먼저, 이어서 새로 등장(최근 영상 많은 순), 합쳐서 최대 5곳
+    private List<TrendingAreaRow> selectTrendingAreas(AreaResponse areas) {
         if (!areas.isAvailable()) {
             return List.of();
         }
-        return areas.areas().stream()
+        Stream<TrendingAreaRow> risingRows = areas.areas().stream()
                 .filter(TrendArea::isRising)
                 .sorted(Comparator.comparingDouble(TrendArea::multiple).reversed())
-                .limit(MAXIMUM_RISING_AREA_COUNT)
-                .toList();
+                .map(area -> new TrendingAreaRow(area, TREND_RISING));
+        Stream<TrendingAreaRow> newlyAppearedRows = areas.areas().stream()
+                .filter(area -> !area.isRising() && area.previousVideoCount() == 0 && area.recentVideoCount() >= 1)
+                .sorted(Comparator.comparingInt(TrendArea::recentVideoCount).reversed()
+                        .thenComparing(Comparator.comparingInt(TrendArea::videoCount).reversed()))
+                .map(area -> new TrendingAreaRow(area, TREND_NEWLY_APPEARED));
+        return Stream.concat(risingRows, newlyAppearedRows).limit(MAXIMUM_TRENDING_AREA_COUNT).toList();
     }
 
-    private Map<String, Object> toAreaRow(TrendArea area) {
+    private Map<String, Object> toAreaRow(TrendingAreaRow row) {
+        TrendArea area = row.area();
         Map<String, Object> areaRow = new LinkedHashMap<>();
         areaRow.put("name", cleanExternalText(area.name()));
+        areaRow.put("trend", row.trend());
         areaRow.put("recentVideoCount", area.recentVideoCount());
         areaRow.put("previousVideoCount", area.previousVideoCount());
-        areaRow.put("multiple", roundToOneDecimal(area.multiple()));
+        // 새로 등장은 이전이 0이라 배수가 의미 없음
+        if (TREND_RISING.equals(row.trend())) {
+            areaRow.put("multiple", roundToOneDecimal(area.multiple()));
+        }
         areaRow.put("videoCount", area.videoCount());
         return areaRow;
     }

@@ -84,8 +84,7 @@ class OperatorAccessTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.isAvailable").value(false))
                 .andExpect(jsonPath("$.summary").value(""))
-                .andExpect(jsonPath("$.highlights").isEmpty())
-                .andExpect(jsonPath("$.priorities").isEmpty());
+                .andExpect(jsonPath("$.sections").isEmpty());
     }
 
     @Test

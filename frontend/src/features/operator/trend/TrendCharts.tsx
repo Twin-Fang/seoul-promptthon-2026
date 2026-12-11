@@ -7,7 +7,7 @@ import { ChartCanvas } from "@/design/charts/ChartCanvas";
 import { readClassBackgroundColor } from "@/design/charts/readChartColors";
 import { toAxisOptions } from "../chartAxisOptions";
 import { toLanguageShareLabel } from "./trendLabels";
-import { OTHER_LANGUAGE, collectUniqueVideos, toWeeklyVideoSeries } from "./trendData";
+import { OTHER_LANGUAGE, TREND_LANGUAGES, collectUniqueVideos, toWeeklyVideoSeries } from "./trendData";
 
 // 선 굵기
 const LINE_WIDTH = 2;
@@ -15,7 +15,7 @@ const LINE_WIDTH = 2;
 const LEGEND_POINT_SIZE = 6;
 const LEGEND_ITEM_PADDING = 16;
 
-const languageSeriesOrder = ["en", "ja", "zh", OTHER_LANGUAGE] as const;
+const languageSeriesOrder = [...TREND_LANGUAGES, OTHER_LANGUAGE];
 
 /** 언어 코드 > 선 색 (표·상세와 같은 언어 색) */
 function languageColor(language: string): string {
@@ -25,6 +25,8 @@ function languageColor(language: string): string {
 /** 주간 쇼츠 영상 수 추이: 언어별 선 */
 export function WeeklyVideoChart({ todos }: { todos: OperatorTodos }) {
   const series = toWeeklyVideoSeries(collectUniqueVideos(todos), todos.periodEnd);
+  // 기간 전체가 0인 언어는 선과 범례에서 뺌
+  const visibleLanguages = languageSeriesOrder.filter((language) => series.countsByLanguage[language].some((count) => count > 0));
   return (
     <ChartCanvas
       ariaLabel="주별 쇼츠 영상 수를 언어별로 보여 주는 선 그래프"
@@ -34,7 +36,7 @@ export function WeeklyVideoChart({ todos }: { todos: OperatorTodos }) {
         type: "line",
         data: {
           labels: series.weekStarts.map((weekStart) => weekStart.slice(5).replace("-", ".")),
-          datasets: languageSeriesOrder.map((language) => ({
+          datasets: visibleLanguages.map((language) => ({
             label: toLanguageShareLabel(language),
             data: series.countsByLanguage[language],
             borderColor: languageColor(language),

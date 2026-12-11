@@ -8,6 +8,7 @@ const languageColorByCode = {
   en: { backgroundClassName: "bg-tag-purple", textClassName: "text-tag-purple" },
   ja: { backgroundClassName: "bg-accent", textClassName: "text-accent-text" },
   zh: { backgroundClassName: "bg-verified", textClassName: "text-verified" },
+  ko: { backgroundClassName: "bg-tag-teal", textClassName: "text-tag-teal" },
   ms: { backgroundClassName: "bg-caution", textClassName: "text-caution" },
 } as const;
 
