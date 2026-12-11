@@ -6,7 +6,8 @@ export const mockNearbyInfo = {
   facilities: [
     { type: "subway", name: "Jongno 3-ga Exit 4", walkMinutes: 4, distanceMeters: 210 },
     { type: "bus", name: "Changdeokgung stop", walkMinutes: 3, distanceMeters: 160 },
-    { type: "toilet", name: "Ikseon public toilet", walkMinutes: 2, distanceMeters: 90 },
+    { type: "touristInformation", name: "광장시장 관광안내소", walkMinutes: 2, distanceMeters: 90 },
+    { type: "toilet", name: "시장 동문 쪽 공중화장실", walkMinutes: 1, distanceMeters: 60 },
   ],
   restaurants: [{ title: "Ikseon Dumpling House", address: null, venue: null, walkMinutes: 3 }],
   events: [{ title: "Night walk at Unhyeongung", address: null, venue: null, walkMinutes: 9 }],
@@ -25,8 +26,8 @@ export const mockCityNow: CityNow = {
     level: "약간 붐빔",
     message: "사람이 몰려 있을 수 있어요.",
     measuredAt: "2026-12-11 14:05",
-    forecasts: ["보통", "약간 붐빔", "붐빔", "붐빔", "약간 붐빔", "여유", "보통"].map((level, index) => ({
-      time: `2026-12-11 ${15 + index}:00`,
+    forecasts: ["여유", "보통", "보통", "붐빔", "붐빔", "붐빔", "붐빔", "붐빔", "보통", "여유", "여유", "보통", "보통"].map((level, index) => ({
+      time: `2026-12-11 ${10 + index}:00`,
       level,
     })),
   },

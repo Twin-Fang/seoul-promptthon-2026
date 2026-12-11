@@ -5,11 +5,13 @@ import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { CongestionForecastBars } from "./CongestionForecastBars";
 import { toCongestionTextClassName } from "./congestionLevels";
-import { toResultAnchorId } from "./resultSectionIds";
+import { ResultCardSection } from "./ResultCardSection";
 import type { NowModel } from "./toNowModel";
 
 interface NowCardProps {
   iconName: IconName;
+  // 머리 알약 아이콘 크기 (시안 SF Symbol 폭: 혼잡도 25, 날씨 22, 대기질 20, 행사 25 / 높이 19)
+  iconSizeClassName: string;
   label: string;
   // 큰 값과 의미색
   valueText: string;
@@ -18,18 +20,19 @@ interface NowCardProps {
   sourceText: string | null;
 }
 
-function NowCard({ iconName, label, valueText, valueClassName = "text-text", description, sourceText }: NowCardProps) {
+/** 작은 카드: 흰 알약 라벨 > 큰 값 > 설명 > 출처 (시안 340x205, 모서리 20, 여백 24) */
+function NowCard({ iconName, iconSizeClassName, label, valueText, valueClassName = "text-text", description, sourceText }: NowCardProps) {
   return (
-    <div className="flex flex-col items-start gap-2 rounded-field bg-surface-muted p-5">
-      <p className="flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-semibold text-text">
-        <Icon name={iconName} className="size-4 text-tag-teal" />
+    <div className="flex min-h-51.25 flex-col items-start rounded-field bg-surface-muted p-6">
+      <p className="flex items-center gap-2 rounded-full bg-surface px-5.75 py-3.5 text-base leading-none font-semibold tracking-compact text-text">
+        <Icon name={iconName} className={`${iconSizeClassName} text-tag-teal`} />
         {label}
       </p>
-      <p className={joinClassNames("mt-2 text-title font-bold break-keep tabular-nums", valueClassName)}>
+      <p className={joinClassNames("mt-4 text-feature leading-8 font-bold tracking-heading break-keep tabular-nums", valueClassName)}>
         {valueText}
       </p>
-      {description && <p className="text-base font-medium break-words text-text">{description}</p>}
-      {sourceText && <p className="mt-auto text-sm text-text-muted">{sourceText}</p>}
+      {description && <p className="mt-2.5 -mb-0.5 text-lg leading-5.5 font-medium tracking-compact break-words text-text">{description}</p>}
+      {sourceText && <p className="mt-auto -mb-0.5 pt-3.5 text-base leading-5 tracking-compact text-text-subtitle">{sourceText}</p>}
     </div>
   );
 }
@@ -55,19 +58,18 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
   const isSplit = hasCards && hasForecasts;
 
   return (
-    <section id={toResultAnchorId("now")} className="flex scroll-mt-32 animate-rise flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 className="font-display text-feature font-bold tracking-tight break-keep text-text">
-          {resultMessages.nowTitle}
-        </h2>
-        {asOfTime && <p className="text-base text-text-muted">{resultMessages.formatAsOf(asOfTime)}</p>}
-      </div>
-      <div className={joinClassNames("grid items-stretch gap-3", isSplit && "lg:grid-cols-[2fr_3fr]")}>
+    <ResultCardSection
+      sectionId="now"
+      title={resultMessages.nowTitle}
+      asideText={asOfTime ? resultMessages.formatAsOf(asOfTime) : undefined}
+    >
+      <div className={joinClassNames("grid items-stretch gap-4", isSplit && "lg:grid-cols-[2fr_3fr]")}>
         {hasCards && (
-          <div className={joinClassNames("grid gap-3 sm:grid-cols-2", !isSplit && "lg:grid-cols-4")}>
+          <div className={joinClassNames("grid gap-x-4.5 gap-y-4 sm:grid-cols-2", !isSplit && "lg:grid-cols-4")}>
             {model.crowd && (
               <NowCard
                 iconName="people"
+                iconSizeClassName="h-4.75 w-6.25"
                 label={resultMessages.congestionLabel}
                 valueText={messages.congestionLevelText[model.crowd.level] ?? model.crowd.level}
                 valueClassName={toCongestionTextClassName(model.crowd.level)}
@@ -78,6 +80,7 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
             {model.weather && (
               <NowCard
                 iconName="sun"
+                iconSizeClassName="h-4.75 w-5.5"
                 label={resultMessages.weatherLabel}
                 valueText={`${Number(model.weather.temperature)}°C`}
                 valueClassName="text-weather"
@@ -93,6 +96,7 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
             {model.air && (
               <NowCard
                 iconName="wind"
+                iconSizeClassName="h-4.75 w-5"
                 label={resultMessages.airLabel}
                 valueText={resultMessages.airGradeText[model.air.grade] ?? model.air.grade}
                 description={model.air.pm25 && resultMessages.formatFineDust(model.air.pm25)}
@@ -102,6 +106,7 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
             {model.eventCount > 0 && (
               <NowCard
                 iconName="sparkles"
+                iconSizeClassName="h-4.75 w-6.25"
                 label={resultMessages.nearbyEventLabel}
                 valueText={resultMessages.formatEventCount(model.eventCount)}
                 description={model.firstEventName}
@@ -111,11 +116,11 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
           </div>
         )}
         {hasForecasts && (
-          <div className="flex min-w-0 flex-col">
+          <div className="min-w-0">
             <CongestionForecastBars forecasts={model.forecasts} messages={messages} />
           </div>
         )}
       </div>
-    </section>
+    </ResultCardSection>
   );
 }

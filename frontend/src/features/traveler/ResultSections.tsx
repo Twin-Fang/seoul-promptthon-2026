@@ -8,6 +8,7 @@ import { NowSection } from "./NowSection";
 import { FoodCardList, SpotCardRow } from "./PlaceCards";
 import { PlaceShortsSection } from "./PlaceShortsSection";
 import { PlaceMapLinkPills } from "./PlaceMapLinkPills";
+import { SafetyCardGrid } from "./SafetyCardGrid";
 import { InfoCardGrid, ResultCardSection } from "./ResultCardSection";
 import type { ResultSectionContent } from "./toResultSectionContent";
 
@@ -25,7 +26,7 @@ interface ResultSectionsProps {
 export function ResultSections({ place, content, isLoading, hasFailed, currentVideoId = null, messages }: ResultSectionsProps) {
   const resultMessages = getResultMessages(messages.uiLanguage);
   const { sectionNames } = resultMessages;
-  const { nowModel, cards, transitCards, transitFetchedAt, hasTransitHint, availableSectionIds } = content;
+  const { nowModel, cards, safetyCards, transitCards, transitFetchedAt, hasTransitHint, availableSectionIds } = content;
 
   return (
     <div className="flex flex-col gap-16">
@@ -63,9 +64,9 @@ export function ResultSections({ place, content, isLoading, hasFailed, currentVi
         </ResultCardSection>
       )}
       <PlaceShortsSection place={place} currentVideoId={currentVideoId} messages={messages} />
-      {cards.safety.length > 0 && (
-        <ResultCardSection sectionId="safety" title={sectionNames.safety}>
-          <InfoCardGrid cards={cards.safety} />
+      {safetyCards.length > 0 && (
+        <ResultCardSection sectionId="safety" title={sectionNames.safety} asideText={resultMessages.safetyDisclaimerText}>
+          <SafetyCardGrid cards={safetyCards} />
         </ResultCardSection>
       )}
       {cards.programs.length > 0 && (

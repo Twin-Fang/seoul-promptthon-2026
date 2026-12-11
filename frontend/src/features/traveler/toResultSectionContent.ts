@@ -5,6 +5,7 @@ import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { RESULT_SECTION_IDS, type ResultSectionId } from "./resultSectionIds";
 import { toNowModel } from "./toNowModel";
 import { toResultCards } from "./toResultCards";
+import { toSafetyCards } from "./toSafetyCards";
 import { toTransitCards } from "./toTransitCards";
 import type { PlaceInfo } from "./usePlaceInfo";
 
@@ -28,6 +29,11 @@ export function toResultSectionContent(place: AnalyzedPlace, placeInfo: PlaceInf
     messages,
     [place.displayName, place.nameOriginal, place.official?.title ?? ""],
   );
+  const safetyCards = toSafetyCards(
+    nearbyInfo?.facilities ?? [],
+    messages,
+    getResultMessages(messages.uiLanguage).facilitySourceText,
+  );
   const liveTransit = isTransitRequested && transit?.status === "ok" && hasTransitLine(transit) ? transit : null;
   const transitCards = toTransitCards(liveTransit, nearbyInfo?.facilities ?? [], place.official?.subwayInfo ?? null);
   const transitFetchedAt = liveTransit ? placeInfo.transitFetchedAt : null;
@@ -39,12 +45,13 @@ export function toResultSectionContent(place: AnalyzedPlace, placeInfo: PlaceInf
     food: cards.restaurants.length > 0,
     events: cards.events.length > 0,
     directions: transitCards.length > 0 || Boolean(place.mapLinks) || hasTransitHint,
-    safety: cards.safety.length > 0,
+    safety: safetyCards.length > 0,
     programs: cards.programs.length > 0,
   };
   return {
     nowModel,
     cards,
+    safetyCards,
     transitCards,
     transitFetchedAt,
     hasTransitHint,

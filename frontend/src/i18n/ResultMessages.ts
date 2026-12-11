@@ -73,6 +73,9 @@ export interface ResultMessages {
   airGradeText: Record<string, string>;
   chooseForTransitText: string;
   parkingTitle: string;
+  // 편의와 안전 구역: 제목 줄 오른쪽 안내, 시설 종류별 출처
+  safetyDisclaimerText: string;
+  facilitySourceText: Record<"toilet" | "touristInformation", string>;
   formatParkingCount: (count: number) => string;
   formatBikeCount: (count: number) => string;
   openStateText: Record<"open" | "break" | "closed", string>;
@@ -151,6 +154,8 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     airGradeText: {},
     chooseForTransitText: "위에서 장소를 누르면 지금 교통 정보를 보여드려요.",
     parkingTitle: "주차장",
+    safetyDisclaimerText: "안전•의료 위치 정보는 참고용이에요",
+    facilitySourceText: { toilet: "서울시 공중화장실", touristInformation: "카카오 지도" },
     formatParkingCount: (count) => `${count}면`,
     formatBikeCount: (count) => `${count}대`,
     openStateText: { open: "영업 중", break: "브레이크타임", closed: "영업 종료" },
@@ -231,6 +236,8 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     airGradeText: { 좋음: "Good", 보통: "Moderate", 나쁨: "Bad", "매우나쁨": "Very bad", "매우 나쁨": "Very bad" },
     chooseForTransitText: "Tap a place above to see live transit.",
     parkingTitle: "Parking",
+    safetyDisclaimerText: "Safety and medical locations are for reference only",
+    facilitySourceText: { toilet: "Seoul public toilets", touristInformation: "Kakao Map" },
     formatParkingCount: (count) => `${count} ${count === 1 ? "space" : "spaces"}`,
     formatBikeCount: (count) => `${count} ${count === 1 ? "bike" : "bikes"}`,
     openStateText: { open: "Open now", break: "On break", closed: "Closed" },
