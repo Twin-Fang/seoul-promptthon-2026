@@ -6,7 +6,6 @@ import type { TravelerMessages } from "@/i18n/TravelerMessages";
 
 interface EvidenceChecklistProps {
   place: AnalyzedPlace;
-  isFoundInVideo: boolean;
   messages: TravelerMessages;
 }
 
@@ -16,10 +15,9 @@ interface CheckItem {
   isConfirmed: boolean;
 }
 
-/** 교차 확인 항목: 응답에 담긴 근거만 */
+/** 교차 확인 항목: 응답에 담긴 출처만 (장면 근거는 타임라인 점 안내) */
 function toCheckItems(
   place: AnalyzedPlace,
-  isFoundInVideo: boolean,
   messages: TravelerMessages,
 ): CheckItem[] {
   const result = getResultMessages(messages.uiLanguage);
@@ -71,31 +69,18 @@ function toCheckItems(
       isConfirmed: isPublicData,
     });
   }
-  if (place.evidence) {
-    const sourceText = isFoundInVideo
-      ? messages.videoTimeline.videoEvidenceSourceText
-      : place.evidenceSource && messages.evidenceSourceText[place.evidenceSource];
-    const confidenceText =
-      place.confidence &&
-      `${messages.confidenceLabel} ${messages.confidenceLevelText[place.confidence] ?? place.confidence}`;
-    items.push({
-      title: [messages.evidenceLabel, sourceText, confidenceText].filter(Boolean).join(" · "),
-      description: `“${place.evidence}”`,
-      isConfirmed: false,
-    });
-  }
   return items;
 }
 
 /** 공공데이터 교차 확인 목록 */
-export function EvidenceChecklist({ place, isFoundInVideo, messages }: EvidenceChecklistProps) {
+export function EvidenceChecklist({ place, messages }: EvidenceChecklistProps) {
   return (
     <section className="flex flex-col gap-4 rounded-field bg-surface-muted p-6">
       <h3 className="text-lg font-semibold text-text-muted">
         {getResultMessages(messages.uiLanguage).checkListTitle}
       </h3>
       <ul className="flex flex-col gap-3">
-        {toCheckItems(place, isFoundInVideo, messages).map((item) => (
+        {toCheckItems(place, messages).map((item) => (
           <li key={item.title} className="flex items-center gap-4">
             <span
               className={joinClassNames(

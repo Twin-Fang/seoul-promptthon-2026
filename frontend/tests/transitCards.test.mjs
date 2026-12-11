@@ -1,0 +1,33 @@
+// "가는 방법" 카드: 실제 값만, 없는 노선·출구는 생략
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { parseSubwayInfo, toTransitCards } from "../src/features/traveler/toTransitCards.ts";
+
+test("official subway text becomes line, station and exit", () => {
+  assert.deepEqual(parseSubwayInfo("1호선 종로5가역 8번 출구"), { lineNumbers: ["1"], name: "종로5가역", exitNumber: "8" });
+  assert.deepEqual(parseSubwayInfo("Subway Line 1/ 3/ 5  Jongno 3-ga Station  Exit 4 ,    209m"), {
+    lineNumbers: ["1", "3", "5"],
+    name: "Jongno 3-ga Station",
+    exitNumber: "4",
+  });
+  assert.deepEqual(parseSubwayInfo("걸어서 가까움"), { lineNumbers: [], name: "걸어서 가까움", exitNumber: null });
+});
+
+test("live arrivals, walking time and exit are merged into one station card", () => {
+  const cards = toTransitCards(
+    { status: "ok", subwayArrivals: [{ station: "종로5가", line: "1", direction: "시청 방면", message: "3분 후 도착" }] },
+    [{ type: "subway", name: "종로5가역", walkMinutes: 3, distanceMeters: 180 }],
+    "1호선 종로5가역 8번 출구",
+  );
+  assert.equal(cards.length, 1);
+  assert.deepEqual(
+    [cards[0].lineNumbers, cards[0].exitNumber, cards[0].walkMinutes, cards[0].isLive, cards[0].rows],
+    [["1"], "8", 3, true, [{ label: "시청 방면", valueText: "3분 후 도착" }]],
+  );
+});
+
+test("nothing is invented without data", () => {
+  assert.deepEqual(toTransitCards(null, [], null), []);
+  const [card] = toTransitCards(null, [{ type: "bus", name: "창덕궁 앞", walkMinutes: 3, distanceMeters: 160 }], null);
+  assert.deepEqual([card.isLive, card.lineNumbers, card.rows, card.exitNumber], [false, [], [], null]);
+});

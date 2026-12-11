@@ -8,16 +8,19 @@ interface ResultCardSectionProps {
   title: string;
   // 제목 옆 분홍 개수 (없으면 생략)
   count?: number;
+  // 제목 줄 오른쪽 기준 시각
+  asideText?: string;
   children: ReactNode;
 }
 
 /** 결과 구역 틀: 큰 제목(개수) > 내용 */
-export function ResultCardSection({ sectionId, title, count, children }: ResultCardSectionProps) {
+export function ResultCardSection({ sectionId, title, count, asideText, children }: ResultCardSectionProps) {
   return (
     <section id={toResultAnchorId(sectionId)} className="flex scroll-mt-32 animate-rise flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="font-display text-feature font-bold tracking-tight break-keep text-text">{title}</h2>
         {count !== undefined && <span className="font-display text-feature font-bold text-brand">{count}</span>}
+        {asideText && <p className="ml-auto self-end text-base text-text-muted">{asideText}</p>}
       </div>
       {children}
     </section>
