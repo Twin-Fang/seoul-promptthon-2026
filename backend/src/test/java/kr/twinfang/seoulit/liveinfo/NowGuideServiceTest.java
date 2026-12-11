@@ -63,7 +63,7 @@ class NowGuideServiceTest {
         String message = NowGuideInputBuilder.buildUserMessage(
                 read("{\"status\":\"ok\",\"crowd\":{\"level\":\"보통\"},\"weather\":null}"), "en");
 
-        assertThat(message).contains("\"crowd\"", "\"language\":\"en\"").doesNotContain("weather", "air");
+        assertThat(message).contains("\"crowd\"", "\"language\":\"en\"", "\"languageName\":\"English\"").doesNotContain("weather", "air");
     }
 
     @Test
@@ -82,7 +82,9 @@ class NowGuideServiceTest {
     void normalizesGuideLanguage() {
         assertThat(NowGuideInputBuilder.toGuideLanguage("en")).isEqualTo("en");
         assertThat(NowGuideInputBuilder.toGuideLanguage("EN")).isEqualTo("en");
-        assertThat(NowGuideInputBuilder.toGuideLanguage("ja")).isEqualTo("ko");
+        assertThat(NowGuideInputBuilder.toGuideLanguage("ja")).isEqualTo("ja");
+        assertThat(NowGuideInputBuilder.toGuideLanguage("zh-cn")).isEqualTo("zh-CN");
+        assertThat(NowGuideInputBuilder.toGuideLanguage("xx")).isEqualTo("ko");
         assertThat(NowGuideInputBuilder.toGuideLanguage(null)).isEqualTo("ko");
     }
 

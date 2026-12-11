@@ -16,6 +16,7 @@ import kr.twinfang.seoulit.llm.LlmImage;
 import kr.twinfang.seoulit.llm.LlmRequest;
 import kr.twinfang.seoulit.llm.LlmTask;
 import kr.twinfang.seoulit.llm.PromptTemplateLoader;
+import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -54,7 +55,7 @@ public class TimelineSegmentReader {
      */
     public List<SegmentReading> readAll(List<AnalyzerSegment> segments, String uiLanguage, CallTrace callTrace) {
         String languagePrompt = systemPrompt.replace(
-                SUMMARY_LANGUAGE_PLACEHOLDER, "ko".equals(uiLanguage) ? "한국어" : "영어");
+                SUMMARY_LANGUAGE_PLACEHOLDER, VisitSeoulLanguages.toEnglishName(uiLanguage));
         Semaphore concurrencyLimit = new Semaphore(timelineProperties.readingConcurrency());
         List<Future<SegmentReading>> futures = new ArrayList<>();
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
