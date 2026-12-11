@@ -10,6 +10,7 @@ import type {
   PipelineStepEvent,
   UiLanguage,
 } from "@/api/seoulitApiTypes";
+import { readShareIdFromPath } from "@/core/routes";
 import {
   getBrowserSessionStorage,
   readSessionSnapshot,
@@ -65,17 +66,27 @@ export interface AnalysisRunnerState {
   failedInput: SubmittedInput | null;
 }
 
-function readInitialState(): AnalysisRunnerState {
+/** 이 탭에 보관한 결과 중 shareId 가 같은 것 (없으면 null) */
+export function readStoredAnalysis(shareId: string): CompletedAnalysis | null {
   const storedSnapshot = readSessionSnapshot<CompletedAnalysis>(
     getBrowserSessionStorage(),
     LAST_ANALYSIS_STORAGE_KEY,
   );
+  return storedSnapshot?.value.analysis.shareId === shareId
+    ? storedSnapshot.value
+    : null;
+}
+
+/** 결과 주소(/r/{shareId})면 보관 결과 복원, 첫 화면(/)이면 빈 상태 */
+function readInitialState(): AnalysisRunnerState {
+  const shareId = readShareIdFromPath(window.location.pathname);
+  const storedAnalysis = shareId === null ? null : readStoredAnalysis(shareId);
   return {
     isRunning: false,
     progressMode: "live",
     runningStepViews: createInitialStepViews(),
-    completed: storedSnapshot?.value ?? null,
-    isRestoredFromSession: storedSnapshot !== null,
+    completed: storedAnalysis,
+    isRestoredFromSession: storedAnalysis !== null,
     lastError: null,
     failedInput: null,
   };

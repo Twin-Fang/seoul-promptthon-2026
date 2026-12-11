@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { UiLanguage } from "@/api/seoulitApiTypes";
+import { scrollToSectionWithoutHash } from "@/core/resultAddress";
 import { joinClassNames } from "@/design/joinClassNames";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import { RESULT_SECTION_IDS, toResultAnchorId, type ResultSectionId } from "./resultSectionIds";
@@ -29,7 +30,7 @@ function findActiveSectionId(availableIds: readonly string[]) {
   return (passed.at(-1) ?? positions[0])?.sectionId ?? null;
 }
 
-/** 머리줄 가운데 메뉴: 구역 앵커, 보고 있는 구역은 채운 알약 (숨은 구역은 항목도 숨김) */
+/** 머리줄 가운데 메뉴: 구역 이동(주소에 해시 안 남김), 보고 있는 구역은 채운 알약 (숨은 구역은 항목도 숨김) */
 export function ResultMenu({ availableIds, uiLanguage }: ResultMenuProps) {
   const { sectionNames, menuLabel } = getResultMessages(uiLanguage);
   const [activeId, setActiveId] = useState<ResultSectionId | null>(null);
@@ -55,6 +56,7 @@ export function ResultMenu({ availableIds, uiLanguage }: ResultMenuProps) {
           <a
             key={sectionId}
             href={`#${toResultAnchorId(sectionId)}`}
+            onClick={(event) => scrollToSectionWithoutHash(event, toResultAnchorId(sectionId))}
             aria-current={isActive ? "location" : undefined}
             className={joinClassNames(
               "rounded-full px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
