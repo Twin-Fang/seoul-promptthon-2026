@@ -18,8 +18,8 @@ import { PlaceFactList } from "./PlaceFactList";
 // 큰 분류 > 하트 저장 분류 (그 밖은 가볼 만한 곳)
 const SAVED_CATEGORY_BY_CODE: Readonly<Record<string, SavedPlaceCategory>> = { restaurant: "RESTAURANT", event: "EVENT", program: "EVENT" };
 
-// 버튼 154x48, 모서리 8 (결과 화면 장소 상세 버튼과 같은 모양)
-const ACTION_BUTTON_CLASS_NAME = "h-12! min-w-38.5 rounded-control! text-lg! tracking-heading";
+// 버튼 높이 64, 모서리 20, 글자 20, 두 개가 폭을 나눠 가짐 (Figma 254:5795)
+const ACTION_BUTTON_CLASS_NAME = "h-16! min-w-38.5 flex-1 rounded-field! text-input! tracking-heading";
 
 interface PlaceDetailContentProps {
   placeId: string;
@@ -104,7 +104,7 @@ function PlaceActionLinks({ place, messages }: { place: PlaceDetailContentProps[
         href={toMapSearchUrl(place.title, messages.uiLanguage)}
         isExternal
         variant="outline"
-        className={`${ACTION_BUTTON_CLASS_NAME} border-text/30! bg-surface!`}
+        className={`${ACTION_BUTTON_CLASS_NAME} border-transparent! bg-surface-muted! hover:bg-surface-strong!`}
       >
         {resultMessages.viewOnMapLabel}
       </LinkButton>
