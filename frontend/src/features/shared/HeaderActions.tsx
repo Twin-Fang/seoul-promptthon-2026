@@ -27,7 +27,7 @@ export function HeaderActions({ tone = "brand" }: { tone?: "brand" | "onPhoto" }
         aria-current={isLikesPage ? "page" : undefined}
         className={iconButtonClassName}
       >
-        <Icon name="heart" isFilled className="size-7.5" />
+        <Icon name="heart" strokeWidth={1.5} className="size-7" />
       </Link>
     </div>
   );

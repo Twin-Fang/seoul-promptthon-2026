@@ -9,7 +9,6 @@ import {
 import { HOME_PATH, toSharedResultPath } from "@/core/routes";
 import { useDocumentLanguage } from "@/core/useDocumentLanguage";
 import { useHasMounted } from "@/core/useHasMounted";
-import { useHasScrolledPastTop } from "@/core/useHasScrolledPastTop";
 import { usePrepaintRelease } from "@/core/usePrepaintRelease";
 import { useUiLanguage } from "@/core/useUiLanguage";
 import {
@@ -133,8 +132,6 @@ function TravelerScreen({
   // 결과 구역 메뉴가 그려질 머리줄 자리
   const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null);
 
-  // 스크롤하면 입력 줄이 반투명 블러 알약으로 전환
-  const isScrolled = useHasScrolledPastTop();
   const hasResultView =
     runnerState.isRunning ||
     runnerState.completed !== null ||
@@ -143,8 +140,10 @@ function TravelerScreen({
     <>
       <div
         className={joinClassNames(
-          "z-40 mx-auto w-full max-w-result px-4 py-3 sm:px-8 lg:sticky lg:top-3",
-          toFloatingBarSurfaceClassName(isScrolled),
+          "z-40 mx-auto w-full max-w-result px-4 py-3 sm:px-8 lg:sticky lg:top-3 lg:py-0",
+          // 흰 반투명 면 + 가는 선 + 흐림 한 겹의 알약 (스크롤과 무관하게 항상)
+          toFloatingBarSurfaceClassName(true),
+          "border border-border/60",
         )}
       >
         <VideoSearchForm

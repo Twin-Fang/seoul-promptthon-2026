@@ -53,6 +53,8 @@ interface IconProps {
   name: IconName;
   // 안을 채움 (선택된 하트)
   isFilled?: boolean;
+  // 선 두께 (기본 2, 머리줄 아이콘은 1.5)
+  strokeWidth?: number;
   // 크기 클래스 (기본 size-4)
   className?: string;
 }
@@ -111,14 +113,14 @@ const pathByIconName: Record<IconName, string> = {
 };
 
 /** 선 아이콘: 글자색을 따르는 24x24 SVG (장식용, 보조 기술에는 숨김) */
-export function Icon({ name, isFilled = false, className = "size-4" }: IconProps) {
+export function Icon({ name, isFilled = false, strokeWidth = 2, className = "size-4" }: IconProps) {
   return (
     <svg
       aria-hidden
       viewBox="0 0 24 24"
       fill={isFilled ? "currentColor" : "none"}
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={`shrink-0 ${className}`}
