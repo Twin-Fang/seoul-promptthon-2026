@@ -5,6 +5,7 @@ import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { DirectionsDetails } from "./DirectionsDetails";
 import { NowSection } from "./NowSection";
+import { FoodCardList, SpotCardRow } from "./PlaceCards";
 import { PlaceMapLinkPills } from "./PlaceMapLinkPills";
 import { getResultExamples, type ExampleCard } from "./resultExamples";
 import { InfoCardGrid, ResultCardSection } from "./ResultCardSection";
@@ -27,11 +28,13 @@ export function ResultSections({ place, placeInfo, messages }: ResultSectionsPro
   const examples = getResultExamples(messages.uiLanguage);
   const nowModel = withNowExamples(toNowModel(cityNow, place.realtime, nearbyInfo), examples.cityNow);
   const realCards = toResultCards(nearbyInfo, cityNow, sectionNames, messages);
+  // 실제 가게가 있으면 그것, 없으면 조회가 끝난 뒤 예시
+  const foodCards = realCards.restaurants.length > 0 || isLoading ? realCards.restaurants : examples.restaurants;
   const hasLiveTransit = transit?.status === "ok";
 
   // 실제 카드가 있으면 그것, 없으면 조회가 끝난 뒤 예시
   const cardSection = (
-    sectionId: "food" | "events" | "safety",
+    sectionId: "events" | "safety",
     cards: ExampleCard[],
     fallbackCards: ExampleCard[],
   ) => (
@@ -59,9 +62,16 @@ export function ResultSections({ place, placeInfo, messages }: ResultSectionsPro
         count={examples.nearbySpots.length}
         exampleLabel={exampleLabel}
       >
-        <InfoCardGrid cards={examples.nearbySpots} visual="wide" />
+        <SpotCardRow cards={examples.nearbySpots} messages={messages} />
       </ResultCardSection>
-      {cardSection("food", realCards.restaurants, examples.restaurants)}
+      <ResultCardSection
+        sectionId="food"
+        title={resultMessages.nearbyFoodTitle}
+        count={isLoading ? undefined : foodCards.length}
+        exampleLabel={realCards.restaurants.length === 0 && !isLoading ? exampleLabel : null}
+      >
+        <FoodCardList cards={foodCards} messages={messages} />
+      </ResultCardSection>
       {cardSection("events", realCards.events, examples.events)}
       <ResultCardSection
         sectionId="directions"
