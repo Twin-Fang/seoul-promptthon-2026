@@ -3,8 +3,8 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { UiLanguage } from "@/api/seoulitApiTypes";
 import { UI_LANGUAGE_STORAGE_KEY } from "./storageKeys";
+import { DEFAULT_UI_LANGUAGE, resolveUiLanguage } from "./uiLanguages";
 
-const DEFAULT_UI_LANGUAGE: UiLanguage = "en";
 const languageChangeListeners = new Set<() => void>();
 
 function subscribeToLanguageChange(onLanguageChanged: () => void) {
@@ -14,18 +14,17 @@ function subscribeToLanguageChange(onLanguageChanged: () => void) {
   };
 }
 
-// 저장된 언어 (없음·모르는 값·저장소 접근 불가면 기본 en)
+// 저장된 언어 (없음·모르는 값이면 브라우저 언어, 저장소 접근 불가면 기본 en)
 function readStoredUiLanguage(): UiLanguage {
+  const browserTags = window.navigator.languages ?? [window.navigator.language];
   try {
-    return window.localStorage.getItem(UI_LANGUAGE_STORAGE_KEY) === "ko"
-      ? "ko"
-      : DEFAULT_UI_LANGUAGE;
+    return resolveUiLanguage(window.localStorage.getItem(UI_LANGUAGE_STORAGE_KEY), browserTags);
   } catch {
-    return DEFAULT_UI_LANGUAGE;
+    return resolveUiLanguage(null, browserTags);
   }
 }
 
-/** 화면 언어: localStorage 에 보관, 서버·첫 수화에서는 기본 en (브라우저에서 바로 저장값으로 다시 그림) */
+/** 화면 언어: localStorage 에 보관(첫 방문은 브라우저 언어), 서버·첫 수화에서는 기본 en (브라우저에서 바로 저장값으로 다시 그림) */
 export function useUiLanguage(): [UiLanguage, (uiLanguage: UiLanguage) => void] {
   const uiLanguage = useSyncExternalStore(
     subscribeToLanguageChange,

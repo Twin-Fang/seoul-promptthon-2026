@@ -1,4 +1,5 @@
 import type { UiLanguage } from "@/api/seoulitApiTypes";
+import { isUiLanguage } from "./uiLanguages.ts";
 import type { SavedPlaceCategory } from "@/api/seoulitSavedPlaceApiClient";
 
 /** 저장한 장소의 카드 표시 값 (저장 키별, 키는 savedPlaceKeys 참고) */
@@ -55,7 +56,7 @@ export function parseSavedPlaceDetails(storedText: string): SavedPlaceDetails {
           placeName: toText(value.placeName),
           category: CATEGORIES.find((category) => category === value.category) ?? "ATTRACTION",
           label: toText(value.label),
-          labelLanguage: value.labelLanguage === "ko" || value.labelLanguage === "en" ? value.labelLanguage : null,
+          labelLanguage: isUiLanguage(value.labelLanguage) ? value.labelLanguage : null,
           imageUrl: toSecureImageUrl(value.imageUrl),
           source: toText(value.source),
         },

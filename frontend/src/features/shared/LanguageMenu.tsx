@@ -2,15 +2,12 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { UiLanguage } from "@/api/seoulitApiTypes";
-import { toLanguageName } from "@/core/languageLabels";
 import { runWithCrossFade } from "@/core/runWithCrossFade";
+import { toHtmlLang, toNativeLanguageName, UI_LANGUAGES } from "@/core/uiLanguages";
 import { useUiLanguage } from "@/core/useUiLanguage";
 import { Icon } from "@/design/components/Icon";
 import { joinClassNames } from "@/design/joinClassNames";
 import { headerMessages } from "@/i18n/headerMessages";
-
-// 화면 번역이 있는 언어
-const UI_LANGUAGES: readonly UiLanguage[] = ["ko", "en"];
 
 /** 지구본 버튼 > 언어 목록: 현재 언어 체크, 방향키 이동, Esc·바깥 클릭·초점 이탈로 닫힘 */
 export function LanguageMenu({ buttonClassName }: { buttonClassName: string }) {
@@ -78,7 +75,7 @@ export function LanguageMenu({ buttonClassName }: { buttonClassName: string }) {
       <button
         ref={buttonRef}
         type="button"
-        aria-label={`${languageLabel}: ${toLanguageName(uiLanguage, uiLanguage)}`}
+        aria-label={`${languageLabel}: ${toNativeLanguageName(uiLanguage)}`}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((wasOpen) => !wasOpen)}
@@ -90,7 +87,7 @@ export function LanguageMenu({ buttonClassName }: { buttonClassName: string }) {
         <ul
           role="menu"
           aria-label={languageLabel}
-          className="absolute top-full right-0 z-50 mt-2 min-w-36 animate-fade rounded-input border border-border bg-surface p-1 shadow-float"
+          className="absolute top-full right-0 z-50 mt-2 min-w-36 max-h-[min(24rem,70dvh)] max-w-[calc(100vw-1.5rem)] animate-fade overflow-y-auto rounded-input border border-border bg-surface p-1 shadow-float"
         >
           {UI_LANGUAGES.map((language) => {
             const isCurrent = language === uiLanguage;
@@ -100,7 +97,7 @@ export function LanguageMenu({ buttonClassName }: { buttonClassName: string }) {
                   type="button"
                   role="menuitemradio"
                   aria-checked={isCurrent}
-                  lang={language}
+                  lang={toHtmlLang(language)}
                   onClick={() => onLanguageSelected(language)}
                   className={joinClassNames(
                     "flex h-11 w-full cursor-pointer items-center justify-between gap-4 rounded-control px-3 text-sm font-semibold hover:bg-surface-muted",
@@ -108,7 +105,7 @@ export function LanguageMenu({ buttonClassName }: { buttonClassName: string }) {
                   )}
                 >
                   {/* 각 언어 이름은 그 언어로 */}
-                  {toLanguageName(language, language)}
+                  <span className="min-w-0 truncate">{toNativeLanguageName(language)}</span>
                   <Icon name="check" className={joinClassNames("size-4", !isCurrent && "invisible")} />
                 </button>
               </li>
