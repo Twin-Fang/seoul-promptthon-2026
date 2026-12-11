@@ -18,6 +18,8 @@ public record OfficialInfoResponse(String status, Info info) {
             String address,
             String phone,
             String homepage,
+            // 비짓서울 공식 페이지
+            String officialPageUrl,
             String subwayInfo,
             List<String> images) {
     }

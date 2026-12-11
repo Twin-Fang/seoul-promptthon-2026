@@ -164,7 +164,7 @@ class OfficialInfoServiceTest {
                 {"status":"ok","source":"서울 관광 (Seoul Tourism)","info":{
                   "id":"ENP000072","language":"en","title":"Gyeongbokgung Palace","summary":"Main royal palace",
                   "description":"long text","address":"161, Sajik-ro","phone":"02-3700-3900",
-                  "homepage":"https://royal.khs.go.kr","hours":"09:00~18:00\\r\\nLast entry 17:00",
+                  "homepage":"https://royal.khs.go.kr","officialPageUrl":"https://english.visitseoul.net/p","hours":"09:00~18:00\\r\\nLast entry 17:00",
                   "closedDays":"Tuesdays","usageFee":"Adults 3,000 won\\r\\nChildren free",
                   "subwayInfo":"Line 3","images":["https://api.visitseoul.net/1"],"tags":["palace"],"original":{}}}""";
 
@@ -174,7 +174,7 @@ class OfficialInfoServiceTest {
         assertThat(response.info()).isEqualTo(new OfficialInfoResponse.Info(
                 "en", "Gyeongbokgung Palace", "Main royal palace", "09:00~18:00\r\nLast entry 17:00", "Tuesdays",
                 "Adults 3,000 won\r\nChildren free", "161, Sajik-ro", "02-3700-3900", "https://royal.khs.go.kr",
-                "Line 3", List.of("https://api.visitseoul.net/1")));
+                "https://english.visitseoul.net/p", "Line 3", List.of("https://api.visitseoul.net/1")));
     }
 
     @Test
