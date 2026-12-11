@@ -237,16 +237,13 @@
   --text-feature--line-height: 2.4rem;
   --text-banner: 3.5rem;
   --text-banner--line-height: 3.85rem;
-  --text-hero: 4.75rem;
-  --text-hero--line-height: 5rem;
   --text-numeral: 6.875rem;
   --text-numeral--line-height: 1;
 
-  /* 자간: 본문 -1%, 큰 명조 제목 -2%, 작은 대문자 라벨 +12% */
+  /* 자간: 본문 -1%, 큰 명조 제목 -2%, 작은 대문자 라벨 +12%, Figma 고정(제목 -1px, 카드 본문 -0.32px) */
   --tracking-body: -0.01em;
   --tracking-tight: -0.02em;
   --tracking-caps: 0.12em;
-  /* Figma 고정 자간: 큰 제목 -1px, 카드 안 본문 -0.32px */
   --tracking-heading: -0.0625rem;
   --tracking-compact: -0.02rem;
 
@@ -255,9 +252,8 @@
 
   /* 폭: 첫 화면 1112, 결과·대시보드 1280, 글줄 */
   --container-landing: 69.5rem;
-  /* 분석 결과 화면 (시안 1920 기준) */
+  /* 시안 1920 기준: 분석 결과 화면, 홈 구역(방법 카드 2장, 데이터 카드 4열) */
   --container-result: 120rem;
-  /* 홈 구역 폭 (시안 1920 기준): 방법 카드 2장, 데이터 카드 4열 */
   --container-showcase: 103.75rem;
   --container-gallery: 111.5rem;
   --container-dashboard: 80rem;
@@ -266,7 +262,7 @@
   --container-form: 51rem;
   --container-sheet: 36rem;
 
-  /* 모서리: 작은 각 2, 언어 버튼 8, 예시 입력 12, 입력창 20, 판 24, 시트 32, 데이터 카드 60(타일), 큰 판 80, 알약 / 그림자는 위 2개만 */
+  /* 모서리: 작은 각 2, 언어 버튼 8, 예시 입력 12, 입력창 20, 판 24, 데이터 카드 60(타일), 큰 판 80, 알약 / 그림자는 위 2개만 */
   --radius-sm: 0.125rem;
   --radius-control: 0.5rem;
   --radius-notice: 0.625rem;
@@ -274,7 +270,6 @@
   --radius-button: 1rem;
   --radius-field: 1.25rem;
   --radius-panel: 1.5rem;
-  --radius-sheet: 2rem;
   --radius-card: 3rem;
   --radius-tile: 3.75rem;
   --radius-hero: 5rem;
