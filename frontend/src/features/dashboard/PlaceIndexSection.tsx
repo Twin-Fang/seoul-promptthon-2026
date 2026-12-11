@@ -12,16 +12,15 @@ import type {
 } from "@/api/seoulitApiTypes";
 import {
   formatCount,
-  formatPercent,
   formatSeoulDateTime,
 } from "@/core/seoulitFormatters";
 import { useRemoteResource } from "@/core/useRemoteResource";
-import { Badge } from "@/design/components/Badge";
 import { Button } from "@/design/components/Button";
 import { ConfirmDialog } from "@/design/components/ConfirmDialog";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { MeterBar } from "@/design/components/MeterBar";
 import { MetricCard } from "@/design/components/MetricCard";
+import { RetrievalMatchChart } from "./charts/OperationsCharts";
 import { toDashboardErrorText } from "./dashboardLabels";
 import { DashboardSection } from "./DashboardSection";
 
@@ -177,28 +176,13 @@ function PlaceIndexBody({
       </div>
 
       {retrieval && (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <MetricCard
-            label="의미 + 키워드 검색 매칭률"
-            value={
-              retrieval.hybridMatchRate === null
-                ? "-"
-                : formatPercent(retrieval.hybridMatchRate)
-            }
-            trailingBadge={<Badge tone="ink">HYBRID</Badge>}
-            hint={`누적 · 이 방식으로 분석한 ${formatCount(retrieval.hybridAnalysisCount)}건의 추출 장소 중 대조된 비율`}
-          />
-          <MetricCard
-            label="키워드 검색만 매칭률"
-            value={
-              retrieval.keywordOnlyMatchRate === null
-                ? "-"
-                : formatPercent(retrieval.keywordOnlyMatchRate)
-            }
-            trailingBadge={<Badge tone="outline">KEYWORD</Badge>}
-            hint={`누적 · 이 방식으로 분석한 ${formatCount(retrieval.keywordOnlyAnalysisCount)}건의 추출 장소 중 대조된 비율`}
-          />
-        </div>
+        <>
+          <RetrievalMatchChart retrieval={retrieval} />
+          <p className="text-xs text-text-muted">
+            분석 수 · 의미 + 키워드 {formatCount(retrieval.hybridAnalysisCount)}건 · 키워드만{" "}
+            {formatCount(retrieval.keywordOnlyAnalysisCount)}건
+          </p>
+        </>
       )}
     </div>
   );

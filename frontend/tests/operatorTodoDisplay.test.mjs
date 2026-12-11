@@ -108,18 +108,3 @@ test("answers map to ready, empty or hidden and finish the queue", () => {
   const done = { 가: applyRelatedContentFailure() };
   assert.equal(pickNextRelatedContentRequest(["가"], done, 0), null);
 });
-
-test("sidebar legacy links point at sections of the legacy dashboard", async () => {
-  const { legacySectionLinks } = await import(
-    "../src/features/operator/operatorNavigation.ts"
-  );
-  const { sectionLinks } = await import(
-    "../src/features/dashboard/dashboardNavigation.ts"
-  );
-  const legacySectionIds = new Set(sectionLinks.map((link) => link.sectionId));
-  assert.deepEqual(
-    legacySectionLinks.map((link) => link.sectionId),
-    ["places", "themes", "cost", "saved", "evaluation", "engine"],
-  );
-  assert.ok(legacySectionLinks.every((link) => legacySectionIds.has(link.sectionId)));
-});

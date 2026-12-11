@@ -63,6 +63,8 @@ export function AreaBubbleMapGoogle({
               map,
               position: { lat: area.latitude, lng: area.longitude },
               title: `${area.name} · 영상 ${area.videoCount}개`,
+              // 이름 글자: 큰 지도는 모든 지역, 작은 지도는 떠오르는 곳만
+              label: size === "large" || area.isRising ? { text: area.name, className: "seoulit-area-label" } : undefined,
             });
             marker.addListener("click", () => callbacksRef.current.onAreaSelected(area.name));
             return [area.name, marker];
@@ -83,7 +85,7 @@ export function AreaBubbleMapGoogle({
       setMapState(null);
       markers.forEach((marker) => marker.setMap(null));
     };
-  }, [apiKey, areas]);
+  }, [apiKey, areas, size]);
 
   // 크기·색·선택 반영: 원 모양만 바꿈
   useEffect(() => {
@@ -107,7 +109,7 @@ export function AreaBubbleMapGoogle({
   }, [mapState, areas, selectedName]);
 
   return (
-    <div className="overflow-hidden rounded-card border border-border">
+    <div className="overflow-hidden rounded-notice border border-border">
       <div
         ref={containerRef}
         role="application"

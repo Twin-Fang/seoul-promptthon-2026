@@ -11,7 +11,7 @@ import {
 export function FestivalCard({ festival }: { festival: Festival }) {
   const distanceText = toFestivalDistanceText(festival.distanceMeters);
   return (
-    <li className="flex flex-col gap-1.5 rounded-card border border-border bg-surface px-4 py-3">
+    <li className="flex flex-col gap-1.5 rounded-notice border border-border bg-surface px-4 py-3">
       <span className="text-base font-bold break-words text-text">
         <ExternalLink externalUrl={festival.url}>{festival.title}</ExternalLink>
       </span>

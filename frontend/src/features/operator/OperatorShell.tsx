@@ -3,18 +3,23 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   fetchOperatorAreas,
+  fetchOperatorBriefing,
   fetchOperatorTodos,
   fetchOperatorUpdates,
 } from "@/api/seoulitOperatorApiClient";
 import type { OperatorAreas, OperatorUpdates } from "@/api/seoulitOperatorApiTypes";
 import { useRemoteResource, type RemoteResource } from "@/core/useRemoteResource";
-import { DashboardContent } from "@/features/dashboard/DashboardContent";
+import { useWeeklyReportState } from "@/features/dashboard/useWeeklyReportState";
+import { AnalysisView } from "./analysis/AnalysisView";
 import { AreasView } from "./areas/AreasView";
 import { FestivalsView } from "./festivals/FestivalsView";
+import { OperationsView } from "./operations/OperationsView";
 import { OperatorOverview } from "./OperatorOverview";
 import { OperatorPageHeader } from "./OperatorPageHeader";
 import { OperatorSidebar } from "./OperatorSidebar";
+import { SettingsView } from "./settings/SettingsView";
 import {
+  isWeeklyReportView,
   readOperatorView,
   resolveOperatorView,
   toOperatorViewSearch,
@@ -23,6 +28,7 @@ import {
 } from "./operatorNavigation";
 import { NewsView } from "./news/NewsView";
 import { TodoView } from "./todo/TodoView";
+import { TrendView } from "./trend/TrendView";
 
 /** 불러오기 상태 > 쓸 수 있는지: 값이 있으면 그 값, 값 없이 실패했으면 쓸 수 없음, 아니면 아직 모름 */
 function toAvailability(
@@ -57,11 +63,8 @@ export function OperatorShell() {
     readOperatorView(window.location.search),
   );
   const [updatePage, setUpdatePage] = useState(1);
-  // 사이드바에서 고른 기존 구역 (고를 때마다 번호가 늘어 같은 구역을 다시 골라도 이동)
-  const [legacySectionRequest, setLegacySectionRequest] = useState<{
-    sectionId: string;
-    requestNumber: number;
-  } | null>(null);
+  // 주간 값을 쓰는 화면(콘텐츠 분석, 운영·비용, 설정·연동)이 같은 주를 공유
+  const weeklyReport = useWeeklyReportState(isWeeklyReportView(requestedView));
   // 데이터 서버 값이라 이 탭에도 따로 보관하지 않음 (snapshotKey 없음)
   const todosResource = useRemoteResource(fetchOperatorTodos);
   const { data: todos } = todosResource;
@@ -76,6 +79,12 @@ export function OperatorShell() {
     [hasTodosFinished],
   );
   const areasResource = useRemoteResource(fetchAreas);
+  // 브리핑은 서버가 아직 없거나 실패해도 화면에 영향이 없음 (값이 올 때만 그림)
+  const fetchBriefing = useMemo(
+    () => (hasTodosFinished ? fetchOperatorBriefing : null),
+    [hasTodosFinished],
+  );
+  const briefingResource = useRemoteResource(fetchBriefing);
   const newsAvailability = toAvailability(updatesResource);
   const areasAvailability = toAvailability(areasResource);
   const isNewsAvailable = newsAvailability === "available";
@@ -99,35 +108,24 @@ export function OperatorShell() {
 
   const selectView = (view: OperatorView) => {
     setRequestedView(view);
-    setLegacySectionRequest(null);
-    // 주소에도 반영 (새로고침해도 같은 화면)
+    // 주소에도 반영 (새로고침해도 같은 화면, 주간 화면은 보던 주도 함께)
     window.history.replaceState(
       null,
       "",
-      `${window.location.pathname}${toOperatorViewSearch(view)}`,
+      `${window.location.pathname}${toOperatorViewSearch(view, weeklyReport.requestedWeekStart)}`,
     );
   };
 
-  const selectLegacySection = (sectionId: string) => {
-    selectView("legacy");
-    setLegacySectionRequest((previousRequest) => ({
-      sectionId,
-      requestNumber: (previousRequest?.requestNumber ?? 0) + 1,
-    }));
-  };
-
-  // 기존 구역을 고르면 화면이 그려진 뒤 그 구역으로 이동 (구역 id 는 기존 구역 화면의 카드)
-  useEffect(() => {
-    if (currentView !== "legacy" || legacySectionRequest === null) {
-      return;
+  const shiftWeek = (weekOffset: number) => {
+    const shiftedWeekStart = weeklyReport.shiftWeek(weekOffset);
+    if (shiftedWeekStart !== null) {
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${toOperatorViewSearch(requestedView, shiftedWeekStart)}`,
+      );
     }
-    const frameId = window.requestAnimationFrame(() =>
-      document
-        .getElementById(legacySectionRequest.sectionId)
-        ?.scrollIntoView({ block: "start" }),
-    );
-    return () => window.cancelAnimationFrame(frameId);
-  }, [currentView, legacySectionRequest]);
+  };
 
   // 새 소식·뜨는 지역·축제 링크로 들어왔는데 쓸 수 없다고 하면 화면은 할 일로 바뀌므로 주소도 맞춤
   useEffect(() => {
@@ -149,24 +147,33 @@ export function OperatorShell() {
     <div className="flex min-h-dvh flex-col md:block">
       <OperatorSidebar
         currentView={toSidebarView(currentView, requestedView)}
-        currentLegacySectionId={legacySectionRequest?.sectionId ?? null}
         todoCount={todoCount}
         newsCount={updatesResource.data?.totalCount ?? null}
         isNewsAvailable={isNewsAvailable}
         isAreasAvailable={isAreasAvailable}
         risingAreaCount={risingAreaCount}
         onViewSelected={selectView}
-        onLegacySectionSelected={selectLegacySection}
       />
       <div className="min-w-0 flex-1 md:ml-56">
-        {currentView === "legacy" && (
-          <>
-            <OperatorPageHeader
-              title="기존 구역"
-              subtitle="주간 리포트 · 인기 장소 · 처리 비용 · 평가 · 엔진 상태"
-            />
-            <DashboardContent />
-          </>
+        {currentView === "analysis" && (
+          <AnalysisView
+            reportResource={weeklyReport.reportResource}
+            weekLabel={weeklyReport.weekLabel}
+            onWeekShiftRequested={shiftWeek}
+          />
+        )}
+        {currentView === "operations" && (
+          <OperationsView
+            reportResource={weeklyReport.reportResource}
+            weekLabel={weeklyReport.weekLabel}
+            onWeekShiftRequested={shiftWeek}
+          />
+        )}
+        {currentView === "settings" && (
+          <SettingsView
+            reportResource={weeklyReport.reportResource}
+            weekLabel={weeklyReport.weekLabel}
+          />
         )}
         {(currentView === "news" || currentView === "newsLoading") && (
           <NewsView
@@ -188,6 +195,14 @@ export function OperatorShell() {
           <AreasView areasResource={areasResource} todos={todos} />
         )}
         {currentView === "festivals" && <FestivalsView />}
+        {currentView === "trend" && (
+          <TrendView
+            todosResource={todosResource}
+            areas={areasResource.data}
+            updates={updatesResource.data}
+            briefing={briefingResource.data}
+          />
+        )}
         {currentView === "todo" && (
           <TodoView
             todosResource={todosResource}

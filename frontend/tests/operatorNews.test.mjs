@@ -44,7 +44,8 @@ test("a news link falls back to the todo screen when updates are unavailable or 
 
 test("other screens do not wait for the update answer", () => {
   assert.equal(resolveOperatorView("todo", "pending"), "todo");
-  assert.equal(resolveOperatorView("legacy", "pending"), "legacy");
-  assert.equal(resolveOperatorView("legacy", "available"), "legacy");
+  assert.equal(resolveOperatorView("analysis", "pending"), "analysis");
+  assert.equal(resolveOperatorView("operations", "available"), "operations");
+  assert.equal(resolveOperatorView("settings", "pending"), "settings");
   assert.equal(resolveOperatorView("areas", "available"), "todo");
 });

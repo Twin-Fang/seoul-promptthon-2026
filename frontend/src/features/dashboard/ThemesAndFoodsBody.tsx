@@ -1,5 +1,6 @@
 import type { FoodCount, ThemeCount } from "@/api/seoulitApiTypes";
-import { BarList } from "@/design/components/BarList";
+import { KeywordCountChart } from "./charts/AnalysisCharts";
+import { ChartGrid } from "./charts/DashboardChartParts";
 
 interface ThemesAndFoodsBodyProps {
   // 서버가 아직 안 주면 undefined
@@ -7,48 +8,28 @@ interface ThemesAndFoodsBodyProps {
   topFoods: FoodCount[] | undefined;
 }
 
-/** 주제·음식: 영상 수 기준 막대 목록 2개 (값이 없으면 "준비 중", 비었으면 안내 한 줄) */
+/** 주제·음식: 주제는 도넛(비중), 음식은 가로 막대(순위), 서버가 아직 안 주면 "준비 중" 한 줄 */
 export function ThemesAndFoodsBody({
   topThemes,
   topFoods,
 }: ThemesAndFoodsBodyProps) {
-  const barLists = [
-    {
-      title: "많이 나온 주제",
-      items: topThemes?.map((themeCount) => ({
-        itemKey: themeCount.theme,
-        label: themeCount.theme,
-        value: themeCount.videoCount,
-        valueText: `${themeCount.videoCount}건`,
-      })),
-    },
-    {
-      title: "많이 나온 음식",
-      items: topFoods?.map((foodCount) => ({
-        itemKey: foodCount.name,
-        label: foodCount.name,
-        value: foodCount.videoCount,
-        valueText: `${foodCount.videoCount}건`,
-      })),
-    },
-  ];
-
+  if (topThemes === undefined && topFoods === undefined) {
+    return <p className="text-sm text-text-muted">준비 중</p>;
+  }
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-      {barLists.map((barList) => (
-        <div key={barList.title}>
-          <p className="label-caps mb-3">{barList.title}</p>
-          {barList.items === undefined ? (
-            <p className="text-sm text-text-muted">준비 중</p>
-          ) : barList.items.length === 0 ? (
-            <p className="text-sm text-text-muted">
-              이 주 영상에서 뽑힌 항목이 없습니다
-            </p>
-          ) : (
-            <BarList items={barList.items} chartLabel={barList.title} />
-          )}
-        </div>
-      ))}
-    </div>
+    <ChartGrid>
+      <KeywordCountChart
+        title="많이 나온 주제"
+        ariaLabel="많이 나온 주제의 비중을 보여 주는 도넛 그래프"
+        keywordCounts={topThemes}
+        kind="doughnut"
+      />
+      <KeywordCountChart
+        title="많이 나온 음식"
+        ariaLabel="많이 나온 음식을 영상 수로 보여 주는 가로 막대 그래프"
+        keywordCounts={topFoods}
+        kind="bar"
+      />
+    </ChartGrid>
   );
 }

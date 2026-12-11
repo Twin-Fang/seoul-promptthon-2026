@@ -47,7 +47,7 @@ export function AreaDetailPanel({ area, todos, onCloseRequested }: AreaDetailPan
   return (
     <aside
       aria-label={`${area.name} 상세`}
-      className="flex flex-col overflow-hidden rounded-card border border-border bg-surface"
+      className="flex flex-col overflow-hidden rounded-notice border border-border bg-surface"
     >
       <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div className="flex items-center gap-2">
@@ -87,7 +87,7 @@ export function AreaDetailPanel({ area, todos, onCloseRequested }: AreaDetailPan
           )}
           <ul className="flex flex-col gap-2">
             {todoEntries.map(({ kind, item }) => (
-              <li key={`${kind}-${item.placeKey}`} className="flex flex-col gap-1 rounded-card border border-border px-4 py-3">
+              <li key={`${kind}-${item.placeKey}`} className="flex flex-col gap-1 rounded-notice border border-border px-4 py-3">
                 <span className="text-xs text-text-muted">
                   {todoListLabelByKind[kind]} · 조회수 {formatCompactViewCount(item.viewCount)} · 영상 {item.videoCount}개
                 </span>
