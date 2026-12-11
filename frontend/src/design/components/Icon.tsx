@@ -42,7 +42,8 @@ export type IconName =
   | "bus"
   | "bicycle"
   | "parking"
-  | "heart";
+  | "heart"
+  | "exclamation";
 
 interface IconProps {
   name: IconName;
@@ -97,6 +98,7 @@ const pathByIconName: Record<IconName, string> = {
   tree: "M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4",
   moon: "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.500z",
   heart: "M12 20s-8-4.8-8-11a4.5 4.5 0 018-2.800A4.500 4.500 0 0120 9c0 6.200-8 11-8 11z",
+  exclamation: "M12 6v8M12 18v.5",
   bed: "M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6M7 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 };
 

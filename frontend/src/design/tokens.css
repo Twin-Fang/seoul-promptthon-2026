@@ -62,8 +62,9 @@
   --seoulit-bus-circular: #ffc400;
   /* 보조 글자 (Figma sub_title): 카드 라벨, 출처, 기준 시각 */
   --seoulit-text-subtitle: light-dark(#848484, #a1a1a8);
-  /* 날씨 값 파랑 */
-  --seoulit-weather: light-dark(#0083d6, #3fb4ff);
+  /* 날씨 값 파랑 (Figma 137:6736), 주의 주황: 혼잡 약간 붐빔·상태 아이콘 (Figma 137:6725) */
+  --seoulit-weather: light-dark(#00a6ff, #3fb4ff);
+  --seoulit-caution: #ff9100;
 
   /* 사진 위: 글자, 반투명 면, 사진을 가라앉히는 막, 흰 입력창 안 글자 */
   --seoulit-on-photo: #ffffff;
@@ -116,7 +117,6 @@
   --seoulit-qr-light: #ffffff;
   --seoulit-qr-dark: #111111;
 
-  /* 모달 뒤 가림막 */
   --seoulit-overlay: light-dark(rgb(17 17 17 / 0.5), rgb(0 0 0 / 0.66));
 
   /* 움직임: 시간 3단(빠름 180, 보통 280, 느림 420), 스프링풍 가속 */
@@ -170,6 +170,7 @@
   --color-tag-purple: var(--seoulit-tag-purple);
   --color-tag-pink: var(--seoulit-tag-pink);
   --color-weather: var(--seoulit-weather);
+  --color-caution: var(--seoulit-caution);
   --color-bus-trunk: var(--seoulit-bus-trunk);
   --color-bus-village: var(--seoulit-bus-village);
   --color-bus-wide: var(--seoulit-bus-wide);
@@ -277,7 +278,6 @@
   --shadow-float: var(--seoulit-shadow-float);
   --shadow-glow: var(--seoulit-shadow-glow);
 
-  /* 움직임 */
   --ease-spring: var(--seoulit-ease-spring);
   --animate-rise: seoulit-rise var(--seoulit-duration-slow)
     var(--seoulit-ease-spring) both;
