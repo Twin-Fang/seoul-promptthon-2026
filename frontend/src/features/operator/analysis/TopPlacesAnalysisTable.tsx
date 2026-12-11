@@ -8,6 +8,7 @@ import { LanguageChip } from "../LanguageChip";
 import { VisitSeoulStatusBadge } from "../VisitSeoulStatusBadge";
 import type { TodoStatus } from "../todo/todoStatus";
 import {
+  formatLikeRatio,
   sumPlaceEngagement,
   toInterestIndex,
   toTopLanguageCodes,
@@ -110,17 +111,16 @@ export function TopPlacesAnalysisTable({
       renderCell: (place) => formatCount(sumPlaceEngagement(place, "likeCount")),
     },
     {
+      columnKey: "likeRatio",
+      header: "좋아요 비율",
+      isNumeric: true,
+      renderCell: (place) => formatLikeRatio(place),
+    },
+    {
       columnKey: "commentCount",
       header: "댓글",
       isNumeric: true,
       renderCell: (place) => formatCount(sumPlaceEngagement(place, "commentCount")),
-    },
-    {
-      columnKey: "submittedCount",
-      header: "여행자 제출",
-      isNumeric: true,
-      isHiddenOnSmallScreen: true,
-      renderCell: (place) => formatCount(place.submittedCount),
     },
     {
       columnKey: "languages",
@@ -146,7 +146,7 @@ export function TopPlacesAnalysisTable({
 
   return (
     <DataTable
-      caption={`외국인 관심 장소 TOP ${places.length}`}
+      caption={`관심 장소 TOP ${places.length}`}
       columns={columns}
       rows={places}
       getRowKey={(place) => place.placeKey}

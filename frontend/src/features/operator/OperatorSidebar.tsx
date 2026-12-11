@@ -11,6 +11,7 @@ const iconNameByView: Record<OperatorView, IconName> = {
   todo: "checkSquare",
   areas: "mapPin",
   analysis: "barChart",
+  tools: "sliders",
 };
 
 interface OperatorSidebarProps {

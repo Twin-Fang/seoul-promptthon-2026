@@ -2,6 +2,7 @@
  * 모의 모드 전용 고정 응답: 주간 리포트, 엔진 상태 (실제 모드에서는 불러오지 않음)
  */
 import type { EngineStatus, TopPlace, WeeklyReport } from "../seoulitApiTypes";
+import type { SavedPlaceStatistics } from "../seoulitSavedPlaceApiClient";
 
 // 모의 장소 1곳: 근거 영상은 (채널, 조회수, 출처) 목록에서 만듦
 // viewCount 가 null 이면 조회수를 모르는 영상, videoUrl 이 같으면 같은 영상
@@ -38,6 +39,8 @@ function buildMockTopPlace(
       evidence: `${displayName} 앞에서 촬영한 장면`,
       source,
       viewCount,
+      // 좋아요는 조회수의 3~4% (조회수를 모르면 모름)
+      likeCount: viewCount === null ? null : Math.round(viewCount * (0.03 + seedOrder * 0.004)),
       isMarkedMismatch: false,
       analyzedAt: "2026-11-25T15:10:00+09:00",
     })),
@@ -45,12 +48,12 @@ function buildMockTopPlace(
 }
 
 const mockTopPlaces: TopPlace[] = [
-  buildMockTopPlace(1, "익선동 한옥거리", "attraction", 27.4, 24, 5, { en: 0.5, ja: 0.33, zh: 0.17 }, true, ["ru"], [["tartsandtrains", 4100000, "SUBMITTED"], ["たびねこ韓国", 2600000, "SAMPLE"], ["서울여행자", 1400000, "COLLECTED"]]),
-  buildMockTopPlace(2, "감꽃당", "cafe", 25.8, 9, 2, { en: 0.45, ja: 0.33, zh: 0.22 }, true, ["ja", "es", "fr"], [["tartsandtrains", 3900000, "SUBMITTED"], ["Mina in Seoul", 2800000, "COLLECTED"], ["小雨の旅", 1200000, "SAMPLE"]]),
+  buildMockTopPlace(1, "익선동 한옥거리", "attraction", 27.4, 24, 5, { en: 0.5, ja: 0.33, zh: 0.17 }, true, ["ru"], [["tartsandtrains", 4100000, "SUBMITTED", "https://www.youtube.com/shorts/mock-ikseon"], ["たびねこ韓国", 2600000, "SAMPLE", "https://www.youtube.com/shorts/mock-hanok-tour"], ["서울여행자", 1400000, "COLLECTED"]]),
+  buildMockTopPlace(2, "감꽃당", "cafe", 25.8, 9, 2, { en: 0.45, ja: 0.33, zh: 0.22 }, true, ["ja", "es", "fr"], [["tartsandtrains", 3900000, "SUBMITTED", "https://www.youtube.com/shorts/mock-ikseon"], ["Mina in Seoul", 2800000, "COLLECTED", "https://www.youtube.com/shorts/mock-food-day"], ["小雨の旅", 1200000, "SAMPLE"]]),
   buildMockTopPlace(3, "달빛 소금빵 연구소", "cafe", 23.6, 7, 1, { en: 0.6, ja: 0.4 }, false, [], [["breadhunter", 4500000, "COLLECTED"], ["たびねこ韓国", 3100000, "SAMPLE"], ["서울여행자", 2200000, "COLLECTED"]]),
-  buildMockTopPlace(4, "명동 길거리 음식", "street", 21.7, 9, 2, { en: 0.55, ja: 0.45 }, true, [], [["Mina in Seoul", 3800000, "COLLECTED"], ["서울여행자", 3200000, "SAMPLE"], ["tartsandtrains", 1800000, "SUBMITTED"]]),
-  buildMockTopPlace(5, "북촌 한옥마을", "attraction", 20.4, 7, 1, { en: 0.6, ja: 0.3, zh: 0.1 }, true, ["ja", "zh", "ru"], [["たびねこ韓国", 3000000, "SAMPLE", "https://www.youtube.com/shorts/mock-bukchon"], ["小雨の旅", 2500000, "COLLECTED"]]),
-  buildMockTopPlace(6, "광장시장 순희네 빈대떡", "restaurant", 19.6, 6, 1, { ja: 0.5, en: 0.33, zh: 0.17 }, true, ["ja", "zh"], [["서울여행자", 2900000, "COLLECTED"], ["たびねこ韓国", 2100000, "SAMPLE"], ["Mina in Seoul", 1100000, "COLLECTED"]]),
+  buildMockTopPlace(4, "명동 길거리 음식", "street", 21.7, 9, 2, { en: 0.55, ja: 0.45 }, true, [], [["Mina in Seoul", 3800000, "COLLECTED", "https://www.youtube.com/shorts/mock-food-day"], ["서울여행자", 3200000, "SAMPLE"], ["tartsandtrains", 1800000, "SUBMITTED"]]),
+  buildMockTopPlace(5, "북촌 한옥마을", "attraction", 20.4, 7, 1, { en: 0.6, ja: 0.3, zh: 0.1 }, true, ["ja", "zh", "ru"], [["たびねこ韓国", 3000000, "SAMPLE", "https://www.youtube.com/shorts/mock-bukchon"], ["小雨の旅", 2500000, "COLLECTED", "https://www.youtube.com/shorts/mock-hanok-tour"]]),
+  buildMockTopPlace(6, "광장시장 순희네 빈대떡", "restaurant", 19.6, 6, 1, { ja: 0.5, en: 0.33, zh: 0.17 }, true, ["ja", "zh"], [["서울여행자", 2900000, "COLLECTED"], ["たびねこ韓国", 2100000, "SAMPLE"], ["Mina in Seoul", 1100000, "COLLECTED", "https://www.youtube.com/shorts/mock-food-day"]]),
   buildMockTopPlace(7, "망원 시장 호떡", "street", 17.9, 6, 0, { ja: 0.5, en: 0.5 }, false, [], [["小雨の旅", 2600000, "COLLECTED"], ["breadhunter", 2000000, "SAMPLE"]]),
   buildMockTopPlace(8, "홍대 걷고싶은거리", "attraction", 16.5, 8, 2, { en: 0.5, ja: 0.38, ms: 0.12 }, true, [], [["tartsandtrains", 2300000, "SUBMITTED"], ["서울여행자", 1900000, "COLLECTED"], ["Mina in Seoul", 1300000, "SAMPLE"]]),
   buildMockTopPlace(9, "성수 연방", "shopping", 15.1, 5, 1, { en: 0.6, zh: 0.4 }, true, ["ja", "zh", "ru"], [["breadhunter", 2000000, "COLLECTED"], ["小雨の旅", 1500000, "SAMPLE"]]),
@@ -130,4 +133,30 @@ export const mockEngineStatus: EngineStatus = {
     { createdAt: "2026-11-25T15:10:04+09:00", pipelineStep: "S3", target: "VISIT_SEOUL_MCP", operation: "search_contents", durationMilliseconds: 410, resultCount: 5, isSuccess: true },
     { createdAt: "2026-11-25T15:10:01+09:00", pipelineStep: "S2", target: "LLM", operation: "extract_places", durationMilliseconds: 3200, resultCount: 2, isSuccess: true },
   ],
+};
+
+export const mockSavedPlaceStatistics: SavedPlaceStatistics = {
+  totalCount: 41,
+  visitorCount: 17,
+  placeCount: 9,
+  categoryCounts: [
+    { category: "ATTRACTION", count: 22 },
+    { category: "RESTAURANT", count: 11 },
+    { category: "EVENT", count: 8 },
+  ],
+  dailyCounts: [],
+  topPlaces: [
+    ["광장시장", "RESTAURANT", 11],
+    ["익선동 한옥거리", "ATTRACTION", 9],
+    ["북촌 한옥마을", "ATTRACTION", 7],
+    ["감꽃당", "EVENT", 5],
+    ["경의선숲길", "ATTRACTION", 4],
+    ["남대문시장", "RESTAURANT", 3],
+  ].map(([placeName, category, count]) => ({
+    placeName: placeName as string,
+    category: category as SavedPlaceStatistics["topPlaces"][number]["category"],
+    count: count as number,
+    lastSavedAt: "2026-12-10T12:00:00+09:00",
+    videos: [],
+  })),
 };

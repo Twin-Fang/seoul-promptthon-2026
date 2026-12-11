@@ -20,6 +20,7 @@ import {
 import type { TodoFocus } from "./todo/TodoContent";
 import type { TodoListKind } from "./todo/todoFilter";
 import { TodoView } from "./todo/TodoView";
+import { ToolsView } from "./tools/ToolsView";
 import { countTodos } from "./trend/trendSummary";
 import { TrendView } from "./trend/TrendView";
 
@@ -36,7 +37,7 @@ export function OperatorShell() {
   // 한눈에 보기에서 눌러 온 항목: 할 일 화면의 그 항목, 뜨는 지역 화면의 그 지역 (메뉴로 옮기면 비움)
   const [todoFocus, setTodoFocus] = useState<TodoFocus | null>(null);
   const [focusedAreaName, setFocusedAreaName] = useState<string | null>(null);
-  // 콘텐츠 분석이 주간 값을 씀 (주 이동은 여기서 주소와 함께 처리)
+  // 콘텐츠 분석·수집·연동이 주간 값을 씀 (주 이동은 여기서 주소와 함께 처리)
   const weeklyReport = useWeeklyReportState(isWeeklyReportView(currentView));
   // 데이터 서버 값이라 이 탭에도 따로 보관하지 않음 (snapshotKey 없음)
   const todosResource = useRemoteResource(fetchOperatorTodos);
@@ -121,6 +122,13 @@ export function OperatorShell() {
             areasResource={areasResource}
             todos={todos}
             initialSelectedName={focusedAreaName}
+          />
+        )}
+        {currentView === "tools" && (
+          <ToolsView
+            reportResource={weeklyReport.reportResource}
+            weekLabel={weeklyReport.weekLabel}
+            onWeekShiftRequested={shiftWeek}
           />
         )}
         {currentView === "analysis" && (

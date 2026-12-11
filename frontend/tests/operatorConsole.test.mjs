@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findHighestInterestScore, formatViewCount, hasLanguageEdition, selectTopPlaceRows, sumTotalViewCount, toInterestIndex, toLanguageGapRows, toTopChannels, toTopLanguageCodes, toVisitSeoulStatus } from "../src/features/operator/analysis/analysisData.ts";
+import { countForeignLanguageVideos, findHighestInterestScore, formatLikeRatio, formatViewCount, listDistinctEvidenceVideos, selectTopPlaceRows, sumTotalViewCount, toInterestIndex, toTopChannels, toTopLanguageCodes, toVisitSeoulStatus } from "../src/features/operator/analysis/analysisData.ts";
 import { toDeltaText, toGrowthText, toMultipleLabel, toPeriodChangeText } from "../src/features/operator/areas/areaGrowth.ts";
 import { pickVisibleLabelNames } from "../src/features/operator/areas/areaLabelPlacement.ts";
 import { toBubbleRadius } from "../src/features/operator/areas/bubbleRadius.ts";
 import { collectCategoryNames, filterPlacesByCategory, findAreaTodoEntries, pickDefaultArea, toAreasSubtitle, toCategoryVideoCount, toLinePoints, toMapAreas, toOverviewOrder, toPlaceStatusLabel, toRisingRanking, toTopAreaCategory, toWeeklyTotals } from "../src/features/operator/areas/areaDisplay.ts";
+import { toCoOccurringPairs, toLanguageRegionRows } from "../src/features/operator/analysis/placeInsights.ts";
 import { isWeeklyReportView, operatorMenuEntries, readOperatorView, toOperatorViewSearch } from "../src/features/operator/operatorNavigation.ts";
 import { buildTodoFilterOptions, filterTodoItems, isTodoFilterActive, paginate, sortTodoItems } from "../src/features/operator/todo/todoFilter.ts";
 import { buildTodoSummaryCards, countDaysBetween, countMonthsBetween, findLatestPublishedOn, toLanguageVideoCounts } from "../src/features/operator/todo/todoMetrics.ts";
@@ -88,38 +89,60 @@ test("거르기와 정렬과 개수 제한", () => {
   assert.equal(selectTopPlaceRows(places, allFilter, 2).length, 2);
 });
 
-test("언어판 비교는 영상 비중과 갖춘 비율의 차이를 구한다", () => {
-  const report = {
-    videoCounts: { total: 100, byLanguage: { en: 60, ja: 30, ms: 10 } },
-    topPlaces: [
-      place("a", { missingLanguages: ["ja"] }),
-      place("b", { missingLanguages: ["zh-CN"] }),
-      place("c", { isInVisitSeoul: false }),
-    ],
-  };
-  const [english, japanese, malay] = toLanguageGapRows(report);
-  assert.equal(english.editionShareRatio, 1);
-  assert.equal(english.isHighlighted, false);
-  assert.equal(japanese.editionShareRatio, 0.5);
-  assert.equal(japanese.gapPoints, -20);
-  // 언어판이 없는 언어는 0
-  assert.equal(malay.editionShareRatio, 0);
-  assert.equal(malay.gapPoints, 10);
-  assert.equal(malay.isHighlighted, true);
-  assert.deepEqual(toLanguageGapRows({ videoCounts: { total: 0, byLanguage: {} }, topPlaces: [] }), []);
+test("같은 영상이 여러 장소에 나와도 총 조회수와 근거 영상 수는 한 번만 센다", () => {
+  const sharedVideo = video(1, "c", 100, { videoUrl: "https://example.com/v1" });
+  const places = [
+    place("a", { evidenceVideos: [sharedVideo, video(2, "c", 10, { videoUrl: "https://example.com/v2", isMarkedMismatch: true })] }),
+    place("b", { evidenceVideos: [{ ...sharedVideo, placeMentionId: 9 }, video(3, "c", 5, { videoUrl: "https://example.com/v3" })] }),
+  ];
+  assert.equal(sumTotalViewCount(places), 105);
+  assert.equal(listDistinctEvidenceVideos(places).length, 2);
 });
 
-test("언어판 비교에서 한국어·기타·미상은 빼고 대소문자가 달라도 같은 언어로 본다", () => {
+test("외국어 영상 수는 한국어·미상을 빼고 기타는 포함한다", () => {
+  assert.equal(countForeignLanguageVideos({ ko: 50, unknown: 3, other: 4, EN: 10, ja: 3 }), 17);
+  assert.equal(countForeignLanguageVideos({}), 0);
+});
+
+test("좋아요 비율은 조회수를 아는 영상만 소수 1자리로, 조회수 1,000 미만이면 -", () => {
+  const rich = place("a", { evidenceVideos: [video(1, "c", 1000, { likeCount: 34 }), video(2, "c", null, { likeCount: 500 }), video(3, "c", 1000, { likeCount: 100, isMarkedMismatch: true })] });
+  assert.equal(formatLikeRatio(rich), "3.4%");
+  assert.equal(formatLikeRatio(place("b", { evidenceVideos: [video(1, "c", 999, { likeCount: 50 })] })), "-");
+  assert.equal(formatLikeRatio(place("c", { evidenceVideos: [video(1, "c", 5000)] })), "-");
+  assert.equal(formatLikeRatio(place("d")), "-");
+});
+
+test("언어권별 인기 장소는 영상 많은 외국어 3개마다 언어 영상 수 순 상위 5곳", () => {
   const report = {
-    videoCounts: { total: 100, byLanguage: { ko: 53, OTHER: 5, unknown: 2, ES: 10, en: 30 } },
-    topPlaces: [place("a", { missingLanguages: ["es"] }), place("b")],
+    videoCounts: { total: 100, byLanguage: { ko: 50, unknown: 5, other: 6, en: 20, ja: 10, zh: 5, ru: 4 } },
+    topPlaces: [
+      place("a", { displayName: "A", videoCount: 10, languageShare: { en: 0.5, ja: 0.2 } }),
+      place("b", { displayName: "B", videoCount: 4, languageShare: { en: 0.75 } }),
+      place("c", { displayName: "C", videoCount: 2, languageShare: { ko: 1 } }),
+    ],
   };
-  const rows = toLanguageGapRows(report);
-  assert.deepEqual(rows.map((row) => row.languageCode), ["en", "ES"]);
-  const spanish = rows[1];
-  assert.equal(spanish.editionShareRatio, 0.5); // es 언어판이 없는 장소 1 / 등록 장소 2
-  assert.equal(hasLanguageEdition("ES"), true);
-  assert.equal(hasLanguageEdition("ms"), false);
+  const rows = toLanguageRegionRows(report);
+  assert.deepEqual(rows.map((row) => row.languageCode), ["en", "ja"]);
+  assert.deepEqual(rows[0].places, [{ displayName: "A", videoCount: 5 }, { displayName: "B", videoCount: 3 }]);
+  assert.deepEqual(rows[1].places, [{ displayName: "A", videoCount: 2 }]);
+});
+
+test("한 영상에 같이 나온 장소 짝은 영상 수 순, 같으면 조회수 순이고 오매칭은 뺀다", () => {
+  const url = (id) => ({ videoUrl: `https://example.com/${id}` });
+  const places = [
+    place("a", { displayName: "A", evidenceVideos: [video(1, "c", 100, url("v1")), video(2, "c", 50, url("v2")), video(7, "c", 1, { ...url("v7"), isMarkedMismatch: true })] }),
+    place("b", { displayName: "B", evidenceVideos: [video(3, "c", 100, url("v1")), video(4, "c", 50, url("v2")), video(8, "c", 1, url("v7"))] }),
+    place("c", { displayName: "C", evidenceVideos: [video(5, "c", 100, url("v1")), video(6, "c", 300, url("v9"))] }),
+    place("d", { displayName: "D", evidenceVideos: [video(10, "c", 300, url("v9"))] }),
+  ];
+  const pairs = toCoOccurringPairs(places);
+  assert.deepEqual(pairs.map((pair) => [pair.firstPlaceName, pair.secondPlaceName, pair.videoCount, pair.viewCount]), [
+    ["A", "B", 2, 150],
+    ["C", "D", 1, 300],
+    ["A", "C", 1, 100],
+    ["B", "C", 1, 100],
+  ]);
+  assert.equal(toCoOccurringPairs(places, 1).length, 1);
 });
 
 test("조회수를 아는 영상이 없는 채널은 0 이 아니라 모름(null)이고 맨 뒤로 간다", () => {
@@ -263,12 +286,13 @@ test("line points span the width, zero sits at the bottom, max at the top", () =
 {
 // 개편된 메뉴 순서와 기존 관리자 북마크의 이동 경로를 검증한다.
 
-test("한눈에 보기가 첫 화면이고 메뉴는 네 개다 (주소 값은 trend 그대로)", () => {
+test("한눈에 보기가 첫 화면이고 메뉴는 다섯 개다 (주소 값은 trend 그대로)", () => {
   assert.deepEqual(operatorMenuEntries.map(({ view, label }) => [view, label]), [
     ["trend", "한눈에 보기"],
     ["todo", "할 일"],
     ["areas", "뜨는 지역"],
     ["analysis", "콘텐츠 분석"],
+    ["tools", "수집·연동"],
   ]);
   for (const { view } of operatorMenuEntries) {
     assert.equal(readOperatorView(toOperatorViewSearch(view)), view);
@@ -281,21 +305,23 @@ test("한눈에 보기가 첫 화면이고 메뉴는 네 개다 (주소 값은 t
 test("이전 메뉴 링크는 관련 화면으로 연다", () => {
   assert.equal(readOperatorView("?view=news"), "trend");
   assert.equal(readOperatorView("?view=festivals"), "areas");
-  for (const view of ["legacy", "operations", "settings"]) {
-    assert.equal(readOperatorView(`?view=${view}`), "analysis");
+  assert.equal(readOperatorView("?view=legacy"), "analysis");
+  for (const view of ["operations", "settings"]) {
+    assert.equal(readOperatorView(`?view=${view}`), "tools");
   }
   assert.equal(readOperatorView("?weekStart=2026-12-07"), "analysis");
 });
 
-test("주 시작일은 콘텐츠 분석 주소에만 추가한다", () => {
+test("주 시작일은 콘텐츠 분석·수집·연동 주소에만 추가한다", () => {
   const date = "2026-12-07";
   assert.deepEqual(
     operatorMenuEntries.map(({ view }) => view).filter(isWeeklyReportView),
-    ["analysis"],
+    ["analysis", "tools"],
   );
   assert.equal(toOperatorViewSearch("trend", date), "");
   assert.equal(toOperatorViewSearch("todo", date), "?view=todo");
   assert.equal(toOperatorViewSearch("analysis", date), "?view=analysis&weekStart=2026-12-07");
+  assert.equal(toOperatorViewSearch("tools", date), "?view=tools&weekStart=2026-12-07");
 });
 }
 
