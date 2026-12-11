@@ -12,6 +12,7 @@ import { TextInput } from "@/design/components/TextInput";
 // 서버 오류 코드 > 안내 문구
 const errorTextByCode: Record<string, string> = {
   UNAUTHORIZED: "아이디 또는 비밀번호가 맞지 않습니다.",
+  ANALYSIS_LIMIT_REACHED: "분석 호출 상한에 도달했습니다.",
   RATE_LIMITED: "로그인 시도가 많습니다. 1분 뒤에 다시 시도해 주세요.",
   ADMIN_NOT_CONFIGURED: "관리자 계정이 아직 설정되지 않았습니다.",
 };

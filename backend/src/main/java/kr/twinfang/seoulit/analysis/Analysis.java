@@ -80,6 +80,13 @@ public class Analysis {
     @Column(columnDefinition = "text")
     private String responseJson;
 
+    // 대체 없이 끝난 결과면 true (긴 재사용 대상, 예전 행은 null)
+    @Getter(AccessLevel.NONE)
+    private Boolean isFullResult;
+
+    // 여행자 요청 수 (같은 클라이언트의 반복은 1번, 예전 행은 null)
+    private Integer requestCount;
+
     public static Analysis create(
             Video video,
             String uiLanguage,
@@ -102,6 +109,17 @@ public class Analysis {
         analysis.elapsedMilliseconds = (int) elapsedMilliseconds;
         analysis.createdAt = Instant.now();
         return analysis;
+    }
+
+    // 재사용 키·완전 여부 지정, 여행자 제출이면 요청 수 1부터
+    public void markReusable(String reuseInputKey, boolean isCompleteResult) {
+        this.inputKey = reuseInputKey;
+        this.isFullResult = isCompleteResult;
+        this.requestCount = isSubmittedByTraveler ? 1 : 0;
+    }
+
+    public boolean isFullResult() {
+        return Boolean.TRUE.equals(isFullResult);
     }
 
     public void attachResponseSnapshot(String responseJson) {

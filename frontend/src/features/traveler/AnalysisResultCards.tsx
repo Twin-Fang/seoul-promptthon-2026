@@ -72,6 +72,7 @@ export function AnalysisResultCards({
     coordinates?.latitude ?? null,
     coordinates?.longitude ?? null,
     messages.uiLanguage,
+    selectedPlace !== undefined && selectedPlace.placeMentionId === chosenPlaceId,
   );
   const hasRouteSection = !isReadOnly && analysis.places.length > 0;
   // 장소가 있으면 모든 구역이 있음 (없는 값은 예시)

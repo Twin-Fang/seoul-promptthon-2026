@@ -261,6 +261,7 @@ export const travelerMessagesKorean: TravelerMessages = {
   retryLabel: "다시 시도",
   errorTextByCode: {
     INVALID_INPUT: "입력을 쓸 수 없습니다. 링크를 확인하거나 캡션을 붙여 넣어 주세요.",
+    ANALYSIS_LIMIT_REACHED: "지금은 새 영상을 분석할 수 있는 횟수를 다 썼어요. 잠시 뒤에 다시 시도해 주세요.",
     RATE_LIMITED: "요청이 너무 많습니다. 1분 뒤에 다시 시도해 주세요.",
     LLM_NOT_CONFIGURED:
       "지금은 분석 엔진을 쓸 수 없습니다. 나중에 다시 시도해 주세요.",

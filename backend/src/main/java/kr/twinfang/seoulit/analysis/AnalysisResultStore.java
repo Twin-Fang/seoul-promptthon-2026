@@ -4,7 +4,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import kr.twinfang.seoulit.calllog.CallLogRecorder;
+import kr.twinfang.seoulit.calllog.CallTarget;
 import kr.twinfang.seoulit.calllog.CallTrace;
+import kr.twinfang.seoulit.calllog.FallbackKind;
 import kr.twinfang.seoulit.extraction.PlaceExtractionResult;
 import kr.twinfang.seoulit.video.CollectedVideo;
 import kr.twinfang.seoulit.video.Video;
@@ -52,6 +54,10 @@ public class AnalysisResultStore {
                 elapsedMilliseconds,
                 matchingOutcome.retrievalMode(),
                 writeJson(extractionResult.insight())));
+        analysis.markReusable(
+                AnalysisInputKey.build(collectedVideo.externalVideoId(), analysisCommand.uiLanguage(),
+                        analysisCommand.collectRequest().captionText()),
+                isFullResult(callTrace));
         List<PlaceMention> placeMentions = placeMentionRepository.saveAll(placeOutcomes.stream()
                 .map(placeOutcome -> PlaceMention.create(
                         analysis,
@@ -93,6 +99,13 @@ public class AnalysisResultStore {
     @Transactional
     public void saveCallsWithoutAnalysis(CallTrace callTrace) {
         callLogRecorder.saveTrace(callTrace, null);
+    }
+
+    // 데이터 서버 호출 실패나 규칙 대체 판정이 있으면 불완전 (다시 넣으면 곧 새로 분석)
+    private boolean isFullResult(CallTrace callTrace) {
+        return callTrace.findAll().stream().noneMatch(callRecord ->
+                (callRecord.target() == CallTarget.VISIT_SEOUL_MCP && !callRecord.isSuccess())
+                        || FallbackKind.RULE_BASED_JUDGE.getOperationName().equals(callRecord.operation()));
     }
 
     private String writeJson(Object value) {

@@ -1,6 +1,7 @@
 package kr.twinfang.seoulit.analysis;
 
 import jakarta.servlet.http.HttpServletRequest;
+import kr.twinfang.seoulit.common.ClientKeyResolver;
 import kr.twinfang.seoulit.common.RequestRateLimiter;
 import kr.twinfang.seoulit.common.ShareRequestRateLimiter;
 import lombok.RequiredArgsConstructor;
@@ -27,23 +28,25 @@ public class AnalysisController {
     private final RouteService routeService;
     private final RequestRateLimiter requestRateLimiter;
     private final ShareRequestRateLimiter shareRequestRateLimiter;
+    private final RealtimeRefresher realtimeRefresher;
 
     /**
-     * 영상 분석 (IP 해시당 분당 5회 제한)
+     * 영상 분석 (IP 해시당 분당 요청 제한 + 새로 분석하는 건만 시간·하루 상한)
      */
     @PostMapping("/analyses")
     public AnalysisResponse analyzeVideo(@RequestBody AnalysisRequest analysisRequest, HttpServletRequest request) {
         requestRateLimiter.checkRequestAllowed(request);
-        return analysisService.analyzeTravelerSubmission(analysisRequest);
+        return analysisService.analyzeTravelerSubmission(
+                analysisRequest, PipelineStepListener.NO_OPERATION, ClientKeyResolver.toClientKey(request));
     }
 
     /**
-     * 영상 분석 + 단계 이벤트 (SSE: step 여러 건 > result 또는 error 1건, 같은 분당 5회 제한)
+     * 영상 분석 + 단계 이벤트 (SSE: step 여러 건 > result 또는 error 1건, 같은 제한)
      */
     @PostMapping(value = "/analyses/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter streamVideoAnalysis(@RequestBody AnalysisRequest analysisRequest, HttpServletRequest request) {
         requestRateLimiter.checkRequestAllowed(request);
-        return analysisStreamService.streamAnalysis(analysisRequest);
+        return analysisStreamService.streamAnalysis(analysisRequest, ClientKeyResolver.toClientKey(request));
     }
 
     /**
@@ -52,7 +55,7 @@ public class AnalysisController {
     @GetMapping("/analyses/shared/{shareId}")
     public AnalysisResponse findSharedAnalysis(@PathVariable String shareId, HttpServletRequest request) {
         shareRequestRateLimiter.checkRequestAllowed(request);
-        return savedAnalysisResultService.findSharedResult(shareId);
+        return realtimeRefresher.refresh(savedAnalysisResultService.findSharedResult(shareId));
     }
 
     @PostMapping("/routes")

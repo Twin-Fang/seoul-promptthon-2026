@@ -54,6 +54,7 @@ export interface ResultMessages {
   formatFineDust: (pm25Text: string) => string;
   // 대기질·예보 원문(한국어) > 표시 문구
   airGradeText: Record<string, string>;
+  chooseForTransitText: string;
   subwayArrivalTitle: string;
   busArrivalTitle: string;
   parkingTitle: string;
@@ -118,6 +119,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatHourTick: (hourText) => `${hourText}시`,
     formatFineDust: (pm25Text) => `초미세먼지 ${pm25Text}µg/m³`,
     airGradeText: {},
+    chooseForTransitText: "위에서 장소를 누르면 지금 교통 정보를 보여드려요.",
     subwayArrivalTitle: "지하철 도착",
     busArrivalTitle: "버스 도착",
     parkingTitle: "주차장",
@@ -184,6 +186,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatHourTick: (hourText) => hourText,
     formatFineDust: (pm25Text) => `PM2.5 ${pm25Text}µg/m³`,
     airGradeText: { 좋음: "Good", 보통: "Moderate", 나쁨: "Bad", "매우나쁨": "Very bad", "매우 나쁨": "Very bad" },
+    chooseForTransitText: "Tap a place above to see live transit.",
     subwayArrivalTitle: "Subway arrivals",
     busArrivalTitle: "Bus arrivals",
     parkingTitle: "Parking",

@@ -53,15 +53,18 @@ export interface PlaceInfo {
   nearbyInfo: NearbyInfo | null;
   cityNow: CityNow | null;
   transit: Transit | null;
+  // false: 장소를 아직 고르지 않아 교통을 조회하지 않음
+  isTransitRequested: boolean;
   isLoading: boolean;
   hasFailed: boolean;
 }
 
-/** 선택한 장소의 주변·실시간 정보 자동 조회 (좌표가 없으면 모두 null) */
+/** 선택한 장소의 주변·실시간 정보 조회 (좌표가 없으면 모두 null, 교통은 사용자가 고른 장소만: 외부 하루 한도) */
 export function usePlaceInfo(
   latitude: number | null,
   longitude: number | null,
   uiLanguage: UiLanguage,
+  isChosenByUser: boolean,
 ): PlaceInfo {
   const pointKey = latitude === null || longitude === null ? null : `${latitude},${longitude}`;
   const nearby = useCachedRequest(pointKey && `nearby:${pointKey}:${uiLanguage}`, () =>
@@ -70,7 +73,8 @@ export function usePlaceInfo(
   const city = useCachedRequest(pointKey && `city:${pointKey}`, () =>
     fetchCityNow(latitude as number, longitude as number),
   );
-  const transit = useCachedRequest(pointKey && `transit:${pointKey}`, () =>
+  const transitKey = pointKey !== null && isChosenByUser ? `transit:${pointKey}` : null;
+  const transit = useCachedRequest(transitKey, () =>
     fetchTransit(latitude as number, longitude as number),
   );
   return {
@@ -78,6 +82,7 @@ export function usePlaceInfo(
     // 실패한 조회는 unavailable 과 같게 (예시 값으로 대신)
     cityNow: city.result,
     transit: transit.result,
+    isTransitRequested: transitKey !== null,
     isLoading: nearby.isLoading || city.isLoading,
     hasFailed: nearby.hasFailed,
   };

@@ -1,5 +1,6 @@
 package kr.twinfang.seoulit.feedback;
 
+import kr.twinfang.seoulit.common.ClientKeyResolver;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,7 +25,8 @@ public class PlaceFeedbackController {
     public void saveFeedback(@PathVariable String shareId, @PathVariable Long placeMentionId,
             @RequestBody FeedbackRequest feedbackRequest, HttpServletRequest request) {
         placeFeedbackRateLimiter.checkRequestAllowed(request);
-        placeFeedbackService.save(shareId, placeMentionId, feedbackRequest.isCorrect());
+        placeFeedbackService.save(
+                shareId, placeMentionId, feedbackRequest.isCorrect(), ClientKeyResolver.toClientKey(request));
     }
 
     public record FeedbackRequest(Boolean isCorrect) {

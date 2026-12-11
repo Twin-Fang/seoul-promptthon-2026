@@ -62,6 +62,13 @@ public record AnalysisResponse(
                 suspiciousInstructionSignals, videoTimeline, uiLanguage);
     }
 
+    /**
+     * 장소 카드만 바꾼 응답
+     */
+    public AnalysisResponse withPlaces(List<PlaceCard> replacedPlaces) {
+        return withTimeline(status, replacedPlaces, timeline);
+    }
+
     // 이 필드가 없던 때의 저장 결과는 en
     public String uiLanguageOrDefault() {
         return uiLanguage == null ? DEFAULT_UI_LANGUAGE : uiLanguage;
@@ -112,6 +119,13 @@ public record AnalysisResponse(
             LocatedPlace locatedPlace,
             // 데이터 서버가 장소를 확인해 준 출처 (예전 저장 결과는 null)
             List<String> verifiedSources) {
+
+        PlaceCard withRealtime(RealtimeAreaInfo currentRealtime, RealtimeUnavailableReason currentReason) {
+            return new PlaceCard(
+                    placeMentionId, nameOriginal, displayName, category, evidence, confidence, matchStatus, official,
+                    currentRealtime, currentReason, evidenceSource, matchCandidates, mapLinks, locatedPlace,
+                    verifiedSources);
+        }
 
         // 지도 링크·확인 출처도 같은 조회에서 나와 함께 제거
         PlaceCard withoutLocatedPlace() {

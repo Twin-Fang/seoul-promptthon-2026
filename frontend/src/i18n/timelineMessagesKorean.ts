@@ -12,6 +12,7 @@ export const timelineMessagesKorean: TimelineMessages = {
   errorTitle: "이 영상을 분석하지 못했어요",
   errorTextByCode: {
     INVALID_INPUT: "분석할 수 없는 영상이에요. 3분 이하의 공개 유튜브 영상인지 확인해 주세요.",
+    ANALYSIS_LIMIT_REACHED: "지금은 새 영상을 분석할 수 있는 횟수를 다 썼어요. 잠시 뒤에 다시 시도해 주세요.",
     RATE_LIMITED: "요청이 너무 많아요. 1분 뒤에 다시 시도해 주세요.",
     NETWORK_ERROR: "연결이 끊겼어요. 다시 시도해 주세요.",
     UNEXPECTED_RESPONSE: "응답을 받지 못했어요. 다시 시도해 주세요.",

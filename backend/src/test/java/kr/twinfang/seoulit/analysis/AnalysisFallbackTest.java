@@ -44,7 +44,7 @@ class AnalysisFallbackTest {
     private final SavedAnalysisResultService savedAnalysisResultService = mock(SavedAnalysisResultService.class);
     private final AnalysisService analysisService = new AnalysisService(
             videoTextCollector, placeExtractionService, placeMatchingPipeline, analysisResultStore,
-            mock(AnalysisResponseAssembler.class), savedAnalysisResultService, ExpansionPropertiesFixture.create());
+            mock(AnalysisResponseAssembler.class), savedAnalysisResultService, ExpansionPropertiesFixture.create(), mock(AnalysisReuseService.class));
 
     @Test
     void savedResultPolicyUsesSavedResultOnlyForLlmFailureBeforeExtraction() {
@@ -101,21 +101,6 @@ class AnalysisFallbackTest {
         assertThatThrownBy(() -> analysisService.analyze(
                 AnalysisCommand.createForTravelerSubmission(null, "Gyeongbokgung", "en")))
                 .isInstanceOf(SeoulitException.class);
-    }
-
-    @Test
-    void returnsJustFinishedResultForSameInputWithoutCallingTheModel() {
-        when(videoTextCollector.collect(any(), any())).thenReturn(CAPTION_VIDEO);
-        Analysis recentAnalysis = mock(Analysis.class);
-        when(recentAnalysis.getCreatedAt()).thenReturn(Instant.now().minusSeconds(5));
-        when(savedAnalysisResultService.findLatestByInputKey("caption-0123456789abcdef:en"))
-                .thenReturn(Optional.of(new SavedResult(recentAnalysis, createResponse().toCachedResult())));
-
-        AnalysisResponse analysisResponse = analysisService.analyze(
-                AnalysisCommand.createForTravelerSubmission(null, "Gyeongbokgung", "en"));
-
-        assertThat(analysisResponse.isCachedResult()).isTrue();
-        verify(placeExtractionService, never()).extractPlaces(any(), any(), any());
     }
 
     // 저장한 응답 JSON을 다시 읽어도 같은 내용 (저장 결과·공유 조회의 전제)

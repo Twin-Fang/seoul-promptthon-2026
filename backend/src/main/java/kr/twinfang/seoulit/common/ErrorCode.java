@@ -15,6 +15,7 @@ public enum ErrorCode {
     ADMIN_NOT_CONFIGURED(HttpStatus.SERVICE_UNAVAILABLE, "ADMIN_PASSWORD is not configured on the server."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "The requested resource was not found."),
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Try again in a minute."),
+    ANALYSIS_LIMIT_REACHED(HttpStatus.TOO_MANY_REQUESTS, "The analysis limit is reached. Try again later."),
     LLM_NOT_CONFIGURED(HttpStatus.SERVICE_UNAVAILABLE, "LLM_API_KEY is not configured on the server."),
     LLM_FAILED(HttpStatus.BAD_GATEWAY, "The language model call failed. Try again or paste the caption."),
     EXTERNAL_KEY_REQUIRED(HttpStatus.BAD_REQUEST, "This feature needs an external API key that is not configured."),
