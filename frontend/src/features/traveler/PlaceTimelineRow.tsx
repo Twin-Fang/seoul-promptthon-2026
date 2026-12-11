@@ -2,7 +2,7 @@ import type { AnalysisResponse, AnalyzedPlace } from "@/api/seoulitApiTypes";
 import { formatTimestampText } from "@/core/timelineMath";
 import { Button } from "@/design/components/Button";
 import { HorizontalScroller } from "@/design/components/HorizontalScroller";
-import { Icon, type IconName } from "@/design/components/Icon";
+import { Icon } from "@/design/components/Icon";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { joinClassNames } from "@/design/joinClassNames";
 import { getResultMessages } from "@/i18n/ResultMessages";
@@ -10,17 +10,10 @@ import { getTimelineMessages } from "@/i18n/getTimelineMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { EstimatedTimelineProgress } from "./EstimatedTimelineProgress";
 import { PlaceMomentDot } from "./PlaceMomentDot";
+import { ICON_NAME_BY_PLACE_KIND, toAnalyzedPlaceKind } from "./toAnalyzedPlaceKind";
 import { toPlaceMoment } from "./toPlaceMoment";
 import { toPlaceDotClassName, toPlaceSource } from "./toPlaceSource";
 import type { VideoTimelineStatus } from "./useVideoTimeline";
-
-// 장소 분류 코드 > 아이콘 (모르는 분류는 지도 핀)
-const ICON_NAME_BY_CATEGORY: Record<string, IconName> = {
-  attraction: "landmark",
-  restaurant: "cutlery",
-  shopping: "store",
-  festival: "ticket",
-};
 
 // 넓은 화면에서 한 줄에 다 들어가는 장소 수
 const MAXIMUM_FITTING_PLACE_COUNT = 4;
@@ -81,6 +74,7 @@ export function PlaceTimelineRow({
           {places.map((place, placeIndex) => {
             const isSelected = place.placeMentionId === selectedPlaceId;
             const dotClassName = toPlaceDotClassName(placeIndex);
+            const placeKind = toAnalyzedPlaceKind(place);
             const source = toPlaceSource(place, resultMessages);
             const moment = toPlaceMoment(place, analysis.timeline);
             const isFoundInVideo = analysis.timeline?.places.find(
@@ -125,8 +119,8 @@ export function PlaceTimelineRow({
                       isSelected ? "bg-surface-muted" : "bg-surface",
                     )}
                   >
-                    <Icon name={ICON_NAME_BY_CATEGORY[place.category ?? ""] ?? "mapPin"} className="size-4.5 text-brand" />
-                    {place.category ? messages.toCategoryName(place.category) : resultMessages.placeRowLabel}
+                    <Icon name={ICON_NAME_BY_PLACE_KIND[placeKind]} className="size-4.5 text-brand" />
+                    {messages.toCategoryName(placeKind)}
                   </span>
                   <span className="mt-4 font-display text-lead font-semibold break-words text-text">
                     {place.displayName}
