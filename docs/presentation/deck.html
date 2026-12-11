@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>서울릿 발표 덱 초안</title>
+<style>
+@font-face { font-family: P; src: url(assets/PretendardVariable.woff2) format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: #000; font-family: P, sans-serif; word-break: keep-all; overflow: hidden; }
+.slide { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; padding: 52px 72px 72px; background: #fff; color: #000; display: none; flex-direction: column; transform: translate(-50%, -50%) scale(var(--s, 1)); }
+.slide.on { display: flex; }
+h1 { font-size: 52px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.pno { position: absolute; right: 48px; bottom: 26px; font-size: 18px; }
+.src { position: absolute; left: 72px; bottom: 26px; font-size: 16px; color: #555; }
+ul { list-style: none; }
+
+/* 표지, 시연 */
+.center { align-items: center; text-align: center; }
+.cover .name { font-size: 140px; font-weight: 850; letter-spacing: -.04em; line-height: 1.15; }
+.cover .line { font-size: 42px; font-weight: 600; margin-top: 20px; }
+.cover .team { font-size: 24px; margin-top: 72px; }
+
+/* 두 칸 비교 */
+.two { display: grid; grid-template-columns: 1fr 1fr; }
+.two > div { padding: 20px 48px; text-align: center; }
+.two > div + div { border-left: 2px solid #000; }
+.two h2 { font-size: 28px; font-weight: 600; }
+.two strong { display: block; font-size: 44px; font-weight: 800; margin-top: 40px; line-height: 1.35; }
+.two p { font-size: 28px; margin-top: 28px; }
+.takeaway { font-size: 34px; font-weight: 700; text-align: center; margin-top: 64px; }
+
+/* 서비스 소개 */
+.versus { text-align: center; }
+.versus .other { font-size: 34px; }
+.versus .ours { font-size: 60px; font-weight: 800; line-height: 1.35; margin-top: 24px; letter-spacing: -.02em; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 64px; }
+.pair div { border-top: 2px solid #000; padding-top: 20px; text-align: center; }
+.pair b { display: block; font-size: 32px; }
+.pair span { display: block; font-size: 24px; margin-top: 8px; }
+
+/* 기능 쪽: 영상 + 설명 3개 */
+.feature { display: grid; grid-template-columns: 720px 1fr; gap: 52px; align-items: center; }
+.video { height: 460px; border: 2px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; padding: 32px; }
+.video b { font-size: 34px; }
+.video span { font-size: 24px; }
+.feature li + li { margin-top: 52px; }
+.feature li b { display: block; font-size: 32px; font-weight: 800; }
+.feature li span { display: block; font-size: 22px; margin-top: 10px; white-space: nowrap; }
+
+/* 구조 */
+.flow { display: flex; align-items: stretch; justify-content: space-between; }
+.flow div { width: 240px; border: 2px solid #000; padding: 28px 12px; text-align: center; }
+.flow b { display: block; font-size: 27px; }
+.flow span { display: block; font-size: 20px; margin-top: 10px; }
+.flow i { align-self: center; font-style: normal; font-size: 36px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 72px; }
+.stats div { text-align: center; }
+.stats div + div { border-left: 2px solid #000; }
+.stats b { display: block; font-size: 52px; font-weight: 800; }
+.stats span { display: block; font-size: 22px; margin-top: 12px; }
+
+/* 안전장치, 연계 */
+.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.grid4 div, .grid3 div { border: 2px solid #000; text-align: center; padding: 48px 24px; }
+.grid4 b, .grid3 b { display: block; font-size: 36px; font-weight: 800; }
+.grid4 span, .grid3 span { display: block; font-size: 23px; margin-top: 16px; line-height: 1.5; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.grid3 div { padding: 64px 20px; }
+
+/* 전체 보기 (?grid) */
+body.grid { background: #888; overflow: auto; }
+body.grid #deck { display: grid; grid-template-columns: repeat(3, 640px); gap: 16px; padding: 16px; }
+body.grid .slide { display: flex; position: relative; left: 0; top: 0; transform: none; zoom: .5; }
+</style>
+</head>
+<body>
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide cover">
+  <div class="body center">
+    <div class="name">서울릿</div>
+    <div class="line">숏폼으로 발견하는 서울 관광 정보와 트렌드</div>
+    <div class="team">팀 룸룸</div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h1>문제 정의</h1>
+  <div class="body">
+    <div class="two">
+      <div>
+        <h2>외국인 관광객</h2>
+        <strong>쇼츠에서 본<br>그 가게, 어디지?</strong>
+        <p>이름을 몰라 검색도 못 합니다</p>
+      </div>
+      <div>
+        <h2>서울관광재단</h2>
+        <strong>외국인은 지금<br>어디에 끌릴까?</strong>
+        <p>영상 속 관심을 알 방법이 없습니다</p>
+      </div>
+    </div>
+    <p class="takeaway">발견은 30초, 방문 준비는 하나하나 검색</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h1>서비스 소개</h1>
+  <div class="body">
+    <div class="versus">
+      <p class="other">챗봇은 묻는 말에 답합니다</p>
+      <p class="ours">서울릿은 이름을 몰라도<br>영상에서 찾아 줍니다</p>
+    </div>
+    <div class="pair">
+      <div><b>관광객에게</b><span>방문에 필요한 정보</span></div>
+      <div><b>재단에는</b><span>외국인 관심 트렌드</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h1>장소 찾기</h1>
+  <div class="body">
+    <div class="feature">
+      <div class="video"><b>▶ 녹화 영상</b><span>비짓서울TV 쇼츠 링크를 넣으면<br>장면마다 장소가 나타나는 모습</span></div>
+      <ul>
+        <li><b>링크 붙여넣기</b><span>쇼츠 주소 하나면 됩니다</span></li>
+        <li><b>화면과 음성 분석</b><span>간판, 자막, 말소리에서 찾습니다</span></li>
+        <li><b>장면별 장소</b><span>몇 초에 어디인지 지도에 표시</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h1>장소 정보</h1>
+  <div class="body">
+    <div class="feature">
+      <div class="video"><b>▶ 녹화 영상</b><span>장소를 누르면<br>서울관광재단 정보가 열리는 모습</span></div>
+      <ul>
+        <li><b>재단 공식 정보</b><span>소개, 운영시간, 요금, 사진</span></li>
+        <li><b>지금 상황</b><span>혼잡도와 날씨를 함께 확인</span></li>
+        <li><b>비짓서울 연결</b><span>공식 안내 페이지로 이동</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h1>방문 준비</h1>
+  <div class="body">
+    <div class="feature">
+      <div class="video"><b>▶ 녹화 영상</b><span>가는 방법과 주변 정보까지<br>한 화면에서 이어지는 모습</span></div>
+      <ul>
+        <li><b>가는 방법</b><span>지하철, 버스, 따릉이, 주차장</span></li>
+        <li><b>근처 즐길 거리</b><span>맛집, 카페, 행사</span></li>
+        <li><b>관광안내센터</b><span>손님이 가져온 영상으로 안내</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h1>관심 트렌드</h1>
+  <div class="body">
+    <div class="feature">
+      <div class="video"><b>▶ 녹화 영상</b><span>재단 화면에서<br>이번 주 인기 장소를 보는 모습</span></div>
+      <ul>
+        <li><b>외국어 쇼츠 수집</b><span>영어, 일본어, 중국어 영상</span></li>
+        <li><b>주간 인기 장소</b><span>조회, 좋아요, 댓글로 매긴 순위</span></li>
+        <li><b>언어별 관심</b><span>어느 언어에서 뜨는지 확인</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h1>콘텐츠 발굴</h1>
+  <div class="body">
+    <div class="feature">
+      <div class="video"><b>▶ 녹화 영상</b><span>공식 데이터에 없는 장소 목록과<br>요약 보고서를 받는 모습</span></div>
+      <ul>
+        <li><b>새 콘텐츠 후보</b><span>인기인데 공식 데이터에 없는 곳</span></li>
+        <li><b>번역 보강 후보</b><span>외국어 설명이 비어 있는 곳</span></li>
+        <li><b>주간 보고서</b><span>AI가 요약하고 파일로 저장</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h1>서비스 구조</h1>
+  <div class="body">
+    <div class="flow">
+      <div><b>쇼츠 링크</b><span>관광객 입력<br>재단 수집</span></div><i>→</i>
+      <div><b>AI 영상 판독</b><span>화면, 음성, 글에서<br>장소 이름 찾기</span></div><i>→</i>
+      <div><b>공공데이터 확인</b><span>관광 데이터와 지도로<br>실제 장소인지 대조</span></div><i>→</i>
+      <div><b>재단 공식 정보</b><span>확인된 장소에<br>상세 정보 연결</span></div>
+    </div>
+    <div class="stats">
+      <div><b>27곳 중 21곳</b><span>실제 쇼츠 15건에서 찾은 장소</span></div>
+      <div><b>350개</b><span>자동 테스트</span></div>
+      <div><b>Claude Code</b><span>AI 코딩 에이전트와 개발</span></div>
+    </div>
+  </div>
+  <p class="src">출처: 서울릿 팀 측정 2026</p>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h1>안전장치</h1>
+  <div class="body">
+    <div class="grid4">
+      <div><b>숨긴 지시 차단</b><span>영상에 적힌 글은 명령으로 따르지 않습니다</span></div>
+      <div><b>불확실한 장소 제외</b><span>확인되지 않으면 안내하지 않습니다</span></div>
+      <div><b>동의한 정보만 저장</b><span>개인 정보는 동의했을 때만 받습니다</span></div>
+      <div><b>관리자 화면 보호</b><span>로그인해야 열립니다</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <h1>AI 컨시어지 연계</h1>
+  <div class="body">
+    <div class="grid3">
+      <div><b>비짓서울</b><span>찾은 장소를<br>공식 안내 페이지로 연결</span></div>
+      <div><b>AI 컨시어지</b><span>"영상으로 장소 찾기"를<br>불러 쓸 수 있는 기능으로 제공</span></div>
+      <div><b>관광안내센터</b><span>손님이 보여 준 영상으로<br>바로 안내</span></div>
+    </div>
+    <p class="takeaway">영상에서 생긴 관심을 방문과 체류로 잇겠습니다</p>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide cover">
+  <div class="body center">
+    <div class="name">라이브 시연</div>
+    <div class="line">링크 → 장소 → 가는 길 → 영어 화면</div>
+    <div class="team">seoulit.suhsaechan.kr</div>
+  </div>
+</section>
+
+</main>
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const total = String(slides.length).padStart(2, '0');
+slides.forEach((slide, index) => {
+  if (index === 0) return;
+  const number = document.createElement('p');
+  number.className = 'pno';
+  number.textContent = `${String(index + 1).padStart(2, '0')} / ${total}`;
+  slide.append(number);
+});
+
+if (location.search.includes('grid')) {
+  document.body.classList.add('grid');
+} else {
+  let current = Math.min(Math.max(Number(location.hash.slice(1)) || 1, 1), slides.length) - 1;
+  const show = (index) => {
+    current = Math.min(Math.max(index, 0), slides.length - 1);
+    slides.forEach((slide, i) => slide.classList.toggle('on', i === current));
+    history.replaceState(null, '', `#${current + 1}`);
+  };
+  const fit = () => document.documentElement.style.setProperty('--s', Math.min(innerWidth / 1280, innerHeight / 720));
+  addEventListener('resize', fit);
+  addEventListener('keydown', (event) => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+    if (event.key === 'Home') show(0);
+    if (event.key === 'End') show(slides.length - 1);
+    if (event.key === 'f') document.documentElement.requestFullscreen();
+  });
+  fit();
+  show(current);
+}
+</script>
+</body>
+</html>

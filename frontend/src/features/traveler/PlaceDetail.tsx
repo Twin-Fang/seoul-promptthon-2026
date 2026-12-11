@@ -183,6 +183,7 @@ export function PlaceDetail({
                 <MatchDecision
                   matchCandidates={matchCandidates}
                   retrievalMode={retrievalMode}
+                  placeName={place.nameOriginal}
                   chosenOfficialTitle={isVerified ? (place.official?.title ?? null) : null}
                   messages={messages}
                 />

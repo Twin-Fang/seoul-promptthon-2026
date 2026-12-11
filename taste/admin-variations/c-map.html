@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEOULIT 관리자 · 지도 관제</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  :root { --line: 1px solid var(--border); --river: #d6ebf7; --river-text: #4d8db5; }
+  html, body { height: 100%; }
+  body { font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+  button { border: 0; background: none; padding: 0; text-align: left; }
+  h1, h2, h3, p, ul { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  .muted { color: var(--text-muted); }
+
+  .app { display: grid; grid-template-rows: 52px minmax(0, 1fr); height: 100vh; min-height: 740px; }
+
+  /* 상단 내비 */
+  .top { display: flex; align-items: center; gap: 20px; padding: 0 16px; border-bottom: var(--line); white-space: nowrap; }
+  .logo { font-size: 16px; font-weight: 850; letter-spacing: -0.02em; }
+  .logo span { color: var(--brand); }
+  .nav { display: flex; gap: 2px; align-self: stretch; }
+  .nav button { padding: 0 9px; color: var(--text-muted); font-weight: 550; border-bottom: 2px solid transparent; border-top: 2px solid transparent; }
+  .nav button:hover { color: var(--text); }
+  .nav button[aria-current="page"] { color: var(--text); font-weight: 750; border-bottom-color: var(--text); }
+  .nav button[aria-expanded="true"] { color: var(--text); background: var(--surface-muted); }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .period { font-size: 12px; color: var(--text-muted); }
+  .sample { font-size: 11px; color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: 99px; padding: 1px 8px; }
+  .dl { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border: var(--line); border-radius: 8px; font-weight: 650; font-size: 12px; transition: border-color .15s var(--ease), background .15s var(--ease); }
+  .dl:hover { border-color: var(--text); background: var(--surface-muted); }
+  .dl.primary { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
+  .dl.primary:hover { background: #333; }
+  .rank-pop { position: fixed; top: 54px; z-index: 20; width: 300px; background: var(--surface); border: var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.12); padding: 10px 12px; }
+  .rank-pop table { width: 100%; border-collapse: collapse; }
+  .rank-pop th { font-size: 11px; font-weight: 600; color: var(--text-muted); text-align: right; padding: 4px 0; }
+  .rank-pop th:nth-child(2) { text-align: left; }
+  .rank-pop td { padding: 5px 0; border-top: var(--line); text-align: right; }
+  .rank-pop td:nth-child(1) { text-align: left; width: 24px; color: var(--text-muted); }
+  .rank-pop td:nth-child(2) { text-align: left; font-weight: 600; }
+
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(432px, 34vw, 500px); min-height: 0; }
+
+  /* 지도 영역 */
+  .left { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-height: 0; min-width: 0; border-right: var(--line); }
+  .map-head { display: flex; align-items: center; gap: 14px; padding: 9px 16px; border-bottom: var(--line); }
+  .map-head h1 { font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .rule { font-size: 12px; color: var(--text-muted); min-width: 0; line-height: 1.35; }
+  .toggle { margin-left: auto; display: flex; background: var(--surface-muted); border-radius: 8px; padding: 2px; flex: none; }
+  .toggle button { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .toggle button:hover { color: var(--text); }
+  .toggle button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+
+  .map-wrap { position: relative; min-height: 0; overflow: hidden; background: var(--surface-muted); }
+  .map-wrap svg { display: block; position: absolute; inset: 0; }
+  .river { fill: none; stroke: var(--river); stroke-linecap: round; stroke-linejoin: round; }
+  .river-label { fill: var(--river-text); font-size: 12px; font-weight: 700; letter-spacing: .3em; }
+  .zone-label { fill: #bcbcc1; font-size: 12px; font-weight: 700; letter-spacing: .2em; }
+  .pin { cursor: pointer; outline: none; transition: opacity .2s var(--ease); }
+  .pin .dot { fill: #fff; stroke: #77777d; stroke-width: 1.5; transition: stroke-width .15s var(--ease), fill .15s var(--ease); }
+  .pin .count { fill: var(--text); font-size: 12px; font-weight: 750; text-anchor: middle; dominant-baseline: central; }
+  .pin .name { fill: var(--text); font-size: 12.5px; font-weight: 700; paint-order: stroke; stroke: var(--surface-muted); stroke-width: 4px; stroke-linejoin: round; }
+  .pin .times { fill: var(--accent-text); font-size: 11.5px; font-weight: 800; paint-order: stroke; stroke: var(--surface-muted); stroke-width: 4px; stroke-linejoin: round; }
+  .pin.rising .dot { fill: var(--accent); stroke: var(--accent); }
+  .pin.rising .count { fill: var(--on-accent); }
+  .pin .ring { fill: none; stroke: var(--text); stroke-width: 2.5; opacity: 0; }
+  .pin:hover .dot, .pin.hint .dot { stroke: var(--text); stroke-width: 2.5; }
+  .pin.selected .ring, .pin:focus-visible .ring, .pin.hint .ring { opacity: 1; }
+  .pin:focus-visible .ring { stroke-dasharray: 4 3; }
+  .pin.dim { opacity: .28; }
+  .badge circle { fill: var(--inverse); stroke: #fff; stroke-width: 1.5; }
+  .badge text { fill: #fff; font-size: 10.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+
+  .legend { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 14px; align-items: center; background: rgba(255,255,255,.94); border: var(--line); border-radius: 10px; padding: 6px 11px; font-size: 11.5px; pointer-events: none; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 10px; height: 10px; border-radius: 99px; border: 1.5px solid #77777d; background: #fff; }
+  .legend i.on { background: var(--accent); border-color: var(--accent); }
+  .legend i.num { background: var(--inverse); border-color: var(--inverse); }
+
+  /* 지역 수치표 */
+  .areas { border-top: var(--line); padding: 8px 16px 9px; }
+  .area-cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .arow { display: grid; grid-template-columns: minmax(0, 1fr) 40px 62px 62px 52px; gap: 6px; align-items: center; width: 100%; padding: 2.5px 6px; border-radius: 6px; font-size: 12px; text-align: right; }
+  .arow > :first-child { text-align: left; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+  .arow.head { font-size: 11px; color: var(--text-muted); border-bottom: var(--line); border-radius: 0; }
+  .arow.head > :first-child { font-weight: 500; }
+  button.arow:hover { background: var(--surface-muted); }
+  button.arow[aria-pressed="true"] { background: var(--inverse); color: var(--on-inverse); }
+  button.arow[aria-pressed="true"] .x { color: var(--on-inverse); }
+  .arow i { width: 7px; height: 7px; flex: none; border-radius: 99px; border: 1.5px solid #77777d; }
+  .arow i.on { background: var(--accent); border-color: var(--accent); }
+  .x.on { color: var(--accent-text); font-weight: 800; }
+  .areas-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 11px; color: var(--text-muted); }
+  .outside { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  .outside b { color: var(--text); font-weight: 650; margin-right: 2px; }
+  .outside span.o { border: var(--line); border-radius: 99px; padding: 0 7px; color: var(--text); }
+
+  /* 새 소식 띠 */
+  .news { position: relative; border-top: var(--line); }
+  .news-bar { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 16px; font-size: 12px; white-space: nowrap; }
+  .news-bar:hover { background: var(--surface-muted); }
+  .news-bar b { font-weight: 750; }
+  .news-bar .latest { overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); }
+  .news-bar svg { margin-left: auto; flex: none; transition: transform .2s var(--ease); }
+  .news-bar[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .news-list { position: absolute; left: 0; right: 0; bottom: 36px; background: var(--surface); border-top: var(--line); box-shadow: 0 -10px 28px rgba(0,0,0,.09); padding: 4px 16px; z-index: 5; }
+  .news-list li { display: grid; grid-template-columns: 76px 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 0; font-size: 12px; }
+  .news-list li + li { border-top: var(--line); }
+  .link { font-size: 12px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong); }
+  .link:hover { color: var(--accent-text); text-decoration-color: currentColor; }
+
+  /* 오른쪽 패널 */
+  .panel { display: flex; flex-direction: column; min-height: 0; }
+  .panel-head { display: flex; align-items: center; gap: 8px; padding: 10px 16px 8px; }
+  .panel-head h2 { font-size: 18px; font-weight: 850; white-space: nowrap; }
+  .region { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+  .region select { height: 28px; border: var(--line); border-radius: 8px; background: var(--surface); padding: 0 6px; color: var(--text); max-width: 150px; }
+  .region select:hover { border-color: var(--text); }
+  .back { width: 28px; height: 28px; border: var(--line); border-radius: 8px; display: grid; place-items: center; flex: none; }
+  .back:hover { border-color: var(--text); }
+
+  .views { display: flex; gap: 16px; padding: 0 16px; border-bottom: var(--line); }
+  .views button { padding: 5px 0 8px; font-weight: 650; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .views button:hover { color: var(--text); }
+  .views button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
+
+  .cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 16px; border-bottom: var(--line); }
+  .cat { border: var(--line); border-radius: 10px; padding: 7px 9px; transition: border-color .15s var(--ease), transform .15s var(--ease); }
+  .cat:hover { border-color: var(--text); transform: translateY(-1px); }
+  .cat strong { display: block; font-size: 22px; font-weight: 850; line-height: 1.15; }
+  .cat span { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .cat[aria-selected="true"] { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
+  .cat:first-child strong { color: var(--accent-text); }
+  .cat:first-child[aria-selected="true"] strong { color: var(--accent-soft); }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 16px; border-bottom: var(--line); }
+  .chip { border: var(--line); border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+  .chip:hover { border-color: var(--text); }
+  .chip[aria-pressed="true"] { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
+
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; }
+  .list-note { padding: 7px 16px; font-size: 11.5px; color: var(--text-muted); border-bottom: var(--line); }
+
+  .item { border-bottom: var(--line); }
+  .item-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; gap: 10px; align-items: center; width: 100%; padding: 9px 16px; }
+  .item-btn:hover { background: var(--surface-muted); }
+  .item-btn:focus-visible { outline-offset: -2px; }
+  .item-name { font-size: 14px; font-weight: 750; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .item-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .item-num { text-align: right; }
+  .item-num b { display: block; font-size: 14px; font-weight: 750; }
+  .item-num span { font-size: 11px; color: var(--text-muted); }
+  .item-btn svg { transition: transform .2s var(--ease); }
+  .item-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .tag { font-size: 10.5px; font-weight: 700; border-radius: 5px; padding: 1px 6px; border: var(--line); color: var(--text-muted); white-space: nowrap; }
+  .tag.hot { border-color: var(--accent); color: var(--accent-text); }
+  .tag.done { border-color: var(--verified); color: var(--verified); }
+
+  .detail { padding: 0 16px 12px; }
+  .detail h3 { font-size: 11px; font-weight: 700; color: var(--text-muted); margin: 10px 0 3px; }
+  .why { font-size: 13px; }
+  .why-box { background: var(--surface-muted); border-radius: 10px; padding: 8px 11px; }
+  .why-box h3 { margin-top: 0; }
+  .vids li, .rel li { padding: 5px 0; }
+  .vids li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .vids li + li, .rel li + li { border-top: var(--line); }
+  .vids b, .rel b { font-weight: 650; }
+  .vids small { display: block; font-size: 11px; color: var(--text-muted); }
+  .check { color: var(--accent-text); font-weight: 750; font-size: 12px; }
+
+  .group-title { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 16px 5px; font-size: 12px; font-weight: 800; border-bottom: 1.5px solid var(--text); }
+  .group-title span { font-weight: 600; color: var(--text-muted); }
+  .empty { padding: 14px 16px; color: var(--text-muted); font-size: 12.5px; border-bottom: var(--line); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 16px; }
+  .stat { padding: 4px 0 8px; }
+  .stat + .stat { border-left: var(--line); padding-left: 12px; }
+  .stat span { font-size: 11px; color: var(--text-muted); display: block; }
+  .stat b { font-size: 21px; font-weight: 850; }
+  .stat b.on { color: var(--accent-text); }
+  .compare { padding: 0 16px 6px; }
+  .bar { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 11px; color: var(--text-muted); }
+  .bar i { display: block; height: 7px; border-radius: 99px; background: var(--border-strong); min-width: 3px; }
+  .bar i.on { background: var(--accent); }
+  .bar + .bar { margin-top: 3px; }
+  .verdict { padding: 0 16px 10px; border-bottom: var(--line); font-size: 11.5px; color: var(--text-muted); }
+  .verdict b { color: var(--text); }
+
+  .fest li { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 16px; border-bottom: var(--line); }
+  .fest .date { font-size: 12px; font-weight: 700; line-height: 1.3; }
+  .fest b { font-weight: 700; display: block; }
+  .fest small { font-size: 11.5px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo">SEOUL<span>IT</span></div>
+    <nav class="nav" id="nav" aria-label="관리자 메뉴"></nav>
+    <div class="top-right">
+      <span class="period" id="period"></span>
+      <span class="sample">예시 데이터</span>
+      <button class="dl" data-action="download" data-format="md" id="dl-md"></button>
+      <button class="dl primary" data-action="download" data-format="csv" id="dl-csv"></button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="left" aria-label="뜨는 지역 지도">
+      <div class="map-head">
+        <h1>뜨는 지역</h1>
+        <p class="rule" id="rule"></p>
+        <div class="toggle" id="toggle" role="group" aria-label="지도에 강조할 지역"></div>
+      </div>
+      <div class="map-wrap" id="map-wrap">
+        <svg id="map" role="group" aria-label="서울 지역별 영상 수 지도"></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="areas" id="areas"></div>
+      <div class="news" id="news"></div>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="할 일과 행사"></aside>
+  </main>
+</div>
+<div id="pop"></div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  const D = window.DATA;
+
+  const CATS = [
+    { key: "newContent", label: "새로 만들 콘텐츠", short: "새로 만들기", note: "영상에는 나오는데 비짓서울에 없는 곳. 조회수 많은 순" },
+    { key: "verify", label: "확인 필요", short: "확인 필요", note: "실재하는 곳인지 먼저 확인해야 하는 이름" },
+    { key: "translate", label: "번역 보강", short: "번역 보강", note: "영상에 나오지만 일부 언어판이 없는 곳" },
+    { key: "outdated", label: "정보가 오래된 곳", short: "오래된 정보", note: "영상에 나오는데 비짓서울 정보 수정이 오래된 곳" }
+  ];
+
+  /* 지도 범위와 라벨 위치. 도심에 지역이 몰려 있어 라벨 방향을 따로 정한다 */
+  const BOUNDS = { west: 126.906, east: 127.074, south: 37.497, north: 37.594 };
+  const LABEL_SIDE = { "익선동": "upright", "성수": "right", "서울숲": "top", "반포한강공원": "right", "명동": "left", "홍대": "top", "경복궁": "left", "북촌한옥마을": "top", "광장시장": "bottom", "동대문": "right" };
+  const RIVER = [
+    [126.860, 37.575], [126.882, 37.560], [126.902, 37.544], [126.922, 37.536], [126.940, 37.527], [126.958, 37.517],
+    [126.972, 37.511], [126.983, 37.511], [126.996, 37.516], [127.010, 37.526], [127.022, 37.536], [127.036, 37.537],
+    [127.050, 37.532], [127.065, 37.525], [127.080, 37.521], [127.095, 37.524], [127.120, 37.545]
+  ];
+  const ZONE_LABELS = [["서부", 126.925, 37.578], ["도심", 126.956, 37.551], ["동부", 127.052, 37.575], ["강남", 127.033, 37.507]];
+
+  let state = { area: null, view: "todo", cat: "newContent", lang: "all", open: ["n1"], risingOnly: false, newsOpen: false, rankOpen: false };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const man = (n) => (n >= 1000000 ? Math.round(n / 10000).toLocaleString("ko-KR") : +(n / 10000).toFixed(1)) + "만";
+  const multipleOf = (a) => a.shortsRate / a.visitRate;
+  const times = (a) => multipleOf(a).toFixed(1) + "배";
+  const langLabel = (code) => (D.languages.find((l) => l.code === code) || { label: code }).label;
+  const shortDate = (iso) => iso.slice(5).replace("-", ".");
+  const chevron = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const downIcon = '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v7M4 6.5L7 9.5l3-3M3 12h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* 할 일의 area("북촌", "반포")를 지도 지역 이름으로 연결. 없으면 null */
+  function mapAreaOf(item) {
+    if (!item.area) return null;
+    const found = D.areas.find((a) => a.name === item.area) || D.areas.find((a) => a.name.startsWith(item.area));
+    return found ? found.name : null;
+  }
+  const todosIn = (key, area) => D[key].filter((it) => !area || mapAreaOf(it) === area);
+  const festivalsIn = (area) => D.festivals.filter((f) => !area || f.area === area).slice().sort((a, b) => a.startsOn.localeCompare(b.startsOn));
+
+  /* ---------- 지도 ---------- */
+  function projector(width, height) {
+    const kx = Math.cos((37.55 * Math.PI) / 180);
+    const spanX = (BOUNDS.east - BOUNDS.west) * kx;
+    const spanY = BOUNDS.north - BOUNDS.south;
+    const scale = Math.min(width / spanX, height / spanY);
+    const offX = (width - spanX * scale) / 2;
+    const offY = (height - spanY * scale) / 2;
+    return {
+      point: (lng, lat) => [offX + (lng - BOUNDS.west) * kx * scale, offY + (BOUNDS.north - lat) * scale],
+      pxPerKm: scale / 111
+    };
+  }
+
+  function smoothPath(points) {
+    let d = "M" + points[0].join(" ");
+    for (let i = 1; i < points.length - 1; i++) {
+      const mid = [(points[i][0] + points[i + 1][0]) / 2, (points[i][1] + points[i + 1][1]) / 2];
+      d += " Q" + points[i].join(" ") + " " + mid.join(" ");
+    }
+    return d + " L" + points[points.length - 1].join(" ");
+  }
+
+  function pinMarkup(a, x, y, r, badge) {
+    const side = LABEL_SIDE[a.name] || "right";
+    const two = a.isRising;
+    const pos = {
+      right: [r + 7, two ? -3 : 4, "start"],
+      left: [-r - 7, two ? -3 : 4, "end"],
+      top: [0, two ? -r - 22 : -r - 8, "middle"],
+      bottom: [0, r + 15, "middle"],
+      upright: [r + 6, -r + 4, "start"]
+    }[side];
+    const [dx, dy, anchor] = pos;
+    const selected = state.area === a.name;
+    const dim = state.area ? !selected : state.risingOnly && !a.isRising;
+    const cls = ["pin", a.isRising ? "rising" : "", selected ? "selected" : "", dim ? "dim" : ""].join(" ");
+    const label = `${a.name}, 영상 ${a.videos}개, 방문율 대비 ${times(a)}${a.isRising ? ", 떠오르는 곳" : ""}`;
+    return `<g class="${cls}" data-action="area" data-name="${esc(a.name)}" data-key="pin-${esc(a.name)}" tabindex="0" role="button" aria-pressed="${selected}" aria-label="${esc(label)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
+      <circle class="ring" r="${r + 5}"/><circle class="dot" r="${r}"/>
+      <text class="count">${a.videos}</text>
+      <text class="name" x="${dx}" y="${dy}" text-anchor="${anchor}">${esc(a.name)}</text>
+      ${two ? `<text class="times" x="${dx}" y="${dy + 14}" text-anchor="${anchor}">${times(a)}</text>` : ""}
+      ${badge ? `<g class="badge" transform="translate(${(r * 0.74).toFixed(1)} ${(-r * 0.74).toFixed(1)})"><circle r="8.5"/><text>${badge}</text></g>` : ""}
+    </g>`;
+  }
+
+  function badgeFor(name) {
+    if (state.view === "festival") return festivalsIn(name).length;
+    if (state.area) return CATS.reduce((sum, c) => sum + todosIn(c.key, name).length, 0);
+    return todosIn(state.cat, name).length;
+  }
+
+  function renderMap() {
+    const wrap = $("map-wrap");
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (!w || !h) return;
+    const p = projector(w, h);
+    const unit = Math.max(3.6, Math.min(5, p.pxPerKm * 0.078));
+    const river = smoothPath(RIVER.map(([lng, lat]) => p.point(lng, lat).map((n) => +n.toFixed(1))));
+    const [rx, ry] = p.point(126.924, 37.5335);
+    const [kx, ky] = p.point(127.01, 37.5655);
+    const bar = p.pxPerKm * 2;
+    const zones = ZONE_LABELS.map(([t, lng, lat]) => { const [x, y] = p.point(lng, lat); return `<text class="zone-label" x="${x}" y="${y}" text-anchor="middle">${t}</text>`; }).join("");
+    /* 큰 원을 먼저 그려 작은 원이 가려지지 않게 */
+    const pins = D.areas.slice().sort((a, b) => b.videos - a.videos).map((a) => {
+      const [x, y] = p.point(a.longitude, a.latitude);
+      return pinMarkup(a, x, y, +(Math.sqrt(a.videos) * unit).toFixed(1), badgeFor(a.name));
+    }).join("");
+    const svg = $("map");
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.innerHTML = `
+      <path class="river" d="${river}" stroke-width="${(p.pxPerKm * 0.75).toFixed(1)}"/>
+      <text class="river-label" x="${rx}" y="${ry}" transform="rotate(27 ${rx} ${ry})" text-anchor="middle">한강</text>
+      ${zones}
+      <g transform="translate(${w - bar - 16} ${h - 16})" aria-hidden="true">
+        <path d="M0 -4V0H${bar}V-4" fill="none" stroke="#8a8a90" stroke-width="1.2"/>
+        <text x="${bar / 2}" y="-6" text-anchor="middle" font-size="10.5" fill="#6e6e73">2km</text>
+      </g>
+      ${pins}`;
+
+    const badgeText = state.view === "festival" ? "축제·행사 수" : state.area ? "할 일 수" : CATS.find((c) => c.key === state.cat).label + " 건수";
+    $("legend").innerHTML = `<span><i class="on"></i>떠오르는 곳</span><span><i></i>그 밖의 지역</span><span class="muted">원 크기와 안의 숫자: 영상 수</span><span><i class="num"></i>${badgeText}</span>`;
+  }
+
+  function renderToggle() {
+    $("toggle").innerHTML = [["all", "전체"], ["rising", "떠오르는 곳만"]].map(([k, t]) =>
+      `<button data-action="rising" data-value="${k}" data-key="rising-${k}" aria-pressed="${(k === "rising") === state.risingOnly}">${t}</button>`).join("");
+  }
+
+  /* ---------- 지역 수치표 ---------- */
+  function renderAreas() {
+    const sorted = D.areas.slice().sort((a, b) => multipleOf(b) - multipleOf(a));
+    const half = Math.ceil(sorted.length / 2);
+    const head = `<div class="arow head"><span>지역</span><span>영상</span><span>쇼츠 비율</span><span>방문율</span><span>배수</span></div>`;
+    const row = (a) => `<button class="arow" data-action="area" data-name="${esc(a.name)}" data-key="row-${esc(a.name)}" aria-pressed="${state.area === a.name}">
+      <span><i class="${a.isRising ? "on" : ""}"></i>${esc(a.name)}</span><span>${a.videos}</span><span>${a.shortsRate}%</span><span>${a.visitRate}%</span><span class="x ${a.isRising ? "on" : ""}">${times(a)}</span></button>`;
+    $("areas").innerHTML = `
+      <div class="area-cols">${[sorted.slice(0, half), sorted.slice(half)].map((col) => `<div>${head}${col.map(row).join("")}</div>`).join("")}</div>
+      <div class="areas-foot">
+        <div class="outside"><b>실태조사에 없는 지역</b>${D.outsideAreas.map((o) => `<span class="o">${esc(o.name)} 영상 ${o.videos}</span>`).join("")}</div>
+        <span>방문율 출처: ${esc(D.risingRule.source)}</span>
+      </div>`;
+  }
+
+  /* ---------- 새 소식 ---------- */
+  function renderNews() {
+    const first = D.news[0];
+    const list = state.newsOpen ? `<ul class="news-list">${D.news.map((n) => {
+      const cat = CATS.find((c) => c.label === n.matchedTodo);
+      return `<li><span class="muted">${esc(n.at)}</span><span class="tag">${esc(n.type)}</span><b>${esc(n.title)}</b>${cat ? `<button class="link" data-action="goto" data-cat="${cat.key}" data-key="goto-${cat.key}">${cat.label} 보기</button>` : '<span class="muted">관련 할 일 없음</span>'}</li>`;
+    }).join("")}</ul>` : "";
+    $("news").innerHTML = `${list}<button class="news-bar" data-action="news" data-key="news" aria-expanded="${state.newsOpen}">
+      <b>비짓서울 새 소식 ${D.news.length}</b><span class="latest">${esc(first.at)} ${esc(first.type)} · ${esc(first.title)}</span>${chevron}</button>`;
+  }
+
+  /* ---------- 패널 ---------- */
+  function subline(key, it) {
+    const where = it.area ? esc(it.area) + (mapAreaOf(it) ? "" : " (지도에 없음)") : "지역 미확인";
+    if (key === "newContent") return `${where} · ${esc(it.category)} · ${Object.entries(it.videoLanguages).map(([l, n]) => `${esc(l)} ${n}`).join(", ")}`;
+    if (key === "translate") return `${where} · 없는 언어: ${it.missing.map(langLabel).join(", ")}`;
+    if (key === "outdated") return `${where} · 마지막 수정 ${it.lastUpdatedOn.replace(/-/g, ".")}`;
+    return `${where} · 실재 확인 안 됨`;
+  }
+
+  function detailMarkup(key, it) {
+    let html = `<div class="why-box"><h3>왜 올라왔나</h3><p class="why">${esc(it.why)}</p></div>`;
+    if (key === "newContent") {
+      html += `<h3>영상 언어 (영상 ${it.videoCount}개)</h3><p>${Object.entries(it.videoLanguages).map(([l, n]) => `${esc(l)} ${n}개`).join(" · ")}</p>`;
+    }
+    if (key === "translate") {
+      html += `<h3>보강할 언어</h3><p>${it.missing.map((c) => `<span class="tag">${langLabel(c)}</span>`).join(" ")}</p>`;
+    }
+    if (it.videos) {
+      html += `<h3>근거 영상</h3><ul class="vids">${it.videos.map((v) => `<li><div><b>${esc(v.title)}</b><small>${esc(v.channel)} · ${esc(v.lang)} · ${v.publishedOn.replace(/-/g, ".")}</small></div><span>${man(v.views)}회</span></li>`).join("")}</ul>`;
+    }
+    if (key === "newContent") {
+      html += `<h3>관련 비짓서울 콘텐츠</h3>` + (it.related.length
+        ? `<ul class="rel">${it.related.map((r) => `<li>${r.relation === "same" ? '<p class="check">비짓서울에 있는 것 같음, 확인해 주세요</p>' : ""}<b>${esc(r.title)}</b> <span class="muted">${esc(r.reason)}</span></li>`).join("")}</ul>`
+        : `<p class="muted">관련 콘텐츠를 찾지 못했습니다.</p>`);
+    }
+    return `<div class="detail">${html}</div>`;
+  }
+
+  function itemMarkup(key, it) {
+    const open = state.open.includes(it.id);
+    const same = (it.related || []).some((r) => r.relation === "same");
+    const tags = (it.registered ? '<span class="tag done">등록됨</span>' : "") + (same ? '<span class="tag hot">비짓서울에 있는 것 같음, 확인해 주세요</span>' : "");
+    return `<li class="item" data-area="${esc(mapAreaOf(it) || "")}">
+      <button class="item-btn" data-action="item" data-id="${it.id}" data-key="item-${it.id}" aria-expanded="${open}">
+        <div><div class="item-name">${esc(it.name)}${tags}</div><div class="item-sub">${subline(key, it)}</div></div>
+        <div class="item-num"><b>${man(it.views)}</b><span>조회 · 영상 ${it.videoCount}</span></div>
+        ${chevron}
+      </button>${open ? detailMarkup(key, it) : ""}</li>`;
+  }
+
+  function langFilter(items) {
+    const options = D.languages.map((l) => ({ ...l, n: items.filter((it) => it.missing.includes(l.code)).length })).filter((l) => l.n);
+    const chip = (code, text) => `<button class="chip" data-action="lang" data-lang="${code}" data-key="lang-${code}" aria-pressed="${state.lang === code}">${text}</button>`;
+    return `<div class="filters" role="group" aria-label="언어로 골라 보기">${chip("all", `모든 언어 ${items.length}`)}${options.map((l) => chip(l.code, `${l.label} ${l.n}`)).join("")}</div>`;
+  }
+
+  const byLang = (items) => (state.lang === "all" ? items : items.filter((it) => it.missing.includes(state.lang)));
+
+  function festivalList(list) {
+    if (!list.length) return `<p class="empty">3개월 안에 이 지역 주변에서 열리는 축제·행사가 없습니다.</p>`;
+    return `<ul class="fest">${list.map((f) => `<li>
+      <span class="date">${shortDate(f.startsOn)}<br><span class="muted">~ ${shortDate(f.endsOn)}</span></span>
+      <div><b>${esc(f.title)}</b><small>${esc(f.area)}에서 ${f.distanceMeters.toLocaleString("ko-KR")}m</small></div>
+      <span class="tag">${esc(f.source)}</span></li>`).join("")}</ul>`;
+  }
+
+  function regionSelect() {
+    return `<label class="region">지역<select data-key="region" id="region"><option value="">서울 전체</option>${D.areas.map((a) => `<option ${state.area === a.name ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select></label>`;
+  }
+
+  function overviewPanel() {
+    const total = CATS.reduce((sum, c) => sum + D[c.key].length, 0);
+    const viewTab = (k, t) => `<button role="tab" data-action="view" data-view="${k}" data-key="view-${k}" aria-selected="${state.view === k}">${t}</button>`;
+    let html = `<div class="panel-head"><h2>이번에 할 일</h2>${regionSelect()}</div>
+      <div class="views" role="tablist">${viewTab("todo", `할 일 ${total}`)}${viewTab("festival", `축제·행사 ${D.festivals.length}`)}</div>`;
+    if (state.view === "festival") {
+      return html + `<div class="scroll" id="scroll"><p class="list-note">3개월 안, 시작일 순. 지도에서 지역을 누르면 그 주변만 봅니다.</p>${festivalList(festivalsIn(null))}</div>`;
+    }
+    const cat = CATS.find((c) => c.key === state.cat);
+    const items = D[cat.key];
+    const shown = cat.key === "translate" ? byLang(items) : items;
+    html += `<div class="cats" role="tablist">${CATS.map((c) => `<button class="cat" role="tab" data-action="cat" data-cat="${c.key}" data-key="cat-${c.key}" aria-selected="${state.cat === c.key}"><strong>${D[c.key].length}</strong><span>${c.short}</span></button>`).join("")}</div>`;
+    if (cat.key === "translate") html += langFilter(items);
+    return html + `<div class="scroll" id="scroll"><p class="list-note"><b>${cat.label}</b> · ${cat.note}</p><ul>${shown.map((it) => itemMarkup(cat.key, it)).join("")}</ul></div>`;
+  }
+
+  function areaPanel() {
+    const a = D.areas.find((x) => x.name === state.area);
+    const max = Math.max(a.shortsRate, a.visitRate);
+    const rule = D.risingRule;
+    const verdict = a.isRising
+      ? `<b>떠오르는 곳</b> · 영상 ${rule.minimumVideos}개 이상이고 ${rule.multiple}배 이상입니다.`
+      : `<b>떠오르는 곳 아님</b> · 쇼츠 비율이 방문율의 ${rule.multiple}배에 못 미칩니다.`;
+    const groups = CATS.map((c) => ({ ...c, items: todosIn(c.key, a.name) })).filter((g) => g.items.length);
+    const count = groups.reduce((sum, g) => sum + g.items.length, 0);
+    const fests = festivalsIn(a.name);
+    const todoHtml = groups.map((g) => {
+      const shown = g.key === "translate" ? byLang(g.items) : g.items;
+      return `<h3 class="group-title">${g.label}<span>${shown.length}건</span></h3>
+        ${g.key === "translate" ? langFilter(g.items) : ""}
+        <ul>${shown.map((it) => itemMarkup(g.key, it)).join("") || '<li class="empty">고른 언어가 빠진 곳이 없습니다.</li>'}</ul>`;
+    }).join("");
+    return `<div class="panel-head">
+        <button class="back" data-action="clear" data-key="clear" aria-label="서울 전체로 돌아가기"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 3L5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <h2>${esc(a.name)}</h2><span class="tag ${a.isRising ? "hot" : ""}">${a.isRising ? "떠오르는 곳" : esc(a.zone)}</span>${regionSelect()}
+      </div>
+      <div class="stats">
+        <div class="stat"><span>쇼츠 비율</span><b>${a.shortsRate}%</b></div>
+        <div class="stat"><span>실태조사 방문율</span><b>${a.visitRate}%</b></div>
+        <div class="stat"><span>배수</span><b class="${a.isRising ? "on" : ""}">${times(a)}</b></div>
+        <div class="stat"><span>영상 (전체 ${D.totalVideos})</span><b>${a.videos}개</b></div>
+      </div>
+      <div class="compare" aria-hidden="true">
+        <div class="bar"><span>쇼츠 비율</span><i class="${a.isRising ? "on" : ""}" style="width:${(a.shortsRate / max) * 100}%"></i></div>
+        <div class="bar"><span>방문율</span><i style="width:${(a.visitRate / max) * 100}%"></i></div>
+      </div>
+      <p class="verdict">${verdict}</p>
+      <div class="scroll" id="scroll">
+        ${count ? todoHtml : '<p class="empty">이 지역에 연결된 할 일이 없습니다.</p>'}
+        <h3 class="group-title">주변 축제·행사<span>${fests.length}건</span></h3>
+        ${festivalList(fests)}
+      </div>`;
+  }
+
+  /* ---------- 내비 ---------- */
+  function renderNav() {
+    const rankName = "인기 장소 순위";
+    $("nav").innerHTML = `<button aria-current="page" data-action="clear" data-key="home">할 일 지도</button>` + D.otherSections.map((s) =>
+      s === rankName ? `<button data-action="rank" data-key="rank" aria-expanded="${state.rankOpen}">${esc(s)}</button>` : `<button data-key="sec-${esc(s)}">${esc(s)}</button>`).join("");
+    const anchor = state.rankOpen && document.querySelector('[data-key="rank"]');
+    $("pop").innerHTML = anchor ? `<div class="rank-pop" style="left:${anchor.getBoundingClientRect().left}px"><table>
+      <tr><th></th><th>장소</th><th>점수</th><th>영상</th></tr>
+      ${D.topPlaces.map((t) => `<tr><td>${t.rank}</td><td>${esc(t.name)}</td><td>${t.score}</td><td>${t.videos}</td></tr>`).join("")}</table></div>` : "";
+  }
+
+  /* ---------- 내려받기: 지금 고른 지역의 할 일 ---------- */
+  function exportRows() {
+    return CATS.flatMap((c) => todosIn(c.key, state.area).map((it) => [c.label, it.name, it.area || "", it.videoCount, it.views, it.why]));
+  }
+
+  function download(format) {
+    const header = ["분류", "장소", "지역", "영상 수", "조회수", "올라온 이유"];
+    const rows = exportRows();
+    const scope = state.area || "서울 전체";
+    const csvCell = (v) => `"${String(v).replace(/"/g, '""')}"`;
+    const mdCell = (v) => String(v).replace(/\|/g, "\\|");
+    const text = format === "csv"
+      ? "﻿" + [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n")
+      : [`# SEOULIT 할 일 (${scope})`, "", D.periodLabel + " · 예시 데이터", "", `| ${header.join(" | ")} |`, `|${header.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.map(mdCell).join(" | ")} |`), ""].join("\n");
+    const url = URL.createObjectURL(new Blob([text], { type: format === "csv" ? "text/csv;charset=utf-8" : "text/markdown;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `seoulit-todo-${scope.replace(/\s/g, "")}.${format}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function renderDownloadButtons() {
+    const scope = state.area || "전체";
+    $("dl-md").innerHTML = `${downIcon}Markdown`;
+    $("dl-csv").innerHTML = `${downIcon}CSV`;
+    ["dl-md", "dl-csv"].forEach((id) => { $(id).title = `${scope} 할 일 ${exportRows().length}건 내려받기`; });
+  }
+
+  /* ---------- 상태와 이벤트 ---------- */
+  function render() {
+    const focusKey = document.activeElement && document.activeElement.getAttribute("data-key");
+    const scroller = $("scroll");
+    const scrollTop = scroller ? scroller.scrollTop : 0;
+    renderNav();
+    renderToggle();
+    $("panel").innerHTML = state.area ? areaPanel() : overviewPanel();
+    renderAreas();
+    renderNews();
+    renderMap();
+    renderDownloadButtons();
+    $("scroll").scrollTop = scrollTop;
+    if (focusKey) {
+      const next = document.querySelector(`[data-key="${CSS.escape(focusKey)}"]`);
+      if (next) next.focus({ preventScroll: true });
+    }
+  }
+
+  function update(patch, resetScroll) {
+    state = { ...state, ...patch };
+    render();
+    if (resetScroll) $("scroll").scrollTop = 0;
+  }
+
+  function selectArea(name) {
+    const next = name && name !== state.area ? name : null;
+    const firstItem = next && CATS.flatMap((c) => todosIn(c.key, next))[0];
+    update({ area: next, lang: "all", open: firstItem ? [firstItem.id] : [] }, true);
+  }
+
+  const ACTIONS = {
+    area: (el) => selectArea(el.dataset.name),
+    clear: () => update({ area: null, lang: "all" }, true),
+    view: (el) => update({ view: el.dataset.view }, true),
+    cat: (el) => update({ cat: el.dataset.cat, lang: "all" }, true),
+    goto: (el) => update({ area: null, view: "todo", cat: el.dataset.cat, lang: "all", newsOpen: false }, true),
+    lang: (el) => update({ lang: el.dataset.lang }),
+    item: (el) => update({ open: state.open.includes(el.dataset.id) ? state.open.filter((id) => id !== el.dataset.id) : [...state.open, el.dataset.id] }),
+    rising: (el) => update({ risingOnly: el.dataset.value === "rising", area: null }),
+    news: () => update({ newsOpen: !state.newsOpen }),
+    rank: () => update({ rankOpen: !state.rankOpen }),
+    download: (el) => download(el.dataset.format)
+  };
+
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-action]");
+    if (state.rankOpen && !e.target.closest(".rank-pop") && !(el && el.dataset.action === "rank")) update({ rankOpen: false });
+    if (el) ACTIONS[el.dataset.action](el);
+  });
+
+  document.addEventListener("change", (e) => {
+    if (e.target.id !== "region") return;
+    const name = e.target.value || null;
+    if (name !== state.area) selectArea(name);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (state.newsOpen || state.rankOpen) update({ newsOpen: false, rankOpen: false });
+      else if (state.area) update({ area: null }, true);
+      return;
+    }
+    const pin = e.target.closest && e.target.closest(".pin");
+    if (pin && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      selectArea(pin.dataset.name);
+    }
+  });
+
+  /* 목록에 마우스를 올리면 지도에서 위치를 짚어 준다 */
+  function hint(target, on) {
+    const row = target.closest(".item");
+    if (!row || !row.dataset.area) return;
+    const pin = document.querySelector(`.pin[data-name="${CSS.escape(row.dataset.area)}"]`);
+    if (pin) pin.classList.toggle("hint", on);
+  }
+  $("panel").addEventListener("mouseover", (e) => hint(e.target, true));
+  $("panel").addEventListener("mouseout", (e) => hint(e.target, false));
+
+  $("period").textContent = `${D.periodLabel} · 영상 ${D.totalVideos}개`;
+  $("rule").textContent = D.risingRule.sentence;
+  render();
+  new ResizeObserver(renderMap).observe($("map-wrap"));
+})();
+</script>
+</body>
+</html>
