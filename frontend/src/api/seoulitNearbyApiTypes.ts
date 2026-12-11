@@ -16,7 +16,19 @@ export interface NearbyInfo {
   programs: NearbyPlace[];
 }
 
+// 주변 장소 1곳의 추가 정보 (GET /api/places/nearby-detail)
+export interface NearbyDetail {
+  summary: string | null;
+  closedDays: string | null;
+  phone: string | null;
+  audience: string | null;
+  reservationStatus: string | null;
+  subway: Array<{ name: string; lines: string[]; distanceMeters: number; walkMinutes: number }>;
+  accessibility: Record<string, string | null> | null;
+}
+
 export interface NearbyPlace {
+  id?: string | null;
   // 원본 분류명(한국어)과 무료 여부 (없으면 null)
   subcategory?: string | null;
   isFree?: boolean | null;
@@ -27,4 +39,12 @@ export interface NearbyPlace {
   walkMinutes: number | null;
   // 출처가 준 사진 주소 (없으면 null)
   imageUrl?: string | null;
+  // 상세 창 값 (없으면 null)
+  source?: string | null;
+  homepage?: string | null;
+  startsOn?: string | null;
+  endsOn?: string | null;
+  priceText?: string | null;
+  openingHours?: string | null;
+  summary?: string | null;
 }

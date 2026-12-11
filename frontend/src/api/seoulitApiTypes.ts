@@ -5,7 +5,7 @@
  */
 import type { VideoTimeline } from "./seoulitTimelineApiTypes";
 
-export type { NearbyInfo, NearbyPlace } from "./seoulitNearbyApiTypes";
+export type { NearbyDetail, NearbyInfo, NearbyPlace } from "./seoulitNearbyApiTypes";
 
 export * from "./seoulitDashboardApiTypes";
 export * from "./seoulitEvaluationApiTypes";

@@ -10,6 +10,8 @@ export interface ResultCard {
   description: string;
   // 장소 사진 (없으면 색 판 + 아이콘)
   imageUrl?: string | null;
+  // 상세 창에 보일 주변 장소 원본 값 (없으면 상세 창 없음)
+  place?: NearbyPlace;
 }
 
 const toWalkText = (walkMinutes: number | null, messages: TravelerMessages) =>
@@ -34,6 +36,7 @@ const toPlaceCard =
   label: toChipText(place, label, freeText, messages),
   title: place.title,
   imageUrl: place.imageUrl,
+  place,
   description: [toWalkText(place.walkMinutes, messages), place.venue ?? place.address].filter(Boolean).join(" · "),
 });
 
