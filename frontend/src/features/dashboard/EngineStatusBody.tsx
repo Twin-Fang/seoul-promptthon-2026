@@ -6,6 +6,14 @@ import {
 } from "@/core/seoulitFormatters";
 import { Badge } from "@/design/components/Badge";
 import { MetricCard } from "@/design/components/MetricCard";
+import {
+  CallDurationChart,
+  CallsByTargetChart,
+  RecentCallDurationChart,
+  TokensByTargetChart,
+} from "./charts/OperationsCharts";
+import { ChartGrid } from "./charts/DashboardChartParts";
+import { toOverallSuccessRate } from "./dashboardChartData";
 import { EngineCallTables } from "./EngineCallTables";
 import { LlmFailureBreakdown } from "./LlmFailureBreakdown";
 
@@ -13,9 +21,10 @@ interface EngineStatusBodyProps {
   engineStatus: EngineStatus;
 }
 
-/** 엔진 상태 본문: 모델·연동 배지(5개) > 지표 > 호출 표 */
+/** 엔진 상태 본문: 모델·연동 배지(5개) > 지표 > 호출 그래프 4개 > 호출 표 */
 export function EngineStatusBody({ engineStatus }: EngineStatusBodyProps) {
   const { keys } = engineStatus;
+  const overallSuccessRate = toOverallSuccessRate(engineStatus.callsByTarget);
   // 연동 5개: 연결돼 있으면 실제 연결, 아니면 대체 동작 (서버가 아직 안 주는 값은 생략)
   const integrationFlags = [
     { name: "Claude API", isConfigured: keys.isLlmConfigured, fallbackText: "분석 불가" },
@@ -58,7 +67,7 @@ export function EngineStatusBody({ engineStatus }: EngineStatusBodyProps) {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-5">
         <MetricCard
           label="매칭률"
           value={engineStatus.matchRate}
@@ -77,12 +86,25 @@ export function EngineStatusBody({ engineStatus }: EngineStatusBodyProps) {
           hint="누적 · 실패 제외, 같은 영상 재분석 포함"
         />
         <MetricCard
+          label="호출 성공률"
+          value={overallSuccessRate === null ? "-" : formatPercent(overallSuccessRate)}
+          hint="누적 · 대상별 호출 합계 기준"
+        />
+        <MetricCard
           label="의심 명령 감지"
           value={engineStatus.suspiciousInstructionCount}
           hint="무시하고 장소만 추출"
         />
       </div>
 
+      {engineStatus.callsByTarget.length > 0 && (
+        <ChartGrid>
+          <CallsByTargetChart callsByTarget={engineStatus.callsByTarget} />
+          <CallDurationChart callsByTarget={engineStatus.callsByTarget} />
+          <TokensByTargetChart callsByTarget={engineStatus.callsByTarget} />
+          <RecentCallDurationChart recentCalls={engineStatus.recentCalls} />
+        </ChartGrid>
+      )}
       <EngineCallTables
         callsByTarget={engineStatus.callsByTarget}
         recentCalls={engineStatus.recentCalls}

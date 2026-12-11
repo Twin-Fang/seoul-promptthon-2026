@@ -57,7 +57,13 @@ export function AreaBubbleMapLeaflet({
               radius: toBubbleRadius(area.videoCount, maximumVideoCount),
               fillOpacity: 0.85,
             })
-            .bindTooltip(`${area.name} · 영상 ${area.videoCount}개`)
+            // 이름 글자: 큰 지도는 모든 지역, 작은 지도는 떠오르는 곳만
+            .bindTooltip(`${area.name}${area.isRising ? ` ${area.multiple.toFixed(1)}배` : ""}`, {
+              permanent: size === "large" || area.isRising,
+              direction: "right",
+              offset: [toBubbleRadius(area.videoCount, maximumVideoCount), 0],
+              className: "seoulit-area-label",
+            })
             .on("click", () => onAreaSelectedRef.current(area.name))
             .addTo(leafletMap),
         ]),
@@ -73,7 +79,7 @@ export function AreaBubbleMapLeaflet({
       setMapState(null);
       map?.remove();
     };
-  }, [areas]);
+  }, [areas, size]);
 
   // 색·선택 반영: 지도는 다시 만들지 않고 원 모양만 바꿈
   useEffect(() => {

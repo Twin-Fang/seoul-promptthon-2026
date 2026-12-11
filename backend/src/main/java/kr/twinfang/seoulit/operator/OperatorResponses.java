@@ -141,4 +141,12 @@ public final class OperatorResponses {
             Integer totalCount,
             List<Festival> festivals) {
     }
+
+    /**
+     * AI 브리핑 API 응답. isAvailable이 false면 만들지 못한 것 (summary는 빈 문자열, 목록은 비어 있음)
+     * generatedAt: 만든 시각(+09:00), 캐시된 응답은 처음 만든 시각
+     */
+    public record BriefingResponse(
+            boolean isAvailable, String generatedAt, String summary, List<String> highlights, List<String> priorities) {
+    }
 }

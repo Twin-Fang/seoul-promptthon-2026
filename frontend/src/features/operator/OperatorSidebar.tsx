@@ -3,12 +3,7 @@ import { Icon, type IconName } from "@/design/components/Icon";
 import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { joinClassNames } from "@/design/joinClassNames";
 import { TravelerHomeLink } from "@/features/shared/TravelerHomeLink";
-import {
-  legacySectionLinks,
-  toVisibleMenuEntries,
-  toOperatorViewSearch,
-  type OperatorView,
-} from "./operatorNavigation";
+import { toVisibleMenuEntries, type OperatorView } from "./operatorNavigation";
 
 // 메뉴 > 선 아이콘
 const iconNameByView: Partial<Record<OperatorView, IconName>> = {
@@ -17,12 +12,13 @@ const iconNameByView: Partial<Record<OperatorView, IconName>> = {
   areas: "mapPin",
   festivals: "calendar",
   news: "bell",
+  analysis: "barChart",
+  operations: "activity",
+  settings: "sliders",
 };
 
 interface OperatorSidebarProps {
   currentView: OperatorView;
-  // 지금 보는 기존 구역의 구역 id (기존 구역이 아니거나 고른 구역이 없으면 null)
-  currentLegacySectionId: string | null;
   // 할 일 총 건수, 새 소식 건수 (불러오기 전이면 null)
   todoCount: number | null;
   newsCount: number | null;
@@ -32,7 +28,6 @@ interface OperatorSidebarProps {
   // 뜨는 지역에서 떠오르는 곳 수 (불러오기 전이면 null)
   risingAreaCount: number | null;
   onViewSelected: (view: OperatorView) => void;
-  onLegacySectionSelected: (sectionId: string) => void;
 }
 
 /** 메뉴 오른쪽 건수 알약: 할 일은 주홍, 그 밖은 어두운 회색 (고른 메뉴에서는 옅은 회색) */
@@ -59,21 +54,17 @@ function MenuCount({
   );
 }
 
-/** 운영자 사이드바: 화면 높이 전체의 잉크 면 (로고, 메뉴, 기존 구역 링크, 아래 재단 이름·장소 찾기·로그아웃), 좁은 화면에서는 위에 한 덩어리 */
+/** 운영자 사이드바: 화면 높이 전체의 잉크 면 (로고, 메뉴, 아래 재단 이름·장소 찾기·로그아웃), 좁은 화면에서는 위에 한 덩어리 */
 export function OperatorSidebar({
   currentView,
-  currentLegacySectionId,
   todoCount,
   newsCount,
   isNewsAvailable,
   isAreasAvailable,
   risingAreaCount,
   onViewSelected,
-  onLegacySectionSelected,
 }: OperatorSidebarProps) {
-  const menuEntries = toVisibleMenuEntries({ isNewsAvailable, isAreasAvailable }).filter(
-    (entry) => entry.view !== "legacy",
-  );
+  const menuEntries = toVisibleMenuEntries({ isNewsAvailable, isAreasAvailable });
   const countByView: Partial<Record<OperatorView, number | null>> = {
     todo: todoCount,
     areas: risingAreaCount,
@@ -111,35 +102,6 @@ export function OperatorSidebar({
                     <MenuCount count={count} isHot={view === "todo"} isCurrent={isCurrent} />
                   )}
                 </button>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="px-2.5 pt-4.5 pb-1.5 text-[0.6875rem] font-bold text-on-inverse/55">
-          기존 구역
-        </p>
-        <ul className="flex flex-wrap md:flex-col">
-          {legacySectionLinks.map(({ sectionId, label }) => {
-            const isCurrent =
-              currentView === "legacy" && currentLegacySectionId === sectionId;
-            return (
-              <li key={sectionId}>
-                <a
-                  href={`${toOperatorViewSearch("legacy")}#${sectionId}`}
-                  aria-current={isCurrent ? "location" : undefined}
-                  onClick={(clickEvent) => {
-                    clickEvent.preventDefault();
-                    onLegacySectionSelected(sectionId);
-                  }}
-                  className={joinClassNames(
-                    "block rounded-notice px-2.5 py-1.5 text-[0.8125rem] whitespace-nowrap transition-colors duration-(--seoulit-duration-fast) focus-visible:outline-on-inverse",
-                    isCurrent
-                      ? "bg-on-inverse font-bold text-inverse"
-                      : "font-medium text-on-inverse/80 hover:bg-on-inverse/10 hover:text-on-inverse",
-                  )}
-                >
-                  {label}
-                </a>
               </li>
             );
           })}

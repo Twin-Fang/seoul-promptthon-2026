@@ -3,7 +3,15 @@
  * 순수 함수 파일 (다른 파일을 불러오지 않음)
  */
 
-export type OperatorView = "trend" | "todo" | "areas" | "festivals" | "news" | "legacy";
+export type OperatorView =
+  | "trend"
+  | "todo"
+  | "areas"
+  | "festivals"
+  | "news"
+  | "analysis"
+  | "operations"
+  | "settings";
 
 const OPERATOR_VIEWS: readonly OperatorView[] = [
   "trend",
@@ -11,25 +19,53 @@ const OPERATOR_VIEWS: readonly OperatorView[] = [
   "areas",
   "festivals",
   "news",
-  "legacy",
+  "analysis",
+  "operations",
+  "settings",
 ];
+// 주간 리포트 값을 쓰는 화면 3개 (설정·연동은 내보내기 대상 주를 씀)
+const WEEKLY_REPORT_VIEWS: readonly OperatorView[] = [
+  "analysis",
+  "operations",
+  "settings",
+];
+// 예전 "기존 구역" 주소 값 > 콘텐츠 분석
+const LEGACY_VIEW_QUERY_VALUE = "legacy";
 const VIEW_QUERY_NAME = "view";
 // 예전 리포트 링크(/admin?weekStart=yyyy-MM-dd)의 주 시작일 쿼리 이름
 const LEGACY_REPORT_QUERY_NAME = "weekStart";
 
-/** 주소 쿼리 > 화면: ?view= 가 있으면 그 화면(모르는 값은 할 일), ?weekStart= 만 있으면 기존 구역 */
+/** 화면이 주간 리포트(주 이동)를 쓰는지 */
+export function isWeeklyReportView(view: OperatorView): boolean {
+  return WEEKLY_REPORT_VIEWS.includes(view);
+}
+
+/** 주소 쿼리 > 화면: ?view= 가 있으면 그 화면(모르는 값은 할 일, legacy 는 콘텐츠 분석), ?weekStart= 만 있으면 콘텐츠 분석 */
 export function readOperatorView(search: string): OperatorView {
   const queryParameters = new URLSearchParams(search);
   const requestedView = queryParameters.get(VIEW_QUERY_NAME);
   if (requestedView !== null) {
+    if (requestedView === LEGACY_VIEW_QUERY_VALUE) {
+      return "analysis";
+    }
     return OPERATOR_VIEWS.find((view) => view === requestedView) ?? "todo";
   }
-  return queryParameters.has(LEGACY_REPORT_QUERY_NAME) ? "legacy" : "todo";
+  return queryParameters.has(LEGACY_REPORT_QUERY_NAME) ? "analysis" : "todo";
 }
 
-/** 화면 > 주소 쿼리 (할 일은 쿼리 없음) */
-export function toOperatorViewSearch(view: OperatorView): string {
-  return view === "todo" ? "" : `?${VIEW_QUERY_NAME}=${view}`;
+/** 화면 > 주소 쿼리 (할 일은 쿼리 없음, 주 시작일은 주간 화면에서만 덧붙임) */
+export function toOperatorViewSearch(
+  view: OperatorView,
+  weekStart: string | null = null,
+): string {
+  if (view === "todo") {
+    return "";
+  }
+  const weekQuery =
+    weekStart !== null && isWeeklyReportView(view)
+      ? `&${LEGACY_REPORT_QUERY_NAME}=${weekStart}`
+      : "";
+  return `?${VIEW_QUERY_NAME}=${view}${weekQuery}`;
 }
 
 export interface OperatorMenuEntry {
@@ -50,13 +86,17 @@ const newsMenuEntry: OperatorMenuEntry = {
   view: "news",
   label: "비짓서울 새 소식",
 };
-const legacyMenuEntry: OperatorMenuEntry = { view: "legacy", label: "기존 구역" };
+const analysisMenuEntry: OperatorMenuEntry = { view: "analysis", label: "콘텐츠 분석" };
+const operationsMenuEntry: OperatorMenuEntry = { view: "operations", label: "운영·비용" };
+const settingsMenuEntry: OperatorMenuEntry = { view: "settings", label: "설정·연동" };
 
 // 항상 열려 있는 메뉴
 export const operatorMenuEntries: readonly OperatorMenuEntry[] = [
   trendMenuEntry,
   todoMenuEntry,
-  legacyMenuEntry,
+  analysisMenuEntry,
+  operationsMenuEntry,
+  settingsMenuEntry,
 ];
 
 export interface MenuAvailability {
@@ -64,7 +104,7 @@ export interface MenuAvailability {
   isAreasAvailable: boolean;
 }
 
-/** 지금 보여 줄 메뉴: 할 일 > 뜨는 지역 > 축제·행사 > 새 소식 > 기존 구역 (쓸 수 없는 것은 뺌) */
+/** 지금 보여 줄 메뉴: 동향 > 할 일 > 뜨는 지역 > 축제·행사 > 새 소식 > 콘텐츠 분석 > 운영·비용 > 설정·연동 (쓸 수 없는 것은 뺌) */
 export function toVisibleMenuEntries({
   isNewsAvailable,
   isAreasAvailable,
@@ -74,7 +114,9 @@ export function toVisibleMenuEntries({
     todoMenuEntry,
     ...(isAreasAvailable ? [areasMenuEntry, festivalsMenuEntry] : []),
     ...(isNewsAvailable ? [newsMenuEntry] : []),
-    legacyMenuEntry,
+    analysisMenuEntry,
+    operationsMenuEntry,
+    settingsMenuEntry,
   ];
 }
 
@@ -121,19 +163,3 @@ export function resolveOperatorView(
     isAreasAvailable: areasAvailability === "available",
   });
 }
-
-export interface LegacySectionLink {
-  // 기존 구역 화면의 구역 id (features/dashboard/dashboardNavigation.ts 의 sectionLinks 와 같은 값)
-  sectionId: string;
-  label: string;
-}
-
-// 사이드바 "기존 구역" 아래 글자 링크: 기존 구역 화면을 열고 그 구역으로 이동
-export const legacySectionLinks: readonly LegacySectionLink[] = [
-  { sectionId: "places", label: "인기 장소 순위" },
-  { sectionId: "themes", label: "주제와 음식" },
-  { sectionId: "cost", label: "처리 비용" },
-  { sectionId: "saved", label: "하트" },
-  { sectionId: "evaluation", label: "평가" },
-  { sectionId: "engine", label: "엔진 상태" },
-];
