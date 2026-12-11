@@ -4,13 +4,32 @@ import { test } from "node:test";
 import { parseSubwayInfo, toTransitCards } from "../src/features/traveler/toTransitCards.ts";
 
 test("official subway text becomes line, station and exit", () => {
-  assert.deepEqual(parseSubwayInfo("1호선 종로5가역 8번 출구"), { lineNumbers: ["1"], name: "종로5가역", exitNumber: "8" });
+  assert.deepEqual(parseSubwayInfo("1호선 종로5가역 8번 출구"), { lineNumbers: ["1"], name: "종로5가역", exitNumber: "8", distanceMeters: null });
   assert.deepEqual(parseSubwayInfo("Subway Line 1/ 3/ 5  Jongno 3-ga Station  Exit 4 ,    209m"), {
     lineNumbers: ["1", "3", "5"],
     name: "Jongno 3-ga Station",
     exitNumber: "4",
+    distanceMeters: null,
   });
-  assert.deepEqual(parseSubwayInfo("걸어서 가까움"), { lineNumbers: [], name: "걸어서 가까움", exitNumber: null });
+  assert.deepEqual(parseSubwayInfo("걸어서 가까움"), { lineNumbers: [], name: "걸어서 가까움", exitNumber: null, distanceMeters: null });
+});
+
+test("official subway line with trailing distance becomes badge, name and distance", () => {
+  assert.deepEqual(parseSubwayInfo("Euljiro 4(sa)-ga (2호선, 5호선) 386m\nJongno 5(o)-ga (1호선) 202m"), {
+    lineNumbers: ["2", "5"],
+    name: "Euljiro 4(sa)-ga",
+    exitNumber: null,
+    distanceMeters: 386,
+  });
+  const [card] = toTransitCards(null, [], "Jongno 5(o)-ga (1호선) 202m");
+  assert.deepEqual([card.name, card.lineNumbers, card.distanceMeters, card.isOfficialSource], ["Jongno 5(o)-ga", ["1"], 202, true]);
+});
+
+test("bike station number prefix is dropped and facility cards use the official source", () => {
+  const [card] = toTransitCards({ status: "ok", bikeStations: [{ name: "453. 종로오가 지하쇼핑센터 14번출구", distanceMeters: 100, availableBikes: 7, totalRacks: 10 }] }, [], null);
+  assert.deepEqual([card.name, card.isLive, card.isOfficialSource], ["종로오가 지하쇼핑센터 14번출구", true, false]);
+  const [facilityCard] = toTransitCards(null, [{ type: "bus", name: "창덕궁 앞", walkMinutes: 3, distanceMeters: 160 }], null);
+  assert.equal(facilityCard.isOfficialSource, true);
 });
 
 test("live arrivals, walking time and exit are merged into one station card", () => {
