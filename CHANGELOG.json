@@ -1,15 +1,50 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-11T22:04:18Z",
-    "currentVersion": "0.32.0",
+    "lastUpdated": "2026-12-11T22:07:24Z",
+    "currentVersion": "0.32.1",
     "projectType": "spring",
     "projectTypes": [
       "spring",
       "react"
     ],
-    "totalReleases": 72
+    "totalReleases": 73
   },
   "releases": [
+    {
+      "version": "0.32.1",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "react"
+      ],
+      "date": "2026-12-11",
+      "pr_number": 351,
+      "raw_summary": "## Summary by CodeRabbit\n\n* **새 기능**\n  * 장소 찾기가 20초 넘게 걸리면 \"열심히 찾고 있어요\" 안내가 나와요\n\n* **버그 수정**\n  * 결과 화면에서 장소 이름이 화면 언어로 보여요\n  * 같은 지하철역이 두 번 나오지 않아요\n\n* **개선**\n  * 장소 이름 앞의 [사후면세점] 같은 꼬리표를 지우고 두 줄로 정리했어요\n  * 사진이 없는 칸과 영업시간 표시를 깔끔하게 정리했어요\n  * 로딩 단계 문구를 더 알기 쉽게 바꿨어요",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "장소 찾기가 20초 넘게 걸리면 \"열심히 찾고 있어요\" 안내가 나와요"
+          ]
+        },
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "결과 화면에서 장소 이름이 화면 언어로 보여요",
+            "같은 지하철역이 두 번 나오지 않아요"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "장소 이름 앞의 [사후면세점] 같은 꼬리표를 지우고 두 줄로 정리했어요",
+            "사진이 없는 칸과 영업시간 표시를 깔끔하게 정리했어요",
+            "로딩 단계 문구를 더 알기 쉽게 바꿨어요"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.32.0",
       "project_type": "spring",
