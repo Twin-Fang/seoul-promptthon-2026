@@ -17,6 +17,11 @@ class TimelineAssemblerTest {
                 nameOriginal, "", nameEn, PlaceCategory.ATTRACTION, "", nameOriginal, ExtractionConfidence.HIGH);
     }
 
+    private static ExtractedPlace translatedPlace(String nameOriginal, String nameKo) {
+        return new ExtractedPlace(
+                nameOriginal, nameKo, "", PlaceCategory.ATTRACTION, "", nameOriginal, ExtractionConfidence.HIGH);
+    }
+
     private static ExtractedPlace lowPlace(String nameOriginal) {
         return new ExtractedPlace(
                 nameOriginal, "", "", PlaceCategory.ATTRACTION, "", nameOriginal, ExtractionConfidence.LOW);
@@ -142,5 +147,31 @@ class TimelineAssemblerTest {
 
         assertThat(merged.places()).hasSize(2);
         assertThat(merged.places()).extracting(MergedTimeline.MergedPlace::placeKey).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void mergesARomanizedSignWithTheSameSignWrittenWithItsKoreanName() {
+        MergedTimeline merged = timelineAssembler.mergeReadings(
+                List.of(segment(0, 1), segment(1, 2), segment(2, 3)),
+                List.of(
+                        reading("", translatedPlace("CHANGDEOGGUNG", "창덕궁")),
+                        reading("", translatedPlace("CHANGDEOGGUNG 창덕궁", "창덕궁")),
+                        reading("", translatedPlace("CHANGDEOKGUNG", "창덕궁"))));
+
+        assertThat(merged.places()).hasSize(1);
+        assertThat(merged.places().get(0).appearances()).hasSize(3);
+    }
+
+    @Test
+    void keepsPlacesApartWhenABilingualNameOnlySharesOnePart() {
+        MergedTimeline merged = timelineAssembler.mergeReadings(
+                List.of(segment(0, 1)),
+                List.of(reading("",
+                        translatedPlace("CHANGDEOKGUNG 창덕궁역", "창덕궁역"),
+                        translatedPlace("CHANGDEOKGUNG", "창덕궁"),
+                        translatedPlace("Onion 안국", "어니언"),
+                        translatedPlace("Onion", "어니언"))));
+
+        assertThat(merged.places()).hasSize(4);
     }
 }
