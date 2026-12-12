@@ -110,6 +110,37 @@ class SameVideoStoreGroupMergerTest {
         assertThat(merged).hasSize(3);
     }
 
+    // 한 글자 차이 (#457): 같은 영상, 둘 다 공식 장소 없음, 긴 이름만 합침
+    @Test
+    void mergesUnofficialNamesDifferingByOneLetterInOneVideo() {
+        Video video = createVideo(100L);
+        List<PlaceMention> mentions = List.of(
+                createMention(video, "", "포스톤주", "포스톤주", null),
+                createMention(video, "", "포스톤즈", "포스톤즈", null));
+
+        assertThat(WeeklyPlaceGroupMerger.mergeSamePlaces(mentions)).hasSize(1);
+    }
+
+    @Test
+    void keepsOneLetterDifferenceInDifferentVideosOrWithOfficialPlaceOrShortOrDigits() {
+        assertThat(WeeklyPlaceGroupMerger.mergeSamePlaces(List.of(
+                createMention(createVideo(1L), "", "포스톤주", "포스톤주", null),
+                createMention(createVideo(2L), "", "포스톤즈", "포스톤즈", null)))).hasSize(2);
+        Video video = createVideo(3L);
+        assertThat(WeeklyPlaceGroupMerger.mergeSamePlaces(List.of(
+                createMention(video, "", "포스톤주", "포스톤주", createOfficialPlace("tour-1")),
+                createMention(video, "", "포스톤즈", "포스톤즈", null)))).hasSize(2);
+        assertThat(WeeklyPlaceGroupMerger.mergeSamePlaces(List.of(
+                createMention(video, "", "카페온", "카페온", null),
+                createMention(video, "", "카페인", "카페인", null)))).hasSize(2);
+        assertThat(WeeklyPlaceGroupMerger.mergeSamePlaces(List.of(
+                createMention(video, "", "카페 1호", "카페 1호", null),
+                createMention(video, "", "카페 2호", "카페 2호", null)))).hasSize(2);
+        assertThat(WeeklyPlaceGroupMerger.mergeSamePlaces(List.of(
+                createMention(video, "", "스타벅스 성수점", "스타벅스 성수점", null),
+                createMention(video, "", "스타벅스 성동점", "스타벅스 성동점", null)))).hasSize(2);
+    }
+
     private static Video createVideo(long videoId) {
         Video video = Video.create(
                 new CollectedVideo(

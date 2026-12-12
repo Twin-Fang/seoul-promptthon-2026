@@ -139,6 +139,13 @@ public record AnalysisResponse(
         }
 
         // 합친 카드의 근거 (같은 장소의 다른 근거 합집합)
+        PlaceCard withCategory(String correctedCategory) {
+            return new PlaceCard(
+                    placeMentionId, nameOriginal, displayName, correctedCategory, evidence, confidence, matchStatus,
+                    official, realtime, realtimeUnavailableReason, evidenceSource, matchCandidates, mapLinks,
+                    locatedPlace, verifiedSources, matchResult);
+        }
+
         PlaceCard withEvidence(String mergedEvidence) {
             return new PlaceCard(
                     placeMentionId, nameOriginal, displayName, category, mergedEvidence, confidence, matchStatus,
