@@ -67,7 +67,8 @@ export function AreaDetailPanel({ area, categoryNames, categoryName, onCategoryS
       </div>
       <section className="flex flex-col gap-2">
         <h3 className="text-sm font-extrabold text-text">대표 장소 {categoryName === null ? "(전체)" : <OperatorCategoryLabel category={categoryName} />}</h3>
-        <AreaPlaceList places={places} todos={todos} onTodoSelected={onTodoSelected} />
+        {/* 지역·분류를 바꾸면 펼친 목록을 처음 개수로 되돌림 */}
+        <AreaPlaceList key={`${area.name}:${categoryName ?? ""}`} places={places} todos={todos} onTodoSelected={onTodoSelected} />
       </section>
       <p className="text-center text-sm text-text-muted">
         {todoCount === null ? "할 일을 불러오는 중입니다" : `이 지역의 할 일 ${todoCount}건`}

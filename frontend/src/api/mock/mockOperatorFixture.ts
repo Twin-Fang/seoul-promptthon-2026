@@ -204,6 +204,16 @@ function sumNumbers(numbers: number[]): number {
   return numbers.reduce((total, current) => total + current, 0);
 }
 
+// 장소가 많은 지역의 "더 보기" 확인용: 할 일이 없는 장소를 덧붙임
+const MOCK_CROWDED_AREA_NAME = "성수동";
+const MOCK_CROWDED_AREA_PLACES: AreaPlace[] = Array.from({ length: 24 }, (_, index) => ({
+  placeKey: `mock-crowded-${index + 1}`,
+  displayName: `성수 편집숍 ${index + 1}호점`,
+  category: "상점",
+  videoCount: 1,
+  viewCount: 1800 - index * 50,
+}));
+
 function toAreaPlace(place: MockPlace): AreaPlace {
   return {
     placeKey: place.placeKey,
@@ -222,6 +232,7 @@ function toTrendArea(source: MockAreaSource): TrendArea {
   const recentActiveWeekCount = source.weeklyVideoCounts.slice(4).filter((weeklyCount) => weeklyCount > 0).length;
   const places = MOCK_PLACES.filter((place) => place.areaName === source.name)
     .map(toAreaPlace)
+    .concat(source.name === MOCK_CROWDED_AREA_NAME ? MOCK_CROWDED_AREA_PLACES : [])
     .sort((first, second) => second.videoCount - first.videoCount);
   return {
     name: source.name,

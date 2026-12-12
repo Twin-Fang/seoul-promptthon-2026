@@ -94,7 +94,8 @@ export function AreasView({ areasResource, todos, initialSelectedName, onTodosRe
               <>
                 <AreaRankingChips risingAreas={risingAreas} newlyAppearedAreas={newlyAppearedAreas} selectedName={shownSelectedName} onAreaSelected={setSelectedName} />
                 <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-                  <div className={isFetching ? "flex min-w-0 flex-col gap-5 opacity-60 transition-opacity" : "flex min-w-0 flex-col gap-5 transition-opacity"}>
+                  {/* 넓은 화면: 장소 목록이 길어도 지도가 머리 아래에 붙어 따라옴 */}
+                  <div className={isFetching ? "flex min-w-0 flex-col gap-5 opacity-60 transition-opacity xl:sticky xl:top-22" : "flex min-w-0 flex-col gap-5 transition-opacity xl:sticky xl:top-22"}>
                     <div className="flex flex-col gap-3 rounded-notice border border-border bg-surface-muted p-4">
                       <AreaCategoryChips categoryNames={categoryNames} categoryName={categoryName} onCategorySelected={setCategoryName} />
                       <AreaBubbleMap areas={mapAreas} selectedName={shownSelectedName} categoryName={categoryName} onAreaSelected={setSelectedName} />

@@ -25,7 +25,7 @@ export function KeyNumbers({ keyNumbers, onViewSelected }: KeyNumbersProps) {
         iconName="checkSquare"
         tone="accent"
         value={keyNumbers.todoCount}
-        hint="새로 만들기·검증·번역·갱신"
+        hint="새로 만들기·번역·갱신·장소 확인"
         onSelected={() => onViewSelected("todo")}
       />
       <KeyNumberCard

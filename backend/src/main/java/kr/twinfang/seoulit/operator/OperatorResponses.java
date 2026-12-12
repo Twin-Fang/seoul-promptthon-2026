@@ -49,8 +49,8 @@ public final class OperatorResponses {
     }
 
     /**
-     * 장소 1곳의 몫 조회수 (점그래프 한 점)
-     * viewShare: 영상 조회수 ÷ 그 영상에 나온 장소 수를 영상마다 더한 값 (조회수를 아는 영상만)
+     * 장소(같은 영상에만 나온 장소는 묶음)의 영상 조회수 (막대 1개)
+     * viewShare: 나온 영상의 조회수 합 (조회수를 아는 영상만), 필드 이름은 DB 저장본(operator_snapshot)과 맞춤
      * languageCount: 영상 언어 수 (언어 미상 제외)
      */
     public record PlaceViewShare(
@@ -71,7 +71,7 @@ public final class OperatorResponses {
 
     /**
      * 콘텐츠 분석 그래프용 계산 결과 (최근 3개월)
-     * topViewedPlaces: 몫 조회수 큰 순, languageRatios: 영상 언어 비율, placeStatusRatios: 확인한 장소의 상태 비율
+     * topViewedPlaces: 영상 조회수 합이 큰 순, languageRatios: 영상 언어 비율, placeStatusRatios: 확인한 장소의 상태 비율
      */
     public record ContentInsights(
             List<PlaceViewShare> topViewedPlaces,
