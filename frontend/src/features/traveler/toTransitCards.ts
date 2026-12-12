@@ -77,6 +77,10 @@ export function parseSubwayInfo(subwayInfo: string) {
 }
 
 /** 따릉이 대여소 이름 앞 번호("453. ") 제거 */
+/** 현재 값이 전체보다 크면 원본 데이터 오류라 전체 수치를 숨김 (예: 40대 / 25대 > 40대) */
+export const toValidCapacity = (currentCount: number | null | undefined, capacity: number | null | undefined): number | undefined =>
+  capacity == null || (currentCount != null && currentCount > capacity) ? undefined : capacity;
+
 const toBikeStationDisplayName = (name: string) => name.replace(/^\d+\.\s*/, "");
 
 /** 주변 시설 > 카드 값 (이름, 거리, 노선, 정류장 번호, 따릉이 대수) */
@@ -90,7 +94,7 @@ function toFacilityValues(facility: Facility): Partial<TransitCard> {
     stopNumber: facility.attributes?.stopNumber ?? undefined,
     address: facility.address ?? undefined,
     availableBikes: facility.attributes?.availableBikes ?? undefined,
-    bikeCapacity: facility.attributes?.totalRacks ?? undefined,
+    bikeCapacity: toValidCapacity(facility.attributes?.availableBikes, facility.attributes?.totalRacks),
   };
 }
 
@@ -168,7 +172,7 @@ export function toTransitCards(
     ...withFacility(emptyCard("bike", toBikeStationDisplayName(station.displayName || station.name)), facilitiesOfType("bike").find(({ name }) => name === station.name)),
     distanceMeters: station.distanceMeters,
     availableBikes: station.availableBikes ?? undefined,
-    bikeCapacity: station.totalRacks ?? undefined,
+    bikeCapacity: toValidCapacity(station.availableBikes, station.totalRacks),
     isLive: station.availableBikes != null,
   }));
   // 실시간 목록에 없는 주변 시설도 카드로
@@ -183,7 +187,7 @@ export function toTransitCards(
     distanceMeters: lot.distanceMeters ?? null,
     walkMinutes: lot.walkMinutes ?? null,
     parkedCount: lot.parkedCount ?? undefined,
-    parkingCapacity: lot.capacity ?? undefined,
+    parkingCapacity: toValidCapacity(lot.parkedCount, lot.capacity),
     parkingFee: lot.feeText?.trim() || undefined,
     address: lot.address ?? undefined,
     isLive: lot.parkedCount != null,
