@@ -41,5 +41,5 @@ export const mockTransit: Transit = {
   subwayArrivals: [{ station: "종로3가", line: "1호선", direction: "청량리행", message: "3분 후 도착" }],
   busStops: [{ name: "창덕궁 앞", distanceMeters: 160, arrivals: [{ route: "109", firstArrival: "4분 후" }] }],
   parkingLots: [{ name: "낙원상가 공영주차장", capacity: 120, parkedCount: 88 }],
-  bikeStations: [{ name: "안국역 5번 출구", distanceMeters: 180, availableBikes: 6 }],
+  bikeStations: [{ name: "종로5가 지하쇼핑센터 14번출구", distanceMeters: 180, availableBikes: 7, totalRacks: 10 }],
 };

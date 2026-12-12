@@ -19,7 +19,7 @@ function toTrendingAreaHint(keyNumbers: TrendKeyNumbers): string {
 export function KeyNumbers({ keyNumbers, onViewSelected }: KeyNumbersProps) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <KeyNumberCard label="분석한 쇼츠" iconName="video" tone="teal" value={keyNumbers.videoCount} hint="최근 3개월" />
+      <KeyNumberCard label="분석한 쇼츠" iconName="video" tone="teal" value={keyNumbers.videoCount} hint="게시일 기준 · 최근 3개월" />
       <KeyNumberCard
         label="지금 할 일"
         iconName="checkSquare"

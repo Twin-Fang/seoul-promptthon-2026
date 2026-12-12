@@ -10,6 +10,7 @@ import {
   buildMockAnalysisResponse,
   mockRouteResponse,
 } from "./mockAnalysisFixture";
+import { buildMockInspirations } from "./mockInspirationFixture";
 import { mockSeoulCards } from "./mockSeoulCardFixture";
 import { mockEngineStatus, mockSavedPlaceStatistics, mockWeeklyReport } from "./mockDashboardFixture";
 import {
@@ -55,6 +56,10 @@ export async function resolveMockJson<ResponseBody>(
       uiLanguage: analysisRequest.uiLanguage,
     };
     return latestAnalysis as ResponseBody;
+  }
+  if (pathWithoutQuery === "/api/inspirations") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return buildMockInspirations(new URLSearchParams(path.split("?")[1] ?? "").get("language") ?? "en") as ResponseBody;
   }
   if (/^\/api\/places\/[^/]+\/shorts$/.test(pathWithoutQuery)) {
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);

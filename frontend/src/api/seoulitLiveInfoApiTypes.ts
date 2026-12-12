@@ -48,6 +48,8 @@ export interface Transit {
   subwayArrivals?: Array<{ station: string; line: string | null; direction: string | null; message: string | null }>;
   busStops?: Array<{
     name: string;
+    // 화면 언어로 번역한 이름 "번역 (한국어 이름)" (없으면 name)
+    displayName?: string;
     distanceMeters: number;
     stopNumber?: string | null;
     arrivals: Array<{
@@ -60,6 +62,7 @@ export interface Transit {
   }>;
   parkingLots?: Array<{
     name: string;
+    displayName?: string;
     capacity: number | null;
     parkedCount: number | null;
     distanceMeters?: number | null;
@@ -67,7 +70,7 @@ export interface Transit {
     feeText?: string | null;
     address?: string | null;
   }>;
-  bikeStations?: Array<{ name: string; distanceMeters: number; availableBikes: number | null; totalRacks?: number | null }>;
+  bikeStations?: Array<{ name: string; displayName?: string; distanceMeters: number; availableBikes: number | null; totalRacks?: number | null }>;
 }
 
 /** 영업 상태 (GET /api/places/open-status): openStatus 가 null 이면 모름 */

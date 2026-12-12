@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
-import { exampleVideoUrl, normalExampleCaption } from "../traveler/exampleCaptions";
 import { isYouTubeLink } from "../traveler/isYouTubeLink";
 import { HeroSearchBar } from "./HeroSearchBar";
 import { HomeHero } from "./HomeHero";
@@ -32,9 +31,9 @@ export function HomeLanding({
     setErrorText(null);
   };
 
-  // 추천어 선택: 검색창에 채우고 그 자리로 이동 (실행은 사용자가 누름)
-  const onSuggestionSelected = (suggestion: string | null) => {
-    onQueryChanged(suggestion ?? exampleVideoUrl ?? normalExampleCaption);
+  // 키워드 알약 선택: 글 분석을 새로 만들지 않고 검색창에 채워 그 자리로 이동 (실행은 사용자가 누름)
+  const onSuggestionSelected = (suggestion: string) => {
+    onQueryChanged(suggestion);
     window.scrollTo({ top: 0, behavior: "smooth" });
     inputRef.current?.focus({ preventScroll: true });
   };
@@ -57,7 +56,7 @@ export function HomeLanding({
       <HomeScrollHeader />
       <HomeHero
         messages={landingMessages}
-        onInspirationSelected={onSuggestionSelected}
+        uiLanguage={messages.uiLanguage}
         searchBar={
           <HeroSearchBar
             messages={landingMessages}

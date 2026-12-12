@@ -29,6 +29,7 @@ import kr.twinfang.seoulit.analysis.AnalysisResultStore;
 import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.config.SeoulitProperties;
+import kr.twinfang.seoulit.placelanguage.PlaceTextTranslator;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -47,7 +48,8 @@ class OfficialInfoServiceTest {
     private final AnalysisResultStore analysisResultStore = mock(AnalysisResultStore.class);
     private final OfficialInfoService officialInfoService = new OfficialInfoService(
             visitSeoulMcpClient, analysisResultStore, new OfficialInfoCache(), mock(SeoulitProperties.class, call ->
-                    new SeoulitProperties.VisitSeoul("", "", 8)));
+                    new SeoulitProperties.VisitSeoul("", "", 8)),
+            new OfficialInfoLocalizer(mock(PlaceTextTranslator.class)));
 
     // 화면 언어가 en이어도 get_place는 ko로 부르고, 한국어 이름과 좌표를 넘김
     @Test
@@ -197,7 +199,7 @@ class OfficialInfoServiceTest {
                 "en", "Gyeongbokgung Palace", "Main royal palace", "09:00~18:00\r\nLast entry 17:00", "Tuesdays",
                 "Adults 3,000 won\r\nChildren free", "161, Sajik-ro", "02-3700-3900", "https://royal.khs.go.kr",
                 "https://english.visitseoul.net/p", "Line 3", List.of("https://api.visitseoul.net/1"),
-                "long text", null, null, List.of("palace"), readJson(content)));
+                "long text", null, null, List.of("palace"), false, readJson(content)));
     }
 
     @Test
@@ -391,7 +393,8 @@ class OfficialInfoServiceTest {
         SeoulitProperties properties = mock(SeoulitProperties.class);
         when(properties.visitSeoul()).thenReturn(new SeoulitProperties.VisitSeoul("", "", timeoutSeconds));
         return new OfficialInfoService(
-                visitSeoulMcpClient, mock(AnalysisResultStore.class), new OfficialInfoCache(), properties);
+                visitSeoulMcpClient, mock(AnalysisResultStore.class), new OfficialInfoCache(), properties,
+                new OfficialInfoLocalizer(mock(PlaceTextTranslator.class)));
     }
 
     private void givenPlace() throws JsonProcessingException {

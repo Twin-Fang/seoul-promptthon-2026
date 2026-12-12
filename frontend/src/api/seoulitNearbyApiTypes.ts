@@ -20,6 +20,8 @@ export interface NearbyInfo {
   facilities: Array<{
     type: "subway" | "bus" | "bike" | "toilet" | "touristInformation";
     name: string;
+    // 화면 언어로 번역한 이름 "번역 (한국어 이름)" (없으면 name 사용)
+    displayName?: string | null;
     walkMinutes: number;
     distanceMeters: number;
     address?: string | null;
@@ -46,6 +48,8 @@ export interface NearbyDetail {
   accessibility: Record<string, string | null> | null;
   // 장소 기본 값 (조회 실패·없는 장소면 null): 상세 페이지와 좋아요 카드 사진
   place: NearbyBasicPlace | null;
+  // AI 번역한 값이 하나라도 있는지 ("AI 번역" 표시)
+  isTranslated?: boolean;
   raw?: unknown;
 }
 

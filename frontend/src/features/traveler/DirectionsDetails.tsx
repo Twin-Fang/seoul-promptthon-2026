@@ -22,10 +22,14 @@ const ICON_SIZE_CLASS_BY_TRANSIT_KIND: Record<TransitKind, string> = {
   parking: "h-4 w-4",
 };
 
+// 대수 단위가 한 글자라 큰 숫자 옆에 붙여도 되는 언어 (그 밖은 "7 / 10" 숫자만: 단위가 길어 이름을 덮음)
+const LANGUAGES_WITH_SHORT_COUNT_UNIT: readonly string[] = ["ko", "ja", "zh-CN", "zh-TW"];
+
 /** "가는 방법" 카드에는 이름·거리와 수용량을 각 수단에 맞는 단위로 보여 준다. */
 export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; messages: TravelerMessages }) {
   const resultMessages = getResultMessages(messages.uiLanguage);
   const factMessages = getPlaceFactMessages(messages.uiLanguage);
+  const hasShortCountUnit = LANGUAGES_WITH_SHORT_COUNT_UNIT.includes(messages.uiLanguage);
   const toKindText = (kind: TransitKind) =>
     kind === "parking" ? resultMessages.parkingTitle : messages.nearbyFacilityTypeText[kind];
 
@@ -48,6 +52,9 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
         const count = card.kind === "bike" ? card.availableBikes : card.parkedCount;
         const capacity = card.kind === "bike" ? card.bikeCapacity : card.parkingCapacity;
         const formatCount = card.kind === "bike" ? resultMessages.formatBikeCount : resultMessages.formatParkingCount;
+        const spokenCount = [count, capacity].filter((value) => value !== undefined).map(formatCount).join(" / ");
+        // 총량만 있으면 무슨 숫자인지 알 수 없어 단위를 붙임
+        const toVisibleCount = (value: number) => (hasShortCountUnit || count === undefined ? formatCount(value) : String(value));
         return (
           <li key={`${card.kind}-${card.name}-${cardIndex}`} className="flex flex-col items-start rounded-field bg-surface-muted p-4">
             {/* 머리 알약: 흰 알약 + 아이콘 + 수단 이름 */}
@@ -55,9 +62,9 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
               <Icon name={ICON_NAME_BY_TRANSIT_KIND[card.kind]} className={`${ICON_SIZE_CLASS_BY_TRANSIT_KIND[card.kind]} text-tag-teal`} />
               {toKindText(card.kind)}
             </p>
-            {/* 이름 줄: 왼쪽 이름, 오른쪽 대수 (같은 줄) */}
-            <div className="mt-3 flex w-full items-start justify-between gap-3">
-              <p className="flex min-w-0 flex-wrap items-center gap-2 font-display text-lg font-bold tracking-heading break-words text-text">
+            {/* 이름 줄: 왼쪽 이름, 오른쪽 대수 (폭이 모자라면 대수가 다음 줄로) */}
+            <div className="mt-3 flex w-full flex-wrap items-start justify-between gap-x-3 gap-y-1">
+              <p className="flex min-w-0 flex-1 basis-28 flex-wrap items-center gap-2 font-display text-lg font-bold tracking-heading break-words text-text">
                 {card.lineNumbers.map((lineNumber) => (
                   <span
                     key={lineNumber}
@@ -70,10 +77,11 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
                 {card.name}
               </p>
               {(count !== undefined || capacity !== undefined) && (
-                <p className="flex shrink-0 items-baseline gap-1.5 text-right tracking-heading whitespace-nowrap">
+                <p className="ml-auto flex shrink-0 items-baseline gap-1.5 text-right tracking-heading whitespace-nowrap">
+                  <span className="sr-only">{spokenCount}</span>
                   {/* 시안: 큰 민트 숫자 + 작고 옅은 총량 */}
-                  {count !== undefined && <strong className="text-metric font-bold text-tag-teal tabular-nums">{formatCount(count)}</strong>}
-                  {capacity !== undefined && <span className="text-subhead font-light text-text-subtitle">{count !== undefined && "/ "}{formatCount(capacity)}</span>}
+                  {count !== undefined && <strong aria-hidden className="text-metric font-bold text-tag-teal tabular-nums">{toVisibleCount(count)}</strong>}
+                  {capacity !== undefined && <span aria-hidden className="text-subhead font-light text-text-subtitle">{count !== undefined && "/ "}{toVisibleCount(capacity)}</span>}
                 </p>
               )}
             </div>

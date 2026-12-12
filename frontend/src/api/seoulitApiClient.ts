@@ -21,6 +21,7 @@ import type {
 import type { CityNow, NowGuide, Transit, OpenStatusResponse } from "./seoulitLiveInfoApiTypes";
 import type { SeoulCard } from "./seoulitSeoulCardApiTypes";
 import type { OfficialInfoResponse } from "./seoulitOfficialInfoApiTypes";
+import type { Inspiration } from "./seoulitInspirationApiTypes";
 import type { PlaceShort } from "./seoulitPlaceShortsApiTypes";
 import type {
   TimelineRequest,
@@ -120,6 +121,14 @@ export function createRoute(analysisId: number): Promise<RouteResponse> {
   });
 }
 
+/** 홈 추천: 저장된 인기 쇼츠 결과 (화면 언어로 저장된 것만) */
+export function fetchInspirations(uiLanguage: UiLanguage): Promise<Inspiration[]> {
+  return requestJson<Inspiration[]>({
+    method: "GET",
+    path: `/api/inspirations?${new URLSearchParams({ language: uiLanguage }).toString()}`,
+  });
+}
+
 /** 좌표 주변의 시설·맛집·행사 */
 /** 이 장소가 나온 다른 쇼츠 (excludeVideoId: 지금 보는 영상) */
 export function fetchPlaceShorts(placeKey: string, excludeVideoId: string | null): Promise<PlaceShort[]> {
@@ -178,8 +187,8 @@ export function fetchCityNowGuide(latitude: number, longitude: number, uiLanguag
 }
 
 /** 좌표 주변 교통: 지하철·버스 도착, 주차장, 따릉이 */
-export function fetchTransit(latitude: number, longitude: number): Promise<Transit> {
-  return requestJson({ method: "GET", path: `/api/places/transit?${toPointQuery(latitude, longitude)}` });
+export function fetchTransit(latitude: number, longitude: number, uiLanguage: UiLanguage): Promise<Transit> {
+  return requestJson({ method: "GET", path: `/api/places/transit?${toPointQuery(latitude, longitude)}&language=${uiLanguage}` });
 }
 
 const toPointQuery = (latitude: number, longitude: number) =>

@@ -4,12 +4,14 @@ import type { NearbyDetail } from "@/api/seoulitApiTypes";
 import type { SavedPlaceCategory } from "@/api/seoulitSavedPlaceApiClient";
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
 import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
+import { AiBadge } from "@/design/components/AiBadge";
 import { LinkButton } from "@/design/components/LinkButton";
 import { joinClassNames } from "@/design/joinClassNames";
 import { SaveButton } from "@/features/shared/SaveButton";
 import { OpenStatusView } from "@/features/traveler/OpenStatusLine";
 import { SourceTag } from "@/features/traveler/SourceTag";
 import { toDisplayCategoryName } from "@/features/traveler/toResultCards";
+import { aiTranslationLabelByLanguage } from "@/i18n/aiTranslationMessages";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { PlaceAside, usePlaceAside } from "./PlaceAside";
@@ -61,12 +63,13 @@ export function PlaceDetailContent({ placeId, detail, messages }: PlaceDetailCon
           }}
           className="absolute top-0 right-0"
         />
-        {(categoryName || place.source) && (
+        {(categoryName || place.source || detail.isTranslated) && (
           <div className="flex flex-wrap items-center gap-2">
             {categoryName && (
               <span className="flex h-6 items-center rounded-full bg-surface-strong px-3 text-xs font-medium text-text">{categoryName}</span>
             )}
             <SourceTag source={place.source} messages={messages} appearance="plainOutlined" />
+            {detail.isTranslated && <AiBadge label={aiTranslationLabelByLanguage[messages.uiLanguage]} />}
           </div>
         )}
         {place.openStatus && <OpenStatusView openStatus={place.openStatus} messages={messages} />}

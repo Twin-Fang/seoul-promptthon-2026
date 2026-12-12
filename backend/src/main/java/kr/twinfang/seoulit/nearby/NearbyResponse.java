@@ -15,7 +15,8 @@ public record NearbyResponse(
 
     // type: subway, bus, bike, toilet, touristInformation
     // address, phone, openingHours: 없으면 null
-    public record NearbyFacility(String type, String name, int walkMinutes, int distanceMeters,
+    // displayName: 화면 언어로 번역한 이름 "번역 (한국어 이름)" (없으면 null, name은 다른 응답과 맞출 때 쓰는 원문)
+    public record NearbyFacility(String type, String name, String displayName, int walkMinutes, int distanceMeters,
             String address, String phone, String openingHours, FacilityAttributes attributes,
             // 데이터 서버 원본 (화면의 "전체 데이터")
             JsonNode raw) {

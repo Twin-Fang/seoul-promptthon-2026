@@ -7,6 +7,7 @@ import kr.twinfang.seoulit.rag.RetrievalMode;
 import kr.twinfang.seoulit.video.VideoPlatform;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -37,6 +38,38 @@ public interface AnalysisRepository extends JpaRepository<Analysis, Long> {
               and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
               and\s""" + VideoPlatform.LINKED_VIDEO_CONDITION)
     long countDistinctVideosSince(@Param("since") Instant since);
+
+    /**
+     * 홈 추천 후보: 요청 언어의 링크 영상 완전 성공 결과 중 의심 지시 없고 장소 2곳 이상인 것
+     * 공식 확인 장소 수 > 조회수 > 최신순 (같은 영상의 여러 분석 중복은 호출부가 정리)
+     */
+    @Query("""
+            select new kr.twinfang.seoulit.analysis.InspirationCandidate(
+                analysis.id, analysis.shareId, video.id, video.channelTitle, video.thumbnailUrl, video.viewCount,
+                count(distinct placeMention.placeKey),
+                count(distinct case when placeMention.matchStatus = kr.twinfang.seoulit.analysis.MatchStatus.MATCHED
+                    then placeMention.placeKey end))
+            from PlaceMention placeMention
+            join placeMention.analysis analysis
+            join analysis.video video
+            where analysis.uiLanguage = :uiLanguage
+              and analysis.status = kr.twinfang.seoulit.analysis.AnalysisStatus.SUCCEEDED
+              and analysis.isFullResult = true
+              and analysis.hasSuspiciousInstruction = false
+              and analysis.responseJson is not null
+              and analysis.shareId is not null
+              and placeMention.isMarkedMismatch = false
+              and\s""" + VideoPlatform.LINKED_VIDEO_CONDITION + "\n" + """
+            group by analysis.id, analysis.shareId, video.id, video.channelTitle, video.thumbnailUrl, video.viewCount
+            having count(distinct placeMention.placeKey) >= :minimumPlaceCount
+            order by count(distinct case when placeMention.matchStatus = kr.twinfang.seoulit.analysis.MatchStatus.MATCHED
+                    then placeMention.placeKey end) desc,
+                coalesce(video.viewCount, 0) desc, analysis.id desc
+            """)
+    List<InspirationCandidate> findInspirationCandidates(
+            @Param("uiLanguage") String uiLanguage,
+            @Param("minimumPlaceCount") long minimumPlaceCount,
+            Pageable pageable);
 
     long countByStatusNot(AnalysisStatus status);
 

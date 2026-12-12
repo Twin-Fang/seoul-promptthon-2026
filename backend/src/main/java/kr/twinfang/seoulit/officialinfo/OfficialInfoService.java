@@ -2,6 +2,7 @@ package kr.twinfang.seoulit.officialinfo;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
@@ -38,22 +39,77 @@ public class OfficialInfoService {
     private static final String STATUS_OK = "ok";
     private static final String STATUS_NOT_FOUND = "notFound";
     private static final String STATUS_UNAVAILABLE = "unavailable";
+    // 번역해 맞춘 화면 언어판의 캐시 키 (재단 원본 언어판과 구분)
+    private static final String LOCALIZED_CACHE_SUFFIX = "+localized";
     private static final String MESSAGE_INVALID_CONTENT_ID = "contentId must be 1 to 64 letters, digits or hyphens.";
 
     private final VisitSeoulMcpClient visitSeoulMcpClient;
     private final AnalysisResultStore analysisResultStore;
     private final OfficialInfoCache officialInfoCache;
     private final SeoulitProperties seoulitProperties;
+    private final OfficialInfoLocalizer officialInfoLocalizer;
     // get_official_info는 백엔드 전체에서 한 번에 1건 (데이터 서버의 외부 호출 한도를 함께 씀), 먼저 온 순서대로
     private final ReentrantLock searchLock = new ReentrantLock(true);
 
+    /**
+     * 화면 언어판 재단 정보: 재단의 화면 언어 글 > (없으면) 재단 한국어·영어 원문을 번역
+     * 번역에 실패하면 재단이 준 언어판 그대로, 그 경우는 캐시하지 않음 (다음 요청에서 저장된 번역 사용)
+     */
     public OfficialInfoResponse findOfficialInfo(String contentId, String requestedLanguage) {
+        validateContentId(contentId);
+        String screenLanguage = VisitSeoulLanguages.toDataServerLanguage(requestedLanguage);
+        OfficialInfoResponse requestedResponse = findRawOfficialInfo(contentId, screenLanguage);
+        if (!STATUS_OK.equals(requestedResponse.status()) || requestedResponse.info() == null
+                || requestedResponse.info().language() == null
+                || screenLanguage.equals(requestedResponse.info().language())) {
+            return requestedResponse;
+        }
+        return officialInfoCache.find(contentId, screenLanguage + LOCALIZED_CACHE_SUFFIX)
+                .orElseGet(() -> localize(contentId, screenLanguage, requestedResponse));
+    }
+
+    /**
+     * 이미 메모리에 있는 화면 언어판 재단 이름 (재단 서버를 부르지 않음, 없으면 빈 값)
+     */
+    public Optional<String> findCachedTitle(String contentId, String requestedLanguage) {
+        String screenLanguage = VisitSeoulLanguages.toDataServerLanguage(requestedLanguage);
+        return officialInfoCache.find(contentId, screenLanguage + LOCALIZED_CACHE_SUFFIX)
+                .or(() -> officialInfoCache.find(contentId, VisitSeoulLanguages.toOfficialInfoLanguage(requestedLanguage)))
+                .map(OfficialInfoResponse::info)
+                .filter(info -> screenLanguage.equals(info.language()) && info.title() != null && !info.title().isBlank())
+                .map(OfficialInfoResponse.Info::title);
+    }
+
+    // 번역 원문은 재단 한국어판 우선 (한국어판 조회가 실패하면 받은 언어판), 성공했을 때만 캐시
+    private OfficialInfoResponse localize(String contentId, String screenLanguage, OfficialInfoResponse requestedResponse) {
+        OfficialInfoResponse.Info requestedInfo = requestedResponse.info();
+        OfficialInfoResponse.Info koreanInfo = VisitSeoulLanguages.KOREAN.equals(requestedInfo.language())
+                ? null
+                : Optional.of(findRawOfficialInfo(contentId, VisitSeoulLanguages.KOREAN))
+                        .filter(response -> STATUS_OK.equals(response.status()) && response.info() != null
+                                && VisitSeoulLanguages.KOREAN.equals(response.info().language()))
+                        .map(OfficialInfoResponse::info)
+                        .orElse(null);
+        OfficialInfoResponse.Info localizedInfo =
+                officialInfoLocalizer.localize(contentId, screenLanguage, requestedInfo, koreanInfo);
+        OfficialInfoResponse localizedResponse = new OfficialInfoResponse(STATUS_OK, localizedInfo);
+        if (localizedInfo.isTranslated()) {
+            officialInfoCache.save(contentId, screenLanguage + LOCALIZED_CACHE_SUFFIX, localizedResponse);
+        }
+        return localizedResponse;
+    }
+
+    // 재단이 주는 언어판 그대로 (재단이 지원하지 않는 화면 언어는 영어판)
+    private OfficialInfoResponse findRawOfficialInfo(String contentId, String screenLanguage) {
+        String officialLanguage = VisitSeoulLanguages.toOfficialInfoLanguage(screenLanguage);
+        return officialInfoCache.find(contentId, officialLanguage)
+                .orElseGet(() -> lookUpOfficialInfo(contentId, officialLanguage));
+    }
+
+    private static void validateContentId(String contentId) {
         if (!CONTENT_ID_PATTERN.matcher(contentId).matches()) {
             throw new SeoulitException(ErrorCode.INVALID_INPUT, MESSAGE_INVALID_CONTENT_ID);
         }
-        String language = VisitSeoulLanguages.toOfficialInfoLanguage(requestedLanguage);
-        return officialInfoCache.find(contentId, language)
-                .orElseGet(() -> lookUpOfficialInfo(contentId, language));
     }
 
     private OfficialInfoResponse lookUpOfficialInfo(String contentId, String language) {
@@ -153,6 +209,7 @@ public class OfficialInfoService {
                 readText(info, "categoryPath"),
                 readText(info, "businessDays"),
                 StreamSupport.stream(info.path("tags").spliterator(), false).map(JsonNode::asText).toList(),
+                false,
                 content));
     }
 

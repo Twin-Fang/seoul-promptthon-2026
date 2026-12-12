@@ -264,8 +264,8 @@ class WeeklyPlaceAggregatorTest {
         WeeklyInsightSummary insightSummary =
                 new WeeklyInsightAggregator(new ObjectMapper()).aggregateInsights(insightJsonByVideoId);
 
-        assertThat(insightSummary.topThemes()).containsExactly(new TopTheme("cafe hopping", 2), new TopTheme("palace", 1));
-        assertThat(insightSummary.topFoods()).containsExactly(new TopFood("egg tart", 2), new TopFood("tteokbokki", 1));
+        assertThat(insightSummary.topThemes()).containsExactly(new TopTheme("카페 투어", 2), new TopTheme("궁궐", 1));
+        assertThat(insightSummary.topFoods()).containsExactly(new TopFood("에그타르트", 2), new TopFood("떡볶이", 1));
     }
 
     // S7 Claude 실패 > 숫자로 만든 고정 문형 요약, isTemplateSummary = true

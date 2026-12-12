@@ -13,11 +13,6 @@ export const landingMessagesRussian: LandingMessages = {
   unsupportedLinkError: "Читаются только ссылки YouTube. Или опишите место словами.",
 
   inspirationTitle: "Нужно вдохновение?",
-  inspirations: [
-    { label: "A Day in Jongno, 0:58", query: null },
-    { label: "Рынок Кванджан", query: "Рынок Кванджан" },
-    { label: "Кафе в стиле ханок у Ангука", query: "Кафе в стиле ханок у станции Ангук" },
-  ],
 
   methodsTitle: { beforeLogo: "Быстро находите места с", afterLogo: "" },
   linkMethod: {

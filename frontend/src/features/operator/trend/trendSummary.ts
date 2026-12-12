@@ -99,3 +99,14 @@ export function toTrendingAreas(
   const mapAreas = toMapAreas(areas.areas);
   return [...toRisingRanking(mapAreas, limit), ...toNewlyAppearedRanking(mapAreas, limit)].slice(0, limit);
 }
+
+/** 뜨는 지역이 없을 때 대신 보이는 지역: 최근 8주 영상이 많이 나온 순(같으면 이름 순), 영상 0개인 지역 제외 */
+export function toMostFeaturedAreas(
+  areas: OperatorAreas | null,
+  limit: number = TRENDING_AREA_LIMIT,
+): TrendArea[] {
+  if (areas === null || !areas.isAvailable) return [];
+  return toMapAreas(areas.areas)
+    .sort((first, second) => second.videoCount - first.videoCount || first.name.localeCompare(second.name, "ko"))
+    .slice(0, limit);
+}
