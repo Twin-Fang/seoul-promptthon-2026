@@ -13,11 +13,6 @@ export const landingMessagesJapanese: LandingMessages = {
   unsupportedLinkError: "読み取れるのはYouTubeのリンクだけです。場所を文章で入力してもOKです。",
 
   inspirationTitle: "ヒントがほしいときは？",
-  inspirations: [
-    { label: "A Day in Jongno, 0:58", query: null },
-    { label: "広蔵市場", query: "広蔵市場" },
-    { label: "安国駅近くの韓屋カフェ", query: "安国駅近くの韓屋カフェ" },
-  ],
 
   methodsTitle: { beforeLogo: "", afterLogo: "でスピーディに場所探し" },
   linkMethod: {

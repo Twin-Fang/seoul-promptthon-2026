@@ -21,6 +21,7 @@ import type {
 import type { CityNow, NowGuide, Transit, OpenStatusResponse } from "./seoulitLiveInfoApiTypes";
 import type { SeoulCard } from "./seoulitSeoulCardApiTypes";
 import type { OfficialInfoResponse } from "./seoulitOfficialInfoApiTypes";
+import type { Inspiration } from "./seoulitInspirationApiTypes";
 import type { PlaceShort } from "./seoulitPlaceShortsApiTypes";
 import type {
   TimelineRequest,
@@ -117,6 +118,14 @@ export function createRoute(analysisId: number): Promise<RouteResponse> {
     method: "POST",
     path: "/api/routes",
     requestBody: { analysisId },
+  });
+}
+
+/** 홈 추천: 저장된 인기 쇼츠 결과 (화면 언어로 저장된 것만) */
+export function fetchInspirations(uiLanguage: UiLanguage): Promise<Inspiration[]> {
+  return requestJson<Inspiration[]>({
+    method: "GET",
+    path: `/api/inspirations?${new URLSearchParams({ language: uiLanguage }).toString()}`,
   });
 }
 

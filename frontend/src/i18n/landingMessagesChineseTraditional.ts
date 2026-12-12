@@ -13,11 +13,6 @@ export const landingMessagesChineseTraditional: LandingMessages = {
   unsupportedLinkError: "目前只能讀取 YouTube 連結。也可以用文字描述地點。",
 
   inspirationTitle: "想找點靈感嗎？",
-  inspirations: [
-    { label: "A Day in Jongno, 0:58", query: null },
-    { label: "廣藏市場", query: "廣藏市場" },
-    { label: "安國站附近的韓屋咖啡廳", query: "安國站附近的韓屋咖啡廳" },
-  ],
 
   methodsTitle: { beforeLogo: "", afterLogo: " 幫你快速找到地點" },
   linkMethod: {

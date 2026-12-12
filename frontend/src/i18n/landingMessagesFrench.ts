@@ -13,11 +13,6 @@ export const landingMessagesFrench: LandingMessages = {
   unsupportedLinkError: "Seuls les liens YouTube sont lisibles. Vous pouvez aussi décrire le lieu avec des mots.",
 
   inspirationTitle: "Besoin d’inspiration ?",
-  inspirations: [
-    { label: "A Day in Jongno, 0:58", query: null },
-    { label: "Marché Gwangjang", query: "Marché Gwangjang" },
-    { label: "Café hanok près d’Anguk", query: "Café hanok près de la station Anguk" },
-  ],
 
   methodsTitle: { beforeLogo: "Trouvez des lieux vite avec", afterLogo: "" },
   linkMethod: {
