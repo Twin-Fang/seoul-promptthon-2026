@@ -156,14 +156,16 @@ export function VideoSearchForm({
             className="seoulit-field order-last flex h-12 w-full min-w-0 items-center gap-3 rounded-control bg-surface-muted pl-3 pr-1 md:order-none md:ml-auto md:max-w-120 md:flex-1 2xl:ml-0 2xl:w-120 2xl:flex-none"
           >
             <span className="sr-only">{messages.urlInputLabel}</span>
-            <Icon name="search" className="size-5 text-text-muted" />
+            {/* 360 에서 러시아어 안내 문구까지 들어가도록 좁은 폭에서는 돋보기를 접음 */}
+            <Icon name="search" className="hidden size-5 text-text-muted sm:block" />
             <input
               id={`video-url-${appearance}`}
               type="text"
               inputMode="url"
               aria-invalid={inputErrorKind === "invalidLink"}
               autoComplete="off"
-              placeholder={messages.compactInputPlaceholder}
+              placeholder={messages.compactInputShortPlaceholder}
+              aria-label={messages.compactInputPlaceholder}
               value={formValues.videoUrl}
               disabled={isSubmitting}
               onChange={(changeEvent) =>

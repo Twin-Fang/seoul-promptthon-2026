@@ -24,6 +24,7 @@ export const travelerMessagesGerman: TravelerMessages = {
     "Instagram Reel? Füge hier die Beschreibung oder den Text ein. Er wird nur einmal gelesen und nicht gespeichert.",
   eitherInputHint: "Ein Link oder eine Beschreibung allein genügt.",
   compactInputPlaceholder: "Shorts-Link oder Ortsbeschreibung eingeben",
+  compactInputShortPlaceholder: "Link oder Ort",
   compactAnalyzeButton: "Analysieren",
   findButton: "Orte finden",
   emptyInputMessage: "Füge zuerst einen YouTube-Link oder eine Beschreibung ein.",
