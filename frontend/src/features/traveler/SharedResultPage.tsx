@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchSharedAnalysis } from "@/api/seoulitApiClient";
 import { toSeoulitApiError, type SeoulitApiError } from "@/api/SeoulitApiError";
 import type { AnalysisResponse } from "@/api/seoulitApiTypes";
@@ -20,6 +20,7 @@ import { ResultSkeleton } from "./ResultSkeleton";
 import { SharedResultHeader } from "./SharedResultHeader";
 import { toTravelerErrorText } from "./toTravelerErrorText";
 import { TravelerFooter } from "./TravelerFooter";
+import { useTranslationRefresh } from "./useTranslationRefresh";
 
 type SharedResultViewState =
   | { phase: "loading" }
@@ -64,6 +65,18 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
       isCancelled = true;
     };
   }, [shareId, reloadCount]);
+
+  // 번역이 뒤에서 끝나길 기다리는 동안 결과만 조용히 바꿈 (로딩 화면으로 돌아가지 않음)
+  const onTranslationRefreshed = useCallback(
+    (analysis: AnalysisResponse) => setViewState({ phase: "loaded", analysis }),
+    [],
+  );
+  useTranslationRefresh(
+    shareId,
+    viewState.phase === "loaded" ? viewState.analysis : null,
+    uiLanguage,
+    onTranslationRefreshed,
+  );
 
   const tryYourOwnVideoButton = (
     <LinkButton href="/" variant="primary">

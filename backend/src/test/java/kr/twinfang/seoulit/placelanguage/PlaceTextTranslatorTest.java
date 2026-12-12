@@ -165,4 +165,45 @@ class PlaceTextTranslatorTest {
 
         assertThat(translated).containsEntry("k1", "Yanghwa Bridge");
     }
+
+    // 결과 화면 경로: 저장된 번역이 없어도 모델 호출을 기다리지 않고 바로 빈 결과, 호출은 뒤에서 끝나 저장됨
+    @Test
+    void backgroundLookupDoesNotWaitForClaudeAndStoresLater() throws InterruptedException {
+        java.util.concurrent.CountDownLatch claudeStarted = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch claudeMayFinish = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch saved = new java.util.concurrent.CountDownLatch(1);
+        when(claudeClient.requestStructuredOutput(any(), any(CallTrace.class))).thenAnswer(call -> {
+            claudeStarted.countDown();
+            claudeMayFinish.await();
+            return answer("斗山アートセンター", "10:00~18:00");
+        });
+        when(repository.save(any(PlaceTranslationEntry.class))).thenAnswer(call -> {
+            saved.countDown();
+            return call.getArgument(0);
+        });
+
+        Map<String, String> immediate = createTranslator(10).findStoredOrTranslateInBackground("tour-7", "ja", SOURCE);
+
+        assertThat(immediate).isEmpty();
+        assertThat(claudeStarted.await(2, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        claudeMayFinish.countDown();
+        assertThat(saved.await(2, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+    }
+
+    // 저장된 번역이 있으면 모델을 부르지 않고 그 값을 바로 돌려줌
+    @Test
+    void backgroundLookupReturnsStoredTranslationWithoutCallingClaude() {
+        PlaceTextTranslator translator = createTranslator(10);
+        when(claudeClient.requestStructuredOutput(any(), any(CallTrace.class)))
+                .thenReturn(answer("斗山アートセンター", "10:00~18:00"));
+        translator.translate("tour-8", "ja", SOURCE);
+        ArgumentCaptor<PlaceTranslationEntry> saved = ArgumentCaptor.forClass(PlaceTranslationEntry.class);
+        verify(repository).save(saved.capture());
+        when(repository.findById(saved.getValue().getTranslationKey())).thenReturn(Optional.of(saved.getValue()));
+
+        Map<String, String> stored = createTranslator(0).findStoredOrTranslateInBackground("tour-8", "ja", SOURCE);
+
+        assertThat(stored).containsEntry("title", "斗山アートセンター");
+        verify(claudeClient, org.mockito.Mockito.times(1)).requestStructuredOutput(any(), any(CallTrace.class));
+    }
 }
