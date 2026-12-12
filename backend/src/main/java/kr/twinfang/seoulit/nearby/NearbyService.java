@@ -49,6 +49,7 @@ public class NearbyService {
     private final AnalysisResultStore analysisResultStore;
     private final NearbyDetailLocalizer nearbyDetailLocalizer;
     private final NearbyNameLocalizer nearbyNameLocalizer;
+    private final NearbyOpeningHoursLocalizer nearbyOpeningHoursLocalizer;
 
     public NearbyResponse findNearby(double latitude, double longitude, String uiLanguage) {
         // 좌표 검증 (NaN 포함)
@@ -60,13 +61,14 @@ public class NearbyService {
         CallTrace callTrace = new CallTrace();
         try {
             NearbyQuery query = new NearbyQuery(latitude, longitude, language, callTrace);
-            // 이름은 화면 언어로 (재단·저장된 번역만, 새 번역은 뒤에서)
-            return nearbyNameLocalizer.localize(new NearbyResponse(
+            // 이름·운영시간은 화면 언어로 (재단·저장된 번역만, 새 번역은 뒤에서)
+            NearbyResponse nameLocalizedResponse = nearbyNameLocalizer.localize(new NearbyResponse(
                     toFacilities(visitSeoulMcpClient.findFacilities(latitude, longitude, language, callTrace), language),
                     searchPlaces(query, RESTAURANT_CATEGORIES, NEARBY_PLACE_COUNT),
                     searchPlaces(query, EVENT_CATEGORIES, NEARBY_PLACE_COUNT),
                     searchPlaces(query, ATTRACTION_CATEGORIES, NEARBY_ATTRACTION_COUNT),
                     searchPlaces(query, PROGRAM_CATEGORIES, NEARBY_PLACE_COUNT)), language);
+            return nearbyOpeningHoursLocalizer.localize(nameLocalizedResponse, language);
         } finally {
             // 호출 기록 저장 (성공·실패 공통)
             analysisResultStore.saveCallsWithoutAnalysis(callTrace);

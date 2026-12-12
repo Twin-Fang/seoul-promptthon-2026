@@ -11,13 +11,16 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.Map;
 import kr.twinfang.seoulit.nearby.NearbyNameLocalizer;
+import kr.twinfang.seoulit.placelanguage.PlaceTextTranslator;
 import kr.twinfang.seoulit.visitseoul.OfficialPlaceView;
 import org.junit.jupiter.api.Test;
 
 class AnalysisPlaceNameLocalizerTest {
 
     private final NearbyNameLocalizer nearbyNameLocalizer = mock(NearbyNameLocalizer.class);
-    private final AnalysisPlaceNameLocalizer localizer = new AnalysisPlaceNameLocalizer(nearbyNameLocalizer);
+    private final PlaceTextTranslator placeTextTranslator = mock(PlaceTextTranslator.class);
+    private final AnalysisPlaceNameLocalizer localizer = new AnalysisPlaceNameLocalizer(
+            nearbyNameLocalizer, new AnalysisOfficialTextLocalizer(placeTextTranslator));
 
     private static AnalysisResponse.PlaceCard card(String displayName) {
         return new AnalysisResponse.PlaceCard(

@@ -11,8 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * 결과 카드를 화면 언어로: 공식 지하철 안내의 역 이름(저장된 번역, 없으면 뒤에서 번역)과 노선 이름(번역표), 한글이 남은 displayName(저장된 번역 > 번역, 최대 대기)
- * 번역하지 못한 이름은 원문 유지, 저장된 분석 결과는 바꾸지 않고 응답 사본만 바꿈
+ * 결과 카드를 화면 언어로: 공식 소개·운영시간(낱말 표 > 저장된 번역), 지하철 역·노선 이름, 한글이 남은 displayName(저장된 번역 > 번역, 최대 대기)
+ * 번역하지 못한 글은 원문 유지, 저장된 분석 결과는 바꾸지 않고 응답 사본만 바꿈
  */
 @Slf4j
 @Component
@@ -20,9 +20,23 @@ import org.springframework.stereotype.Component;
 public class AnalysisPlaceNameLocalizer {
 
     private final NearbyNameLocalizer nearbyNameLocalizer;
+    private final AnalysisOfficialTextLocalizer analysisOfficialTextLocalizer;
 
     public AnalysisResponse localize(AnalysisResponse response) {
-        return localizePlaceNames(localizeSubwayLineNames(response));
+        return localizePlaceNames(localizeSubwayLineNames(localizeOfficialTexts(response)));
+    }
+
+    // 공식 장소의 소개·운영시간·휴무 등 글 > 화면 언어 (한국어 화면은 그대로)
+    private AnalysisResponse localizeOfficialTexts(AnalysisResponse response) {
+        String language = response.uiLanguageOrDefault();
+        if (VisitSeoulLanguages.KOREAN.equals(language) || response.places() == null) {
+            return response;
+        }
+        return response.withPlaces(response.places().stream()
+                .map(placeCard -> placeCard.official() == null
+                        ? placeCard
+                        : placeCard.withOfficial(analysisOfficialTextLocalizer.localize(placeCard.official(), language)))
+                .toList());
     }
 
     // 공식 지하철 안내의 역 이름·노선 이름 > 화면 언어 (저장된 결과·예전 결과 공통, 이미 바뀐 값은 그대로)

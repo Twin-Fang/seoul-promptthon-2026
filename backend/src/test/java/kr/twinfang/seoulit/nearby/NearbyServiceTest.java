@@ -25,13 +25,16 @@ class NearbyServiceTest {
 
     private final VisitSeoulMcpClient visitSeoulMcpClient = mock(VisitSeoulMcpClient.class);
     private final NearbyNameLocalizer nearbyNameLocalizer = mock(NearbyNameLocalizer.class);
+    private final NearbyOpeningHoursLocalizer nearbyOpeningHoursLocalizer = mock(NearbyOpeningHoursLocalizer.class);
     private final NearbyService nearbyService = new NearbyService(
-            visitSeoulMcpClient, mock(AnalysisResultStore.class), mock(NearbyDetailLocalizer.class), nearbyNameLocalizer);
+            visitSeoulMcpClient, mock(AnalysisResultStore.class), mock(NearbyDetailLocalizer.class), nearbyNameLocalizer,
+            nearbyOpeningHoursLocalizer);
 
-    // 이름 변환은 응답을 그대로 돌려주는 것으로 대체
+    // 이름·운영시간 변환은 응답을 그대로 돌려주는 것으로 대체
     @org.junit.jupiter.api.BeforeEach
     void passNamesThrough() {
         when(nearbyNameLocalizer.localize(any(), anyString())).thenAnswer(call -> call.getArgument(0));
+        when(nearbyOpeningHoursLocalizer.localize(any(), anyString())).thenAnswer(call -> call.getArgument(0));
     }
 
     @Test
