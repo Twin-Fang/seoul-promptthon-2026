@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import kr.twinfang.seoulit.common.KoreanCodeLabels;
 import kr.twinfang.seoulit.common.OutputTextCleaner;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitSeoulUpdate;
+import kr.twinfang.seoulit.operator.OperatorPlace.OperatorVideo;
 import kr.twinfang.seoulit.operator.OperatorResponses.AreaPlace;
 import kr.twinfang.seoulit.operator.OperatorResponses.AreaResponse;
 import kr.twinfang.seoulit.operator.OperatorResponses.TodoItem;
@@ -23,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 브리핑 요약 입력(digest) JSON: 기간, 쇼츠 수, 할 일 종류별 건수, 많이 나온 장소, 언어별 영상 합계, 뜨는 지역(급상승·새로 등장), 새 소식
+ * 브리핑 요약 입력(digest) JSON: 기간, 쇼츠 수, 할 일 종류별 건수, 많이 나온 장소, 언어별 영상 수(중복 없음), 뜨는 지역(급상승·새로 등장), 새 소식
  * 많이 나온 장소는 지역별 장소 목록 기준(같은 placeKey는 한 번), 외부에서 온 이름·제목은 태그·URL 제거 후 길이 제한
  */
 @Component
@@ -37,6 +38,10 @@ public class OperatorBriefingDigestBuilder {
     // 많이 나온 장소의 집계 기간 (지역 자료가 없으면 할 일 목록 기준)
     private static final String POPULAR_PLACES_PERIOD_AREAS = "최근 8주";
     private static final String POPULAR_PLACES_PERIOD_TODOS = "최근 3개월, 할 일 목록에 있는 장소만";
+    // 영상 언어를 모를 때 쓰는 코드 (OperatorPlaceCollector 와 같은 값)
+    private static final String UNKNOWN_LANGUAGE = "unknown";
+    // 새로 등장 지역의 최근 4주 최소 영상 수 (frontend areaDisplay.ts NEWLY_APPEARED_MINIMUM_VIDEO_COUNT 와 같은 값, 화면 카드와 숫자를 맞춤)
+    private static final int NEWLY_APPEARED_MINIMUM_RECENT_VIDEO_COUNT = 3;
     private static final String TREND_RISING = "급상승";
     private static final String TREND_NEWLY_APPEARED = "새로 등장";
     private static final String KIND_NEW_CONTENT = "새로 만들 콘텐츠";
@@ -74,6 +79,17 @@ public class OperatorBriefingDigestBuilder {
         }
     }
 
+    /**
+     * digest JSON > 뜨는 지역이 1곳 이상 있는지 (없으면 브리핑에서 그 소제목을 뺌)
+     */
+    public boolean hasTrendingAreas(String digestJson) {
+        try {
+            return !objectMapper.readTree(digestJson).path("trendingAreas").isEmpty();
+        } catch (JsonProcessingException exception) {
+            throw new IllegalStateException("Failed to read briefing digest", exception);
+        }
+    }
+
     /** 장소 1곳: 첫 목록의 항목 + 들어 있는 할 일 종류 + 부족한 언어(합집합) */
     private static final class MergedPlace {
         private final TodoItem item;
@@ -91,7 +107,7 @@ public class OperatorBriefingDigestBuilder {
             String name, String neighborhood, int videoCount, long viewCount, MergedPlace todoPlace, boolean isFromAreas) {
     }
 
-    // 뜨는 지역 1곳: 급상승(이전 4주 대비 크게 증가) 또는 새로 등장(이전 4주 0 > 최근 4주 1 이상)
+    // 뜨는 지역 1곳: 급상승(이전 4주 대비 크게 증가) 또는 새로 등장(이전 4주 0 > 최근 4주 3 이상)
     private record TrendingAreaRow(TrendArea area, String trend) {
     }
 
@@ -153,15 +169,19 @@ public class OperatorBriefingDigestBuilder {
         return countByKind;
     }
 
-    // 상위 6곳이 아니라 병합된 전체 장소의 언어별 영상 수 합계
+    // 병합된 전체 장소의 언어별 영상 수 (한 영상이 여러 장소에 나와도 1번, 장소별 영상 수를 더하지 않음)
     private Map<String, Integer> sumVideoCountByLanguage(Map<String, MergedPlace> placeByKey) {
+        Map<Long, String> languageNameByVideoId = new LinkedHashMap<>();
         Map<String, Integer> videoCountByLanguage = new LinkedHashMap<>();
         for (MergedPlace place : placeByKey.values()) {
-            if (place.item.videoCountByLanguage() == null) {
-                continue;
+            for (OperatorVideo video : place.item.videos()) {
+                String languageName = KoreanCodeLabels.toLanguageName(
+                        video.language() == null || video.language().isBlank() ? UNKNOWN_LANGUAGE : video.language());
+                // 영상 ID를 모르는 영상은 중복을 가릴 수 없어 그대로 셈
+                if (video.videoId() == null || languageNameByVideoId.putIfAbsent(video.videoId(), languageName) == null) {
+                    videoCountByLanguage.merge(languageName, 1, Integer::sum);
+                }
             }
-            place.item.videoCountByLanguage().forEach((languageCode, videoCount) ->
-                    videoCountByLanguage.merge(KoreanCodeLabels.toLanguageName(languageCode), videoCount, Integer::sum));
         }
         return videoCountByLanguage;
     }
@@ -189,7 +209,8 @@ public class OperatorBriefingDigestBuilder {
                 .sorted(Comparator.comparingDouble(TrendArea::multiple).reversed())
                 .map(area -> new TrendingAreaRow(area, TREND_RISING));
         Stream<TrendingAreaRow> newlyAppearedRows = areas.areas().stream()
-                .filter(area -> !area.isRising() && area.previousVideoCount() == 0 && area.recentVideoCount() >= 1)
+                .filter(area -> !area.isRising() && area.previousVideoCount() == 0
+                        && area.recentVideoCount() >= NEWLY_APPEARED_MINIMUM_RECENT_VIDEO_COUNT)
                 .sorted(Comparator.comparingInt(TrendArea::recentVideoCount).reversed()
                         .thenComparing(Comparator.comparingInt(TrendArea::videoCount).reversed()))
                 .map(area -> new TrendingAreaRow(area, TREND_NEWLY_APPEARED));

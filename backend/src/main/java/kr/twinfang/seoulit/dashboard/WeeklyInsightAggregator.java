@@ -18,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 주간 테마·음식 집계: 영상별 요약 정보(S2 insight) > 테마·음식이 나온 영상 수 > 많은 순 상위 10개
+ * 주간 테마·음식 집계: 영상별 요약 정보(S2 insight) > 한국어 이름으로 합친 테마·음식이 나온 영상 수 > 많은 순 상위 10개
  * 같은 영상을 여러 번 분석해도 영상 1개로 계산 (가장 최근 분석의 요약 정보 사용)
  */
 @Component
@@ -52,7 +52,7 @@ public class WeeklyInsightAggregator {
                         .toList());
     }
 
-    // 한 영상 안의 같은 값은 1번만 계산 (소문자·앞뒤 공백 정리 후 비교)
+    // 한 영상 안의 같은 값은 1번만 계산 (같은 뜻의 영어·한국어 표기는 한국어 이름 하나로 합친 뒤 비교)
     private <T> void countOncePerVideo(
             List<T> items, Function<T, String> nameReader, Map<String, Integer> videoCountByName) {
         if (items == null) {
@@ -62,7 +62,7 @@ public class WeeklyInsightAggregator {
         for (T item : items) {
             String name = item == null ? null : nameReader.apply(item);
             if (name != null && !name.isBlank()) {
-                namesInVideo.add(name.strip().toLowerCase());
+                namesInVideo.add(KeywordKoreanNames.toAggregationName(name));
             }
         }
         namesInVideo.forEach(name -> videoCountByName.merge(name, 1, Integer::sum));

@@ -1584,7 +1584,17 @@ class AreaTrendCalculatorTest {
     static TodoItem todoItem(String placeKey, String name, long viewCount, int videoCount, List<String> missingLanguages) {
         return new TodoItem(
                 placeKey, name, List.of(name), "attraction", "종로구", viewCount, videoCount,
-                Map.of("en", videoCount), "이유", missingLanguages, "2025-01-02", null, false, List.of());
+                Map.of("en", videoCount), "이유", missingLanguages, "2025-01-02", null, false,
+                createEnglishVideos(placeKey, videoCount));
+    }
+
+    // 장소마다 겹치지 않는 영어 영상 N개
+    private static List<OperatorPlace.OperatorVideo> createEnglishVideos(String placeKey, int videoCount) {
+        return IntStream.rangeClosed(1, videoCount)
+                .mapToObj(order -> new OperatorPlace.OperatorVideo(
+                        (long) (placeKey.hashCode() * 1000L + order), "제목", "https://example.com", "채널", 1L, "en",
+                        LocalDate.of(2026, 12, 1), "근거"))
+                .toList();
     }
 
     static TodoResponse todoResponse(
@@ -1673,7 +1683,7 @@ class AreaTrendCalculatorTest {
         AreaResponse areas = new AreaResponse(
                 true, 120, 3, 2.0, 0, 0,
                 List.of(
-                        new TrendArea("망원동", 0, 0, 2, List.of(), 2, 0, 2.0, false, Map.of(), List.of(), 0, List.of()),
+                        new TrendArea("망원동", 0, 0, 3, List.of(), 3, 0, 3.0, false, Map.of(), List.of(), 0, List.of()),
                         new TrendArea("익선동", 0, 0, 31, List.of(), 23, 8, 2.9, true, Map.of(), List.of(), 0, List.of()),
                         new TrendArea("성수동", 0, 0, 9, List.of(), 9, 0, 9.0, false, Map.of(), List.of(), 0, List.of()),
                         new TrendArea("홍대", 0, 0, 9, List.of(), 5, 4, 1.3, false, Map.of(), List.of(), 0, List.of()),
