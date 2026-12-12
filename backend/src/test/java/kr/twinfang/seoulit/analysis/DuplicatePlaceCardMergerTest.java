@@ -94,6 +94,37 @@ class DuplicatePlaceCardMergerTest {
                 .extracting(MatchCandidateView::contentId).contains("tour-127642");
     }
 
+    @Test
+    void sameStoreWithBranchSuffixAndBracketAliasIsMerged() {
+        PlaceCard branchCard = unverifiedCardNamed(1L, "musinsa standard 明洞中央店", "Musinsa Standard Myeongdong Central");
+        PlaceCard branchlessCard = unverifiedCardNamed(2L, "musinsa standard", "무신사 스탠다드 명동중앙");
+        PlaceCard aliasCard = unverifiedCardNamed(3L, "チャカン靴(CHAAKAN) ソウル明洞店", "Chaakan Seoul Myeongdong");
+        PlaceCard plainCard = unverifiedCardNamed(4L, "チャカン靴 ソウル明洞店", "차칸 명동점");
+
+        AnalysisResponse merged = DuplicatePlaceCardMerger.mergeDuplicates(
+                response(List.of(branchCard, branchlessCard, aliasCard, plainCard), null));
+
+        assertThat(merged.places()).extracting(PlaceCard::placeMentionId).containsExactly(1L, 3L);
+    }
+
+    @Test
+    void branchlessNameFittingTwoBranchesIsNotMerged() {
+        PlaceCard gangnam = unverifiedCardNamed(1L, "musinsa standard 江南店", "Musinsa Standard Gangnam");
+        PlaceCard myeongdong = unverifiedCardNamed(2L, "musinsa standard 明洞店", "Musinsa Standard Myeongdong");
+        PlaceCard branchless = unverifiedCardNamed(3L, "musinsa standard", "Musinsa Standard");
+
+        AnalysisResponse merged =
+                DuplicatePlaceCardMerger.mergeDuplicates(response(List.of(gangnam, myeongdong, branchless), null));
+
+        assertThat(merged.places()).hasSize(3);
+    }
+
+    private PlaceCard unverifiedCardNamed(Long placeMentionId, String nameOriginal, String displayName) {
+        return new PlaceCard(
+                placeMentionId, nameOriginal, displayName, "shopping", "e" + placeMentionId, "high",
+                MatchStatus.UNVERIFIED, null, null, null, "TEXT", List.of(), null, null, List.of(), null);
+    }
+
     private AnalysisResponse response(List<PlaceCard> placeCards, VideoTimeline timeline) {
         return new AnalysisResponse(
                 1L, AnalysisStatus.SUCCEEDED, null, false, 0L, placeCards, List.of(), null, "HYBRID", null,

@@ -27,7 +27,7 @@ import { TrendView } from "./trend/TrendView";
 /**
  * 운영자 화면 틀: 왼쪽 사이드바 + 고른 화면 (첫 화면은 한눈에 보기)
  * 할 일 목록은 여기서 한 번만 불러와 내려 줌 (메뉴를 바꿨다 돌아와도 다시 부르지 않음)
- * 뜨는 지역·AI 브리핑은 할 일을 다 불러온 뒤(성공이든 실패든) 뒤에서 불러옴 (데이터 서버를 한꺼번에 두드리지 않음)
+ * AI 브리핑은 할 일을 다 불러온 뒤(성공이든 실패든) 뒤에서 불러옴, 뜨는 지역은 할 일과 동시에 불러옴
  */
 export function OperatorShell() {
   // 브라우저에서만 그려지므로 시작 때 주소를 읽어도 됨
@@ -43,9 +43,8 @@ export function OperatorShell() {
   const todosResource = useRemoteResource(fetchOperatorTodos);
   const { data: todos } = todosResource;
   const hasTodosFinished = todos !== null || todosResource.error !== null;
-  const areasResource = useRemoteResource(
-    hasTodosFinished ? fetchOperatorAreas : null,
-  );
+  // 뜨는 지역은 할 일과 동시에 부름 (데이터 서버 호출은 백엔드 전용 실행기가 3개로 제한함)
+  const areasResource = useRemoteResource(fetchOperatorAreas);
   // 브리핑은 서버가 아직 없거나 실패해도 화면에 영향이 없음 (값이 올 때만 그림)
   const briefingResource = useRemoteResource(
     hasTodosFinished ? fetchOperatorBriefing : null,

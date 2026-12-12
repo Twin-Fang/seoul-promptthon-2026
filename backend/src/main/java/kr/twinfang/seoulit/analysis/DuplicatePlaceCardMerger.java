@@ -16,6 +16,7 @@ import kr.twinfang.seoulit.timeline.VideoTimeline;
 
 /**
  * 같은 장소 카드 합치기: 공식 id 같음 > 합침, 공식 id 없는 쪽은 정규화 이름 같고 200m 이내(좌표 없으면 이름만)일 때 합침
+ * 괄호 설명·지점명 유무만 다른 같은 가게도 합침 (SameStoreNameMatcher, 후보 묶음이 하나일 때만)
  * 공식 id가 서로 다르면 이름이 같아도 다른 장소, 애매하면 합치지 않음 (응답 시점 적용: 저장된 옛 결과 포함)
  */
 public final class DuplicatePlaceCardMerger {
@@ -61,7 +62,7 @@ public final class DuplicatePlaceCardMerger {
             List<PlaceCard> sameGroup = groups.stream()
                     .filter(group -> canJoinGroup(group, placeCard))
                     .findFirst()
-                    .orElse(null);
+                    .orElseGet(() -> findOnlyLooseGroup(groups, placeCard));
             if (sameGroup == null) {
                 groups.add(new ArrayList<>(List.of(placeCard)));
             } else {
@@ -69,6 +70,29 @@ public final class DuplicatePlaceCardMerger {
             }
         }
         return groups;
+    }
+
+    // 표기만 다른 같은 가게(괄호 설명, 지점명 유무): 묶음 전원과 같고 후보 묶음이 하나뿐일 때만 (애매하면 null)
+    private static List<PlaceCard> findOnlyLooseGroup(List<List<PlaceCard>> groups, PlaceCard candidate) {
+        List<List<PlaceCard>> looseGroups = groups.stream()
+                .filter(group -> group.stream().noneMatch(member -> isDifferentOfficialPlace(member, candidate)))
+                .filter(group -> group.stream().allMatch(member -> isSameStoreByName(member, candidate)
+                        && isNearbyOrLocationUnknown(member, candidate)))
+                .toList();
+        return looseGroups.size() == 1 ? looseGroups.get(0) : null;
+    }
+
+    private static boolean isSameStoreByName(PlaceCard first, PlaceCard second) {
+        return collectRawNames(first).stream().anyMatch(firstName -> collectRawNames(second).stream()
+                .anyMatch(secondName -> SameStoreNameMatcher.match(firstName, secondName)
+                        != SameStoreNameMatcher.Match.NONE));
+    }
+
+    private static List<String> collectRawNames(PlaceCard placeCard) {
+        return Stream.of(placeCard.nameOriginal(), placeCard.displayName(),
+                        placeCard.official() == null ? null : placeCard.official().title())
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     // 묶음 안 공식 장소와 충돌하지 않고, 묶음의 누군가와 같은 장소일 때만 합류
