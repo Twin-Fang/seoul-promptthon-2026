@@ -40,3 +40,22 @@ test("번역된 호선 이름에서도 번호 배지를 만들고 번역한 정�
   assert.deepEqual(subway.lineNames, ["Gyeongui-Jungang Line"]);
   assert.match(cards.find((card) => card.kind === "bus").name, /\(종로5가 지하쇼핑센터 14번출구\)$/);
 });
+
+test("실시간 지하철 카드는 번역한 역 이름을 쓰고 같은 역의 시설 카드와 합쳐짐", () => {
+  const cards = toTransitCards(
+    { status: "ok", subwayArrivals: [{ station: "서울숲", displayStation: "Seoul Forest", line: "수인분당", direction: null, message: null }] },
+    [{ type: "subway", name: "서울숲", walkMinutes: 4, distanceMeters: 300 }],
+    null,
+  );
+  const subwayCards = cards.filter((card) => card.kind === "subway");
+  assert.equal(subwayCards.length, 1);
+  assert.equal(subwayCards[0].name, "Seoul Forest");
+  assert.equal(subwayCards[0].walkMinutes, 4);
+});
+
+test("번역 이름이 없으면 실시간 지하철 카드는 원래 역 이름", () => {
+  const [card] = toTransitCards(
+    { status: "ok", subwayArrivals: [{ station: "서울숲", line: "2호선", direction: null, message: null }] }, [], null,
+  );
+  assert.equal(card.name, "서울숲");
+});
