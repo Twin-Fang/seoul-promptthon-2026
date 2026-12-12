@@ -1,5 +1,6 @@
 "use client";
 
+import { AiSparkle } from "./AiSparkle";
 import { CountUpNumber } from "./CountUpNumber";
 import { Icon, type IconName } from "./Icon";
 import { Reveal } from "./Reveal";
@@ -21,6 +22,8 @@ interface KeyNumberCardProps {
   label: string;
   iconName: IconName;
   tone: KeyNumberTone;
+  // AI 가 추정한 값이면 true (아이콘 자리에 움직이는 AI 별)
+  isAiMark?: boolean;
   // 값이 없으면 null (화면에는 "-")
   value: number | null;
   // 숫자 > 표시 글자 (기본은 쉼표 숫자)
@@ -43,6 +46,7 @@ export function KeyNumberCard({
   label,
   iconName,
   tone,
+  isAiMark = false,
   value,
   formatValue = formatWholeCount,
   hint,
@@ -59,7 +63,7 @@ export function KeyNumberCard({
             iconTileClassNameByTone[tone],
           )}
         >
-          <Icon name={iconName} className="size-5" />
+          {isAiMark ? <AiSparkle size="md" state="idle" /> : <Icon name={iconName} className="size-5" />}
         </span>
         <span className="min-w-0 flex-1 text-sm leading-snug font-semibold text-text-muted">
           {label}

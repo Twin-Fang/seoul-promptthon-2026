@@ -76,7 +76,7 @@ export function AreasView({ areasResource, todos, initialSelectedName }: AreasVi
               <KeyNumberCard label="분석한 쇼츠" iconName="video" tone="teal" value={data.totalVideoCount} />
               <KeyNumberCard label="지도 표시 지역" iconName="mapPin" tone="accent" value={mapAreas.length} />
               <KeyNumberCard label="급상승 지역" iconName="trendingUp" tone="orange" value={mapAreas.filter((area) => area.isRising).length} />
-              <KeyNumberCard label="AI 추정 장소" iconName="sparkles" tone="purple" value={data.aiEstimatedPlaceCount} />
+              <KeyNumberCard label="AI 추정 장소" iconName="sparkles" isAiMark tone="purple" value={data.aiEstimatedPlaceCount} />
             </div>
             {data.pendingPlaceCount > 0 && (
               <InlineStatus tone="info" action={<Button variant="outline" size="small" onClick={reload}>다시 확인</Button>}>
