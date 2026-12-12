@@ -200,7 +200,7 @@ export function AnalysisView({
             <AnalysisInsightCards report={report} />
             {todos !== null && (
               <>
-                <ChartPanel title="조회수 많은 장소" iconName="eye" periodLabel="최근 3개월" description="한 영상의 조회수는 그 영상에 나온 장소 수로 나눠 더했습니다. 회색은 비짓서울에 등록된 곳입니다">
+                <ChartPanel title="조회수 많은 장소" iconName="eye" periodLabel="최근 3개월" description="장소가 나온 영상의 조회수 합입니다. 같은 영상에만 나온 장소는 한 줄로 묶었습니다. 회색은 비짓서울에 등록된 곳입니다">
                   <TopViewedPlacesChart contentInsights={todos.contentInsights} />
                 </ChartPanel>
                 <div className="grid gap-4 lg:grid-cols-2">

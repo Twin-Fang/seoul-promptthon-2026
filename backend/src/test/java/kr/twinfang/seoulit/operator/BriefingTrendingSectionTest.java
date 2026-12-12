@@ -26,9 +26,11 @@ import kr.twinfang.seoulit.operator.OperatorResponses.UpdateResponse;
 import org.junit.jupiter.api.Test;
 
 /**
- * 브리핑: 뜨는 지역이 없으면 Claude 가 만든 "뜨는 지역" 소제목을 빼고, 있으면 남김
+ * 브리핑 소제목 4개 유지: 뜨는 지역이 없으면 "없음" 문장, 있으면 Claude 문장, 문장이 걸러지면 집계 문장
  */
 class BriefingTrendingSectionTest {
+
+    private static final String[] ALL_TOPICS = {"POPULAR_PLACE", "TRENDING_AREA", "VIDEO_LANGUAGE", "VISIT_SEOUL_GAP"};
 
     private final OperatorTodoService todoService = mock(OperatorTodoService.class);
     private final OperatorAreaService areaService = mock(OperatorAreaService.class);
@@ -57,14 +59,15 @@ class BriefingTrendingSectionTest {
     }
 
     @Test
-    void dropsTrendingAreaSectionWhenThereAreNoTrendingAreas() {
+    void replacesTrendingAreaSentenceWhenThereAreNoTrendingAreas() {
         givenAreas(new AreaResponse(true, 5, 3, 2.0, 0, 0,
                 List.of(new TrendArea("명동", 0, 0, 1, List.of(), 1, 0, 1.0, false, Map.of(), List.of(), 0, List.of())),
                 List.of()));
 
         BriefingResponse briefing = briefingService.findBriefing();
 
-        assertThat(briefing.sections()).extracting(BriefingSection::topic).containsExactly("POPULAR_PLACE");
+        assertThat(briefing.sections()).extracting(BriefingSection::topic).containsExactly(ALL_TOPICS);
+        assertThat(findTrendingAreaSentences(briefing)).containsExactly("최근 4주에 크게 늘거나 새로 등장한 지역은 없습니다.");
     }
 
     @Test
@@ -75,7 +78,55 @@ class BriefingTrendingSectionTest {
 
         BriefingResponse briefing = briefingService.findBriefing();
 
-        assertThat(briefing.sections()).extracting(BriefingSection::topic)
-                .containsExactly("POPULAR_PLACE", "TRENDING_AREA");
+        assertThat(briefing.sections()).extracting(BriefingSection::topic).containsExactly(ALL_TOPICS);
+        assertThat(findTrendingAreaSentences(briefing)).containsExactly("명동 영상 1건");
+    }
+
+    @Test
+    void keepsSentenceThatMentionsFourWeekPeriod() {
+        givenAreas(createNewlyAppearedAreas());
+        givenTrendingAreaSentence("명동은 최근 4주에 영상 3개가 나왔습니다.");
+
+        assertThat(findTrendingAreaSentences(briefingService.findBriefing()))
+                .containsExactly("명동은 최근 4주에 영상 3개가 나왔습니다.");
+    }
+
+    @Test
+    void fillsTrendingAreaSectionWhenSentenceHasUnknownNumber() {
+        givenAreas(createNewlyAppearedAreas());
+        givenTrendingAreaSentence("명동은 영상 987개가 나왔습니다.");
+
+        BriefingResponse briefing = briefingService.findBriefing();
+
+        assertThat(briefing.sections()).extracting(BriefingSection::topic).containsExactly(ALL_TOPICS);
+        assertThat(findTrendingAreaSentences(briefing)).containsExactly("명동 영상이 최근 4주에 3개 새로 나왔습니다.");
+    }
+
+    @Test
+    void omitsTrendingAreaSectionWhenAreaDataIsUnavailable() {
+        givenAreas(new AreaResponse(false, 0, 0, 0, 0, 0, List.of(), List.of()));
+
+        assertThat(briefingService.findBriefing().sections()).extracting(BriefingSection::topic)
+                .doesNotContain("TRENDING_AREA");
+    }
+
+    private AreaResponse createNewlyAppearedAreas() {
+        return new AreaResponse(true, 5, 3, 2.0, 0, 0,
+                List.of(new TrendArea("명동", 0, 0, 3, List.of(), 3, 0, 3.0, false, Map.of(), List.of(), 0, List.of())),
+                List.of());
+    }
+
+    private void givenTrendingAreaSentence(String sentence) {
+        when(claudeClient.requestStructuredOutput(any(), any())).thenReturn(new OperatorBriefingDraft(
+                "광장시장 영상 1건", List.of(
+                        new OperatorBriefingDraft.Section("POPULAR_PLACE", List.of("광장시장 영상 1건")),
+                        new OperatorBriefingDraft.Section("TRENDING_AREA", List.of(sentence)))));
+    }
+
+    private List<String> findTrendingAreaSentences(BriefingResponse briefing) {
+        return briefing.sections().stream()
+                .filter(section -> "TRENDING_AREA".equals(section.topic()))
+                .flatMap(section -> section.sentences().stream())
+                .toList();
     }
 }

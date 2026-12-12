@@ -35,7 +35,7 @@ export interface TodoItem {
   videos: TodoVideo[];
 }
 
-/** 장소 1곳의 몫 조회수: 영상 조회수 ÷ 그 영상에 나온 장소 수를 영상마다 더한 값 (점그래프 한 점) */
+/** 장소의 영상 조회수 합 (막대 1개, 같은 영상에만 나온 장소는 "외 N곳"으로 묶여 옴) */
 export interface PlaceViewShare {
   placeKey: string;
   displayName: string;
