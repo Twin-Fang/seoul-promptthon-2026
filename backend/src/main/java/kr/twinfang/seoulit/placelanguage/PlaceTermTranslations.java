@@ -1,9 +1,11 @@
 package kr.twinfang.seoulit.placelanguage;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 
 /**
@@ -13,6 +15,12 @@ import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 public final class PlaceTermTranslations {
 
     private static final Pattern NUMBERED_LINE_PATTERN = Pattern.compile("^([1-9])호선$");
+    // 지하철 안내 한 줄의 괄호 노선 목록 (예: "홍대입구 (2호선, 경의중앙선) 241m")
+    private static final Pattern BRACKETED_LINES_PATTERN = Pattern.compile("\\(([^()]*)\\)");
+    private static final String LINE_NAME_DELIMITER = ",";
+    // 데이터 서버가 노선 이름에 호선 번호를 붙여 주는 공항철도 표기
+    private static final String AIRPORT_RAILROAD_WITH_NUMBER = "공항철도1호선";
+    private static final String AIRPORT_RAILROAD = "공항철도";
     // 언어 > "N호선" 형식 ({n}은 번호)
     private static final Map<String, String> NUMBERED_LINE_FORMAT_BY_LANGUAGE = Map.of(
             "en", "Line {n}", "ja", "{n}号線", "zh-CN", "{n}号线", "zh-TW", "{n}號線",
@@ -72,7 +80,8 @@ public final class PlaceTermTranslations {
         if (koreanLineName == null || VisitSeoulLanguages.KOREAN.equals(language)) {
             return koreanLineName;
         }
-        String trimmedName = koreanLineName.strip();
+        String trimmedName = AIRPORT_RAILROAD_WITH_NUMBER.equals(koreanLineName.strip())
+                ? AIRPORT_RAILROAD : koreanLineName.strip();
         Matcher numberedLineMatcher = NUMBERED_LINE_PATTERN.matcher(trimmedName);
         if (numberedLineMatcher.matches()) {
             String format = NUMBERED_LINE_FORMAT_BY_LANGUAGE.getOrDefault(language, NUMBERED_LINE_FORMAT_BY_LANGUAGE.get("en"));
@@ -83,6 +92,22 @@ public final class PlaceTermTranslations {
             return CJK_LINE_NAMES_BY_KOREAN.get(trimmedName).get(cjkLanguageIndex);
         }
         return ROMANIZED_LINE_NAME_BY_KOREAN.getOrDefault(trimmedName, koreanLineName);
+    }
+
+    /**
+     * 지하철 안내(여러 줄) > 괄호 안 노선 이름만 화면 언어로 (예: "홍대입구 (2호선, 경의중앙선) 241m" > "홍대입구 (2号線, 京義・中央線) 241m")
+     * 역 이름·거리는 그대로, 괄호 노선 표기가 없는 줄도 그대로
+     */
+    public static String toSubwayInfoText(String koreanSubwayInfo, String language) {
+        if (koreanSubwayInfo == null || VisitSeoulLanguages.KOREAN.equals(language)) {
+            return koreanSubwayInfo;
+        }
+        Matcher bracketedLinesMatcher = BRACKETED_LINES_PATTERN.matcher(koreanSubwayInfo);
+        return bracketedLinesMatcher.replaceAll(matchResult -> Matcher.quoteReplacement("("
+                + Arrays.stream(matchResult.group(1).split(LINE_NAME_DELIMITER))
+                        .map(lineName -> toLineName(lineName.strip(), language))
+                        .collect(Collectors.joining(LINE_NAME_DELIMITER + " "))
+                + ")"));
     }
 
     /**

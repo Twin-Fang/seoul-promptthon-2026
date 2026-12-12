@@ -21,6 +21,22 @@ class PlaceLanguageTextRulesTest {
     }
 
     @Test
+    void translatesLineNamesInsideSubwayInfoForEveryScreenLanguage() {
+        String koreanSubwayInfo = "홍대입구 (2호선, 경의중앙선, 공항철도1호선) 241m\n서울역 (1호선) 300m";
+        assertThat(PlaceTermTranslations.toSubwayInfoText(koreanSubwayInfo, "ja"))
+                .isEqualTo("홍대입구 (2号線, 京義・中央線, 空港鉄道) 241m\n서울역 (1号線) 300m");
+        assertThat(PlaceTermTranslations.toSubwayInfoText(koreanSubwayInfo, "en"))
+                .isEqualTo("홍대입구 (Line 2, Gyeongui-Jungang Line, AREX) 241m\n서울역 (Line 1) 300m");
+        for (String language : new String[] {"zh-CN", "zh-TW", "de", "ru", "es", "fr"}) {
+            assertThat(PlaceTermTranslations.toSubwayInfoText(koreanSubwayInfo, language)).doesNotContain("호선", "경의중앙선", "공항철도");
+        }
+        assertThat(PlaceTermTranslations.toSubwayInfoText(koreanSubwayInfo, "ko")).isEqualTo(koreanSubwayInfo);
+        assertThat(PlaceTermTranslations.toSubwayInfoText(null, "ja")).isNull();
+        // 괄호 노선 표기가 없는 줄은 그대로
+        assertThat(PlaceTermTranslations.toSubwayInfoText("종로5가 202m", "ja")).isEqualTo("종로5가 202m");
+    }
+
+    @Test
     void numberGuardComparesDigitsAndUrls() {
         assertThat(TranslationNumberGuard.hasSameNumbersAndUrls("종로33길 15, 02-708-5001", "Jongno 33-gil 15, 02-708-5001")).isTrue();
         assertThat(TranslationNumberGuard.hasSameNumbersAndUrls("종로33길 15", "Jongno 33-gil 51")).isFalse();

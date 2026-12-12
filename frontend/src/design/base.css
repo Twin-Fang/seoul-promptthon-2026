@@ -80,24 +80,16 @@ h4 {
   outline: none;
 }
 
-/* 입력은 안쪽 input 대신 바깥 테두리 상자에 초점 표시 */
+/* 입력칸 초점 규칙의 단일 원본: 안쪽 입력은 전역 검은 테두리를 끄고, 감싸는 상자(.seoulit-field)에 분홍 링 표시 (체크박스는 기본 표시 유지) */
+input:not([type="checkbox"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
 .seoulit-field:focus-within {
   border-color: var(--color-accent-soft);
   outline: 2px solid var(--color-accent-soft);
-}
-
-.seoulit-field :focus-visible {
-  outline: none;
-}
-
-/* 사진 위 검색창: 안쪽 input 의 기본 검은 테두리 대신 바깥 상자에 분홍 링 */
-.seoulit-hero-field:focus-within {
-  border-color: var(--color-accent-soft);
-  outline: 2px solid var(--color-accent-soft);
-}
-
-.seoulit-hero-field :focus-visible {
-  outline: none;
 }
 
 /* 작은 대문자 라벨: 표 머리, 지표 이름, 항목 이름 (보조 글자색, 넓은 자간) */
