@@ -2,14 +2,13 @@ import type { WeeklyReport } from "@/api/seoulitApiTypes";
 import { formatCount } from "@/core/seoulitFormatters";
 import { ChartPanel } from "../ChartPanel";
 import { LanguageChip } from "../LanguageChip";
-import { WEEK_PERIOD_LABEL } from "./analysisData";
 import { toLanguageRegionRows } from "./placeInsights";
 
 /** 언어권별 인기 장소: 영상이 많은 외국어 3개마다 그 언어 영상에 많이 나온 장소 5곳 */
 export function LanguageRegionCard({ report }: { report: WeeklyReport }) {
   const regionRows = toLanguageRegionRows(report);
   return (
-    <ChartPanel title="언어권별 인기 장소" periodLabel={WEEK_PERIOD_LABEL} description="그 언어 영상에 많이 나온 장소 (영상 수)">
+    <ChartPanel title="언어권별 인기 장소" iconName="globe" description="그 언어 영상에 많이 나온 장소 (영상 수)">
       {regionRows.length === 0 ? (
         <p className="text-sm text-text-muted">외국어 영상이 아직 없습니다</p>
       ) : (

@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
 public class TodoListBuilder {
 
     private static final String NEW_CONTENT_REASON =
-            "영상 %d개에 나왔고 실재가 확인됐지만, 비짓서울에서 같은 이름을 찾지 못했습니다.";
+            "영상 %d개에 나왔고 실제로 있는 곳으로 확인됐지만, 비짓서울에서 같은 이름을 찾지 못했습니다.";
     private static final String VERIFY_REASON =
             "영상 %d개에 나왔지만 관광 데이터, 음식점 인허가, 지도에서 이 이름을 확인하지 못했습니다.";
     private static final String TRANSLATE_REASON = "영상 %d개에 나온 곳인데 비짓서울에 %s판이 없습니다.";
@@ -49,7 +49,7 @@ public class TodoListBuilder {
         List<OperatorPlace> notFoundPlaces = places.stream()
                 .filter(place -> checkByKey.containsKey(place.placeKey()) && !checkByKey.get(place.placeKey()).isFound())
                 .toList();
-        // 비짓서울 조회 도구를 못 쓰면 실재 확인만으로 "확인 필요"를 고름
+        // 비짓서울 조회 도구를 못 쓰면 실제 존재 확인만으로 "검증 필요"를 고름
         List<OperatorPlace> verifyCandidates = checks.isPresent() ? notFoundPlaces : places;
 
         List<TodoItem> newContent = filterByExistence(notFoundPlaces, existence, Existence.CONFIRMED).stream()

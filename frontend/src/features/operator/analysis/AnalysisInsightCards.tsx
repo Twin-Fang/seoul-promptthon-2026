@@ -5,7 +5,7 @@ import { BarList } from "@/design/components/BarList";
 import { ChartPanel } from "../ChartPanel";
 import { toKeywordBars } from "@/features/dashboard/dashboardChartData";
 import { toKoreanKeywordName, type KeywordKind } from "./keywordLabels";
-import { formatViewCount, toTopChannels, WEEK_PERIOD_LABEL } from "./analysisData";
+import { formatViewCount, toTopChannels } from "./analysisData";
 import { CoOccurringPlacesCard } from "./CoOccurringPlacesCard";
 import { LanguageRegionCard } from "./LanguageRegionCard";
 import { SavedPlacesCard } from "./SavedPlacesCard";
@@ -19,7 +19,7 @@ function ThemesAndFoodsCard({ report }: { report: WeeklyReport }) {
   const toItems = (kind: KeywordKind, bars: typeof themeBars) =>
     bars.map((bar) => ({ itemKey: `${kind}:${bar.label}`, label: toKoreanKeywordName(bar.label, kind), value: bar.count, valueText: `${formatCount(bar.count)}건` }));
   return (
-    <ChartPanel title="뜨는 주제·음식" periodLabel={WEEK_PERIOD_LABEL} description="이 주 영상 글에 나온 횟수 (영상 수)">
+    <ChartPanel title="뜨는 주제·음식" iconName="trendingUp" description="이 주 영상 글에 나온 횟수 (영상 수)">
       {themeBars.length === 0 && foodBars.length === 0 ? (
         <p className="text-sm text-text-muted">아직 모인 주제와 음식이 없습니다</p>
       ) : (
@@ -45,7 +45,7 @@ function ThemesAndFoodsCard({ report }: { report: WeeklyReport }) {
 function ChannelsCard({ report }: { report: WeeklyReport }) {
   const channels = toTopChannels(report.topPlaces);
   return (
-    <ChartPanel title="반응 좋은 채널" periodLabel={WEEK_PERIOD_LABEL} description="근거 영상의 조회수 합이 큰 채널">
+    <ChartPanel title="반응 좋은 채널" iconName="video" description="근거 영상의 조회수 합이 큰 채널">
       {channels.length === 0 ? (
         <p className="text-sm text-text-muted">채널 정보가 있는 영상이 없습니다</p>
       ) : (

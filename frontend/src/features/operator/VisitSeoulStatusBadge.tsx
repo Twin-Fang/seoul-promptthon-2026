@@ -7,6 +7,7 @@ const appearanceByStatus: Record<TodoStatus, { tone: BadgeTone; iconName?: IconN
   none: { tone: "alertSolid" },
   candidate: { tone: "orange", iconName: "question" },
   registered: { tone: "verified", iconName: "checkCircle" },
+  needsVerification: { tone: "orange", iconName: "search" },
   translate: { tone: "purple", iconName: "globe" },
   outdated: { tone: "muted", iconName: "calendar" },
   checking: { tone: "outline" },

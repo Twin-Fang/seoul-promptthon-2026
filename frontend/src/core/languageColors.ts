@@ -1,20 +1,26 @@
 /**
- * 영상 언어 코드 > 색 단일 지점: 표의 언어 칩, 상세의 언어 막대, 한눈에 보기 주간 차트가 같은 색을 씀
- * 순수 함수 파일 (Tailwind 가 클래스 이름을 찾을 수 있게 전체 이름으로 적음)
+ * 영상 언어 코드 > 색 단일 지점: 표의 언어 칩, 상세의 언어 막대, 주간 차트, 원그래프가 같은 색을 씀
+ * 색 값 원본은 design/tokens.css 의 language 토큰 (Tailwind 가 클래스 이름을 찾도록 전체 이름으로 적음)
  */
 
-// 색을 가진 언어 (그 밖의 언어는 회색)
+// 색을 가진 언어 10개 (그 밖의 언어는 회색)
 const languageColorByCode = {
-  en: { backgroundClassName: "bg-tag-purple", textClassName: "text-tag-purple" },
-  ja: { backgroundClassName: "bg-accent", textClassName: "text-accent-text" },
-  zh: { backgroundClassName: "bg-verified", textClassName: "text-verified" },
-  ko: { backgroundClassName: "bg-tag-teal", textClassName: "text-tag-teal" },
-  ms: { backgroundClassName: "bg-caution", textClassName: "text-caution" },
+  "ko": { backgroundClassName: "bg-language-ko-dot", textClassName: "text-language-ko-text", tagClassName: "bg-language-ko-dot/18 text-language-ko-text" },
+  "en": { backgroundClassName: "bg-language-en-dot", textClassName: "text-language-en-text", tagClassName: "bg-language-en-dot/18 text-language-en-text" },
+  "ja": { backgroundClassName: "bg-language-ja-dot", textClassName: "text-language-ja-text", tagClassName: "bg-language-ja-dot/18 text-language-ja-text" },
+  "zh-cn": { backgroundClassName: "bg-language-zh-cn-dot", textClassName: "text-language-zh-cn-text", tagClassName: "bg-language-zh-cn-dot/18 text-language-zh-cn-text" },
+  "zh-tw": { backgroundClassName: "bg-language-zh-tw-dot", textClassName: "text-language-zh-tw-text", tagClassName: "bg-language-zh-tw-dot/18 text-language-zh-tw-text" },
+  "es": { backgroundClassName: "bg-language-es-dot", textClassName: "text-language-es-text", tagClassName: "bg-language-es-dot/18 text-language-es-text" },
+  "fr": { backgroundClassName: "bg-language-fr-dot", textClassName: "text-language-fr-text", tagClassName: "bg-language-fr-dot/18 text-language-fr-text" },
+  "de": { backgroundClassName: "bg-language-de-dot", textClassName: "text-language-de-text", tagClassName: "bg-language-de-dot/18 text-language-de-text" },
+  "ru": { backgroundClassName: "bg-language-ru-dot", textClassName: "text-language-ru-text", tagClassName: "bg-language-ru-dot/18 text-language-ru-text" },
+  "ms": { backgroundClassName: "bg-language-ms-dot", textClassName: "text-language-ms-text", tagClassName: "bg-language-ms-dot/18 text-language-ms-text" },
 } as const;
 
 const OTHER_LANGUAGE_COLOR = {
   backgroundClassName: "bg-border-strong",
   textClassName: "text-text-muted",
+  tagClassName: "bg-border-strong/18 text-text-muted",
 } as const;
 
 export interface LanguageColor {
@@ -22,10 +28,16 @@ export interface LanguageColor {
   backgroundClassName: string;
   // 글자 클래스
   textClassName: string;
+  // 연한 태그: 점 색 18% 바탕 + 글자 색
+  tagClassName: string;
 }
 
-/** 언어 코드(zh-CN 은 zh 와 같은 색) > 색 */
+// 지역 표기 없는 중국어는 간체와 같은 색
+const LANGUAGE_CODE_ALIAS: Record<string, keyof typeof languageColorByCode> = { zh: "zh-cn" };
+
+/** 언어 코드(대소문자 무관, zh 는 zh-CN 과 같은 색) > 색 */
 export function toLanguageColor(languageCode: string): LanguageColor {
-  const baseCode = languageCode.split("-")[0].toLowerCase() as keyof typeof languageColorByCode;
-  return languageColorByCode[baseCode] ?? OTHER_LANGUAGE_COLOR;
+  const normalizedCode = languageCode.toLowerCase();
+  const colorCode = LANGUAGE_CODE_ALIAS[normalizedCode] ?? normalizedCode;
+  return languageColorByCode[colorCode as keyof typeof languageColorByCode] ?? OTHER_LANGUAGE_COLOR;
 }

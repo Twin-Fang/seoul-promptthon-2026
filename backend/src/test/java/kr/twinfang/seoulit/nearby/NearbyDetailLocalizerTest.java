@@ -95,4 +95,51 @@ class NearbyDetailLocalizerTest {
 
         assertThat(localize("zh-CN").isTranslated()).isTrue();
     }
+
+    private static final String STATION_PLACE_JSON = """
+            {"id":"tour-1","category":"attraction","title":"서울숲","language":"ko","summary":"도시 숲",
+             "subway":[{"name":"서울숲","lines":["수인분당선"],"distanceMeters":300,"walkMinutes":4}]}""";
+
+    // 한글 역 이름은 번역 칸으로 보내 번역한 이름으로 바꿈
+    @Test
+    void translatesKoreanStationNames() throws Exception {
+        when(officialInfoService.findOfficialInfo(any(), any())).thenReturn(new OfficialInfoResponse("notFound", null));
+        when(translator.translate(any(), eq("de"), any())).thenAnswer(call -> {
+            Map<String, String> source = call.getArgument(2);
+            return source.containsKey("subwayStation.0") ? Map.of("subwayStation.0", "Seoul Forest") : Map.of();
+        });
+        JsonNode place = objectMapper.readTree(STATION_PLACE_JSON);
+
+        NearbyDetailResponse detail = localizer.localize("tour-1", "de", place, NearbyService.toDetail(Optional.of(place), "de"));
+
+        assertThat(detail.subway().get(0).name()).isEqualTo("Seoul Forest");
+    }
+
+    // 번체 화면은 데이터 서버가 간체 역 이름을 주므로 한글이 없어도 번역 칸으로 보냄
+    @Test
+    void sendsSimplifiedStationNameToTraditionalChineseTranslation() throws Exception {
+        String json = STATION_PLACE_JSON.replace("\"서울숲\",\"lines", "\"东大门\",\"lines");
+        when(officialInfoService.findOfficialInfo(any(), any())).thenReturn(new OfficialInfoResponse("notFound", null));
+        when(translator.translate(any(), eq("zh-TW"), any())).thenAnswer(call -> {
+            Map<String, String> source = call.getArgument(2);
+            return "东大门".equals(source.get("subwayStation.0")) ? Map.of("subwayStation.0", "東大門") : Map.of();
+        });
+        JsonNode place = objectMapper.readTree(json);
+
+        NearbyDetailResponse detail = localizer.localize("tour-1", "zh-TW", place, NearbyService.toDetail(Optional.of(place), "zh-TW"));
+
+        assertThat(detail.subway().get(0).name()).isEqualTo("東大門");
+    }
+
+    // 소개를 번역하지 못했는데 다른 칸만 번역됐으면 AI 번역 표시를 붙이지 않음 (원문이 나가는데 표시되는 오류 방지)
+    @Test
+    void showsNoMarkWhenSummaryStaysInOriginalEvenIfOtherFieldsWereTranslated() throws Exception {
+        when(officialInfoService.findOfficialInfo(any(), any())).thenReturn(new OfficialInfoResponse("notFound", null));
+        when(translator.translate(any(), eq("fr"), any())).thenReturn(Map.of("title", "Campus Unjeong"));
+
+        NearbyDetailResponse detail = localize("fr");
+
+        assertThat(detail.summary()).isEqualTo("두산 창립 기념 공간");
+        assertThat(detail.isTranslated()).isFalse();
+    }
 }

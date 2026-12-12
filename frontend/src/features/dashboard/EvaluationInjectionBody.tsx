@@ -109,7 +109,7 @@ export function EvaluationInjectionBody({ injection }: EvaluationInjectionBodyPr
         }
       >
         <div className="pt-3">
-          <DataTable
+          <DataTable paginationName="evaluation-injection"
             caption="명령 주입 점검 건별 결과"
             columns={injectionColumns}
             rows={injection.cases}

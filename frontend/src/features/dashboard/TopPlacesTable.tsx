@@ -152,8 +152,8 @@ export function TopPlacesTable({
   ];
 
   return (
-    <DataTable
-      caption="외국인 관심 장소 TOP 20"
+    <DataTable paginationName="dashboard-top-places"
+      caption="외국인 관심 장소 상위 20곳"
       columns={columns}
       rows={topPlaces}
       getRowKey={(place) => place.placeKey}

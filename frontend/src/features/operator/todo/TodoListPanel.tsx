@@ -1,7 +1,7 @@
 import type { TodoItem } from "@/api/seoulitOperatorApiTypes";
+import { TablePagination } from "@/design/components/TablePagination";
 import { EmptyState } from "@/design/components/EmptyState";
 import type { RelatedContentEntries } from "./relatedContentQueue";
-import { TodoPagination } from "./TodoPagination";
 import { TodoTable } from "./TodoTable";
 import type { TodoListKind } from "./todoFilter";
 import { todoListEmptyTextByKind } from "./todoLabels";
@@ -14,10 +14,12 @@ interface TodoListPanelProps {
   pageItems: TodoItem[];
   page: number;
   pageCount: number;
+  pageSize: number;
   referenceDate: string;
   selectedPlaceKey: string | null;
   relatedContentEntries: RelatedContentEntries;
   onPageChanged: (page: number) => void;
+  onPageSizeChanged: (pageSize: number) => void;
   onItemSelected: (item: TodoItem) => void;
 }
 
@@ -29,10 +31,12 @@ export function TodoListPanel({
   pageItems,
   page,
   pageCount,
+  pageSize,
   referenceDate,
   selectedPlaceKey,
   relatedContentEntries,
   onPageChanged,
+  onPageSizeChanged,
   onItemSelected,
 }: TodoListPanelProps) {
   if (visibleCount === 0) {
@@ -64,11 +68,13 @@ export function TodoListPanel({
           onItemSelected={onItemSelected}
         />
       </div>
-      <TodoPagination
-        visibleCount={visibleCount}
+      <TablePagination
+        totalCount={visibleCount}
         page={page}
         pageCount={pageCount}
+        pageSize={pageSize}
         onPageChanged={onPageChanged}
+        onPageSizeChanged={onPageSizeChanged}
       />
     </div>
   );

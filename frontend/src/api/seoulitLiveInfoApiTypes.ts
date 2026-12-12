@@ -45,7 +45,14 @@ export interface NowGuide {
 
 export interface Transit {
   status: LiveStatus;
-  subwayArrivals?: Array<{ station: string; line: string | null; direction: string | null; message: string | null }>;
+  subwayArrivals?: Array<{
+    station: string;
+    // 화면 언어로 번역한 역 이름 (없으면 station)
+    displayStation?: string;
+    line: string | null;
+    direction: string | null;
+    message: string | null;
+  }>;
   busStops?: Array<{
     name: string;
     // 화면 언어로 번역한 이름 "번역 (한국어 이름)" (없으면 name)

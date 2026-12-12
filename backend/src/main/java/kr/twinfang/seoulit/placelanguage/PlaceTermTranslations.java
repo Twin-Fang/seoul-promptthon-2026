@@ -25,6 +25,21 @@ public final class PlaceTermTranslations {
             Map.entry("우이신설선", "Ui-Sinseol Line"), Map.entry("신림선", "Sillim Line"),
             Map.entry("서해선", "Seohae Line"), Map.entry("김포골드라인", "Gimpo Goldline"),
             Map.entry("경강선", "Gyeonggang Line"), Map.entry("의정부경전철", "Uijeongbu LRT"));
+    // 이름 있는 노선 > 일본어·중국어 표기 (한자 문화권 화면은 로마자 대신 한자 표기, 순서: 노선 ja, zh-CN, zh-TW)
+    private static final Map<String, List<String>> CJK_LINE_NAMES_BY_KOREAN = Map.ofEntries(
+            Map.entry("경의중앙선", List.of("京義・中央線", "京义中央线", "京義中央線")),
+            Map.entry("공항철도", List.of("空港鉄道", "机场铁路", "機場鐵路")),
+            Map.entry("분당선", List.of("盆唐線", "盆唐线", "盆唐線")),
+            Map.entry("신분당선", List.of("新盆唐線", "新盆唐线", "新盆唐線")),
+            Map.entry("수인분당선", List.of("水仁盆唐線", "水仁盆唐线", "水仁盆唐線")),
+            Map.entry("경춘선", List.of("京春線", "京春线", "京春線")),
+            Map.entry("우이신설선", List.of("牛耳新設線", "牛耳新设线", "牛耳新設線")),
+            Map.entry("신림선", List.of("新林線", "新林线", "新林線")),
+            Map.entry("서해선", List.of("西海線", "西海线", "西海線")),
+            Map.entry("김포골드라인", List.of("金浦ゴールドライン", "金浦金线", "金浦金線")),
+            Map.entry("경강선", List.of("京江線", "京江线", "京江線")),
+            Map.entry("의정부경전철", List.of("議政府軽電鉄", "议政府轻轨", "議政府輕軌")));
+    private static final List<String> CJK_LINE_LANGUAGES = List.of("ja", "zh-CN", "zh-TW");
     // 번역표 언어 순서 (한국어 제외 8개)
     private static final List<String> TABLE_LANGUAGES = List.of("en", "ja", "zh-CN", "zh-TW", "ru", "es", "fr", "de");
     // 한국어 문구 > 언어 순서대로 번역
@@ -62,6 +77,10 @@ public final class PlaceTermTranslations {
         if (numberedLineMatcher.matches()) {
             String format = NUMBERED_LINE_FORMAT_BY_LANGUAGE.getOrDefault(language, NUMBERED_LINE_FORMAT_BY_LANGUAGE.get("en"));
             return format.replace("{n}", numberedLineMatcher.group(1));
+        }
+        int cjkLanguageIndex = CJK_LINE_LANGUAGES.indexOf(language);
+        if (cjkLanguageIndex >= 0 && CJK_LINE_NAMES_BY_KOREAN.containsKey(trimmedName)) {
+            return CJK_LINE_NAMES_BY_KOREAN.get(trimmedName).get(cjkLanguageIndex);
         }
         return ROMANIZED_LINE_NAME_BY_KOREAN.getOrDefault(trimmedName, koreanLineName);
     }

@@ -9,6 +9,7 @@ import { DownloadButton, OperatorPageHeader } from "../OperatorPageHeader";
 import { downloadTodoList } from "./downloadTodoList";
 import { toRelatedContentView } from "./relatedContentQueue";
 import { TodoDrawer } from "./TodoDrawer";
+import { TodoHistoryPanel } from "./TodoHistoryPanel";
 import { TodoFilterBar } from "./TodoFilterBar";
 import { TodoListPanel } from "./TodoListPanel";
 import { TodoSummary } from "./TodoSummary";
@@ -53,6 +54,8 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
   const visibleKinds = toVisibleTodoKinds(todos.isVisitSeoulCheckAvailable);
   // 한눈에 보기에서 항목을 눌러 왔으면 그 목록과 항목(서랍)을 바로 엶
   const [requestedKind, setRequestedKind] = useState<TodoListKind>(initialFocus?.kind ?? "newContent");
+  // 처리 내역 탭을 보는 중 (4목록 탭과 둘 중 하나)
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [selectedPlaceKey, setSelectedPlaceKey] = useState<string | null>(initialFocus?.placeKey ?? null);
   const selectedKind = visibleKinds.includes(requestedKind)
     ? requestedKind
@@ -126,7 +129,7 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
       <div className="flex flex-col gap-5 px-4 pt-5.5 pb-14 sm:px-7">
         {!todos.isVisitSeoulCheckAvailable && (
           <InlineStatus tone="warning">
-            비짓서울과 비교하는 기능을 지금 쓸 수 없어 “확인 필요” 목록만 보여
+            비짓서울과 비교하는 기능을 지금 쓸 수 없어 “검증 필요” 목록만 보여
             드립니다.
           </InlineStatus>
         )}
@@ -147,11 +150,21 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
           kinds={visibleKinds}
           countByKind={list.visibleCountByKind}
           selectedKind={selectedKind}
+          isHistorySelected={isHistoryOpen}
           onKindSelected={(kind) => {
+            setIsHistoryOpen(false);
             setRequestedKind(kind);
             setSelectedPlaceKey(null);
           }}
+          onHistorySelected={() => {
+            setIsHistoryOpen(true);
+            setSelectedPlaceKey(null);
+          }}
         />
+        {isHistoryOpen ? (
+          <TodoHistoryPanel onReverted={onReloadRequested} />
+        ) : (
+          <>
         <TodoFilterBar
           filter={list.filter}
           options={list.filterOptions}
@@ -166,12 +179,16 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
           pageItems={list.pageItems}
           page={list.page}
           pageCount={list.pageCount}
+          pageSize={list.pageSize}
           referenceDate={todos.periodEnd}
           selectedPlaceKey={selectedItem?.placeKey ?? null}
           relatedContentEntries={relatedContentEntries}
           onPageChanged={list.changePage}
+          onPageSizeChanged={list.changePageSize}
           onItemSelected={(item) => setSelectedPlaceKey(item.placeKey)}
         />
+          </>
+        )}
       </div>
       <TodoDrawer
         item={selectedItem}
@@ -181,6 +198,11 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
             : toTodoStatus(selectedKind, selectedItem, selectedRelatedContentView)
         }
         relatedContentView={selectedRelatedContentView}
+        kind={selectedKind}
+        onResolved={() => {
+          setSelectedPlaceKey(null);
+          onReloadRequested();
+        }}
         onCloseRequested={closeDrawer}
       />
     </>
