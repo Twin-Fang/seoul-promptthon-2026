@@ -15,7 +15,7 @@ interface PriorityTodoListProps {
 /** 먼저 할 일 5곳: 장소 이름, 왜 해야 하는지, 종류 (누르면 할 일 화면의 그 항목) */
 export function PriorityTodoList({ priorityTodos, onTodoSelected, onAllTodosRequested }: PriorityTodoListProps) {
   return (
-    <ChartPanel title="먼저 할 일" iconName="checkSquare" description="영상이 많이 나온 곳부터, 새로 만들기·검증·번역·갱신 모두">
+    <ChartPanel title="먼저 할 일" iconName="checkSquare" description="영상이 많이 나온 곳부터, 새로 만들기·확인·번역·갱신 모두">
       {priorityTodos.length === 0 ? (
         <p className="py-6 text-sm text-text-muted">지금 할 일이 없습니다</p>
       ) : (

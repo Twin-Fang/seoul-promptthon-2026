@@ -156,7 +156,7 @@ export function findAreaTodoEntries(
 
 export const placeStatusLabelByKind: Record<AreaTodoKind, string> = {
   newContent: "비짓서울 미등록",
-  verify: "검증 필요",
+  verify: "장소 확인 필요",
   translate: "비짓서울 번역 필요",
   outdated: "비짓서울 정보 오래됨",
 };
