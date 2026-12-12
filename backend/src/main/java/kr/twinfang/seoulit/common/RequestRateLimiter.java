@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 /**
- * 요청 속도 제한: IP 해시(SHA-256)당 분당 횟수 제한 (분석 요청 기본 20회), 기록은 메모리에 10분
+ * 요청 속도 제한: IP 해시(SHA-256)당 분당 횟수 제한 (분석 요청 기본 60회), 기록은 메모리에 10분
  * IP 원문은 저장하지 않음 (해시만 보관)
  */
 @Primary
@@ -35,7 +35,7 @@ public class RequestRateLimiter {
     }
 
     @Autowired
-    public RequestRateLimiter(@Value("${seoulit.rate-limit.analysis-per-minute:20}") int maximumRequestCountPerWindow) {
+    public RequestRateLimiter(@Value("${seoulit.rate-limit.analysis-per-minute:60}") int maximumRequestCountPerWindow) {
         this(Clock.systemUTC(), maximumRequestCountPerWindow);
     }
 
