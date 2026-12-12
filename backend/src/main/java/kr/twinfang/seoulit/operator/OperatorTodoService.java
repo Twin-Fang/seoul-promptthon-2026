@@ -6,11 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.UnaryOperator;
 import kr.twinfang.seoulit.analysis.AnalysisRepository;
 import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
 import kr.twinfang.seoulit.common.SeoulTime;
-import kr.twinfang.seoulit.common.SingleFlight;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.Existence;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.PlaceQuery;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.UpdatePage;
@@ -33,7 +31,7 @@ public class OperatorTodoService {
     private static final int PERIOD_MONTH_COUNT = 3;
     // 등록 표시에 쓰는 비짓서울 새 소식: 최신순 첫 쪽
     private static final int UPDATE_PAGE_SIZE = 100;
-    private static final String SINGLE_FLIGHT_KEY = "todos";
+    private static final String SNAPSHOT_KEY = "todos";
 
     private final PlaceMentionRepository placeMentionRepository;
     private final AnalysisRepository analysisRepository;
@@ -42,13 +40,19 @@ public class OperatorTodoService {
     private final TodoListBuilder todoListBuilder;
     private final ContentInsightsCalculator contentInsightsCalculator;
     private final OperatorTodoResolutionService operatorTodoResolutionService;
-    // 동시에 온 요청은 데이터 서버를 한 번만 조회 (결과를 남기지 않음)
-    private final SingleFlight<TodoResponse> singleFlight = new SingleFlight<>();
+    // 데이터 서버 조회 결과 저장본: 바로 반환하고 뒤에서 갱신, 동시 요청은 1회만 계산
+    private final SnapshotCache snapshotCache;
 
+    /**
+     * 할 일 조회: 저장된 계산 결과 > 처리 완료 항목 제외 (처리·되돌리기가 바로 반영되도록 제외는 읽을 때마다)
+     */
     public TodoResponse findTodos() {
-        return singleFlight.run(SINGLE_FLIGHT_KEY, this::createTodos, UnaryOperator.identity());
+        TodoResponse snapshot = snapshotCache.get(
+                SNAPSHOT_KEY, TodoResponse.class, this::createTodos, TodoResponse::isVisitSeoulCheckAvailable);
+        return excludeResolvedItems(snapshot);
     }
 
+    // 계산 결과: 처리 완료 제외 전 (비짓서울 확인이 안 된 응답은 저장하지 않음)
     private TodoResponse createTodos() {
         LocalDate periodEnd = LocalDate.now(SeoulTime.ZONE_ID);
         LocalDate periodStart = periodEnd.minusMonths(PERIOD_MONTH_COUNT);
@@ -67,20 +71,34 @@ public class OperatorTodoService {
                 .orElseGet(List::of);
 
         TodoLists lists = todoListBuilder.build(places, checks, existence, updates);
-        // 처리 중인 항목 제외 (목록·탭·사이드바 건수가 모두 이 응답에서 나옴)
-        Map<TodoListKind, Set<String>> resolvedKeys = operatorTodoResolutionService.findResolvedPlaceKeysByListKind();
         return new TodoResponse(
                 periodStart,
                 periodEnd,
                 analysisRepository.countDistinctVideosSince(since),
                 checks.isPresent(),
                 lists.uncheckedPlaceCount(),
-                excludeResolved(lists.newContent(), TodoListKind.NEW_CONTENT, resolvedKeys),
-                excludeResolved(lists.verify(), TodoListKind.VERIFY, resolvedKeys),
-                excludeResolved(lists.translate(), TodoListKind.TRANSLATE, resolvedKeys),
-                excludeResolved(lists.outdated(), TodoListKind.OUTDATED, resolvedKeys),
+                lists.newContent(),
+                lists.verify(),
+                lists.translate(),
+                lists.outdated(),
                 contentInsightsCalculator.calculate(
                         places, lists, checks, todoListBuilder.findRegisteredNames(updates)));
+    }
+
+    // 처리 중인 항목 제외 (목록·탭·사이드바 건수가 모두 이 응답에서 나옴)
+    private TodoResponse excludeResolvedItems(TodoResponse snapshot) {
+        Map<TodoListKind, Set<String>> resolvedKeys = operatorTodoResolutionService.findResolvedPlaceKeysByListKind();
+        return new TodoResponse(
+                snapshot.periodStart(),
+                snapshot.periodEnd(),
+                snapshot.totalVideoCount(),
+                snapshot.isVisitSeoulCheckAvailable(),
+                snapshot.uncheckedPlaceCount(),
+                excludeResolved(snapshot.newContent(), TodoListKind.NEW_CONTENT, resolvedKeys),
+                excludeResolved(snapshot.verify(), TodoListKind.VERIFY, resolvedKeys),
+                excludeResolved(snapshot.translate(), TodoListKind.TRANSLATE, resolvedKeys),
+                excludeResolved(snapshot.outdated(), TodoListKind.OUTDATED, resolvedKeys),
+                snapshot.contentInsights());
     }
 
     private List<TodoItem> excludeResolved(

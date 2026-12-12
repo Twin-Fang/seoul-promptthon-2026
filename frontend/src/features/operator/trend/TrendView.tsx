@@ -39,6 +39,7 @@ interface TrendViewProps {
 export function TrendView({ todosResource, areasResource, briefing, isBriefingLoading, onViewSelected, onTodoSelected, onAreaSelected }: TrendViewProps) {
   const { data: todos, error, reload } = todosResource;
   const areas = areasResource.data;
+  const isTodosLoading = todos === null && error === null;
 
   return (
     <>
@@ -52,36 +53,36 @@ export function TrendView({ todosResource, areasResource, briefing, isBriefingLo
         {error !== null && todos === null && (
           <ErrorState title="한눈에 보기를 불러오지 못했습니다" message={toDashboardErrorText(error)} retryLabel="다시 시도" onRetryRequested={reload} />
         )}
-        {todos === null && error === null && (
-          <div role="status" className="flex flex-col gap-4">
-            <p className="text-base text-text">불러오는 중입니다. 최대 1분쯤 걸릴 수 있습니다.</p>
-            <Skeleton className="h-40 w-full" />
-            <Skeleton className="h-72 w-full" />
-          </div>
+        {isTodosLoading && (
+          <p role="status" className="text-base text-text">불러오는 중입니다. 처음 한 번은 최대 1분쯤 걸릴 수 있습니다.</p>
         )}
+        {/* 할 일 응답에 기대는 칸은 따로 불러오는 중으로 두고, 뜨는 지역 칸은 자기 응답이 오면 먼저 보임 */}
+        {todos !== null && <KeyNumbers keyNumbers={toTrendKeyNumbers(todos, areas)} onViewSelected={onViewSelected} />}
+        {isTodosLoading && <Skeleton className="h-40 w-full" />}
+        <div className="grid gap-4 xl:grid-cols-2">
+          {todos !== null && (
+            <PriorityTodoList
+              priorityTodos={toPriorityTodos(todos)}
+              onTodoSelected={onTodoSelected}
+              onAllTodosRequested={() => onViewSelected("todo")}
+            />
+          )}
+          {isTodosLoading && <Skeleton className="h-72 w-full" />}
+          <TrendingAreaList
+            trendingAreas={toTrendingAreas(areas)}
+            mostFeaturedAreas={toMostFeaturedAreas(areas)}
+            status={toTrendingAreaCardStatus(areas, areasResource.error !== null)}
+            onRetryRequested={areasResource.reload}
+            onAreaSelected={onAreaSelected}
+            onAllAreasRequested={() => onViewSelected("areas")}
+          />
+        </div>
         {todos !== null && (
-          <>
-            <KeyNumbers keyNumbers={toTrendKeyNumbers(todos, areas)} onViewSelected={onViewSelected} />
-            <div className="grid gap-4 xl:grid-cols-2">
-              <PriorityTodoList
-                priorityTodos={toPriorityTodos(todos)}
-                onTodoSelected={onTodoSelected}
-                onAllTodosRequested={() => onViewSelected("todo")}
-              />
-              <TrendingAreaList
-                trendingAreas={toTrendingAreas(areas)}
-                mostFeaturedAreas={toMostFeaturedAreas(areas)}
-                status={toTrendingAreaCardStatus(areas, areasResource.error !== null)}
-                onRetryRequested={areasResource.reload}
-                onAreaSelected={onAreaSelected}
-                onAllAreasRequested={() => onViewSelected("areas")}
-              />
-            </div>
-            <ChartPanel title="주간 쇼츠 영상 추이" iconName="activity" periodLabel="최근 3개월" description="목록에 있는 영상의 게시일 기준, 언어별 주간 영상 수">
-              <WeeklyVideoChart todos={todos} />
-            </ChartPanel>
-          </>
+          <ChartPanel title="주간 쇼츠 영상 추이" iconName="activity" periodLabel="최근 3개월" description="목록에 있는 영상의 게시일 기준, 언어별 주간 영상 수">
+            <WeeklyVideoChart todos={todos} />
+          </ChartPanel>
         )}
+        {isTodosLoading && <Skeleton className="h-72 w-full" />}
       </div>
     </>
   );
