@@ -102,7 +102,7 @@ export function AreaBubbleMapLeaflet({
       <div
         ref={containerRef}
         role="application"
-        aria-label="떠오르는 지역 지도"
+        aria-label="뜨는 지역 지도"
         className="h-96 w-full lg:h-[40rem]"
       />
     </div>

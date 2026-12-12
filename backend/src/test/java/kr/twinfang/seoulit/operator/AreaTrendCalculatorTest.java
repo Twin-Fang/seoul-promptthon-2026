@@ -1180,7 +1180,7 @@ class AreaTrendCalculatorTest {
         TodoLists lists = build(createPlace(null), NOT_FOUND, Existence.CONFIRMED);
 
         assertThat(lists.newContent()).singleElement().extracting(TodoItem::why)
-                .isEqualTo("영상 2개에 나왔고 실재가 확인됐지만, 비짓서울에서 같은 이름을 찾지 못했습니다.");
+                .isEqualTo("영상 2개에 나왔고 실제로 있는 곳으로 확인됐지만, 비짓서울에서 같은 이름을 찾지 못했습니다.");
         assertThat(lists.verify()).isEmpty();
         assertThat(lists.uncheckedPlaceCount()).isZero();
     }
@@ -1662,7 +1662,7 @@ class AreaTrendCalculatorTest {
         assertThat(digest.get("period").asText()).isEqualTo("2026-09-12 ~ 2026-12-12");
         assertThat(digest.get("analyzedShortsCount").asLong()).isEqualTo(120);
         assertThat(digest.get("todoCountByKind").get("새로 만들 콘텐츠").asInt()).isEqualTo(1);
-        assertThat(digest.get("todoCountByKind").get("확인 필요").asInt()).isEqualTo(1);
+        assertThat(digest.get("todoCountByKind").get("검증 필요").asInt()).isEqualTo(1);
         assertThat(digest.get("todoCountByKind").get("번역 보강").asInt()).isZero();
         assertThat(digest.get("todoCountByKind").get("정보 오래됨").asInt()).isZero();
         assertThat(digest.get("videoCountByLanguage").get("영어").asInt()).isEqualTo(5);

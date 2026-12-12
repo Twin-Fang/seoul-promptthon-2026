@@ -268,11 +268,11 @@ test("area todos are found by place key in list order", () => {
 });
 
 test("place status comes from the first todo list holding the place", () => {
-  assert.equal(toPlaceStatusLabel(todos, "x"), "비짓서울 없음");
-  assert.equal(toPlaceStatusLabel(todos, "z"), "실재 확인 필요");
+  assert.equal(toPlaceStatusLabel(todos, "x"), "비짓서울 미등록");
+  assert.equal(toPlaceStatusLabel(todos, "z"), "검증 필요");
   assert.equal(toPlaceStatusLabel(todos, "w"), "비짓서울 번역 필요");
   assert.equal(toPlaceStatusLabel(todos, "o"), "비짓서울 정보 오래됨");
-  assert.equal(toPlaceStatusLabel(todos, "none"), "할 일 없음");
+  assert.equal(toPlaceStatusLabel(todos, "none"), "정상 확인됨");
 });
 
 test("line points span the width, zero sits at the bottom, max at the top", () => {

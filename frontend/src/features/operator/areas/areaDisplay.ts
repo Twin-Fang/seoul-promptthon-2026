@@ -22,7 +22,7 @@ const AREA_TODO_KINDS: readonly AreaTodoKind[] = [
 // 급상승 순위 칩에 보여 줄 지역 수
 const RANKING_AREA_COUNT = 4;
 // 장소가 어느 할 일 목록에도 없을 때의 상태 이름
-export const NO_ISSUE_STATUS_LABEL = "할 일 없음";
+export const NO_ISSUE_STATUS_LABEL = "정상 확인됨";
 // 새로 등장 칩에 올리는 최소 영상 수와 칩 수 (표본이 너무 적은 지역은 뺌)
 const NEWLY_APPEARED_MINIMUM_VIDEO_COUNT = 3;
 
@@ -155,13 +155,13 @@ export function findAreaTodoEntries(
 }
 
 export const placeStatusLabelByKind: Record<AreaTodoKind, string> = {
-  newContent: "비짓서울 없음",
-  verify: "실재 확인 필요",
+  newContent: "비짓서울 미등록",
+  verify: "검증 필요",
   translate: "비짓서울 번역 필요",
   outdated: "비짓서울 정보 오래됨",
 };
 
-/** 장소가 들어 있는 첫 할 일 목록 > 상태 이름, 어느 목록에도 없으면 "할 일 없음" */
+/** 장소가 들어 있는 첫 할 일 목록 > 상태 이름, 어느 목록에도 없으면 "정상 확인됨" */
 export function toPlaceStatusLabel(
   todos: OperatorTodos,
   placeKey: string,

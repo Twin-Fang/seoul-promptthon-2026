@@ -126,7 +126,7 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
       <div className="flex flex-col gap-5 px-4 pt-5.5 pb-14 sm:px-7">
         {!todos.isVisitSeoulCheckAvailable && (
           <InlineStatus tone="warning">
-            비짓서울과 비교하는 기능을 지금 쓸 수 없어 “확인 필요” 목록만 보여
+            비짓서울과 비교하는 기능을 지금 쓸 수 없어 “검증 필요” 목록만 보여
             드립니다.
           </InlineStatus>
         )}

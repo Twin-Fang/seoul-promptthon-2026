@@ -117,7 +117,7 @@ function createMockVideos(place: MockPlace): TodoVideo[] {
 function createWhyText(place: MockPlace, videoCount: number): string {
   switch (place.listKind) {
     case "newContent":
-      return `영상 ${videoCount}개에 나왔고 음식점 인허가·지도로 실재가 확인됐지만, 비짓서울에서 같은 이름을 찾지 못했습니다.`;
+      return `영상 ${videoCount}개에 나왔고 음식점 인허가·지도로 실제로 있는 곳으로 확인됐지만, 비짓서울에서 같은 이름을 찾지 못했습니다.`;
     case "verify":
       return `영상 ${videoCount}개에 나오지만 인허가·지도 어디에서도 이름을 찾지 못했습니다. 영상마다 표기가 다를 수 있습니다.`;
     case "translate":
