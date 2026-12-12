@@ -106,4 +106,40 @@ class AnalysisPlaceNameLocalizerTest {
         assertThat(localizer.localize(response("de", matchedCard)).places().get(0).official().subwayInfo())
                 .isEqualTo("서울숲 (Bundang Line) 264m");
     }
+
+    // 이름 선택 규칙: 영어로 저장된 이름도 한국어 원문이 있으면 화면 언어로 번역 (zh-TW가 영어로 나오던 경우)
+    @Test
+    void translatesEnglishFallbackNameWhenKoreanSourceExists() {
+        when(nearbyNameLocalizer.translateNamesPlain(any(), eq("zh-TW"))).thenReturn(Map.of("성수구름다리", "聖水雲橋"));
+        OfficialPlaceView official = new OfficialPlaceView(
+                "tour-1", "1", "Seongsu Cloud Bridge", null, null, null, null, null, null,
+                List.of("en"), List.of(), null,
+                new kr.twinfang.seoulit.visitseoul.OfficialPlaceExtras(
+                        null, null, null, null, null, null, null, null, null, null, null, null,
+                        List.of(new kr.twinfang.seoulit.visitseoul.OfficialPlaceExtras.LocalizedTitle("ko", "성수구름다리")), null));
+        AnalysisResponse.PlaceCard englishCard = new AnalysisResponse.PlaceCard(
+                1L, "성수구름다리", "Seongsu Cloud Bridge", "attraction", "evidence", "high", MatchStatus.MATCHED,
+                official, null, null, "TEXT", List.of(), null, null, List.of());
+
+        assertThat(localizer.localize(response("zh-TW", englishCard)).places().get(0).displayName()).isEqualTo("聖水雲橋");
+    }
+
+    // 번역이 없고 한국어 원문만 있어도 영어 이름이 있으면 영어, 영어도 없으면 한국어
+    @Test
+    void fallsBackToEnglishThenKoreanWhenTranslationIsMissing() {
+        when(nearbyNameLocalizer.translateNamesPlain(any(), any())).thenReturn(Map.of());
+        OfficialPlaceView official = new OfficialPlaceView(
+                "tour-1", "1", "Seongsu Cloud Bridge", null, null, null, null, null, null,
+                List.of("en"), List.of(), null,
+                new kr.twinfang.seoulit.visitseoul.OfficialPlaceExtras(
+                        null, null, null, null, null, null, null, null, null, null, null, null,
+                        List.of(new kr.twinfang.seoulit.visitseoul.OfficialPlaceExtras.LocalizedTitle("ko", "성수구름다리")), null));
+        AnalysisResponse.PlaceCard englishCard = new AnalysisResponse.PlaceCard(
+                1L, "성수구름다리", "Seongsu Cloud Bridge", "attraction", "evidence", "high", MatchStatus.MATCHED,
+                official, null, null, "TEXT", List.of(), null, null, List.of());
+
+        assertThat(localizer.localize(response("ja", englishCard, card("통닭"))).places())
+                .extracting(AnalysisResponse.PlaceCard::displayName)
+                .containsExactly("Seongsu Cloud Bridge", "통닭");
+    }
 }

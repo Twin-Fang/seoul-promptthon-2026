@@ -92,12 +92,24 @@ public class NearbyNameLocalizer {
      * 지하철 역 이름 > 화면 언어 역 이름 (저장된 번역만, 없는 역은 뒤에서 번역해 다음 요청부터 사용: 응답을 늦추지 않음)
      */
     public Map<String, String> findStoredStationNamesOrQueue(Collection<String> koreanStationNames, String language) {
+        return findStoredPlainOrQueue(koreanStationNames, language, NearbyNameLocalizer::toStationKey);
+    }
+
+    /**
+     * 한국어 장소·가게 이름 > 화면 언어 이름 (원문 병기 없음, 저장된 번역만, 없는 이름은 뒤에서 번역해 다음 요청부터 사용)
+     */
+    public Map<String, String> findStoredNamesOrQueue(Collection<String> koreanNames, String language) {
+        return findStoredPlainOrQueue(koreanNames, language, NearbyNameLocalizer::toFacilityKey);
+    }
+
+    private Map<String, String> findStoredPlainOrQueue(
+            Collection<String> koreanNames, String language, Function<String, String> toKey) {
         if (VisitSeoulLanguages.KOREAN.equals(language)) {
             return Map.of();
         }
         Map<String, String> koreanNameByKey = new LinkedHashMap<>();
-        koreanStationNames.stream().filter(ScreenLanguageText::containsHangul).distinct()
-                .forEach(koreanName -> koreanNameByKey.put(toStationKey(koreanName), koreanName));
+        koreanNames.stream().filter(ScreenLanguageText::containsHangul).distinct()
+                .forEach(koreanName -> koreanNameByKey.put(toKey.apply(koreanName), koreanName));
         Map<String, String> storedNameByKey = placeTextTranslator.findStoredNames(koreanNameByKey, language);
         Map<String, String> translatedNameByKoreanName = new HashMap<>();
         Map<String, String> missingNameByKey = new LinkedHashMap<>();
@@ -154,7 +166,29 @@ public class NearbyNameLocalizer {
             }
         });
         displayNameByKey.putAll(findStoredOrQueue(remainingNameByKey, language));
+        // 번역이 아직 없는 이름은 영어 이름이 있으면 영어 (화면 언어 > 영어 > 한국어)
+        remainingNameByKey.forEach((key, koreanName) -> {
+            String englishName = displayNameByKey.containsKey(key) ? null : findEnglishName(rawByPlaceId.get(key));
+            if (englishName != null) {
+                displayNameByKey.put(key, NameWithOriginal.format(englishName, koreanName, language));
+            }
+        });
         return displayNameByKey;
+    }
+
+    // 데이터 서버 titles의 영어 이름 (한글 없는 것), 없으면 null
+    private static String findEnglishName(JsonNode raw) {
+        if (raw == null) {
+            return null;
+        }
+        for (JsonNode titleEntry : raw.path("titles")) {
+            String title = titleEntry.path("title").asText("");
+            if (VisitSeoulLanguages.ENGLISH.equals(titleEntry.path("language").asText()) && !title.isBlank()
+                    && !ScreenLanguageText.containsHangul(title)) {
+                return title;
+            }
+        }
+        return null;
     }
 
     // 데이터 서버 titles(한글 없는 화면 언어 이름) > 재단 이름 (둘 다 없으면 null)

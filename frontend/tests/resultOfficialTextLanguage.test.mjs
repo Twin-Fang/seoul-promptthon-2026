@@ -34,3 +34,12 @@ test("한국어 원문 안내 문구는 9개 언어 모두 있고 한국어 외 
     }
   }
 });
+
+test("장소 이름은 화면 언어 제목 > 서버가 고른 이름, 한국어가 아닌 화면에서 한글 제목은 쓰지 않음", async () => {
+  const { toLocalizedPlaceName } = await import("../src/features/traveler/toLocalizedPlaceName.ts");
+  const place = (titles, displayName) => ({ displayName, official: { extras: { titles } } });
+  assert.equal(toLocalizedPlaceName(place([{ language: "ja", title: "景福宮" }], "Gyeongbokgung"), "ja"), "景福宮");
+  assert.equal(toLocalizedPlaceName(place([{ language: "ja", title: "경복궁" }], "Gyeongbokgung"), "ja"), "Gyeongbokgung");
+  assert.equal(toLocalizedPlaceName(place([{ language: "ko", title: "경복궁" }], "경복궁"), "ko"), "경복궁");
+  assert.equal(toLocalizedPlaceName({ displayName: "Seoul Forest" }, "fr"), "Seoul Forest");
+});
