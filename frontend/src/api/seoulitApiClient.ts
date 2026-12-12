@@ -139,6 +139,15 @@ export function fetchPlaceShorts(placeKey: string, excludeVideoId: string | null
   });
 }
 
+/** 장소 키 여러 개의 쇼츠 수를 한 번에 (영상 중복 제외, 없는 키는 0) */
+export function fetchPlaceShortCounts(placeKeys: string[]): Promise<Record<string, number>> {
+  const query = new URLSearchParams(placeKeys.map((placeKey) => ["placeKeys", placeKey]));
+  return requestJson<Record<string, number>>({
+    method: "GET",
+    path: `/api/places/shorts-counts?${query.toString()}`,
+  });
+}
+
 export function fetchNearbyInfo(
   latitude: number,
   longitude: number,
