@@ -15,6 +15,7 @@ import { toTravelerErrorText } from "./toTravelerErrorText";
 import type { AnalysisRunnerState, SubmittedInput } from "./useAnalysisRunner";
 import { useSceneReveal } from "./useSceneReveal";
 import { useSeoulCards } from "./useSeoulCards";
+import { useTranslationRefresh } from "./useTranslationRefresh";
 import { useVideoTimeline } from "./useVideoTimeline";
 import { toWaitingStages } from "./waitingStages";
 
@@ -26,6 +27,8 @@ interface AnalysisResultViewProps {
   // 머리줄의 메뉴 자리
   menuSlot: HTMLElement | null;
   onTimelineArrived: (shareId: string, response: AnalysisResponse) => void;
+  // 뒤에서 끝난 번역이 담긴 결과를 다시 읽었을 때
+  onTranslationRefreshed: (shareId: string, response: AnalysisResponse) => void;
   // 대기 화면이 떴는지 알림 (대기 중 머리줄은 로고 + 아이콘만)
   onWaitingChanged: (isWaiting: boolean) => void;
 }
@@ -37,6 +40,7 @@ export function AnalysisResultView({
   messages,
   onAnalysisRequested,
   onTimelineArrived,
+  onTranslationRefreshed,
   onWaitingChanged,
   menuSlot,
 }: AnalysisResultViewProps) {
@@ -54,6 +58,8 @@ export function AnalysisResultView({
   // 저장된 결과가 바로 와도 대기 화면은 최소 시간 유지 (실패는 바로 알림)
   const isHeld = useMinimumDuration(isProcessing, MINIMUM_LOADING_MILLISECONDS);
   const isWaiting = isProcessing || (isHeld && lastError === null);
+  // 번역이 뒤에서 끝나길 기다리는 결과는 대기 화면이 끝난 뒤부터 조용히 다시 읽음 (공유 결과 화면과 같은 로직)
+  useTranslationRefresh(isWaiting ? null : (completed?.analysis ?? null), uiLanguage, onTranslationRefreshed);
   // 머리줄이 입력 칸을 숨기도록 알림 (화면이 사라질 때는 해제)
   useEffect(() => {
     onWaitingChanged(isWaiting);
