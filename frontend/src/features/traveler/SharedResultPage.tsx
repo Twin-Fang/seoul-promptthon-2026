@@ -14,10 +14,10 @@ import { EmptyState } from "@/design/components/EmptyState";
 import { ErrorState } from "@/design/components/ErrorState";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { LinkButton } from "@/design/components/LinkButton";
-import { FloatingPageHeader } from "@/features/shared/FloatingPageHeader";
 import { getTravelerMessages } from "@/i18n/getTravelerMessages";
 import { AnalysisResultCards } from "./AnalysisResultCards";
 import { ResultSkeleton } from "./ResultSkeleton";
+import { SharedResultHeader } from "./SharedResultHeader";
 import { toTravelerErrorText } from "./toTravelerErrorText";
 import { TravelerFooter } from "./TravelerFooter";
 
@@ -77,7 +77,7 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
       data-prepaint-hidden
       className="flex min-h-full flex-1 flex-col"
     >
-      <FloatingPageHeader menuSlotRef={setMenuSlot} />
+      <SharedResultHeader messages={messages} menuSlotRef={setMenuSlot} />
       <main className="flex-1 bg-canvas">
         <div className="mx-auto flex w-full max-w-result flex-col gap-7 px-4 py-7 sm:px-8 lg:px-20">
           {viewState.phase === "loading" && (

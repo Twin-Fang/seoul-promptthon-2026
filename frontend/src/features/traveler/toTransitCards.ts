@@ -22,8 +22,8 @@ export interface TransitCard {
   exitDistanceMeters?: number;
   // 실시간 값이 있는 카드 (따릉이 대수, 주차 대수만)
   isLive: boolean;
-  // 재단 공식 정보(주변 시설, 지하철 안내)에서 온 카드 (출처: 재단 공식 정보)
-  isOfficialSource: boolean;
+  // 재단 지하철 안내에서 온 카드 (출처: 재단 공식 정보, 주변 시설은 서울시 자료라 해당 없음)
+  isFoundationSource: boolean;
   // 값이 숫자뿐인 줄 (주차 대수, 따릉이 대수)
   parkedCount?: number;
   parkingCapacity?: number;
@@ -45,7 +45,7 @@ const emptyCard = (kind: TransitKind, name: string): TransitCard => ({
   walkMinutes: null,
   distanceMeters: null,
   isLive: false,
-  isOfficialSource: false,
+  isFoundationSource: false,
 });
 
 /** 역 이름 비교용: 공백, "역", "Station" 제거 */
@@ -132,7 +132,7 @@ function mergeOfficialSubways(subways: TransitCard[], subwayInfo: string | null)
     const matchedIndex = cards.findIndex((card) => isSameStation(card.name, official.name) || (card.koreanStationName !== undefined && isSameStation(card.koreanStationName, official.name)));
     if (matchedIndex < 0) {
       const distanceMeters = official.exitNumber ? null : official.distanceMeters;
-      return [{ ...emptyCard("subway", official.name), ...official, distanceMeters, exitDistanceMeters, isOfficialSource: true }, ...cards];
+      return [{ ...emptyCard("subway", official.name), ...official, distanceMeters, exitDistanceMeters, isFoundationSource: true }, ...cards];
     }
     const card = cards[matchedIndex];
     return [{
@@ -160,10 +160,9 @@ export function toTransitCards(
     const lineNumbers = card.lineNumbers.length > 0 ? card.lineNumbers : (values.lineNumbers ?? []);
     return { ...card, ...values, lineNumbers };
   };
-  const toFacilityCard = (type: "subway" | "bus" | "bike", facility: Facility): TransitCard => ({
-    ...withFacility(emptyCard(type, type === "bike" ? toBikeStationDisplayName(toFacilityName(facility)) : toFacilityName(facility)), facility),
-    isOfficialSource: true,
-  });
+  // 주변 시설은 데이터 서버가 서울 열린데이터광장에서 모은 값이라 재단 출처로 표시하지 않음
+  const toFacilityCard = (type: "subway" | "bus" | "bike", facility: Facility): TransitCard =>
+    withFacility(emptyCard(type, type === "bike" ? toBikeStationDisplayName(toFacilityName(facility)) : toFacilityName(facility)), facility);
 
   // 지하철: 역마다 1장 (노선 모음, 도착정보는 쓰지 않음)
   const subwayByStation = new Map<string, TransitCard>();

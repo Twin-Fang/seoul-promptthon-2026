@@ -172,6 +172,37 @@ class DuplicatePlaceCardMergerTest {
                 List.of());
     }
 
+    // 한 글자 차이 합치기 (#457)
+    @Test
+    void unverifiedCardsDifferingByOneLetterAreMerged() {
+        AnalysisResponse merged = DuplicatePlaceCardMerger.mergeDuplicates(response(List.of(
+                unverifiedCardNamed(1L, "포스톤주", "포스톤주"), unverifiedCardNamed(2L, "포스톤즈", "포스톤즈")), null));
+
+        assertThat(merged.places()).extracting(PlaceCard::placeMentionId).containsExactly(1L);
+    }
+
+    @Test
+    void oneLetterDifferenceIsNotMergedWhenOfficialPlaceExistsShortOrAmbiguous() {
+        // 공식 장소가 있는 쪽은 공식 id로만 판단
+        PlaceCard matched = matchedCard(1L, "포스톤주", "tour-1", 37.5, 126.9, "a");
+        // 짧은 이름, 숫자 차이
+        AnalysisResponse withOfficial = DuplicatePlaceCardMerger.mergeDuplicates(response(List.of(
+                matched, unverifiedCardNamed(2L, "포스톤즈", "포스톤즈")), null));
+        AnalysisResponse shortNames = DuplicatePlaceCardMerger.mergeDuplicates(response(List.of(
+                unverifiedCardNamed(3L, "카페온", "카페온"), unverifiedCardNamed(4L, "카페인", "카페인")), null));
+        AnalysisResponse digits = DuplicatePlaceCardMerger.mergeDuplicates(response(List.of(
+                unverifiedCardNamed(5L, "카페 1호", "카페 1호"), unverifiedCardNamed(6L, "카페 2호", "카페 2호")), null));
+        // 후보가 둘이면 애매해서 합치지 않음
+        AnalysisResponse ambiguous = DuplicatePlaceCardMerger.mergeDuplicates(response(List.of(
+                unverifiedCardNamed(7L, "포스톤주", "포스톤주"), unverifiedCardNamed(8L, "포스튼즈", "포스튼즈"),
+                unverifiedCardNamed(9L, "포스톤즈", "포스톤즈")), null));
+
+        assertThat(withOfficial.places()).hasSize(2);
+        assertThat(shortNames.places()).hasSize(2);
+        assertThat(digits.places()).hasSize(2);
+        assertThat(ambiguous.places()).hasSize(3);
+    }
+
     private PlaceCard unverifiedCardNamed(Long placeMentionId, String nameOriginal, String displayName) {
         return new PlaceCard(
                 placeMentionId, nameOriginal, displayName, "shopping", "e" + placeMentionId, "high",

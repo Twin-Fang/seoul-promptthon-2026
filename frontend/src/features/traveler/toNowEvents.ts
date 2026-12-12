@@ -1,5 +1,6 @@
 import type { NearbyPlace } from "@/api/seoulitApiTypes";
 import type { CityNow } from "@/api/seoulitLiveInfoApiTypes";
+import { isEventOpenFromToday } from "./nearbyEventSchedule.ts";
 
 /** 카드에 그릴 대표 행사 1건 (제목은 기관 접두어 제거, 원문은 행사·문화 구역에 그대로) */
 export interface NowEvent {
@@ -39,16 +40,17 @@ export function toEventPeriodText(rawPeriod: string | null | undefined, todayTex
   return `${toDateText(start)} ~ ${toDateText(end)}`;
 }
 
-/** 지금 상황 카드의 대표 행사: 실시간 행사가 있으면 그것, 없으면 분석 때 받은 주변 행사 (제목이 비면 제외) */
+/** 지금 상황 카드의 대표 행사: 실시간 행사가 있으면 그것, 없으면 분석 때 받은 주변 행사 (끝났거나 날짜를 모르면, 제목이 비면 제외) */
 export function toNowEvents(
   liveEvents: CityNow["events"] | null | undefined,
   nearbyEvents: NearbyPlace[] | null | undefined,
   todayText: string,
+  now: Date = new Date(),
 ): { count: number; events: NowEvent[] } {
   const all: NowEvent[] =
     liveEvents && liveEvents.length > 0
       ? liveEvents.map((event) => ({ title: event.name, period: toEventPeriodText(event.period, todayText), isFree: event.isPaid === "N" }))
-      : (nearbyEvents ?? []).map((event) => ({
+      : (nearbyEvents ?? []).filter((event) => isEventOpenFromToday(event, now)).map((event) => ({
           title: event.title,
           period: toEventPeriodText(event.startsOn && event.endsOn ? `${event.startsOn}~${event.endsOn}` : (event.startsOn ?? event.endsOn), todayText),
           isFree: event.isFree === true,
