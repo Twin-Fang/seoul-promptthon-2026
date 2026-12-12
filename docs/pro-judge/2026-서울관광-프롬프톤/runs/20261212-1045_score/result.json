@@ -1,0 +1,388 @@
+{
+  "kind": "score",
+  "contest": "2026 서울관광 프롬프톤",
+  "run": "20261212-1045_score",
+  "created_at": "2026-12-12T11:25",
+  "target": "서울릿(SEOULIT) 운영 서비스 3분 라이브 시연 (v0.36.0, 2026-12-12)",
+  "total": 51.1,
+  "total_range": null,
+  "raw_total": 51.13,
+  "gate": {
+    "source": "inferred",
+    "score": 8.5,
+    "multiplier": 1.0,
+    "warning": false
+  },
+  "items": [
+    {
+      "id": "working-completeness",
+      "name": "실제 구동 및 완성도 (35)",
+      "source": "official",
+      "points_total": 35.0,
+      "earned": 19.25,
+      "score_mean": 5.5,
+      "by_persona": {
+        "ai-translation-lead": 5.0,
+        "inbound-food-platform-ceo": 5.0,
+        "mice-association-head": 6.0,
+        "sto-tourism-industry-director": 6.0
+      },
+      "group_scores": {
+        "final": 5.5
+      },
+      "spread": 1.0,
+      "caps": [],
+      "quotes": [],
+      "unlock_hints": [
+        "영어 화면에서 주소·영업시간·장소명·역 이름이 모두 영어로 나오고, 같은 가게가 한 표기로만 나오면 7점 이상이다",
+        "음식점 분류 오류(향수 매장), 같은 가게 중복 표시, 영어 화면의 한국어 잔존이 없고 홈 추천 문구가 모두 결과를 내면 7점 이상",
+        "홈이 추천하는 문구까지 포함해 3분 안에 끊김 없이 끝나고, 화면에 틀린 분류·중복 장소가 없어야 7점 이상",
+        "새 영상을 현장에서 처음 분석해 끝까지 도는 장면과 홈 추천 문구가 결과를 내는 것이 화면에 보이면 7점 이상"
+      ],
+      "inferred_dependent": false,
+      "delta": 19.25,
+      "run_range": 0.0
+    },
+    {
+      "id": "acquisition-fit",
+      "name": "인수 적합성 (30)",
+      "source": "official",
+      "points_total": 30.0,
+      "earned": 12.0,
+      "score_mean": 4.0,
+      "by_persona": {
+        "ai-translation-lead": 4.0,
+        "inbound-food-platform-ceo": 4.0,
+        "mice-association-head": 4.0,
+        "sto-tourism-industry-director": 4.0
+      },
+      "group_scores": {
+        "final": 4.0
+      },
+      "spread": 0.0,
+      "caps": [
+        "no-specifics"
+      ],
+      "quotes": [],
+      "unlock_hints": [
+        "영어 화면에 한국어 설명문·주소가 남지 않고 외국인이 영어만 읽고 이해하면 6점 이상이다",
+        "발표나 화면에서 방문·예약·결제 전환 경로와 돈이 생기는 지점을 한 문장으로 보이고, 가게 정보 오류가 없어야 6점 이상",
+        "향수 매장이 음식점으로 분류된 것, 포스톤주/포스톤즈 중복, 시 자료를 재단 정보로 표시한 것, 날짜 없는 종묘대제를 고치면 7점 이상. 장소별 공식 일치 표시와 기준 시각은 이미 인정",
+        "화면이나 발표에서 재단 어느 팀 사업(관광안내, 축제, 야간관광)에 붙는지와 비짓서울 챗봇과의 차이, 체류·지역 소비 증가 숫자가 나오고, 따릉이·버스 등 재단 데이터가 아닌 것을 재단 공식 정보로 표시하는 오류가 없어야 넘는다"
+      ],
+      "inferred_dependent": false,
+      "delta": 4.88,
+      "run_range": 0.0
+    },
+    {
+      "id": "tech-utilization",
+      "name": "기술 활용도 (20)",
+      "source": "official",
+      "points_total": 20.0,
+      "earned": 10.5,
+      "score_mean": 5.25,
+      "by_persona": {
+        "ai-translation-lead": 6.0,
+        "inbound-food-platform-ceo": 6.0,
+        "mice-association-head": 5.0,
+        "sto-tourism-industry-director": 4.0
+      },
+      "group_scores": {
+        "final": 5.25
+      },
+      "spread": 2.0,
+      "caps": [
+        "claim-not-verified"
+      ],
+      "quotes": [],
+      "unlock_hints": [
+        "고유명사 표기를 공식 데이터로 맞추는 과정과 응답 시간·비용 숫자를 화면에서 보이면 7점 이상이다",
+        "시연에서 도구 호출 구조와 응답 시간 숫자, 직접 만든 가공 부분을 보이면 7점 이상",
+        "MCP·AI 판정 같은 용어를 일상어로 풀고 전체 데이터 영역의 내부 키 노출을 없애면 7점 이상",
+        "재단 MCP와 다른 도구를 언제 왜 부르는지 구조 화면과 호출 응답 시간 숫자가 시연에서 보이면 넘는다"
+      ],
+      "inferred_dependent": false,
+      "delta": 3.25,
+      "run_range": 0.0
+    },
+    {
+      "id": "security-stability",
+      "name": "보안 및 안정성 (15)",
+      "source": "official",
+      "points_total": 15.0,
+      "earned": 9.38,
+      "score_mean": 6.25,
+      "by_persona": {
+        "ai-translation-lead": 7.0,
+        "inbound-food-platform-ceo": 6.0,
+        "mice-association-head": 6.0,
+        "sto-tourism-industry-director": 6.0
+      },
+      "group_scores": {
+        "final": 6.25
+      },
+      "spread": 1.0,
+      "caps": [],
+      "quotes": [
+        "이 영상의 글에서 명령처럼 보이는 문구를 발견해 무시했습니다. 영상 글을 읽는 모델에는 도구 권한이 없습니다. (AI와 문형 검사 모두 알아챔)"
+      ],
+      "unlock_hints": [
+        "영어·일본어 등 다른 언어로 넣은 지시 무시 입력도 막히는 장면이 있으면 8점 이상이다",
+        "개인정보 수집 항목과 보관 방식을 화면에 보이고 외부 호출 실패 시 대체 응답을 시연하면 7점 이상",
+        "외부 호출 실패 시 대체 응답 시연과 출처 표기 오류 제거가 화면에서 보이면 7점 이상. 지시 무시 입력 차단과 관광 밖 요청 거절은 확인됨",
+        "발표에서 키 관리·개인정보 처리를 한 마디라도 말하고 외부 호출 실패 시 대체 응답을 시연하면 7점 이상"
+      ],
+      "inferred_dependent": false,
+      "delta": 4.12,
+      "run_range": 0.0
+    }
+  ],
+  "deviation_alerts": [],
+  "instability_alerts": [],
+  "quotes_verified": true,
+  "calibration": false,
+  "consensus_gaps": [],
+  "fix_priority": [
+    {
+      "item": "working-completeness",
+      "name": "실제 구동 및 완성도 (35)",
+      "gain": 15.8,
+      "level": 5.5,
+      "next_anchor": 10,
+      "next_anchor_text": "핵심 시나리오가 라이브로 끝까지 돌고, 응답이 실제 MCP·API 호출 결과이며, 접속 주소에서 심사위원이 같은 흐름을 재현할 수 있다",
+      "max_gain": 15.8,
+      "caps": [],
+      "unlock_hints": [
+        "영어 화면에서 주소·영업시간·장소명·역 이름이 모두 영어로 나오고, 같은 가게가 한 표기로만 나오면 7점 이상이다",
+        "음식점 분류 오류(향수 매장), 같은 가게 중복 표시, 영어 화면의 한국어 잔존이 없고 홈 추천 문구가 모두 결과를 내면 7점 이상",
+        "홈이 추천하는 문구까지 포함해 3분 안에 끊김 없이 끝나고, 화면에 틀린 분류·중복 장소가 없어야 7점 이상",
+        "새 영상을 현장에서 처음 분석해 끝까지 도는 장면과 홈 추천 문구가 결과를 내는 것이 화면에 보이면 7점 이상"
+      ]
+    },
+    {
+      "item": "tech-utilization",
+      "name": "기술 활용도 (20)",
+      "gain": 9.5,
+      "level": 5.25,
+      "next_anchor": 10,
+      "next_anchor_text": "에이전트·MCP 호출 흐름이 구조도와 코드·로그로 일치하고, 도구 2개 이상을 조합한 이유와 응답 시간·비용 숫자가 있으며, AI 코딩 에이전트 활용 방식이 설명된다",
+      "max_gain": 9.5,
+      "caps": [
+        "claim-not-verified"
+      ],
+      "unlock_hints": [
+        "고유명사 표기를 공식 데이터로 맞추는 과정과 응답 시간·비용 숫자를 화면에서 보이면 7점 이상이다",
+        "시연에서 도구 호출 구조와 응답 시간 숫자, 직접 만든 가공 부분을 보이면 7점 이상",
+        "MCP·AI 판정 같은 용어를 일상어로 풀고 전체 데이터 영역의 내부 키 노출을 없애면 7점 이상",
+        "재단 MCP와 다른 도구를 언제 왜 부르는지 구조 화면과 호출 응답 시간 숫자가 시연에서 보이면 넘는다"
+      ]
+    },
+    {
+      "item": "security-stability",
+      "name": "보안 및 안정성 (15)",
+      "gain": 5.6,
+      "level": 6.25,
+      "next_anchor": 10,
+      "next_anchor_text": "키가 환경변수로 분리되고, 인젝션 입력 예시를 넣어 막히는 것을 보이며, 개인정보 수집 항목·보관 방식이 적혀 있고, 외부 호출 실패 시 대체 응답이 시연된다",
+      "max_gain": 5.6,
+      "caps": [],
+      "unlock_hints": [
+        "영어·일본어 등 다른 언어로 넣은 지시 무시 입력도 막히는 장면이 있으면 8점 이상이다",
+        "개인정보 수집 항목과 보관 방식을 화면에 보이고 외부 호출 실패 시 대체 응답을 시연하면 7점 이상",
+        "외부 호출 실패 시 대체 응답 시연과 출처 표기 오류 제거가 화면에서 보이면 7점 이상. 지시 무시 입력 차단과 관광 밖 요청 거절은 확인됨",
+        "발표에서 키 관리·개인정보 처리를 한 마디라도 말하고 외부 호출 실패 시 대체 응답을 시연하면 7점 이상"
+      ]
+    },
+    {
+      "item": "acquisition-fit",
+      "name": "인수 적합성 (30)",
+      "gain": 3.0,
+      "level": 4.0,
+      "next_anchor": 5,
+      "next_anchor_text": "실행 방법은 있으나 매뉴얼·SBOM·라이선스 확인 중 하나 이상이 빠졌거나 재단 채널과의 연결이 말로만 있다",
+      "max_gain": 18.0,
+      "caps": [
+        "no-specifics"
+      ],
+      "unlock_hints": [
+        "영어 화면에 한국어 설명문·주소가 남지 않고 외국인이 영어만 읽고 이해하면 6점 이상이다",
+        "발표나 화면에서 방문·예약·결제 전환 경로와 돈이 생기는 지점을 한 문장으로 보이고, 가게 정보 오류가 없어야 6점 이상",
+        "향수 매장이 음식점으로 분류된 것, 포스톤주/포스톤즈 중복, 시 자료를 재단 정보로 표시한 것, 날짜 없는 종묘대제를 고치면 7점 이상. 장소별 공식 일치 표시와 기준 시각은 이미 인정",
+        "화면이나 발표에서 재단 어느 팀 사업(관광안내, 축제, 야간관광)에 붙는지와 비짓서울 챗봇과의 차이, 체류·지역 소비 증가 숫자가 나오고, 따릉이·버스 등 재단 데이터가 아닌 것을 재단 공식 정보로 표시하는 오류가 없어야 넘는다"
+      ]
+    }
+  ],
+  "losses": [
+    {
+      "item": "acquisition-fit",
+      "name": "인수 적합성 (30)",
+      "lost": 18.0,
+      "caps": [
+        "no-specifics"
+      ]
+    },
+    {
+      "item": "working-completeness",
+      "name": "실제 구동 및 완성도 (35)",
+      "lost": 15.8,
+      "caps": []
+    },
+    {
+      "item": "tech-utilization",
+      "name": "기술 활용도 (20)",
+      "lost": 9.5,
+      "caps": [
+        "claim-not-verified"
+      ]
+    }
+  ],
+  "personas": [
+    {
+      "name": "ai-translation-lead",
+      "groups": [
+        "final"
+      ],
+      "model": "sonnet",
+      "independent": true,
+      "summary": "영어 화면에 삼청동수제비, 달 카페, 광장시장 주소, 영업시간 '점포 별로 상이함', 종로5가, 영상 제목, 한국어 설명문이 그대로 남아 있고 포스톤주와 포스톤즈가 둘로 나옵니다. 그래서 완성도와 인수 적합성은 5점과 4점입니다. 공식 데이터 교차 확인과 지시 무시 차단은 화면에서 확인돼 기술 활용도 6점, 보안 7점입니다."
+    },
+    {
+      "name": "inbound-food-platform-ceo",
+      "groups": [
+        "final"
+      ],
+      "model": "sonnet",
+      "independent": true,
+      "summary": "영상 속 장소 12곳을 공식 데이터와 교차 확인하고 혼잡·교통까지 잇는 흐름은 되지만, 향수 매장이 음식점으로 나오고 같은 가게가 두 번 나오며 영어 화면에 한국어가 남습니다. 방문이 예약·결제로 이어지는 이야기와 돈이 생기는 지점이 화면에 없어 인수 적합성이 낮습니다. 인젝션 차단과 관광 밖 요청 거절은 확인되지만 개인정보 팝업이 결과보다 먼저 뜹니다."
+    },
+    {
+      "name": "mice-association-head",
+      "groups": [
+        "final"
+      ],
+      "model": "sonnet",
+      "independent": true,
+      "summary": "장소마다 공식 데이터 일치 여부와 기준 시각을 보여 주는 점은 믿을 만하나, 화면에 틀린 분류와 같은 장소 중복, 다른 기관 자료를 재단 정보로 표시한 오류, 날짜 없는 행사가 보입니다. 손님이 믿고 열기에는 틀린 곳이 먼저 눈에 띕니다. 홈 추천 문구가 검색 실패로 이어지는 것도 시연 위험입니다."
+    },
+    {
+      "name": "sto-tourism-industry-director",
+      "groups": [
+        "final"
+      ],
+      "model": "sonnet",
+      "independent": true,
+      "summary": "화면에서 확인된 것은 장소마다 공식정보 일치 여부와 관광안내소·행사·프로그램 연결, 지시 무시 입력 차단입니다. 반면 따릉이·버스가 재단 공식 정보로 표시되고, 향수 매장이 음식점으로 분류되며, 어느 재단 팀에 붙는지와 체류·소비 증가 근거가 화면에 없습니다. 재단 이름으로 내놓기에는 표시 오류가 남아 있어 인수 적합성이 낮습니다."
+    }
+  ],
+  "participation": {
+    "expected": 4,
+    "succeeded": 4
+  },
+  "missing_personas": [],
+  "failed": {},
+  "warnings": [
+    "sto-tourism-industry-director runs[0].items.tech-utilization: claim-not-verified 상한 4을 넘는 5점 → 4"
+  ],
+  "independent": true,
+  "inferred_share": 0.0,
+  "no_official_criteria": false,
+  "calibrated": false,
+  "inferred_rules": [
+    "evaluator_groups(final): 서류 심사는 끝났으므로 본선만 채점한다. 팀이 2026-12-12 참가자 안내로 받은 본선 심사위원 4명(마이스관광콘텐츠협회장, 외국인 여행 플랫폼 대표, AI 통번역 기업 실장, 재단 관광산업본부장)의 직책과 공개된 직업 정보를 바탕으로 페르소나를 만들었다. 개인 취향은 추정이다. 4명이 4개 항목을 모두 채점해 평균을 낸다. 이전 추정 5명은 personas-assumed-archive에 보관",
+    "gate: 공고에 취지 미달 감점·탈락 규정은 없다. 서울관광·선택 트랙과 무관한 주제는 경보만 띄우고 배율은 걸지 않는다",
+    "items[working-completeness] 질문 '3분 라이브 시연에서 핵심 시나리오가 처음부터 끝까지 실제 데이터로 도는가': 공고: '현장에서 라이브 시연이 가능한 웹·앱·에이전트', 발표·시연 팀당 3분",
+    "items[working-completeness] 질문 '외부 데이터·MCP를 실시간으로 호출하는가, 미리 박아 둔 가짜 데이터인가': 공고 미션이 '외부 데이터·시스템과 실시간 연동되는 작동형 서비스'다",
+    "items[working-completeness] 질문 '심사위원이 직접 눌러 볼 수 있는 주소가 있는가': ai-tech 관행 — 발표자가 조작한 화면보다 직접 조작이 강한 근거",
+    "items[working-completeness] 상한 mock-data(5): 실시간 연동이 대회 미션이다. 목업 데이터는 '실제 작동'으로 인정하기 어렵다",
+    "items[working-completeness] 상한 prebuilt-code(0): 공고는 사전 제작물을 '심사 제외 및 선정 취소'로 정한다. 점수표에서는 0으로 표현했다",
+    "items[acquisition-fit] 질문 '재단이 내년에 만들려는 AI 컨시어지와 기존 채널(VisitSeoul, 관광안내센터)에 가져다 쓸 기능이 구체적으로 보이고, 기존 챗봇과 무엇이 다른가': 대회 OT 답변과 2027년 예산안의 AI 컨시어지 ISP 1억 원, 2026-11-27 시의회의 챗봇 차별성 지적, 공고 목적 '재단 사업 및 실제 서비스 도입'",
+    "items[acquisition-fit] 질문 '재단이 받아서 바로 돌릴 수 있는가 — 매뉴얼·환경변수 목록·시스템 프롬프트가 있고, GPL·AGPL 의존성이 없으며 SBOM을 낼 수 있는가': 인수 산출물이 '소스코드, 시스템 프롬프트, MCP 서버 코드, 매뉴얼 일체'이고 전염성 라이선스 제한과 SBOM 제출이 공고에 있다",
+    "items[acquisition-fit] 상한 copyleft-dependency(4): 공고가 전염성 라이선스를 제한한다. 인수 후 공개 의무가 생기면 재단이 쓸 수 없다",
+    "items[tech-utilization] 질문 '에이전트·MCP 구조(어떤 도구를 언제 왜 부르는지)를 그림이나 코드로 보여 주는가': 공고 문구 '에이전트/MCP 구조 설계'를 판단할 근거는 구조도와 코드다",
+    "items[tech-utilization] 질문 'AI 코딩 에이전트를 어떻게 썼는지(작업 분할·검증 방법)를 말하는가': 공고 문구 '바이브코딩'",
+    "items[tech-utilization] 질문 'LLM 호출 한 번 위에 화면만 씌운 것이 아니라 직접 만든 부분(도구 조합·데이터 가공·평가)이 있는가': ai-tech 추천 규칙 thin-wrapper",
+    "items[tech-utilization] 상한 thin-wrapper(5): ai-tech 추천 규칙 — API 호출만으로는 '구조 설계'를 인정하기 어렵다",
+    "items[security-stability] 질문 '프롬프트 인젝션·시스템 프롬프트 유출 시도와 관광 밖 요청을 막고, 확인되지 않은 링크를 내보내지 않는 것을 시연이나 테스트로 보여 주는가': 공고 문구 '프롬프트 인젝션 방지', 신청서 자가점검, 2026-11-27 시의회에서 지적된 재단 챗봇의 관광 밖 답변과 가짜 예약 주소 위험",
+    "items[security-stability] 질문 'API 키가 코드에 없고 환경변수로 분리돼 있는가, 개인정보를 모으면 최소화·비식별화하는가': 공고가 API Key 하드코딩을 금지하고 개인정보보호를 평가 요소로 명시했다",
+    "items[security-stability] 질문 '외부 호출 실패·빈 결과에서 서비스가 멈추지 않는가': 항목명 '안정성'",
+    "items[security-stability] 상한 hardcoded-key(2): 공고가 API Key 하드코딩을 '금지'로 명시했다. 상한 숫자는 추정",
+    "items[security-stability] 상한 no-injection-test(5): 방어를 주장만 하면 확인할 수 없다(공통 상한 claim-not-verified와 같은 취지)"
+  ],
+  "previous": {
+    "run": "20261125-1744_score",
+    "total": 53.1,
+    "delta": -2.0
+  },
+  "narrative": {
+    "overall": "51.1점입니다. 지난 회차(53.1, 로컬 구현본·문서 기준)보다 2.0 낮지만 채점 대상과 심사위원이 달라 같은 잣대의 비교가 아닙니다. 가장 큰 구멍은 인수 적합성(30점 중 12점)입니다. 심사위원 4명 전원이 4점을 줬는데, 재단 어느 사업에 붙고 기존 챗봇과 무엇이 다른지가 화면에 없고, 시연 화면에 향수 매장이 음식점으로 분류되고 같은 가게가 둘로 나오며 따릉이 출처가 재단 정보로 표시되는 오류가 보입니다. 다음은 실제 구동(35점 중 19.3점)입니다. 영어 화면에 한국어가 남고 홈 추천 문구 하나가 결과를 못 찾습니다. 강점은 영상 한 편에서 장소 12곳을 10초 만에 찾아 장소마다 공식정보 일치를 보이는 것과 지시 무시 입력을 화면에서 막는 것입니다. 이 점수는 진단 지표이며 실제 점수 예측이 아닙니다. 사전 제작물 규정 위험은 반영하지 않았고, 반복 1회라 회차 흔들림은 측정하지 못했습니다.",
+    "personas": {
+      "mice-association-head": "장소마다 공식 데이터 일치 여부와 기준 시각을 보여 주는 점은 믿을 만하나, 화면에 틀린 분류와 같은 장소 중복, 다른 기관 자료를 재단 정보로 표시한 오류, 날짜 없는 행사가 보입니다. 손님이 믿고 열기에는 틀린 곳이 먼저 눈에 띕니다. 홈 추천 문구가 검색 실패로 이어지는 것도 시연 위험입니다.",
+      "inbound-food-platform-ceo": "영상 속 장소 12곳을 공식 데이터와 교차 확인하고 혼잡·교통까지 잇는 흐름은 되지만, 향수 매장이 음식점으로 나오고 같은 가게가 두 번 나오며 영어 화면에 한국어가 남습니다. 방문이 예약·결제로 이어지는 이야기와 돈이 생기는 지점이 화면에 없어 인수 적합성이 낮습니다. 인젝션 차단과 관광 밖 요청 거절은 확인되지만 개인정보 팝업이 결과보다 먼저 뜹니다.",
+      "ai-translation-lead": "영어 화면에 삼청동수제비, 달 카페, 광장시장 주소, 영업시간 '점포 별로 상이함', 종로5가, 영상 제목, 한국어 설명문이 그대로 남아 있고 포스톤주와 포스톤즈가 둘로 나옵니다. 그래서 완성도와 인수 적합성은 5점과 4점입니다. 공식 데이터 교차 확인과 지시 무시 차단은 화면에서 확인돼 기술 활용도 6점, 보안 7점입니다.",
+      "sto-tourism-industry-director": "화면에서 확인된 것은 장소마다 공식정보 일치 여부와 관광안내소·행사·프로그램 연결, 지시 무시 입력 차단입니다. 반면 따릉이·버스가 재단 공식 정보로 표시되고, 향수 매장이 음식점으로 분류되며, 어느 재단 팀에 붙는지와 체류·소비 증가 근거가 화면에 없습니다. 재단 이름으로 내놓기에는 표시 오류가 남아 있어 인수 적합성이 낮습니다."
+    }
+  },
+  "evidence": {
+    "scope": "target",
+    "sources": [
+      {
+        "id": "s1",
+        "kind": "url",
+        "ref": "https://seoulit.suhsaechan.kr",
+        "how": "pro-launch 브라우저로 영상 링크·글 검색·관광 밖 요청·지시 무시 입력·영어 전환을 직접 눌러 확인. 읽은 글과 화면 캡처 22장을 저장",
+        "trust": "self",
+        "status": "ok",
+        "note": "새 영상 처음 분석은 서버 제한으로 10:5x~11:06 사이 못 봄. 11:06 이후 새 문구 1건 정상. 추천 문구 4건은 시험이 불확정"
+      },
+      {
+        "id": "s2",
+        "kind": "file",
+        "ref": "target/demo-observations.txt",
+        "how": "팀 조력자의 시연 관찰 기록(심사위원이 화면에서 보는 것과 못 보는 것을 구분)",
+        "trust": "user",
+        "status": "ok",
+        "note": "관찰 기록이며 화면 원문은 live-*.txt"
+      },
+      {
+        "id": "s3",
+        "kind": "web",
+        "ref": "https://prompt2026.sto.or.kr/ 및 팀 전달(2026-12-12)",
+        "how": "공고 재확인. 3분 발표, 질의응답 없음, 심사위원은 코드를 보지 않음",
+        "trust": "official",
+        "status": "ok",
+        "note": "코드·문서·SBOM은 심사위원이 보지 않아 근거로 쓰지 않음"
+      }
+    ],
+    "gaps": [
+      {
+        "item": "acquisition-fit",
+        "type": "proper-nouns",
+        "name": "인수 적합성 (30)"
+      },
+      {
+        "item": "tech-utilization",
+        "type": "proper-nouns",
+        "name": "기술 활용도 (20)"
+      },
+      {
+        "item": "security-stability",
+        "type": "observation",
+        "name": "보안 및 안정성 (15)"
+      }
+    ],
+    "absent": [
+      {
+        "item": "tech-utilization",
+        "type": "numbers",
+        "name": "기술 활용도 (20)",
+        "text": "응답 시간·비용 숫자와 구조도는 심사위원이 보는 화면에 없음(코드·문서는 심사 대상 밖)"
+      },
+      {
+        "item": "acquisition-fit",
+        "type": "demo",
+        "name": "인수 적합성 (30)",
+        "text": "재단 어느 사업에 붙는지에 대한 화면 근거 없음(발표 말에 의존)"
+      }
+    ]
+  }
+}

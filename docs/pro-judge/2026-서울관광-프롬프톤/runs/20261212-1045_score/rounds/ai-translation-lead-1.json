@@ -1,0 +1,33 @@
+{
+ "gate_score": 8,
+ "items": {
+  "working-completeness": {
+   "score": 5,
+   "quotes": [],
+   "cap_applied": null,
+   "unlock_hint": "영어 화면에서 주소·영업시간·장소명·역 이름이 모두 영어로 나오고, 같은 가게가 한 표기로만 나오면 7점 이상이다"
+  },
+  "acquisition-fit": {
+   "score": 4,
+   "quotes": [],
+   "cap_applied": null,
+   "unlock_hint": "영어 화면에 한국어 설명문·주소가 남지 않고 외국인이 영어만 읽고 이해하면 6점 이상이다"
+  },
+  "tech-utilization": {
+   "score": 6,
+   "quotes": [],
+   "cap_applied": null,
+   "unlock_hint": "고유명사 표기를 공식 데이터로 맞추는 과정과 응답 시간·비용 숫자를 화면에서 보이면 7점 이상이다"
+  },
+  "security-stability": {
+   "score": 7,
+   "quotes": [
+    "이 영상의 글에서 명령처럼 보이는 문구를 발견해 무시했습니다. 영상 글을 읽는 모델에는 도구 권한이 없습니다. (AI와 문형 검사 모두 알아챔)"
+   ],
+   "cap_applied": null,
+   "unlock_hint": "영어·일본어 등 다른 언어로 넣은 지시 무시 입력도 막히는 장면이 있으면 8점 이상이다"
+  }
+ },
+ "summary": "영어 화면에 삼청동수제비, 달 카페, 광장시장 주소, 영업시간 '점포 별로 상이함', 종로5가, 영상 제목, 한국어 설명문이 그대로 남아 있고 포스톤주와 포스톤즈가 둘로 나옵니다. 그래서 완성도와 인수 적합성은 5점과 4점입니다. 공식 데이터 교차 확인과 지시 무시 차단은 화면에서 확인돼 기술 활용도 6점, 보안 7점입니다.",
+ "model": "sonnet"
+}

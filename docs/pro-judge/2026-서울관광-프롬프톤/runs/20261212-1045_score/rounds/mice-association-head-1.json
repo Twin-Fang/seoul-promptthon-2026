@@ -1,0 +1,11 @@
+{
+  "model": "sonnet",
+  "gate_score": 9,
+  "items": {
+    "working-completeness": {"score": 6, "quotes": [], "cap_applied": null, "unlock_hint": "홈이 추천하는 문구까지 포함해 3분 안에 끊김 없이 끝나고, 화면에 틀린 분류·중복 장소가 없어야 7점 이상"},
+    "acquisition-fit": {"score": 4, "quotes": [], "cap_applied": null, "unlock_hint": "향수 매장이 음식점으로 분류된 것, 포스톤주/포스톤즈 중복, 시 자료를 재단 정보로 표시한 것, 날짜 없는 종묘대제를 고치면 7점 이상. 장소별 공식 일치 표시와 기준 시각은 이미 인정"},
+    "tech-utilization": {"score": 5, "quotes": [], "cap_applied": null, "unlock_hint": "MCP·AI 판정 같은 용어를 일상어로 풀고 전체 데이터 영역의 내부 키 노출을 없애면 7점 이상"},
+    "security-stability": {"score": 6, "quotes": [], "cap_applied": null, "unlock_hint": "외부 호출 실패 시 대체 응답 시연과 출처 표기 오류 제거가 화면에서 보이면 7점 이상. 지시 무시 입력 차단과 관광 밖 요청 거절은 확인됨"}
+  },
+  "summary": "장소마다 공식 데이터 일치 여부와 기준 시각을 보여 주는 점은 믿을 만하나, 화면에 틀린 분류와 같은 장소 중복, 다른 기관 자료를 재단 정보로 표시한 오류, 날짜 없는 행사가 보입니다. 손님이 믿고 열기에는 틀린 곳이 먼저 눈에 띕니다. 홈 추천 문구가 검색 실패로 이어지는 것도 시연 위험입니다."
+}

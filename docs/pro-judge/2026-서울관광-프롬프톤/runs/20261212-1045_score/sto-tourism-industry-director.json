@@ -1,0 +1,37 @@
+{
+  "persona": "sto-tourism-industry-director",
+  "model": "sonnet",
+  "independent": true,
+  "runs": [
+    {
+      "gate_score": 9,
+      "items": {
+        "working-completeness": {
+          "score": 6,
+          "quotes": [],
+          "cap_applied": null,
+          "unlock_hint": "새 영상을 현장에서 처음 분석해 끝까지 도는 장면과 홈 추천 문구가 결과를 내는 것이 화면에 보이면 7점 이상"
+        },
+        "acquisition-fit": {
+          "score": 4,
+          "quotes": [],
+          "cap_applied": "no-specifics",
+          "unlock_hint": "화면이나 발표에서 재단 어느 팀 사업(관광안내, 축제, 야간관광)에 붙는지와 비짓서울 챗봇과의 차이, 체류·지역 소비 증가 숫자가 나오고, 따릉이·버스 등 재단 데이터가 아닌 것을 재단 공식 정보로 표시하는 오류가 없어야 넘는다"
+        },
+        "tech-utilization": {
+          "score": 5,
+          "quotes": [],
+          "cap_applied": "claim-not-verified",
+          "unlock_hint": "재단 MCP와 다른 도구를 언제 왜 부르는지 구조 화면과 호출 응답 시간 숫자가 시연에서 보이면 넘는다"
+        },
+        "security-stability": {
+          "score": 6,
+          "quotes": [],
+          "cap_applied": null,
+          "unlock_hint": "발표에서 키 관리·개인정보 처리를 한 마디라도 말하고 외부 호출 실패 시 대체 응답을 시연하면 7점 이상"
+        }
+      },
+      "summary": "화면에서 확인된 것은 장소마다 공식정보 일치 여부와 관광안내소·행사·프로그램 연결, 지시 무시 입력 차단입니다. 반면 따릉이·버스가 재단 공식 정보로 표시되고, 향수 매장이 음식점으로 분류되며, 어느 재단 팀에 붙는지와 체류·소비 증가 근거가 화면에 없습니다. 재단 이름으로 내놓기에는 표시 오류가 남아 있어 인수 적합성이 낮습니다."
+    }
+  ]
+}

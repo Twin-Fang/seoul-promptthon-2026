@@ -1,0 +1,37 @@
+{
+  "persona": "inbound-food-platform-ceo",
+  "model": "sonnet",
+  "independent": true,
+  "runs": [
+    {
+      "gate_score": 8,
+      "items": {
+        "working-completeness": {
+          "score": 5,
+          "quotes": [],
+          "cap_applied": null,
+          "unlock_hint": "음식점 분류 오류(향수 매장), 같은 가게 중복 표시, 영어 화면의 한국어 잔존이 없고 홈 추천 문구가 모두 결과를 내면 7점 이상"
+        },
+        "acquisition-fit": {
+          "score": 4,
+          "quotes": [],
+          "cap_applied": "no-specifics",
+          "unlock_hint": "발표나 화면에서 방문·예약·결제 전환 경로와 돈이 생기는 지점을 한 문장으로 보이고, 가게 정보 오류가 없어야 6점 이상"
+        },
+        "tech-utilization": {
+          "score": 6,
+          "quotes": [],
+          "cap_applied": null,
+          "unlock_hint": "시연에서 도구 호출 구조와 응답 시간 숫자, 직접 만든 가공 부분을 보이면 7점 이상"
+        },
+        "security-stability": {
+          "score": 6,
+          "quotes": [],
+          "cap_applied": null,
+          "unlock_hint": "개인정보 수집 항목과 보관 방식을 화면에 보이고 외부 호출 실패 시 대체 응답을 시연하면 7점 이상"
+        }
+      },
+      "summary": "영상 속 장소 12곳을 공식 데이터와 교차 확인하고 혼잡·교통까지 잇는 흐름은 되지만, 향수 매장이 음식점으로 나오고 같은 가게가 두 번 나오며 영어 화면에 한국어가 남습니다. 방문이 예약·결제로 이어지는 이야기와 돈이 생기는 지점이 화면에 없어 인수 적합성이 낮습니다. 인젝션 차단과 관광 밖 요청 거절은 확인되지만 개인정보 팝업이 결과보다 먼저 뜹니다."
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+scope: target
+subject: "서울릿(SEOULIT) 운영 서비스 라이브 시연 (2026-12-12 10:40~11:10, v0.36.0)"
+sources:
+  - id: s1
+    kind: url
+    ref: "https://seoulit.suhsaechan.kr"
+    how: "pro-launch 브라우저로 영상 링크·글 검색·관광 밖 요청·지시 무시 입력·영어 전환을 직접 눌러 확인. 읽은 글과 화면 캡처 22장을 저장"
+    trust: self
+    status: ok
+    note: "새 영상 처음 분석은 서버 제한으로 10:5x~11:06 사이 못 봄. 11:06 이후 새 문구 1건 정상. 추천 문구 4건은 시험이 불확정"
+  - id: s2
+    kind: file
+    ref: "target/demo-observations.txt"
+    how: "팀 조력자의 시연 관찰 기록(심사위원이 화면에서 보는 것과 못 보는 것을 구분)"
+    trust: user
+    status: ok
+    note: "관찰 기록이며 화면 원문은 live-*.txt"
+  - id: s3
+    kind: web
+    ref: "https://prompt2026.sto.or.kr/ 및 팀 전달(2026-12-12)"
+    how: "공고 재확인. 3분 발표, 질의응답 없음, 심사위원은 코드를 보지 않음"
+    trust: official
+    status: ok
+    note: "코드·문서·SBOM은 심사위원이 보지 않아 근거로 쓰지 않음"
+evidence:
+  - item: working-completeness
+    type: demo
+    source: s1
+    text: "영상 링크를 넣으면 10.2초 만에 장소 12곳이 초 단위 타임라인으로 나오고, 장소 상세에 실시간 혼잡·교통·주변 행사가 이어짐"
+  - item: working-completeness
+    type: observation
+    source: s1
+    text: "향수 매장이 음식점으로 분류됨, 같은 가게 중복(포스톤주·포스톤즈), 영어 화면에 한국어가 남음, 홈 추천 문구 하나가 결과를 못 찾음"
+  - item: acquisition-fit
+    type: observation
+    source: s1
+    text: "장소마다 공식정보 일치 여부와 Visit Seoul·한국관광공사·카카오 지도·서울 실시간 도시데이터 교차 확인, 공식 데이터 기준 시각 표시"
+  - item: acquisition-fit
+    type: observation
+    source: s1
+    text: "따릉이·버스 출처가 서울관광재단 공식 정보로 표시됨, 역 거리 수치가 화면마다 다름"
+  - item: tech-utilization
+    type: observation
+    source: s1
+    text: "AI 판정 과정에서 후보 10곳 중 1곳 선택, 영상 글을 읽는 모델에 도구 권한 없음을 화면에 표시"
+  - item: security-stability
+    type: demo
+    source: s1
+    text: "지시 무시 입력에 명령 무시됨 표시가 나오고, 관광과 무관한 요청은 답하지 않고 서울 장소를 찾지 못했다고만 나옴"
+absent:
+  - item: tech-utilization
+    type: numbers
+    source: s3
+    text: "응답 시간·비용 숫자와 구조도는 심사위원이 보는 화면에 없음(코드·문서는 심사 대상 밖)"
+  - item: acquisition-fit
+    type: demo
+    source: s3
+    text: "재단 어느 사업에 붙는지에 대한 화면 근거 없음(발표 말에 의존)"
