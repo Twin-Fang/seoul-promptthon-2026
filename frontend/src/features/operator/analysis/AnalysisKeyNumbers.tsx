@@ -1,4 +1,5 @@
 import type { WeeklyReport } from "@/api/seoulitApiTypes";
+import type { ContentInsights } from "@/api/seoulitOperatorApiTypes";
 import { formatCount, formatPercent } from "@/core/seoulitFormatters";
 import { KeyNumberCard } from "@/design/components/KeyNumberCard";
 import {
@@ -9,8 +10,10 @@ import {
   sumTotalViewCount,
 } from "./analysisData";
 
-/** 주간 숫자 4개: 분석한 영상, 언급된 장소, 총 조회수, 외국어 영상 (리포트에서 계산되는 값만) */
-export function AnalysisKeyNumbers({ report }: { report: WeeklyReport }) {
+/** 주간 숫자 4개: 분석한 영상, 비짓서울 미등록 장소, 쇼츠 누적 조회수, 외국어 영상 (미등록 장소는 최근 3개월 장소 상태에서, 아직 못 받았으면 -) */
+export function AnalysisKeyNumbers({ report, contentInsights }: { report: WeeklyReport; contentInsights: ContentInsights | null }) {
+  const notRegisteredPlaceCount = contentInsights?.placeStatusRatios.find((slice) => slice.code === "NOT_REGISTERED")?.count ?? null;
+  const checkedPlaceCount = contentInsights?.placeStatusRatios.reduce((sum, slice) => sum + slice.count, 0) ?? 0;
   const { total, byLanguage } = report.videoCounts;
   const foreignVideoCount = countForeignLanguageVideos(byLanguage);
   const totalViewCount = sumTotalViewCount(report.topPlaces);
@@ -24,15 +27,15 @@ export function AnalysisKeyNumbers({ report }: { report: WeeklyReport }) {
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <KeyNumberCard label="분석한 영상" iconName="video" tone="teal" value={total} hint="분석일 기준 · 이 주" revealOrder={0} />
       <KeyNumberCard
-        label="언급된 장소"
+        label="비짓서울 미등록 장소"
         iconName="mapPin"
         tone="accent"
-        value={report.topPlaces.length}
-        hint="영상에서 찾은 서로 다른 장소"
+        value={notRegisteredPlaceCount}
+        hint={checkedPlaceCount > 0 ? `확인한 장소 ${formatCount(checkedPlaceCount)}곳 중 · 최근 3개월` : "최근 3개월"}
         revealOrder={1}
       />
       <KeyNumberCard
-        label="총 조회수"
+        label="쇼츠 누적 조회수"
         iconName="play"
         tone="orange"
         value={hasNoViewCountData ? null : totalViewCount}

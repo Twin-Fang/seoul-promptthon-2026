@@ -5,20 +5,21 @@
 
 // 색을 가진 언어 10개 (그 밖의 언어는 회색)
 const languageColorByCode = {
-  "ko": { backgroundClassName: "bg-language-ko-dot", textClassName: "text-language-ko-text", tagClassName: "bg-language-ko-dot/18 text-language-ko-text" },
-  "en": { backgroundClassName: "bg-language-en-dot", textClassName: "text-language-en-text", tagClassName: "bg-language-en-dot/18 text-language-en-text" },
-  "ja": { backgroundClassName: "bg-language-ja-dot", textClassName: "text-language-ja-text", tagClassName: "bg-language-ja-dot/18 text-language-ja-text" },
-  "zh-cn": { backgroundClassName: "bg-language-zh-cn-dot", textClassName: "text-language-zh-cn-text", tagClassName: "bg-language-zh-cn-dot/18 text-language-zh-cn-text" },
-  "zh-tw": { backgroundClassName: "bg-language-zh-tw-dot", textClassName: "text-language-zh-tw-text", tagClassName: "bg-language-zh-tw-dot/18 text-language-zh-tw-text" },
-  "es": { backgroundClassName: "bg-language-es-dot", textClassName: "text-language-es-text", tagClassName: "bg-language-es-dot/18 text-language-es-text" },
-  "fr": { backgroundClassName: "bg-language-fr-dot", textClassName: "text-language-fr-text", tagClassName: "bg-language-fr-dot/18 text-language-fr-text" },
-  "de": { backgroundClassName: "bg-language-de-dot", textClassName: "text-language-de-text", tagClassName: "bg-language-de-dot/18 text-language-de-text" },
-  "ru": { backgroundClassName: "bg-language-ru-dot", textClassName: "text-language-ru-text", tagClassName: "bg-language-ru-dot/18 text-language-ru-text" },
-  "ms": { backgroundClassName: "bg-language-ms-dot", textClassName: "text-language-ms-text", tagClassName: "bg-language-ms-dot/18 text-language-ms-text" },
+  "ko": { backgroundClassName: "bg-language-ko-dot", strokeClassName: "stroke-language-ko-dot", textClassName: "text-language-ko-text", tagClassName: "bg-language-ko-dot/18 text-language-ko-text" },
+  "en": { backgroundClassName: "bg-language-en-dot", strokeClassName: "stroke-language-en-dot", textClassName: "text-language-en-text", tagClassName: "bg-language-en-dot/18 text-language-en-text" },
+  "ja": { backgroundClassName: "bg-language-ja-dot", strokeClassName: "stroke-language-ja-dot", textClassName: "text-language-ja-text", tagClassName: "bg-language-ja-dot/18 text-language-ja-text" },
+  "zh-cn": { backgroundClassName: "bg-language-zh-cn-dot", strokeClassName: "stroke-language-zh-cn-dot", textClassName: "text-language-zh-cn-text", tagClassName: "bg-language-zh-cn-dot/18 text-language-zh-cn-text" },
+  "zh-tw": { backgroundClassName: "bg-language-zh-tw-dot", strokeClassName: "stroke-language-zh-tw-dot", textClassName: "text-language-zh-tw-text", tagClassName: "bg-language-zh-tw-dot/18 text-language-zh-tw-text" },
+  "es": { backgroundClassName: "bg-language-es-dot", strokeClassName: "stroke-language-es-dot", textClassName: "text-language-es-text", tagClassName: "bg-language-es-dot/18 text-language-es-text" },
+  "fr": { backgroundClassName: "bg-language-fr-dot", strokeClassName: "stroke-language-fr-dot", textClassName: "text-language-fr-text", tagClassName: "bg-language-fr-dot/18 text-language-fr-text" },
+  "de": { backgroundClassName: "bg-language-de-dot", strokeClassName: "stroke-language-de-dot", textClassName: "text-language-de-text", tagClassName: "bg-language-de-dot/18 text-language-de-text" },
+  "ru": { backgroundClassName: "bg-language-ru-dot", strokeClassName: "stroke-language-ru-dot", textClassName: "text-language-ru-text", tagClassName: "bg-language-ru-dot/18 text-language-ru-text" },
+  "ms": { backgroundClassName: "bg-language-ms-dot", strokeClassName: "stroke-language-ms-dot", textClassName: "text-language-ms-text", tagClassName: "bg-language-ms-dot/18 text-language-ms-text" },
 } as const;
 
 const OTHER_LANGUAGE_COLOR = {
   backgroundClassName: "bg-border-strong",
+  strokeClassName: "stroke-border-strong",
   textClassName: "text-text-muted",
   tagClassName: "bg-border-strong/18 text-text-muted",
 } as const;
@@ -26,6 +27,8 @@ const OTHER_LANGUAGE_COLOR = {
 export interface LanguageColor {
   // 점·막대 바탕 클래스
   backgroundClassName: string;
+  // 원그래프 조각(SVG 선) 클래스
+  strokeClassName: string;
   // 글자 클래스
   textClassName: string;
   // 연한 태그: 점 색 18% 바탕 + 글자 색
