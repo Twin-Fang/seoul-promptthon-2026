@@ -11,6 +11,7 @@ import kr.twinfang.seoulit.analysis.AnalysisResponse.RawModelOutputs;
 import kr.twinfang.seoulit.analysis.AnalysisResponse.VideoSummary;
 import kr.twinfang.seoulit.citydata.RealtimeUnavailableReason;
 import kr.twinfang.seoulit.common.SeoulTime;
+import kr.twinfang.seoulit.extraction.PlaceCategory;
 import kr.twinfang.seoulit.extraction.PlaceExtractionResult;
 import kr.twinfang.seoulit.matching.MatchCandidate;
 import kr.twinfang.seoulit.matching.PlaceMatchJudgementList;
@@ -114,7 +115,8 @@ public class AnalysisResponseAssembler {
                 placeMention.getId(),
                 placeMention.getNameOriginal(),
                 officialPlaceView.title() != null ? officialPlaceView.title() : placeMention.getNameOriginal(),
-                placeMention.getCategory(),
+                PlaceCategory.resolveCategoryGroup(placeMention.getCategory(),
+                        placeOutcome.resolvedOfficialPlace().officialPlace().getCategoryGroup()),
                 placeMention.getEvidence(),
                 placeMention.getConfidence(),
                 MatchStatus.MATCHED,

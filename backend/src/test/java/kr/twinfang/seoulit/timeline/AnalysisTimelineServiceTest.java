@@ -21,6 +21,7 @@ import kr.twinfang.seoulit.analysis.PlaceMatchingOutcome;
 import kr.twinfang.seoulit.analysis.PlaceMatchingPipeline;
 import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
 import kr.twinfang.seoulit.analysis.PlaceOutcome;
+import kr.twinfang.seoulit.analysis.OfficialCategoryCorrector;
 import kr.twinfang.seoulit.analysis.SavedAnalysisResultService;
 import kr.twinfang.seoulit.calllog.CallLogRecorder;
 import kr.twinfang.seoulit.config.SeoulitExpansionProperties;
@@ -51,7 +52,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @ImportAutoConfiguration(JacksonAutoConfiguration.class)
 @Import({AnalysisTimelineService.class, TimelineResultStore.class, TimelinePlaceMerger.class,
-        SavedAnalysisResultService.class, AnalysisResponseAssembler.class, CallLogRecorder.class,
+        SavedAnalysisResultService.class, OfficialCategoryCorrector.class, AnalysisResponseAssembler.class, CallLogRecorder.class,
         VideoUrlParser.class})
 class AnalysisTimelineServiceTest {
 

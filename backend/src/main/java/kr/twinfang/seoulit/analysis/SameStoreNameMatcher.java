@@ -12,9 +12,10 @@ public final class SameStoreNameMatcher {
     /**
      * NONE 다름, SAME_NAME 괄호 설명을 빼면 같은 이름, GENERIC_AND_BRANCH 한쪽만 지점명이 붙음 (지점이 여러 곳일 수 있어 호출부가 모호성을 확인)
      * SAME_CHAIN 한쪽 이름이 다른 쪽 이름의 앞 단어들과 같음 (올리브영 <-> 올리브영 명동 센트럴, 호출부가 공식 장소·분류로 체인인지 확인)
+     * SIMILAR_SPELLING 한 글자만 다른 긴 이름 (포스톤주 <-> 포스톤즈, 호출부가 둘 다 공식 장소 없음을 확인, 가장 약한 판정)
      */
     public enum Match {
-        NONE, SAME_NAME, GENERIC_AND_BRANCH, SAME_CHAIN
+        NONE, SAME_NAME, GENERIC_AND_BRANCH, SAME_CHAIN, SIMILAR_SPELLING
     }
 
     // 괄호·대괄호 설명: (CHAAKAN), [유네스코 세계유산]
@@ -27,6 +28,8 @@ public final class SameStoreNameMatcher {
     private static final String WORD_DELIMITER_REGEX = "[\\s・·]+";
     // 체인 이름(브랜드)으로 볼 최소 길이: 한 글자 차이 우연 일치 방지 (올리브영 = 4)
     private static final int MINIMUM_CHAIN_NAME_LENGTH = 4;
+    // 한 글자 차이를 같은 가게로 볼 최소 이름 길이: 짧으면 다른 가게일 가능성이 큼 (포스톤주 = 4)
+    private static final int MINIMUM_SIMILAR_SPELLING_NAME_LENGTH = 4;
 
     private SameStoreNameMatcher() {
     }
@@ -60,7 +63,34 @@ public final class SameStoreNameMatcher {
         if (isSecondBranchOnly && PlaceKeyBuilder.normalizeName(secondBase).equals(firstNormalized)) {
             return Match.GENERIC_AND_BRANCH;
         }
-        return isBrandPrefix(first, second) || isBrandPrefix(second, first) ? Match.SAME_CHAIN : Match.NONE;
+        if (isBrandPrefix(first, second) || isBrandPrefix(second, first)) {
+            return Match.SAME_CHAIN;
+        }
+        // 지점명이 붙은 이름끼리는 한 글자 차이가 곧 다른 지점 (성수점 <-> 성동점)
+        boolean isSimilarSpelling = firstBase == null && secondBase == null
+                && isOneCharacterDifferent(firstNormalized, secondNormalized);
+        return isSimilarSpelling ? Match.SIMILAR_SPELLING : Match.NONE;
+    }
+
+    // 길이가 같고 정확히 한 글자만 다름 (숫자 차이는 다른 가게: 1호 <-> 2호)
+    private static boolean isOneCharacterDifferent(String firstNormalized, String secondNormalized) {
+        if (firstNormalized.length() != secondNormalized.length()
+                || firstNormalized.length() < MINIMUM_SIMILAR_SPELLING_NAME_LENGTH) {
+            return false;
+        }
+        int differentCount = 0;
+        for (int index = 0; index < firstNormalized.length(); index++) {
+            char firstCharacter = firstNormalized.charAt(index);
+            char secondCharacter = secondNormalized.charAt(index);
+            if (firstCharacter == secondCharacter) {
+                continue;
+            }
+            if (Character.isDigit(firstCharacter) || Character.isDigit(secondCharacter)) {
+                return false;
+            }
+            differentCount++;
+        }
+        return differentCount == 1;
     }
 
     // 짧은 이름의 단어들이 긴 이름의 앞 단어들과 같음 (더 긴 쪽이 단어가 더 많음)

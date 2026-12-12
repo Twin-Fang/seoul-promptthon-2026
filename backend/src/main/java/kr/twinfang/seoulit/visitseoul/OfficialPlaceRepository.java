@@ -1,5 +1,7 @@
 package kr.twinfang.seoulit.visitseoul;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -9,4 +11,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface OfficialPlaceRepository extends JpaRepository<OfficialPlace, Long> {
 
     Optional<OfficialPlace> findByBaseId(String baseId);
+
+    List<OfficialPlace> findAllByBaseIdIn(Collection<String> baseIds);
 }
