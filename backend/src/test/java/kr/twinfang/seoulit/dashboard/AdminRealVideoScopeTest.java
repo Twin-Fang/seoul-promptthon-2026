@@ -8,6 +8,7 @@ import java.util.List;
 import kr.twinfang.seoulit.analysis.Analysis;
 import kr.twinfang.seoulit.analysis.AnalysisRepository;
 import kr.twinfang.seoulit.analysis.AnalysisStatus;
+import kr.twinfang.seoulit.analysis.InspirationCandidate;
 import kr.twinfang.seoulit.analysis.PlaceMention;
 import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
 import kr.twinfang.seoulit.calllog.CallLog;
@@ -22,6 +23,8 @@ import kr.twinfang.seoulit.video.Video;
 import kr.twinfang.seoulit.video.VideoPlatform;
 import kr.twinfang.seoulit.video.VideoRepository;
 import kr.twinfang.seoulit.video.VideoSource;
+import kr.twinfang.seoulit.visitseoul.OfficialPlace;
+import org.springframework.data.domain.PageRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,6 +100,30 @@ class AdminRealVideoScopeTest {
         assertThat(VideoPlatform.INSTAGRAM_CAPTION.isLinkedVideo()).isFalse();
     }
 
+
+    // 홈 추천 후보: 요청 언어의 링크 영상 완전 성공 결과만, 장소 2곳 미만·의심 지시·불완전·오매칭은 제외, 공식 확인 수 순
+    @Test
+    void inspirationCandidatesKeepOnlyQualifiedAnalysesOrderedByOfficialPlaceCount() {
+        saveInspirationAnalysis(VideoPlatform.YOUTUBE, "insp-one-official", "ko", false, true, 3, 1, false);
+        saveInspirationAnalysis(VideoPlatform.YOUTUBE, "insp-two-official", "ko", false, true, 2, 2, false);
+        saveInspirationAnalysis(VideoPlatform.YOUTUBE, "insp-single-place", "ko", false, true, 1, 1, false);
+        saveInspirationAnalysis(VideoPlatform.YOUTUBE, "insp-suspicious", "ko", true, true, 3, 3, false);
+        saveInspirationAnalysis(VideoPlatform.YOUTUBE, "insp-partial", "ko", false, false, 3, 3, false);
+        saveInspirationAnalysis(VideoPlatform.INSTAGRAM_CAPTION, "insp-caption", "ko", false, true, 3, 3, false);
+        saveInspirationAnalysis(VideoPlatform.YOUTUBE, "insp-english", "en", false, true, 3, 3, false);
+        saveInspirationAnalysis(VideoPlatform.YOUTUBE, "insp-mismatch", "ko", false, true, 2, 0, true);
+        testEntityManager.flush();
+        testEntityManager.clear();
+
+        List<InspirationCandidate> candidates =
+                analysisRepository.findInspirationCandidates("ko", 2, PageRequest.of(0, 10));
+
+        assertThat(candidates).hasSize(2);
+        assertThat(candidates).extracting(InspirationCandidate::officialPlaceCount).containsExactly(2L, 1L);
+        assertThat(candidates).extracting(InspirationCandidate::placeCount).containsExactly(2L, 3L);
+        assertThat(candidates.get(0).shareId()).isNotBlank();
+    }
+
     private CallRecord tokenRecord(long inputTokens, long outputTokens) {
         return CallRecord.createSucceededWithTokens(PipelineStep.S2, "extract", 1, 1, inputTokens, outputTokens);
     }
@@ -119,5 +146,27 @@ class AdminRealVideoScopeTest {
                 analysis,
                 new ExtractedPlace(placeName, "", "", PlaceCategory.ATTRACTION, "", "evidence", ExtractionConfidence.HIGH),
                 null));
+    }
+
+    // 추천 후보 검사용 분석 (장소 mentionCount개 중 officialCount개는 공식 장소, 마지막 장소는 isLastMismatch면 오매칭 표시)
+    private void saveInspirationAnalysis(
+            VideoPlatform platform, String externalVideoId, String uiLanguage, boolean hasSuspiciousInstruction,
+            boolean isFullResult, int mentionCount, int officialCount, boolean isLastMismatch) {
+        Analysis analysis = analysisRepository.save(Analysis.create(
+                saveVideo(platform, externalVideoId), uiLanguage, AnalysisStatus.SUCCEEDED, hasSuspiciousInstruction,
+                false, 0, null, null));
+        analysis.markReusable(externalVideoId + ":" + uiLanguage, isFullResult);
+        analysis.attachResponseSnapshot("{}");
+        for (int index = 0; index < mentionCount; index++) {
+            OfficialPlace officialPlace = index < officialCount
+                    ? testEntityManager.persist(OfficialPlace.create(externalVideoId + "-base-" + index))
+                    : null;
+            PlaceMention placeMention = placeMentionRepository.save(PlaceMention.create(
+                    analysis,
+                    new ExtractedPlace(externalVideoId + "-place-" + index, "", "", PlaceCategory.ATTRACTION, "",
+                            "evidence", ExtractionConfidence.HIGH),
+                    officialPlace));
+            placeMention.markMismatch(isLastMismatch && index == mentionCount - 1);
+        }
     }
 }

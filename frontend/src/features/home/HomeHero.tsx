@@ -1,24 +1,26 @@
 import type { ReactNode } from "react";
+import type { UiLanguage } from "@/core/uiLanguages";
 import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { HeaderActions } from "@/features/shared/HeaderActions";
 import type { LandingMessages } from "@/i18n/LandingMessages";
 import { HeroBackground } from "./HeroBackground";
 import { HeroPager } from "./HeroPager";
 import { heroSlides } from "./heroSlides";
+import { HomeInspirations } from "./HomeInspirations";
 import { useSlideRotation } from "./useSlideRotation";
 
 interface HomeHeroProps {
   messages: LandingMessages;
   // 검색창 자리
   searchBar: ReactNode;
-  onInspirationSelected: (query: string | null) => void;
+  uiLanguage: UiLanguage;
 }
 
 /** 히어로: 사진 판(로고·언어 > 제목 > 검색창 > 추천 입력) + 아래 점 (Figma 231:320, 1920 기준 수치는 2xl) */
 export function HomeHero({
   messages,
   searchBar,
-  onInspirationSelected,
+  uiLanguage,
 }: HomeHeroProps) {
   const { activeSlideIndex, setActiveSlideIndex } = useSlideRotation(
     heroSlides.length,
@@ -54,25 +56,11 @@ export function HomeHero({
           </div>
         </div>
 
-        <div className="relative mt-auto flex flex-col items-center gap-6 px-4 pt-10 pb-14 2xl:pb-49">
-          <p className="text-base leading-none sm:text-lg">{messages.inspirationTitle}</p>
-          <ul className="flex flex-wrap justify-center gap-3">
-            {messages.inspirations.map((inspiration, inspirationIndex) => (
-              <li
-                key={inspiration.label}
-                className="seoulit-stagger animate-rise"
-                style={{ ["--seoulit-stagger-order" as string]: 6 + inspirationIndex }}
-              >
-                <button
-                  type="button"
-                  onClick={() => onInspirationSelected(inspiration.query)}
-                  className="h-10 cursor-pointer rounded-full border border-on-photo bg-on-photo-glass px-5.75 text-base leading-none backdrop-blur-[1.875rem] sm:text-lg transition-all duration-(--seoulit-duration-base) ease-spring hover:-translate-y-1 hover:scale-105 hover:bg-field-on-photo hover:text-field-on-photo-text hover:shadow-float active:scale-95"
-                >
-                  {inspiration.label}
-                </button>
-              </li>
-            ))}
-          </ul>
+        <div className="relative mt-auto flex flex-col items-center px-4 pt-10 pb-14 2xl:pb-49">
+          {/* 추천이 늦게 뜨거나 없어도 높이가 변하지 않게 자리를 확보 (모바일 알약 2줄, 넓은 화면 1줄) */}
+          <div className="flex min-h-33.5 flex-col items-center gap-6 sm:min-h-20.5">
+            <HomeInspirations title={messages.inspirationTitle} uiLanguage={uiLanguage} />
+          </div>
         </div>
       </section>
 
