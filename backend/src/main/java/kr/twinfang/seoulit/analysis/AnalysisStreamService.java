@@ -29,10 +29,13 @@ public class AnalysisStreamService {
 
     private final AnalysisService analysisService;
     private final ExecutorService analysisStreamExecutor;
+    private final AnalysisPlaceNameLocalizer analysisPlaceNameLocalizer;
 
     public AnalysisStreamService(
             AnalysisService analysisService,
-            @Qualifier(ExecutorConfig.ANALYSIS_STREAM_EXECUTOR) ExecutorService analysisStreamExecutor) {
+            @Qualifier(ExecutorConfig.ANALYSIS_STREAM_EXECUTOR) ExecutorService analysisStreamExecutor,
+            AnalysisPlaceNameLocalizer analysisPlaceNameLocalizer) {
+        this.analysisPlaceNameLocalizer = analysisPlaceNameLocalizer;
         this.analysisService = analysisService;
         this.analysisStreamExecutor = analysisStreamExecutor;
     }
@@ -55,7 +58,7 @@ public class AnalysisStreamService {
             AnalysisResponse analysisResponse = analysisService.analyzeTravelerSubmission(
                     analysisRequest,
                     stepEvent -> sendEvent(sseEmitter, isClientConnected, EVENT_STEP, stepEvent), clientKey);
-            sendEvent(sseEmitter, isClientConnected, EVENT_RESULT, analysisResponse);
+            sendEvent(sseEmitter, isClientConnected, EVENT_RESULT, analysisPlaceNameLocalizer.localize(analysisResponse));
         } catch (RuntimeException exception) {
             sendEvent(sseEmitter, isClientConnected, EVENT_ERROR, toErrorResponse(exception));
         } finally {
