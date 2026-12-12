@@ -2,6 +2,7 @@ package kr.twinfang.seoulit.placeshorts;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,5 +27,12 @@ public class PlaceShortsController {
             HttpServletRequest request) {
         placeShortsRateLimiter.checkRequestAllowed(request);
         return placeShortsService.findPlaceShorts(placeKey, excludeVideoId);
+    }
+
+    // 좋아요 목록용: placeKeys 를 반복해서 보내면 키별 쇼츠 수 (영상 중복 제외, 없으면 0)
+    @GetMapping("/api/places/shorts-counts")
+    public Map<String, Integer> countPlaceShorts(@RequestParam List<String> placeKeys, HttpServletRequest request) {
+        placeShortsRateLimiter.checkRequestAllowed(request);
+        return placeShortsService.countPlaceShorts(placeKeys);
     }
 }

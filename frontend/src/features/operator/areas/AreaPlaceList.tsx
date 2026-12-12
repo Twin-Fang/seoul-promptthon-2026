@@ -45,7 +45,7 @@ export function AreaPlaceList({ places, todos, onTodoSelected }: AreaPlaceListPr
   const hiddenPlaceCount = Math.max(mergedPlaces.length - visiblePlaceCount, 0);
   return (
     <div className="flex flex-col gap-3">
-      <ul className="grid gap-2 @xl:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-2 @xl:grid-cols-2">
         {mergedPlaces.slice(0, visiblePlaceCount).map((place) => {
           const todoEntry = todos === null ? null : findPlaceTodoEntry(todos, place.placeKeys);
           const placeSummary = (

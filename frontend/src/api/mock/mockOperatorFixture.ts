@@ -204,11 +204,13 @@ function sumNumbers(numbers: number[]): number {
   return numbers.reduce((total, current) => total + current, 0);
 }
 
-// 장소가 많은 지역의 "더 보기" 확인용: 할 일이 없는 장소를 덧붙임
+// 장소가 많은 지역의 "더 보기" 확인용: 할 일이 없는 장소를 덧붙임 (1곳은 카드 폭보다 긴 이름)
 const MOCK_CROWDED_AREA_NAME = "성수동";
-const MOCK_CROWDED_AREA_PLACES: AreaPlace[] = Array.from({ length: 24 }, (_, index) => ({
+const MOCK_LONG_PLACE_NAME_INDEX = 12;
+const MOCK_LONG_PLACE_NAME = "Seongsu Flagship Store & Cafe Rooftop Garden Exhibition Hall 성수 플래그십 스토어 카페 옥상 정원 전시관";
+const MOCK_CROWDED_AREA_PLACES: AreaPlace[] = Array.from({ length: 37 }, (_, index) => ({
   placeKey: `mock-crowded-${index + 1}`,
-  displayName: `성수 편집숍 ${index + 1}호점`,
+  displayName: index === MOCK_LONG_PLACE_NAME_INDEX ? MOCK_LONG_PLACE_NAME : `성수 편집숍 ${index + 1}호점`,
   category: "상점",
   videoCount: 1,
   viewCount: 1800 - index * 50,
