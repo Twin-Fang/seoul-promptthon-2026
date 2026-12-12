@@ -12,7 +12,7 @@ export const landingMessagesKorean: LandingMessages = {
   searchButton: "분석하기",
   unsupportedLinkError: "YouTube 링크만 읽을 수 있어요. 아니면 장소를 글로 적어 주세요.",
 
-  inspirationTitle: "Need some inspirations?",
+  inspirationTitle: "영감이 필요하신가요?",
 
   methodsTitle: { beforeLogo: "", afterLogo: "으로 빠르게 장소를 찾아요" },
   linkMethod: {
