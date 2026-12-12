@@ -82,7 +82,7 @@ export function EvaluationSection({ isLlmConfigured }: EvaluationSectionProps) {
       <DashboardSection
         sectionId="evaluation"
         title="평가"
-        description="정답을 미리 적어 둔 캡션으로 엔진을 채점한 값입니다. 매칭률과 달리 맞게 찾았는지를 봅니다."
+        description="정답을 미리 적어 둔 캡션으로 엔진을 채점한 값입니다. 일치율과 달리 맞게 찾았는지를 봅니다."
         resource={evaluationResource}
         action={
           <div className="flex flex-wrap items-center gap-2">

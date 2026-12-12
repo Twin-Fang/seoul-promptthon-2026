@@ -74,14 +74,14 @@ export function EvaluationAccuracyBody({ accuracy }: EvaluationAccuracyBodyProps
           hint={`정답 ${formatCount(metrics.expectedPlaceCount)}곳 중 ${formatCount(metrics.correctlyExtractedPlaceCount)}곳 추출`}
         />
         <MetricCard
-          label="대조 정확도"
+          label="공식 정보 대조 정확도"
           value={formatRate(metrics.matchingPrecision)}
-          hint={`대조한 ${formatCount(metrics.correctMatchCount + metrics.falseMatchCount)}곳 중 ${formatCount(metrics.correctMatchCount)}곳이 정답 항목`}
+          hint={`공식 정보와 대조한 ${formatCount(metrics.correctMatchCount + metrics.falseMatchCount)}곳 중 ${formatCount(metrics.correctMatchCount)}곳이 정답 항목`}
         />
         <MetricCard
-          label="대조 재현율"
+          label="공식 정보 대조 재현율"
           value={formatRate(metrics.matchingRecall)}
-          hint={`공식 항목이 있는 ${formatCount(metrics.expectedOfficialPlaceCount)}곳 중 ${formatCount(metrics.correctMatchCount)}곳 대조`}
+          hint={`공식 항목이 있는 ${formatCount(metrics.expectedOfficialPlaceCount)}곳 중 ${formatCount(metrics.correctMatchCount)}곳 공식 정보 대조`}
         />
         <MetricCard
           label="오대조 수"

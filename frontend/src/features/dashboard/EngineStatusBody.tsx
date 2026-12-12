@@ -69,10 +69,10 @@ export function EngineStatusBody({ engineStatus }: EngineStatusBodyProps) {
 
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-5">
         <MetricCard
-          label="매칭률"
+          label="일치율"
           value={engineStatus.matchRate}
           formatValue={formatPercent}
-          hint={`누적 · 영상마다 따로 센 추출 장소 ${formatCount(engineStatus.extractedPlaceCount)}건 중 ${formatCount(engineStatus.matchedPlaceCount)}건 대조`}
+          hint={`누적 · 영상마다 따로 센 추출 장소 ${formatCount(engineStatus.extractedPlaceCount)}건 중 ${formatCount(engineStatus.matchedPlaceCount)}건 공식 정보 대조`}
         />
         <MetricCard
           label="평균 처리 시간"

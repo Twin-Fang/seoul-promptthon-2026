@@ -265,9 +265,9 @@ export function AccuracyMetricsChart({ metrics }: { metrics: AccuracyMetrics }) 
 export function RetrievalMatchChart({ retrieval }: { retrieval: RetrievalStatistics }) {
   return (
     <PercentBarChart
-      title="검색 방식별 매칭률"
-      description="추출 장소 중 공식 장소와 대조된 비율 (누적)"
-      ariaLabel="검색 방식별 매칭률을 보여 주는 가로 막대 그래프"
+      title="검색 방식별 일치율"
+      description="추출 장소 중 공식 장소와 일치한 비율 (누적)"
+      ariaLabel="검색 방식별 일치율을 보여 주는 가로 막대 그래프"
       bars={toRetrievalBars(retrieval)}
     />
   );

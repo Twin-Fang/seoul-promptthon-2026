@@ -33,13 +33,13 @@ export function EvidenceVideoItem({
     <li className="border-b border-border py-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={sourceBadge.tone}>{sourceBadge.label}</Badge>
-        {isMarkedMismatch && <Badge tone="alert">오매칭 표시됨</Badge>}
+        {isMarkedMismatch && <Badge tone="alert">불일치 표시됨</Badge>}
         {isUnmatchedInThisVideo && (
           <Badge
             tone="outline"
-            title="이름이 같아 이 장소의 근거로 합쳤습니다. 이 영상에서는 자동 대조가 되지 않았습니다."
+            title="이름이 같아 이 장소의 근거로 합쳤습니다. 이 영상에서는 자동 공식 정보 대조가 되지 않았습니다."
           >
-            이 영상에서는 자동 대조 안 됨
+            이 영상에서는 자동 공식 정보 대조 안 됨
           </Badge>
         )}
         {evidenceVideo.viewCount !== null && (
@@ -82,7 +82,7 @@ export function EvidenceVideoItem({
           disabled={isDisabled}
           onClick={() => onMismatchToggleRequested(!isMarkedMismatch)}
         >
-          {isMarkedMismatch ? "오매칭 표시 해제" : "오매칭 표시"}
+          {isMarkedMismatch ? "불일치 표시 해제" : "불일치 표시"}
         </Button>
       </div>
     </li>

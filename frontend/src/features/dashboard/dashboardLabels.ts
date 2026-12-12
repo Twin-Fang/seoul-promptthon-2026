@@ -104,7 +104,7 @@ export const pipelineStepLegendItems: Array<{
   { stepId: "S1", meaning: "영상 텍스트 수집" },
   { stepId: "S2", meaning: "장소 추출" },
   { stepId: "S3", meaning: "공식 데이터 검색" },
-  { stepId: "S4", meaning: "대조 판정" },
+  { stepId: "S4", meaning: "공식 정보 대조 판정" },
   { stepId: "S5", meaning: "공식 상세 조회" },
   { stepId: "S6", meaning: "실시간 혼잡" },
   { stepId: "S7", meaning: "주간 리포트(요약·재단 동기화 확인)" },

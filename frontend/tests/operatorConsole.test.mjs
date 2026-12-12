@@ -56,7 +56,7 @@ test("관심 지수는 최고 점수를 100 으로 환산한다", () => {
   assert.equal(findHighestInterestScore([]), 0);
 });
 
-test("조회수는 만 단위로 줄이고 오매칭 영상은 합에서 뺀다", () => {
+test("조회수는 만 단위로 줄이고 불일치 표시 영상은 합에서 뺀다", () => {
   assert.equal(formatViewCount(9500), "9,500");
   assert.equal(formatViewCount(810000), "81만");
   assert.equal(formatViewCount(10530000), "1,053만");
@@ -128,7 +128,7 @@ test("언어권별 인기 장소는 영상 많은 외국어 3개마다 언어 �
   assert.deepEqual(rows[1].places, [{ displayName: "A", videoCount: 2 }]);
 });
 
-test("한 영상에 같이 나온 장소 짝은 영상 수 순, 같으면 조회수 순이고 오매칭은 뺀다", () => {
+test("한 영상에 같이 나온 장소 짝은 영상 수 순, 같으면 조회수 순이고 불일치 표시는 뺀다", () => {
   const url = (id) => ({ videoUrl: `https://example.com/${id}` });
   const places = [
     place("a", { displayName: "A", evidenceVideos: [video(1, "c", 100, url("v1")), video(2, "c", 50, url("v2")), video(7, "c", 1, { ...url("v7"), isMarkedMismatch: true })] }),
@@ -928,8 +928,8 @@ test("accuracy and retrieval bars skip null rates and scale to percent", () => {
     }),
     [
       { label: "추출 정밀도", percent: 50 },
-      { label: "대조 정확도", percent: 100 },
-      { label: "대조 재현율", percent: 25 },
+      { label: "공식 정보 대조 정확도", percent: 100 },
+      { label: "공식 정보 대조 재현율", percent: 25 },
     ],
   );
   assert.deepEqual(
@@ -962,7 +962,7 @@ test("지역 변동은 이전 4주가 0이면 신규로, 같은 0건이면 보�
   });
 });
 
-test("장소 반응은 오매칭과 미집계를 제외하고 실제 0건을 유지한다", async () => {
+test("장소 반응은 불일치 표시와 미집계를 제외하고 실제 0건을 유지한다", async () => {
   const { sumPlaceEngagement } = await import("../src/features/operator/analysis/analysisData.ts");
   const place = { evidenceVideos: [
     { viewCount: 123, likeCount: 0, isMarkedMismatch: false },
