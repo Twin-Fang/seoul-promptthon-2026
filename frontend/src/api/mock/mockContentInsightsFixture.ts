@@ -1,5 +1,5 @@
 /**
- * 모의 콘텐츠 분석 그래프 값 (개발 도구): 점그래프 8곳, 언어 비율, 장소 상태 비율
+ * 모의 콘텐츠 분석 그래프 값 (개발 도구): 막대그래프 8곳, 언어 비율, 장소 상태 비율
  */
 import type { ContentInsights } from "../seoulitOperatorApiTypes";
 

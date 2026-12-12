@@ -17,14 +17,14 @@ import kr.twinfang.seoulit.operator.OperatorResponses.TodoLists;
 import org.junit.jupiter.api.Test;
 
 /**
- * 콘텐츠 분석 계산: 장소별 몫 조회수, 영상 언어 비율, 장소 상태 비율
+ * 콘텐츠 분석 계산: 장소별 영상 조회수, 영상 언어 비율, 장소 상태 비율
  */
 class ContentInsightsCalculatorTest {
 
     private final ContentInsightsCalculator calculator = new ContentInsightsCalculator();
 
     @Test
-    void splitsVideoViewsAcrossPlacesOfTheSameVideo() {
+    void sumsActualVideoViewsPerPlace() {
         // 영상 1(조회 1000)에 장소 A·B, 영상 2(조회 600)에 장소 A만
         OperatorPlace placeA = place("a", List.of(video(1, 1000L, "ko"), video(2, 600L, "ja")));
         OperatorPlace placeB = place("b", List.of(video(1, 1000L, "ko")));
@@ -32,18 +32,29 @@ class ContentInsightsCalculatorTest {
         ContentInsights insights = calculate(List.of(placeA, placeB), Map.of());
 
         assertThat(insights.topViewedPlaces()).extracting("placeKey").containsExactly("a", "b");
-        assertThat(insights.topViewedPlaces().get(0).viewShare()).isEqualTo(1100); // 500 + 600
+        assertThat(insights.topViewedPlaces().get(0).viewShare()).isEqualTo(1600); // 1000 + 600
         assertThat(insights.topViewedPlaces().get(0).languageCount()).isEqualTo(2);
         assertThat(insights.topViewedPlaces().get(0).videoCount()).isEqualTo(2);
-        assertThat(insights.topViewedPlaces().get(1).viewShare()).isEqualTo(500);
+        assertThat(insights.topViewedPlaces().get(1).viewShare()).isEqualTo(1000);
     }
 
     @Test
-    void skipsPlacesWithoutKnownViewsAndSharesBelowOne() {
-        OperatorPlace unknownViews = place("unknown", List.of(video(1, null, "ko")));
-        OperatorPlace tinyShare = place("tiny", List.of(video(2, 1L, "ko"), video(2, 1L, "ko")));
+    void groupsPlacesThatAppearOnlyInTheSameVideo() {
+        List<OperatorVideo> sameVideo = List.of(video(1, 639332L, "ja"));
 
-        ContentInsights insights = calculate(List.of(unknownViews, tinyShare), Map.of());
+        ContentInsights insights =
+                calculate(List.of(place("a", sameVideo), place("b", sameVideo), place("c", sameVideo)), Map.of());
+
+        assertThat(insights.topViewedPlaces()).hasSize(1);
+        assertThat(insights.topViewedPlaces().get(0).displayName()).isEqualTo("a 외 2곳");
+        assertThat(insights.topViewedPlaces().get(0).viewShare()).isEqualTo(639332);
+    }
+
+    @Test
+    void skipsPlacesWithoutKnownViews() {
+        OperatorPlace unknownViews = place("unknown", List.of(video(1, null, "ko")));
+
+        ContentInsights insights = calculate(List.of(unknownViews), Map.of());
 
         assertThat(insights.topViewedPlaces()).extracting("placeKey").doesNotContain("unknown");
     }

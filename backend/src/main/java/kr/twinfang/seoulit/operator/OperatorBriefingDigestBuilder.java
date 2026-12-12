@@ -1,6 +1,7 @@
 package kr.twinfang.seoulit.operator;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -39,6 +40,8 @@ public class OperatorBriefingDigestBuilder {
     // 많이 나온 장소의 집계 기간 (지역 자료가 없으면 할 일 목록 기준)
     private static final String POPULAR_PLACES_PERIOD_AREAS = "최근 8주";
     private static final String POPULAR_PLACES_PERIOD_TODOS = "최근 3개월, 할 일 목록에 있는 장소만";
+    // 뜨는 지역의 비교 기간 (문장에 쓰는 "4주"가 근거 있는 숫자로 통과하도록 자료에 포함)
+    private static final String TRENDING_AREAS_PERIOD = "최근 4주와 이전 4주 비교";
     // 영상 언어를 모를 때 쓰는 코드 (OperatorPlaceCollector 와 같은 값)
     private static final String UNKNOWN_LANGUAGE = "unknown";
     // 새로 등장 지역의 최근 4주 최소 영상 수 (frontend areaDisplay.ts NEWLY_APPEARED_MINIMUM_VIDEO_COUNT 와 같은 값, 화면 카드와 숫자를 맞춤)
@@ -46,7 +49,7 @@ public class OperatorBriefingDigestBuilder {
     private static final String TREND_RISING = "급상승";
     private static final String TREND_NEWLY_APPEARED = "새로 등장";
     private static final String KIND_NEW_CONTENT = "새로 만들 콘텐츠";
-    private static final String KIND_VERIFY = "검증 필요";
+    private static final String KIND_VERIFY = "장소 확인 필요";
     private static final String KIND_TRANSLATE = "번역 보강";
     private static final String KIND_OUTDATED = "정보 오래됨";
 
@@ -71,6 +74,8 @@ public class OperatorBriefingDigestBuilder {
                 ? POPULAR_PLACES_PERIOD_AREAS : POPULAR_PLACES_PERIOD_TODOS);
         digest.put("popularPlaces", popularPlaces.stream().map(this::toPlaceRow).toList());
         digest.put("videoCountByLanguage", sumVideoCountByLanguage(placeByKey));
+        digest.put("isAreaDataAvailable", areas.isAvailable());
+        digest.put("trendingAreasPeriod", TRENDING_AREAS_PERIOD);
         digest.put("trendingAreas", trendingAreas.stream().map(this::toAreaRow).toList());
         digest.put("updates", recentUpdates.stream().map(this::toUpdateRow).toList());
         try {
@@ -84,8 +89,15 @@ public class OperatorBriefingDigestBuilder {
      * digest JSON > 뜨는 지역이 1곳 이상 있는지 (없으면 브리핑에서 그 소제목을 뺌)
      */
     public boolean hasTrendingAreas(String digestJson) {
+        return !readDigest(digestJson).path("trendingAreas").isEmpty();
+    }
+
+    /**
+     * digest JSON 문자열 > 트리
+     */
+    JsonNode readDigest(String digestJson) {
         try {
-            return !objectMapper.readTree(digestJson).path("trendingAreas").isEmpty();
+            return objectMapper.readTree(digestJson);
         } catch (JsonProcessingException exception) {
             throw new IllegalStateException("Failed to read briefing digest", exception);
         }

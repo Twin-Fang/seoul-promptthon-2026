@@ -23,13 +23,13 @@ import kr.twinfang.seoulit.operator.OperatorResponses.TodoLists;
 import org.springframework.stereotype.Component;
 
 /**
- * 콘텐츠 분석 그래프 계산: 장소별 몫 조회수 점그래프, 영상 언어 비율, 장소 상태 비율
- * 몫 조회수 = 영상 조회수 ÷ 그 영상에 나온 장소 수 (한 영상에 나온 장소들이 같은 조회수를 통째로 받지 않게 함)
+ * 콘텐츠 분석 그래프 계산: 장소별 영상 조회수 막대그래프, 영상 언어 비율, 장소 상태 비율
+ * 같은 영상에만 나온 장소는 한 줄로 묶음 (같은 조회수가 장소 수만큼 되풀이되지 않게 함)
  */
 @Component
 public class ContentInsightsCalculator {
 
-    // 점그래프에 그리는 장소 수
+    // 막대그래프에 그리는 줄 수
     private static final int TOP_VIEWED_PLACE_COUNT = 8;
     // 원그래프에 따로 그리는 언어 수 (나머지와 언어 미상은 기타)
     private static final int NAMED_LANGUAGE_COUNT = 5;
@@ -58,13 +58,12 @@ public class ContentInsightsCalculator {
                 calculatePlaceStatusRatios(places, lists, checks.orElseGet(Map::of)));
     }
 
-    // 몫 조회수 큰 순 상위 (조회수를 하나도 모르는 곳과 몫이 1 미만인 곳은 로그 축에 못 그려 뺌)
+    // 같은 영상에만 나온 장소는 한 줄로 묶음 > 영상 조회수 합이 큰 순 상위 (조회수를 하나도 모르는 곳은 뺌)
     private List<PlaceViewShare> calculateTopViewedPlaces(List<OperatorPlace> places, Set<String> registeredNames) {
-        Map<Long, Integer> placeCountByVideoId = new HashMap<>();
-        places.forEach(place -> place.videoIds().forEach(videoId -> placeCountByVideoId.merge(videoId, 1, Integer::sum)));
-        return places.stream()
-                .map(place -> toPlaceViewShare(place, placeCountByVideoId, registeredNames))
-                .flatMap(Optional::stream)
+        Map<Set<Long>, List<OperatorPlace>> placesByVideoIds = places.stream()
+                .collect(Collectors.groupingBy(OperatorPlace::videoIds, LinkedHashMap::new, Collectors.toList()));
+        return placesByVideoIds.values().stream()
+                .map(placeGroup -> toPlaceViewShare(placeGroup, registeredNames))
                 .filter(placeViewShare -> placeViewShare.viewShare() >= 1)
                 .sorted(Comparator.comparingLong(PlaceViewShare::viewShare).reversed()
                         .thenComparing(PlaceViewShare::placeKey))
@@ -72,26 +71,29 @@ public class ContentInsightsCalculator {
                 .toList();
     }
 
-    private Optional<PlaceViewShare> toPlaceViewShare(
-            OperatorPlace place, Map<Long, Integer> placeCountByVideoId, Set<String> registeredNames) {
-        List<OperatorVideo> viewedVideos =
-                place.videos().stream().filter(video -> video.viewCount() != null).toList();
-        if (viewedVideos.isEmpty()) {
-            return Optional.empty();
-        }
-        double viewShare = viewedVideos.stream()
-                .mapToDouble(video -> (double) video.viewCount() / placeCountByVideoId.getOrDefault(video.videoId(), 1))
+    // 나온 영상이 같은 장소 묶음 > 한 줄 ("첫 장소 외 N곳", 모두 등록된 곳일 때만 등록됨)
+    private PlaceViewShare toPlaceViewShare(List<OperatorPlace> placeGroup, Set<String> registeredNames) {
+        OperatorPlace leadPlace = placeGroup.get(0);
+        long totalViewCount = leadPlace.videos().stream()
+                .filter(video -> video.viewCount() != null)
+                .mapToLong(OperatorVideo::viewCount)
                 .sum();
-        long languageCount = place.videos().stream()
+        long languageCount = leadPlace.videos().stream()
                 .map(video -> toLanguageGroupCode(video.language()))
                 .filter(languageCode -> !UNKNOWN_LANGUAGE_CODE.equals(languageCode))
                 .distinct()
                 .count();
-        boolean isRegistered =
-                place.names().stream().map(PlaceKeyBuilder::normalizeName).anyMatch(registeredNames::contains);
-        return Optional.of(new PlaceViewShare(
-                place.placeKey(), place.displayName(), Math.round(viewShare), place.videoCount(),
-                Math.toIntExact(languageCount), isRegistered));
+        String displayName = placeGroup.size() == 1
+                ? leadPlace.displayName()
+                : "%s 외 %d곳".formatted(leadPlace.displayName(), placeGroup.size() - 1);
+        return new PlaceViewShare(
+                leadPlace.placeKey(), displayName, totalViewCount, leadPlace.videoCount(),
+                Math.toIntExact(languageCount),
+                placeGroup.stream().allMatch(place -> isRegistered(place, registeredNames)));
+    }
+
+    private boolean isRegistered(OperatorPlace place, Set<String> registeredNames) {
+        return place.names().stream().map(PlaceKeyBuilder::normalizeName).anyMatch(registeredNames::contains);
     }
 
     // 영상 언어 비율: 같은 영상은 한 번만 (여러 장소에 나와도), 많은 5개 언어 + 기타
