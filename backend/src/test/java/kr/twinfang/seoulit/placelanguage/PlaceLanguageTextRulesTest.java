@@ -48,4 +48,17 @@ class PlaceLanguageTextRulesTest {
         assertThat(NameWithOriginal.format("두산아트센터", "두산아트센터", "ko")).isEqualTo("두산아트센터");
         assertThat(NameWithOriginal.format("Space 111", "Space 111", "ja")).isEqualTo("Space 111");
     }
+
+    // 서수 접두 "제2"는 번역에서 낱말이 되어도 허용, 그 밖의 숫자 변경은 거부
+    @Test
+    void numberGuardAllowsOrdinalPrefixWordButNotOtherChanges() {
+        assertThat(TranslationNumberGuard.hasSameNumbersAndUrls("제2캠퍼스 10:00 개관", "Deuxième campus ouvert 10:00")).isTrue();
+        assertThat(TranslationNumberGuard.hasSameNumbersAndUrls("제2캠퍼스 10:00 개관", "Deuxième campus ouvert 11:00")).isFalse();
+    }
+
+    // 반복되는 숫자는 한 번만 써도 허용 (1월 1일 > 1 de enero)
+    @Test
+    void numberGuardAllowsRepeatedNumberWrittenOnce() {
+        assertThat(TranslationNumberGuard.hasSameNumbersAndUrls("1월 1일", "1 de enero")).isTrue();
+    }
 }

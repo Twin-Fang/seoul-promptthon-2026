@@ -13,7 +13,7 @@ interface AiSparkleProps {
 
 const sizeClassBySize: Record<AiSparkleSize, string> = {
   sm: "size-3.5",
-  md: "size-4",
+  md: "size-5",
   lg: "size-6",
 };
 
