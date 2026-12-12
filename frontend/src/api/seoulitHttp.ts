@@ -15,7 +15,7 @@ const ADMIN_PATH_PREFIX = "/api/admin/";
 export const ADMIN_LOGIN_PATH = `${ADMIN_PATH_PREFIX}login`;
 
 export interface ApiRequestOptions {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "DELETE";
   path: string;
   requestBody?: unknown;
   // 다른 출처로 보낼 때만 (스트림 직접 호출)

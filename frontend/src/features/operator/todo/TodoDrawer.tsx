@@ -14,7 +14,9 @@ import { VisitSeoulStatusBadge } from "../VisitSeoulStatusBadge";
 import { EvidenceVideos, LanguageBars } from "./TodoDetailLists";
 import { toDottedDate, toTodoViewCountText } from "./todoFormatters";
 import { findLatestPublishedOn } from "./todoMetrics";
+import type { TodoListKind } from "./todoFilter";
 import type { TodoStatus } from "./todoStatus";
+import { TodoResolveForm } from "./TodoResolveForm";
 
 interface TodoDrawerProps {
   // 열어 본 장소 (null 이면 닫힘, 닫히는 동안은 마지막 내용을 유지)
@@ -22,6 +24,10 @@ interface TodoDrawerProps {
   status: TodoStatus;
   // 새로 만들기만: 표와 같은 후보 조회 답 (다시 묻지 않음), 그 밖은 null
   relatedContentView: RelatedContentView | null;
+  // 처리 구역이 보내는 목록 종류 (같은 장소가 다른 목록에도 있어 종류별로 처리)
+  kind: TodoListKind;
+  // 처리를 마치면 호출 (목록을 다시 불러오고 서랍을 닫음)
+  onResolved: () => void;
   onCloseRequested: () => void;
 }
 
@@ -48,6 +54,8 @@ export function TodoDrawer({
   item,
   status,
   relatedContentView,
+  kind,
+  onResolved,
   onCloseRequested,
 }: TodoDrawerProps) {
   const isOpen = item !== null;
@@ -158,6 +166,7 @@ export function TodoDrawer({
               <RelatedContentList relatedContentView={relatedContentView} />
             )}
           </div>
+          <TodoResolveForm key={`${kind}-${content.placeKey}`} item={content} kind={kind} onResolved={onResolved} />
         </>
       )}
     </aside>

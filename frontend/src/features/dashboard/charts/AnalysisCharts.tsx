@@ -23,7 +23,7 @@ export function TopPlacesInterestChart({ topPlaces }: { topPlaces: readonly TopP
   const bars = toTopPlaceBars(topPlaces);
   return (
     <DashboardChartPanel
-      title="관심도 TOP 장소"
+      title="관심도 높은 장소"
       description="관심점수(서버 계산) 순. 주홍은 비짓서울에서 찾지 못한 곳"
     >
       <ChartCanvas

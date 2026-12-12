@@ -12,8 +12,6 @@ export const TOP_CHANNEL_COUNT = 5;
 // 조회수를 만 단위로 줄여 보이는 기준
 const TEN_THOUSAND = 10000;
 const PERCENT_FACTOR = 100;
-// 선택한 주 하나만 집계하는 카드의 기간 표시 (3개월 그래프·전체 기간 카드와 구분)
-export const WEEK_PERIOD_LABEL = "선택한 주";
 // 외국어 영상 수에서 빼는 코드: 한국어, 언어를 알 수 없는 영상 (기타 other 는 외국어로 셈)
 const NON_FOREIGN_LANGUAGE_CODES = ["ko", "unknown"];
 // 좋아요 비율을 믿을 수 있는 최소 조회수 합 (이보다 적으면 비율을 내지 않음)

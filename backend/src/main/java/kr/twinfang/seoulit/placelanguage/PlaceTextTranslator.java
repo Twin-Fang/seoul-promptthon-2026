@@ -48,6 +48,12 @@ public class PlaceTextTranslator {
     private static final long MAXIMUM_WAIT_SECONDS = 8;
     // 실패한 묶음을 다시 호출하지 않는 시간
     private static final Duration FAILURE_RETRY_DELAY = Duration.ofMinutes(2);
+    // 검사에서 버려진 칸을 다시 요청할 때 덧붙이는 지시
+    private static final String RETRY_INSTRUCTION = "Your previous answer for these fields was rejected. "
+            + "Write every field only in the target language (no Korean characters, not English unless the target is English) "
+            + "and keep every digit group exactly as digits (for example 12월 becomes 12 plus the month name).";
+    // 일부 칸만 버려진 묶음을 다시 호출하지 않는 시간
+    private static final Duration PARTIAL_FAILURE_RETRY_DELAY = Duration.ofMinutes(10);
     private static final String SOURCE_TEXTS_CLOSING_TAG = "</source_texts>";
     private static final String ESCAPED_CLOSING_TAG = "<\\/source_texts>";
     private static final TypeReference<Map<String, String>> TEXT_BY_FIELD_TYPE = new TypeReference<>() {
@@ -80,20 +86,31 @@ public class PlaceTextTranslator {
 
     /**
      * 칸 이름 > 원문 묶음을 화면 언어로 번역 (검사를 통과한 칸만 담김, 실패하면 빈 맵)
+     * 저장된 번역에 빠진 칸(검사에서 버려졌던 칸)은 그 칸만 다시 번역해 저장본에 합침
      */
     public Map<String, String> translate(String placeId, String language, Map<String, String> sourceTextByField) {
         if (sourceTextByField.isEmpty() || VisitSeoulLanguages.findSupportedLanguage(language).isEmpty()) {
             return Map.of();
         }
-        String translationKey = buildTranslationKey(placeId, language, sourceTextByField);
-        Optional<Map<String, String>> storedTranslation = findStored(translationKey);
-        if (storedTranslation.isPresent()) {
-            return storedTranslation.get();
+        String storedKey = buildTranslationKey(placeId, language, sourceTextByField);
+        Map<String, String> storedTextByField = findStored(storedKey).orElse(Map.of());
+        Map<String, String> missingSourceByField = new LinkedHashMap<>(sourceTextByField);
+        missingSourceByField.keySet().removeAll(storedTextByField.keySet());
+        if (missingSourceByField.isEmpty()) {
+            return storedTextByField;
         }
-        if (isRecentlyFailed(translationKey)) {
-            return Map.of();
+        String missingKey = buildTranslationKey(placeId, language, missingSourceByField);
+        if (isRecentlyFailed(missingKey)) {
+            return storedTextByField;
         }
-        return waitForTranslation(translationKey, placeId, language, sourceTextByField);
+        Map<String, String> newTextByField = waitForTranslation(
+                missingKey, storedKey, placeId, language, sourceTextByField, missingSourceByField);
+        if (newTextByField.isEmpty()) {
+            return storedTextByField;
+        }
+        Map<String, String> mergedTextByField = new LinkedHashMap<>(storedTextByField);
+        mergedTextByField.putAll(newTextByField);
+        return mergedTextByField;
     }
 
     /**
@@ -114,42 +131,83 @@ public class PlaceTextTranslator {
      * 장소 이름 묶음을 뒤에서 번역해 저장 (기다리지 않음, 다음 요청부터 findStoredNames로 읽음)
      */
     public void translateNamesInBackground(Map<String, String> koreanNameByPlaceId, String language) {
+        startNamesTranslation(koreanNameByPlaceId, language);
+    }
+
+    /**
+     * 장소 이름 묶음의 번역 (장소 ID > 번역한 이름): 저장된 것 + 없는 것은 최대 대기 시간 안에 번역, 못 한 이름은 빠짐
+     */
+    public Map<String, String> translateNames(Map<String, String> koreanNameByPlaceId, String language) {
+        if (koreanNameByPlaceId.isEmpty() || VisitSeoulLanguages.findSupportedLanguage(language).isEmpty()) {
+            return Map.of();
+        }
+        Map<String, String> translatedNameByPlaceId = new HashMap<>(findStoredNames(koreanNameByPlaceId, language));
+        Map<String, String> missingNameByPlaceId = new LinkedHashMap<>(koreanNameByPlaceId);
+        missingNameByPlaceId.keySet().removeAll(translatedNameByPlaceId.keySet());
+        CompletableFuture<Map<String, String>> runningFuture = startNamesTranslation(missingNameByPlaceId, language);
+        if (runningFuture == null) {
+            return translatedNameByPlaceId;
+        }
+        try {
+            translatedNameByPlaceId.putAll(runningFuture.get(MAXIMUM_WAIT_SECONDS, TimeUnit.SECONDS));
+        } catch (TimeoutException timeout) {
+            log.warn("[place translation] slow : names answered with original after {}s", MAXIMUM_WAIT_SECONDS);
+        } catch (InterruptedException interruption) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException failure) {
+            log.warn("[place translation] names failed : {}", failure.getClass().getSimpleName());
+        }
+        return translatedNameByPlaceId;
+    }
+
+    // 이름 묶음 호출 시작 (같은 묶음이 진행 중이면 그 호출에 합류, 최근 실패·한도 초과·빈 묶음이면 null)
+    private CompletableFuture<Map<String, String>> startNamesTranslation(
+            Map<String, String> koreanNameByPlaceId, String language) {
         if (koreanNameByPlaceId.isEmpty()) {
-            return;
+            return null;
         }
         String batchKey = "names:" + language + ":" + hash(new TreeMap<>(koreanNameByPlaceId));
-        if (isRecentlyFailed(batchKey) || runningByKey.putIfAbsent(batchKey, new CompletableFuture<>()) != null) {
-            return;
+        if (isRecentlyFailed(batchKey)) {
+            return null;
+        }
+        CompletableFuture<Map<String, String>> ownFuture = new CompletableFuture<>();
+        CompletableFuture<Map<String, String>> runningFuture = runningByKey.putIfAbsent(batchKey, ownFuture);
+        if (runningFuture != null) {
+            return runningFuture;
         }
         if (!dailyCallLimiter.tryAcquire()) {
             log.warn("[place translation] rejected : daily call limit reached");
             finishFailed(batchKey);
-            return;
+            return null;
         }
         executorService.execute(() -> {
             Map<String, String> translatedNameByPlaceId =
-                    callAndValidate(language, new LinkedHashMap<>(koreanNameByPlaceId));
+                    callAndValidate(language, new LinkedHashMap<>(koreanNameByPlaceId), true);
             translatedNameByPlaceId.forEach((placeId, name) -> save(
                     buildTranslationKey(placeId, language, Map.of(NAME_FIELD, koreanNameByPlaceId.get(placeId))),
                     placeId, language, hash(new TreeMap<>(Map.of(NAME_FIELD, koreanNameByPlaceId.get(placeId)))),
                     Map.of(NAME_FIELD, name)));
             finishWith(batchKey, translatedNameByPlaceId);
         });
+        return ownFuture;
     }
 
     // 영어 표기를 허용하는 이름 칸
     private static final Set<String> NAME_FIELDS = Set.of("title", "name", "venue");
+    // 이름으로 보는 칸 이름 접두어 (지하철 역 이름: subwayStation.0, subwayStation.1)
+    private static final String STATION_NAME_FIELD_PREFIX = "subwayStation";
 
     /** 이름 1건의 칸 이름 (이름 묶음 저장과 읽기 공통) */
     public static final String NAME_FIELD = "name";
 
-    // 진행 중인 호출에 합류 > 최대 대기 후 빈 결과
+    // 진행 중인 호출에 합류 > 최대 대기 후 빈 결과 (새로 번역한 칸만 돌려줌)
     private Map<String, String> waitForTranslation(
-            String translationKey, String placeId, String language, Map<String, String> sourceTextByField) {
+            String missingKey, String storedKey, String placeId, String language,
+            Map<String, String> fullSourceByField, Map<String, String> missingSourceByField) {
         CompletableFuture<Map<String, String>> ownFuture = new CompletableFuture<>();
-        CompletableFuture<Map<String, String>> runningFuture = runningByKey.putIfAbsent(translationKey, ownFuture);
+        CompletableFuture<Map<String, String>> runningFuture = runningByKey.putIfAbsent(missingKey, ownFuture);
         if (runningFuture == null) {
-            startTranslation(translationKey, placeId, language, sourceTextByField);
+            startTranslation(missingKey, storedKey, placeId, language, fullSourceByField, missingSourceByField);
         }
         try {
             return (runningFuture != null ? runningFuture : ownFuture).get(MAXIMUM_WAIT_SECONDS, TimeUnit.SECONDS);
@@ -164,21 +222,39 @@ public class PlaceTextTranslator {
         }
     }
 
-    // 한도 확인 > 비동기 호출 > 저장 (성공·실패 공통으로 진행 목록에서 제거)
+    // 한도 확인 > 비동기 호출 > 저장본에 합쳐 저장 (성공·실패 공통으로 진행 목록에서 제거)
     private void startTranslation(
-            String translationKey, String placeId, String language, Map<String, String> sourceTextByField) {
+            String missingKey, String storedKey, String placeId, String language,
+            Map<String, String> fullSourceByField, Map<String, String> missingSourceByField) {
         if (!dailyCallLimiter.tryAcquire()) {
             log.warn("[place translation] rejected : daily call limit reached");
-            finishFailed(translationKey);
+            finishFailed(missingKey);
             return;
         }
         executorService.execute(() -> {
-            Map<String, String> translatedTextByField = callAndValidate(language, sourceTextByField);
+            Map<String, String> translatedTextByField = callAndValidate(language, missingSourceByField, false);
             if (!translatedTextByField.isEmpty()) {
-                save(translationKey, placeId, language, hash(new TreeMap<>(sourceTextByField)), translatedTextByField);
+                Map<String, String> mergedTextByField =
+                        new LinkedHashMap<>(findStored(storedKey).orElse(Map.of()));
+                mergedTextByField.putAll(translatedTextByField);
+                save(storedKey, placeId, language, hash(new TreeMap<>(fullSourceByField)), mergedTextByField);
             }
-            finishWith(translationKey, translatedTextByField);
+            markStillMissingAsFailed(placeId, language, missingSourceByField, translatedTextByField);
+            finishWith(missingKey, translatedTextByField);
         });
+    }
+
+    // 재시도 후에도 버려진 칸은 한동안 다시 호출하지 않음 (같은 칸을 조회마다 반복 호출하지 않기 위함)
+    private void markStillMissingAsFailed(
+            String placeId, String language, Map<String, String> missingSourceByField,
+            Map<String, String> translatedTextByField) {
+        Map<String, String> stillMissingSourceByField = new LinkedHashMap<>(missingSourceByField);
+        stillMissingSourceByField.keySet().removeAll(translatedTextByField.keySet());
+        if (!stillMissingSourceByField.isEmpty() && !translatedTextByField.isEmpty()) {
+            failedUntilByKey.put(
+                    buildTranslationKey(placeId, language, stillMissingSourceByField),
+                    Instant.now().plus(PARTIAL_FAILURE_RETRY_DELAY));
+        }
     }
 
     private void finishWith(String key, Map<String, String> translatedTextByField) {
@@ -195,17 +271,23 @@ public class PlaceTextTranslator {
         finishWith(key, Map.of());
     }
 
-    // Claude 호출 > 칸별 검사 (실패는 빈 결과, 호출 기록 저장은 성공·실패 공통)
-    private Map<String, String> callAndValidate(String language, Map<String, String> sourceTextByField) {
+    // Claude 호출 > 칸별 검사 > 버려진 칸만 1회 재호출 (실패는 빈 결과, 호출 기록 저장은 성공·실패 공통)
+    private Map<String, String> callAndValidate(
+            String language, Map<String, String> sourceTextByField, boolean isNameBatch) {
         CallTrace callTrace = new CallTrace();
         try {
-            TranslatedTextList output = claudeClient.requestStructuredOutput(
-                    new LlmRequest<>(
-                            LlmTask.PLACE_TRANSLATION, PipelineStep.S5, OPERATION_NAME, systemPrompt,
-                            buildUserMessage(language, sourceTextByField), TranslatedTextList.class,
-                            MAXIMUM_OUTPUT_TOKENS),
-                    callTrace);
-            return keepValidTranslations(sourceTextByField, output, language);
+            Map<String, String> validTextByField = requestAndValidate(
+                    language, sourceTextByField, isNameBatch, callTrace, null);
+            Map<String, String> rejectedSourceByField = new LinkedHashMap<>(sourceTextByField);
+            rejectedSourceByField.keySet().removeAll(validTextByField.keySet());
+            if (!rejectedSourceByField.isEmpty() && dailyCallLimiter.tryAcquire()) {
+                Map<String, String> retriedTextByField = requestAndValidate(
+                        language, rejectedSourceByField, isNameBatch, callTrace, RETRY_INSTRUCTION);
+                Map<String, String> mergedTextByField = new LinkedHashMap<>(validTextByField);
+                mergedTextByField.putAll(retriedTextByField);
+                return mergedTextByField;
+            }
+            return validTextByField;
         } catch (RuntimeException failure) {
             log.warn("[place translation] failed : {}", failure.getClass().getSimpleName());
             return Map.of();
@@ -214,11 +296,29 @@ public class PlaceTextTranslator {
         }
     }
 
+    private Map<String, String> requestAndValidate(
+            String language, Map<String, String> sourceTextByField, boolean isNameBatch, CallTrace callTrace,
+            String extraInstruction) {
+        TranslatedTextList output = claudeClient.requestStructuredOutput(
+                new LlmRequest<>(
+                        LlmTask.PLACE_TRANSLATION, PipelineStep.S5, OPERATION_NAME, systemPrompt,
+                        buildUserMessage(language, sourceTextByField, extraInstruction), TranslatedTextList.class,
+                        MAXIMUM_OUTPUT_TOKENS),
+                callTrace);
+        return keepValidTranslations(sourceTextByField, output, language, isNameBatch);
+    }
+
     /**
      * 칸별 검사: 원래 있던 칸, 비어 있지 않음, 숫자·URL 같음, 한글 안 남음(화면이 ko가 아닐 때), 긴 글이 영어 본문 아님(es·fr·de) (하나라도 어기면 그 칸은 버림)
      */
     static Map<String, String> keepValidTranslations(
             Map<String, String> sourceTextByField, TranslatedTextList output, String language) {
+        return keepValidTranslations(sourceTextByField, output, language, false);
+    }
+
+    // isNameBatch: 모든 칸이 이름 (영어 표기 허용)
+    static Map<String, String> keepValidTranslations(
+            Map<String, String> sourceTextByField, TranslatedTextList output, String language, boolean isNameBatch) {
         Map<String, String> validTextByField = new LinkedHashMap<>();
         if (output == null || output.entries() == null) {
             return validTextByField;
@@ -231,7 +331,7 @@ public class PlaceTextTranslator {
                     && TranslationNumberGuard.hasSameNumbersAndUrls(sourceText, translatedText)
                     && (isKoreanScreen || !ScreenLanguageText.containsHangul(translatedText));
             // 이름 칸은 영어 허용, 소개 같은 긴 글이 영어 본문이면 거부 (es, fr, de)
-            boolean isEnglishBody = isValid && !NAME_FIELDS.contains(entry.field())
+            boolean isEnglishBody = isValid && !isNameBatch && !isNameField(entry.field())
                     && EnglishBodyDetector.isEnglishBody(translatedText, language);
             if (isValid && !isEnglishBody) {
                 validTextByField.put(entry.field(), translatedText);
@@ -245,12 +345,17 @@ public class PlaceTextTranslator {
         return validTextByField;
     }
 
+    private static boolean isNameField(String field) {
+        return NAME_FIELDS.contains(field) || field.startsWith(STATION_NAME_FIELD_PREFIX);
+    }
+
     // 원문은 JSON 문자열로만 넣고 닫는 태그는 무력화 (원문은 지시가 아님)
-    private String buildUserMessage(String language, Map<String, String> sourceTextByField) {
+    private String buildUserMessage(String language, Map<String, String> sourceTextByField, String extraInstruction) {
         try {
             String sourceJson = objectMapper.writeValueAsString(sourceTextByField)
                     .replace(SOURCE_TEXTS_CLOSING_TAG, ESCAPED_CLOSING_TAG);
             return "Target language: " + VisitSeoulLanguages.toEnglishName(language) + " (" + language + ")\n"
+                    + (extraInstruction == null ? "" : extraInstruction + "\n")
                     + "<source_texts>\n" + sourceJson + "\n" + SOURCE_TEXTS_CLOSING_TAG;
         } catch (JsonProcessingException exception) {
             throw new IllegalStateException("Failed to serialize source texts", exception);

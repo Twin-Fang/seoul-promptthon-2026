@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../design/tokens.css";
+@import "../design/languageTokens.css";
 @import "../design/flowerTokens.css";
 @import "../design/base.css";
 @import "../design/motion.css";

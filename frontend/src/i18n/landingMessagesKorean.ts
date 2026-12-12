@@ -2,14 +2,14 @@ import type { LandingMessages } from "./LandingMessages";
 
 /** 홈 화면 문구: 한국어 (Figma 60:16) */
 export const landingMessagesKorean: LandingMessages = {
-  heroTitleLines: ["쇼츠에서 본 서울,", "어디인지 찾아드려요"],
+  heroTitleLines: ["쇼츠에서 본 서울,", "어디인지 찾아 드려요"],
   heroLead:
     "링크와 글을 입력하면 SEOULIT이 모은 쇼츠와 공식 데이터에서 서울의 비슷한 장소를 찾아요",
   heroSlideLabel: "배경 사진",
 
   searchLabel: "쇼츠 링크 또는 장소 설명",
   searchPlaceholder: "youtube.com/shorts/ 링크 또는 장소 설명을 입력하세요",
-  searchButton: "분석 시작",
+  searchButton: "분석하기",
   unsupportedLinkError: "YouTube 링크만 읽을 수 있어요. 아니면 장소를 글로 적어 주세요.",
 
   inspirationTitle: "Need some inspirations?",
@@ -17,12 +17,12 @@ export const landingMessagesKorean: LandingMessages = {
   methodsTitle: { beforeLogo: "", afterLogo: "으로 빠르게 장소를 찾아요" },
   linkMethod: {
     badge: "쇼츠 링크로",
-    description: "쇼츠 링크만 첨부하면\n영상 속 장소를 찾아드려요",
+    description: "쇼츠 링크만 첨부하면\n영상 속 장소를 찾아 드려요",
     copyChip: "복사",
   },
   keywordMethod: {
     badge: "이름이나 설명으로",
-    description: "광장시장, 성수동 카페처럼\n이름이나 설명을 입력하면 비슷한 장소를\n알려드려요",
+    description: "광장시장, 성수동 카페처럼\n이름이나 설명을 입력하면 비슷한 장소를\n알려 드려요",
     suggestions: [
       { label: "안국 근처 한옥 카페", tone: "teal" },
       { label: "경복궁 맛집", tone: "orange" },
@@ -41,9 +41,9 @@ export const landingMessagesKorean: LandingMessages = {
   publicDataItems: {
     seoulTransit: { name: "서울시 교통 데이터", description: "지하철·버스·따릉이·주차장" },
     tourApi: { name: "한국관광공사 TourAPI", description: "다국어 관광 정보, 주변 관광지" },
-    cityData: { name: "서울시 실시간 도시 데이터", description: "혼잡도, 날씨, 대기질" },
-    culturalEvents: { name: "서울시 문화행사", description: "주변 축제•공연" },
-    publicReservation: { name: "서울 공공서비스 예약", description: "체험 프로그램" },
+    cityData: { name: "서울 실시간 도시데이터", description: "혼잡도, 날씨, 대기질" },
+    culturalEvents: { name: "서울시 문화행사", description: "주변 축제·공연" },
+    publicReservation: { name: "서울시 공공서비스예약", description: "체험 프로그램" },
     visitSeoul: { name: "서울관광재단 Visit Seoul", description: "서울 관광 명소와 공식 장소 정보" },
     publicToilets: { name: "서울시 공중화장실", description: "주변 공중화장실 위치" },
     restaurantLicense: { name: "음식점 인허가", description: "영업 상태" },

@@ -73,7 +73,7 @@ export function TrendView({ todosResource, areasResource, briefing, onViewSelect
                 onAllAreasRequested={() => onViewSelected("areas")}
               />
             </div>
-            <ChartPanel title="주간 쇼츠 영상 추이" periodLabel="최근 3개월" description="목록에 있는 영상의 게시일 기준, 언어별 주간 영상 수">
+            <ChartPanel title="주간 쇼츠 영상 추이" iconName="activity" periodLabel="최근 3개월" description="목록에 있는 영상의 게시일 기준, 언어별 주간 영상 수">
               <WeeklyVideoChart todos={todos} />
             </ChartPanel>
           </>

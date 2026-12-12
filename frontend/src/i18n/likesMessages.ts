@@ -20,7 +20,7 @@ export const likesMessages: Record<UiLanguage, LikesMessages> = {
   },
   ko: {
     title: "좋아요",
-    emptyTitle: "좋아요한 곳이 없어요",
+    emptyTitle: "좋아요한 장소가 없어요",
     emptyDescription: "장소의 하트를 누르면 여기에 모여요.",
     findPlacesButton: "장소 찾기",
     categoryNames: { ATTRACTION: "관광지", RESTAURANT: "맛집", EVENT: "행사" },

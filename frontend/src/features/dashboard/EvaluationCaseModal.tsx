@@ -123,7 +123,7 @@ export function EvaluationCaseModal({
       placement="side"
       onCloseRequested={onCloseRequested}
     >
-      <DataTable
+      <DataTable paginationName="evaluation-cases"
         caption="캡션별 평가 결과"
         columns={caseColumns}
         rows={toCaseRows(cases)}

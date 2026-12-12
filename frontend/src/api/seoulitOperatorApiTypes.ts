@@ -179,3 +179,32 @@ export interface BriefingSection {
   topic: BriefingTopic;
   sentences: string[];
 }
+
+// 할 일 처리 종류: done 완료, falsePositive 오탐(잘못 잡힌 항목), exception 예외(하지 않기로 한 항목)
+export type TodoResolutionType = "done" | "falsePositive" | "exception";
+
+/** 처리 요청: listKind 는 할 일 목록 코드(newContent, verify, translate, outdated) */
+export interface TodoResolveRequest {
+  placeKey: string;
+  displayName: string;
+  listKind: string;
+  resolutionType: TodoResolutionType;
+  reason: string;
+}
+
+/** 처리 내역 1건 (되돌린 기록도 남음: isReverted) */
+export interface TodoResolution {
+  id: number;
+  placeKey: string;
+  displayName: string;
+  listKind: string;
+  resolutionType: TodoResolutionType;
+  reason: string;
+  resolvedAt: string;
+  isReverted: boolean;
+  revertedAt: string | null;
+}
+
+export interface TodoResolutionHistory {
+  resolutions: TodoResolution[];
+}
