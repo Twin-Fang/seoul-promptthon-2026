@@ -2,16 +2,16 @@ import type { TimelineMessages } from "./TimelineMessages";
 
 export const timelineMessagesKorean: TimelineMessages = {
   pageTitle: "영상 타임라인",
-  pageLead: "쇼츠 링크를 붙여 넣으면 몇 초에 어떤 장소가 나오는지 보여 줍니다.",
-  urlInputLabel: "유튜브 링크",
+  pageLead: "쇼츠 링크를 붙여 넣으면 몇 초에 어떤 장소가 나오는지 보여 줘요.",
+  urlInputLabel: "YouTube 링크",
   urlInputPlaceholder: "https://www.youtube.com/shorts/...",
   analyzeButton: "분석하기",
-  invalidLinkMessage: "유튜브 영상 또는 쇼츠 링크를 입력해 주세요.",
+  invalidLinkMessage: "YouTube 영상 또는 쇼츠 링크를 입력해 주세요.",
   loadingLabel: "영상을 분석하는 중",
   loadingHint: "장면을 하나씩 읽고 있어요. 1~3분쯤 걸려요.",
   errorTitle: "이 영상을 분석하지 못했어요",
   errorTextByCode: {
-    INVALID_INPUT: "분석할 수 없는 영상이에요. 3분 이하의 공개 유튜브 영상인지 확인해 주세요.",
+    INVALID_INPUT: "분석할 수 없는 영상이에요. 3분 이하의 공개 YouTube 영상인지 확인해 주세요.",
     ANALYSIS_LIMIT_REACHED: "지금은 새 영상을 분석할 수 있는 횟수를 다 썼어요. 잠시 뒤에 다시 시도해 주세요.",
     RATE_LIMITED: "요청이 너무 많아요. 1분 뒤에 다시 시도해 주세요.",
     NETWORK_ERROR: "연결이 끊겼어요. 다시 시도해 주세요.",

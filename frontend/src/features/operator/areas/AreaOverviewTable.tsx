@@ -87,7 +87,7 @@ export function AreaOverviewTable({ areas, outsideAreas, selectedName, onAreaSel
         </h2>
         <p className="text-sm text-text-muted">지역을 선택하면 지도와 상세 정보가 함께 바뀝니다.</p>
       </header>
-      <DataTable caption="최근 8주 지역별 쇼츠 수와 대표 분류" columns={columns} rows={orderedAreas}
+      <DataTable paginationName="area-overview" caption="최근 8주 지역별 쇼츠 수와 대표 분류" columns={columns} rows={orderedAreas}
         getRowKey={(area) => area.name} onRowSelected={(area) => onAreaSelected(area.name)}
         isRowSelected={(area) => area.name === selectedName} appearance="card" />
       {outsideAreas.length > 0 && (

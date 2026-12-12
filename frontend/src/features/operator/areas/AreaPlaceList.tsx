@@ -12,16 +12,16 @@ interface AreaPlaceListProps {
   todos: OperatorTodos | null;
 }
 
-// 상태 이름 > 할 일 화면과 같은 상태 (같은 색·아이콘), 확인 필요는 사람이 봐야 하는 "후보 있음" 모양
+// 상태 이름 > 할 일 화면과 같은 상태 (같은 색·아이콘), 검증 필요는 전용 모양
 const statusByStatusLabel: Record<string, TodoStatus> = {
   [placeStatusLabelByKind.newContent]: "none",
-  [placeStatusLabelByKind.verify]: "candidate",
+  [placeStatusLabelByKind.verify]: "needsVerification",
   [placeStatusLabelByKind.translate]: "translate",
   [placeStatusLabelByKind.outdated]: "outdated",
   [NO_ISSUE_STATUS_LABEL]: "registered",
 };
 
-// 합친 장소들 중 처음 문제가 있는 상태 (모두 문제 없으면 "할 일 없음")
+// 합친 장소들 중 처음 문제가 있는 상태 (모두 문제 없으면 "정상 확인됨")
 function toMergedStatusLabel(todos: OperatorTodos, placeKeys: readonly string[]): string {
   const statusLabels = placeKeys.map((placeKey) => toPlaceStatusLabel(todos, placeKey));
   return statusLabels.find((statusLabel) => statusLabel !== NO_ISSUE_STATUS_LABEL) ?? NO_ISSUE_STATUS_LABEL;

@@ -124,7 +124,7 @@ function TopSavedPlacesTable({ topPlaces }: { topPlaces: RankedPlace[] }) {
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-base font-semibold text-text">많이 저장한 장소</h3>
-      <DataTable
+      <DataTable paginationName="saved-places"
         caption="많이 저장한 장소 순위"
         columns={[
           { columnKey: "rank", header: "순위", renderCell: (place: RankedPlace) => topPlaces.indexOf(place) + 1 },

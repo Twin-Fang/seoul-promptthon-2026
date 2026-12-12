@@ -16,9 +16,9 @@ import { mockEngineStatus, mockSavedPlaceStatistics, mockWeeklyReport } from "./
 import {
   mockOperatorAreas,
   mockOperatorBriefing,
-  mockOperatorTodos,
   resolveMockRelatedContent,
 } from "./mockOperatorFixture";
+import { buildMockOperatorTodos, MOCK_TODO_RESOLUTIONS_PATH, resolveMockTodoResolution } from "./mockTodoResolutionFixture";
 import { buildMockLikedAnalysis, buildMockTimelineResponse } from "./mockTimelineFixture";
 
 // 분석 호출 대기 흉내 (진행 표시 확인용)
@@ -120,6 +120,10 @@ export async function resolveMockJson<ResponseBody>(
     latestAnalysis = buildMockTimelineResponse(analysis);
     return latestAnalysis as ResponseBody;
   }
+  if (pathWithoutQuery.startsWith(MOCK_TODO_RESOLUTIONS_PATH)) {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    return resolveMockTodoResolution(pathWithoutQuery, requestBody) as ResponseBody;
+  }
   await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
   return resolveMockDashboardJson(pathWithoutQuery, path) as ResponseBody;
 }
@@ -133,7 +137,7 @@ function resolveMockDashboardJson(pathWithoutQuery: string, path: string): unkno
   }
   // 재단 운영자 화면 (할 일, 뜨는 지역, AI 브리핑, 관련 비짓서울 콘텐츠)
   if (pathWithoutQuery === "/api/admin/operator/todos") {
-    return mockOperatorTodos;
+    return buildMockOperatorTodos();
   }
   if (pathWithoutQuery === "/api/admin/operator/areas") {
     return mockOperatorAreas;

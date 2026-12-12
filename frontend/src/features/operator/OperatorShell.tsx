@@ -27,7 +27,7 @@ import { TrendView } from "./trend/TrendView";
 /**
  * 운영자 화면 틀: 왼쪽 사이드바 + 고른 화면 (첫 화면은 한눈에 보기)
  * 할 일 목록은 여기서 한 번만 불러와 내려 줌 (메뉴를 바꿨다 돌아와도 다시 부르지 않음)
- * AI 브리핑은 할 일을 다 불러온 뒤(성공이든 실패든) 뒤에서 불러옴, 뜨는 지역은 할 일과 동시에 불러옴
+ * AI 브리핑·뜨는 지역은 할 일과 동시에 불러옴 (브리핑은 서버 저장본을 바로 받음)
  */
 export function OperatorShell() {
   // 브라우저에서만 그려지므로 시작 때 주소를 읽어도 됨
@@ -42,13 +42,10 @@ export function OperatorShell() {
   // 데이터 서버 값이라 이 탭에도 따로 보관하지 않음 (snapshotKey 없음)
   const todosResource = useRemoteResource(fetchOperatorTodos);
   const { data: todos } = todosResource;
-  const hasTodosFinished = todos !== null || todosResource.error !== null;
   // 뜨는 지역은 할 일과 동시에 부름 (데이터 서버 호출은 백엔드 전용 실행기가 3개로 제한함)
   const areasResource = useRemoteResource(fetchOperatorAreas);
-  // 브리핑은 서버가 아직 없거나 실패해도 화면에 영향이 없음 (값이 올 때만 그림)
-  const briefingResource = useRemoteResource(
-    hasTodosFinished ? fetchOperatorBriefing : null,
-  );
+  // 브리핑은 저장본을 바로 받으므로 처음부터 부름 (실패해도 화면에 영향이 없음, 값이 올 때만 그림)
+  const briefingResource = useRemoteResource(fetchOperatorBriefing);
   const risingAreaCount =
     areasResource.data === null || !areasResource.data.isAvailable
       ? null
@@ -108,6 +105,7 @@ export function OperatorShell() {
             todosResource={todosResource}
             areasResource={areasResource}
             briefing={briefingResource.data}
+            isBriefingLoading={briefingResource.data === null && briefingResource.error === null}
             onViewSelected={selectView}
             onTodoSelected={openTodo}
             onAreaSelected={openArea}

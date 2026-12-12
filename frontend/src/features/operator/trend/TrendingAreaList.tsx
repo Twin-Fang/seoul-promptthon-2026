@@ -33,6 +33,7 @@ export function TrendingAreaList({ trendingAreas, mostFeaturedAreas, status, onR
   const trendingAreaPanel = (
     <ChartPanel
       title="뜨는 지역"
+      iconName="mapPin"
       description={hasMostFeaturedFallback ? MOST_FEATURED_DESCRIPTION : "이전 4주 → 최근 4주 영상 수 변화, 급상승 먼저"}
     >
       {hasMostFeaturedFallback ? (

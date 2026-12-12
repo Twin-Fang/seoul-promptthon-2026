@@ -55,6 +55,22 @@ const koreanNeighborhoodNameByKey: Record<string, string> = {
   seodaemun: "서대문",
   seongbuk: "성북",
   jung: "중구",
+  // 서울 자치구 중 위에 없는 것 (영상에서 구 이름이 로마자로 뽑힘, 예: Gangseo)
+  gangdong: "강동",
+  gangbuk: "강북",
+  gangseo: "강서",
+  gwanak: "관악",
+  gwangjin: "광진",
+  guro: "구로",
+  geumcheon: "금천",
+  nowon: "노원",
+  dobong: "도봉",
+  dongjak: "동작",
+  seocho: "서초",
+  seongdong: "성동",
+  yangcheon: "양천",
+  eunpyeong: "은평",
+  jungnang: "중랑",
 };
 
 // 비교용 이름: 소문자, 따로 붙은 행정 구역 접미사(" dong", "-gu") 제거, 공백·하이픈 제거

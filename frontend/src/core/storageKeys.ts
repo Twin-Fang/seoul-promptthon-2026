@@ -22,3 +22,5 @@ export const SAVED_PLACE_DETAILS_STORAGE_KEY = "seoulit.savedPlaces.details";
 export const SYNCED_SAVED_PLACES_STORAGE_KEY = "seoulit.savedPlaces.synced";
 // localStorage: 하트의 익명 구분용 무작위 값 (서버에는 해시만 저장)
 export const SAVED_PLACE_CLIENT_TOKEN_STORAGE_KEY = "seoulit.savedPlaces.clientToken";
+// localStorage: 관리자 표별 한 쪽 건수 (키 뒤에 표 이름, 값 10·20·50)
+export const TABLE_PAGE_SIZE_STORAGE_KEY_PREFIX = "seoulit.tablePageSize.";

@@ -90,7 +90,7 @@ export function buildTodoSummaryCards(todos: OperatorTodos): TodoSummaryCard[] {
   cards.push(
     {
       summaryKey: "manyVideosNotRegistered",
-      label: `영상 ${MANY_VIDEOS_MINIMUM_COUNT}개 이상인데 비짓서울에 없음`,
+      label: `영상 ${MANY_VIDEOS_MINIMUM_COUNT}개 이상인데 비짓서울 미등록`,
       count: todos.newContent.filter(
         (item) => item.videoCount >= MANY_VIDEOS_MINIMUM_COUNT,
       ).length,
