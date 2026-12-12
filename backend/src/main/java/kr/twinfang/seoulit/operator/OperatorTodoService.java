@@ -38,6 +38,7 @@ public class OperatorTodoService {
     private final OperatorPlaceCollector operatorPlaceCollector;
     private final OperatorDataClient operatorDataClient;
     private final TodoListBuilder todoListBuilder;
+    private final ContentInsightsCalculator contentInsightsCalculator;
     // 동시에 온 요청은 데이터 서버를 한 번만 조회 (결과를 남기지 않음)
     private final SingleFlight<TodoResponse> singleFlight = new SingleFlight<>();
 
@@ -72,7 +73,9 @@ public class OperatorTodoService {
                 lists.newContent(),
                 lists.verify(),
                 lists.translate(),
-                lists.outdated());
+                lists.outdated(),
+                contentInsightsCalculator.calculate(
+                        places, lists, checks, todoListBuilder.findRegisteredNames(updates)));
     }
 
     // 공식 장소에 연결됐거나 비짓서울에 있는 곳은 실재를 물을 필요가 없음

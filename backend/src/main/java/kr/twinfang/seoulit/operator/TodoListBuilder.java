@@ -126,7 +126,10 @@ public class TodoListBuilder {
                 place.videos());
     }
 
-    private Set<String> findRegisteredNames(List<VisitSeoulUpdate> updates) {
+    /**
+     * 비짓서울 새 소식 > 등록된 곳의 정규화한 이름 (PUBLISH, UPDATE만)
+     */
+    public Set<String> findRegisteredNames(List<VisitSeoulUpdate> updates) {
         return updates.stream()
                 .filter(update -> update.type() != null && REGISTERED_UPDATE_TYPES.contains(update.type()))
                 .map(VisitSeoulUpdate::title)
