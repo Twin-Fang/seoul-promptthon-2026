@@ -262,13 +262,13 @@ export const mockOperatorAreas: OperatorAreas = {
 
 export const mockOperatorBriefing: OperatorBriefing = {
   isAvailable: true,
-  generatedAt: "2026-12-12T09:00:00+09:00",
-  summary: "성수동 영상이 가장 많이 나왔고, 비짓서울에 없는 달빛 소금빵 연구소부터 채워야 합니다.",
+  generatedAt: "2026-12-12T11:11:00+09:00",
+  summary: "서울숲 영상이 가장 많이 나왔고, 확인 필요 82건부터 먼저 채워야 합니다.",
   sections: [
-    { topic: "POPULAR_PLACE", sentences: ["달빛 소금빵 연구소가 영상 12개, 조회수 701,442회로 가장 많이 나왔습니다."] },
-    { topic: "TRENDING_AREA", sentences: ["망원동은 이전 4주의 3.7배로 늘었고, 성수동은 최근 4주에 영상 9개가 새로 나왔습니다."] },
-    { topic: "VIDEO_LANGUAGE", sentences: ["일본어 영상이 31%인데 일본어판 비짓서울 콘텐츠는 18%뿐입니다."] },
-    { topic: "VISIT_SEOUL_GAP", sentences: ["성수 연방과 명동교자는 영상이 많지만 중국어·일본어 안내가 없습니다."] },
+    { topic: "POPULAR_PLACE", sentences: ["서울숲은 영상 7개, 조회수 6,812회로 가장 많이 나왔고 비짓서울 보완 할 일은 없습니다.", "북촌한옥마을은 영상 6개, 조회수 4,465회이며 말레이어 번역판을 보강해야 합니다."] },
+    { topic: "TRENDING_AREA", sentences: ["인사동/삼청동/익선동은 이전 4주에는 영상이 없었는데 최근 4주에 3개 나왔습니다.", "코엑스몰은 이전 4주에는 없었는데 최근 4주에 영상이 3개 나왔습니다."] },
+    { topic: "VIDEO_LANGUAGE", sentences: ["중국어 영상이 6개로 가장 많고, 일본어와 한국어가 각각 5개로 뒤를 잇습니다."] },
+    { topic: "VISIT_SEOUL_GAP", sentences: ["확인 필요 82건, 새로 만들 콘텐츠 40건이 있어 실제 확인과 신규 콘텐츠 기획을 먼저 해야 합니다.", "북촌한옥마을은 말레이어 번역판이 빠져 있어 번역 보강이 필요합니다."] },
   ],
 };
 

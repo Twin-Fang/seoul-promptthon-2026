@@ -5,14 +5,20 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import kr.twinfang.seoulit.calllog.CallTrace;
@@ -26,6 +32,7 @@ import kr.twinfang.seoulit.llm.ClaudeClient;
 import kr.twinfang.seoulit.llm.LlmRequest;
 import kr.twinfang.seoulit.llm.LlmTask;
 import kr.twinfang.seoulit.llm.PromptTemplateLoader;
+import kr.twinfang.seoulit.operator.BriefingStore.StoredBriefing;
 import kr.twinfang.seoulit.operator.OperatorResponses.BriefingResponse;
 import kr.twinfang.seoulit.operator.OperatorResponses.BriefingSection;
 import lombok.extern.slf4j.Slf4j;
@@ -33,8 +40,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * 운영자 AI 브리핑: 할 일·뜨는 지역·새 소식 > digest > Claude(주간 요약과 같은 모델 설정) > 형식·숫자 검증 > 메모리 캐시
- * DB 저장 없음(데이터 서버 값), 트랜잭션 없음, 실패는 예외 대신 isAvailable=false
+ * 운영자 AI 브리핑: 할 일·뜨는 지역·새 소식 > digest > Claude(주간 요약과 같은 모델 설정) > 형식·숫자 검증 > DB 저장
+ * 저장본이 있으면 바로 반환하고 digest 확인·재생성은 뒤에서(stale-while-revalidate), 실패는 예외 대신 isAvailable=false
  */
 @Slf4j
 @Service
@@ -45,9 +52,11 @@ public class OperatorBriefingService {
     private static final long MAXIMUM_OUTPUT_TOKENS = 1500;
     private static final String DIGEST_OPENING_TAG = "<digest>";
     private static final String DIGEST_CLOSING_TAG = "</digest>";
-    // 성공 결과 보관 시간, 실패 결과는 짧게 (화면을 열 때마다 Claude 를 다시 부르지 않게)
-    private static final Duration SUCCESS_TIME_TO_LIVE = Duration.ofHours(6);
-    private static final Duration FAILURE_TIME_TO_LIVE = Duration.ofMinutes(5);
+    // 저장본이 있을 때 digest 확인(데이터 서버 호출 포함)을 다시 시작하는 최소 간격
+    private static final Duration REFRESH_CHECK_INTERVAL = Duration.ofMinutes(5);
+    // 실패한 digest 를 다시 시도하지 않는 시간 (화면을 열 때마다 Claude 를 다시 부르지 않게)
+    private static final Duration FAILURE_RETRY_DELAY = Duration.ofMinutes(5);
+    private static final int MAXIMUM_FAILURE_MEMO_COUNT = 20;
     private static final int MAXIMUM_SUMMARY_LENGTH = 120;
     private static final int MAXIMUM_SENTENCE_LENGTH = 100;
     // Claude 호출 최대 횟수 (최초 1회 + 거절 사유를 덧붙인 재시도 1회)
@@ -68,9 +77,16 @@ public class OperatorBriefingService {
     private final CallLogRecorder callLogRecorder;
     private final String systemPrompt;
     private final Clock clock;
-    private final BriefingCache briefingCache;
+    private final BriefingStore briefingStore;
+    // 뒤에서 digest 를 확인·재생성하는 실행기
+    private final Executor refreshExecutor;
     // 같은 digest 의 동시 요청은 Claude 를 한 번만 부름
     private final SingleFlight<BriefingResponse> singleFlight = new SingleFlight<>();
+    // 뒤 갱신은 한 번에 1건, 시작 간격 제한
+    private final AtomicBoolean isRefreshRunning = new AtomicBoolean();
+    private volatile Instant lastRefreshStartedAt = Instant.MIN;
+    // digest 해시 > 실패 후 재시도 가능 시각
+    private final Map<String, Instant> retryAllowedAtByDigestHash = new ConcurrentHashMap<>();
 
     @Autowired
     public OperatorBriefingService(
@@ -80,12 +96,18 @@ public class OperatorBriefingService {
             OperatorBriefingDigestBuilder digestBuilder,
             ClaudeClient claudeClient,
             CallLogRecorder callLogRecorder,
-            PromptTemplateLoader promptTemplateLoader) {
+            PromptTemplateLoader promptTemplateLoader,
+            BriefingStore briefingStore) {
         this(operatorTodoService, operatorAreaService, operatorUpdateService, digestBuilder, claudeClient,
-                callLogRecorder, promptTemplateLoader, Clock.system(SeoulTime.ZONE_ID));
+                callLogRecorder, promptTemplateLoader, briefingStore, Clock.system(SeoulTime.ZONE_ID),
+                Executors.newSingleThreadExecutor(runnable -> {
+                    Thread thread = new Thread(runnable, "operator-briefing-refresh");
+                    thread.setDaemon(true);
+                    return thread;
+                }));
     }
 
-    // 테스트용: 시계 교체
+    // 테스트용: 시계·갱신 실행기 교체
     OperatorBriefingService(
             OperatorTodoService operatorTodoService,
             OperatorAreaService operatorAreaService,
@@ -94,7 +116,9 @@ public class OperatorBriefingService {
             ClaudeClient claudeClient,
             CallLogRecorder callLogRecorder,
             PromptTemplateLoader promptTemplateLoader,
-            Clock clock) {
+            BriefingStore briefingStore,
+            Clock clock,
+            Executor refreshExecutor) {
         this.operatorTodoService = operatorTodoService;
         this.operatorAreaService = operatorAreaService;
         this.operatorUpdateService = operatorUpdateService;
@@ -103,29 +127,76 @@ public class OperatorBriefingService {
         this.callLogRecorder = callLogRecorder;
         this.systemPrompt = promptTemplateLoader.loadPrompt(SYSTEM_PROMPT_FILE_NAME);
         this.clock = clock;
-        this.briefingCache = new BriefingCache(clock);
+        this.briefingStore = briefingStore;
+        this.refreshExecutor = refreshExecutor;
     }
 
     /**
-     * 브리핑 조회: digest 구성 > 캐시 확인 > 생성 (입력이 비었거나 어느 단계든 실패하면 isAvailable=false)
+     * 브리핑 조회: 저장본 있음 > 즉시 반환 + 뒤에서 갱신 확인 / 저장본 없음 > digest 구성 > 생성 (실패하면 isAvailable=false)
      */
     public BriefingResponse findBriefing() {
         try {
-            Optional<String> digest = buildDigest();
-            if (digest.isEmpty()) {
-                return createUnavailableResponse();
+            Optional<StoredBriefing> latestBriefing = briefingStore.findLatest();
+            if (latestBriefing.isPresent()) {
+                startRefreshInBackground(latestBriefing.get().digestHash());
+                return latestBriefing.get().response();
             }
-            String digestHash = hashDigest(digest.get());
-            Optional<BriefingResponse> cachedBriefing = briefingCache.find(digestHash);
-            if (cachedBriefing.isPresent()) {
-                return cachedBriefing.get();
-            }
-            return singleFlight.run(
-                    digestHash, () -> generateAndCache(digestHash, digest.get()), UnaryOperator.identity());
+            return generateFirstBriefing();
         } catch (RuntimeException failure) {
             logFailure(failure.getClass().getSimpleName() + " " + failure.getMessage());
             return createUnavailableResponse();
         }
+    }
+
+    // 저장본이 전혀 없을 때만 기다림: digest 구성 > (같은 digest 동시 요청은 1회) 생성
+    private BriefingResponse generateFirstBriefing() {
+        Optional<String> digest = buildDigest();
+        if (digest.isEmpty()) {
+            return createUnavailableResponse();
+        }
+        String digestHash = hashDigest(digest.get());
+        if (isRetryBlocked(digestHash)) {
+            return createUnavailableResponse();
+        }
+        return singleFlight.run(
+                digestHash, () -> generateAndSave(digestHash, digest.get()), UnaryOperator.identity());
+    }
+
+    // 뒤 갱신 시작: 이미 실행 중이거나 최근에 시작했으면 건너뜀
+    private void startRefreshInBackground(String storedDigestHash) {
+        Instant now = clock.instant();
+        if (now.isBefore(lastRefreshStartedAt.plus(REFRESH_CHECK_INTERVAL))
+                || !isRefreshRunning.compareAndSet(false, true)) {
+            return;
+        }
+        lastRefreshStartedAt = now;
+        try {
+            refreshExecutor.execute(() -> {
+                try {
+                    refreshIfDigestChanged(storedDigestHash);
+                } catch (RuntimeException failure) {
+                    logFailure("refresh " + failure.getClass().getSimpleName() + " " + failure.getMessage());
+                } finally {
+                    isRefreshRunning.set(false);
+                }
+            });
+        } catch (RuntimeException failure) {
+            isRefreshRunning.set(false);
+            throw failure;
+        }
+    }
+
+    // digest 해시가 저장본과 같으면 끝, 다르면 새로 생성해 저장
+    private void refreshIfDigestChanged(String storedDigestHash) {
+        Optional<String> digest = buildDigest();
+        if (digest.isEmpty()) {
+            return;
+        }
+        String digestHash = hashDigest(digest.get());
+        if (digestHash.equals(storedDigestHash) || isRetryBlocked(digestHash)) {
+            return;
+        }
+        singleFlight.run(digestHash, () -> generateAndSave(digestHash, digest.get()), UnaryOperator.identity());
     }
 
     private Optional<String> buildDigest() {
@@ -133,14 +204,26 @@ public class OperatorBriefingService {
                 operatorTodoService.findTodos(), operatorAreaService.findAreas(), operatorUpdateService.findUpdates(1));
     }
 
-    // 캐시 재확인 > Claude 호출 > 검증 > 캐시 저장 (실패도 짧게 저장)
-    private BriefingResponse generateAndCache(String digestHash, String digest) {
-        Optional<BriefingResponse> cachedBriefing = briefingCache.find(digestHash);
-        if (cachedBriefing.isPresent()) {
-            return cachedBriefing.get();
+    private boolean isRetryBlocked(String digestHash) {
+        Instant retryAllowedAt = retryAllowedAtByDigestHash.get(digestHash);
+        return retryAllowedAt != null && clock.instant().isBefore(retryAllowedAt);
+    }
+
+    // 저장 재확인 > Claude 호출 > 검증 > 성공만 DB 저장 (실패는 재시도 시각만 메모리에 기록)
+    private BriefingResponse generateAndSave(String digestHash, String digest) {
+        Optional<StoredBriefing> latestBriefing = briefingStore.findLatest();
+        if (latestBriefing.isPresent() && latestBriefing.get().digestHash().equals(digestHash)) {
+            return latestBriefing.get().response();
         }
         BriefingResponse briefing = generate(digest);
-        briefingCache.put(digestHash, briefing, briefing.isAvailable() ? SUCCESS_TIME_TO_LIVE : FAILURE_TIME_TO_LIVE);
+        if (briefing.isAvailable()) {
+            briefingStore.save(digestHash, briefing);
+        } else {
+            if (retryAllowedAtByDigestHash.size() >= MAXIMUM_FAILURE_MEMO_COUNT) {
+                retryAllowedAtByDigestHash.clear();
+            }
+            retryAllowedAtByDigestHash.put(digestHash, clock.instant().plus(FAILURE_RETRY_DELAY));
+        }
         return briefing;
     }
 
