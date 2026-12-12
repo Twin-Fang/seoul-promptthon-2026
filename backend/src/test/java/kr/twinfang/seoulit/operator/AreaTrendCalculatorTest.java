@@ -964,7 +964,7 @@ class AreaTrendCalculatorTest {
         assertThat(briefing.isAvailable()).isTrue();
         assertThat(briefing.generatedAt()).isEqualTo("2026-12-12T09:00:00+09:00");
         assertThat(briefing.summary()).isEqualTo("광장시장이 조회 231만으로 가장 많이 본 곳");
-        assertThat(briefing.sections()).extracting(BriefingSection::topic).containsExactly("POPULAR_PLACE", "VISIT_SEOUL_GAP");
+        assertThat(briefing.sections()).extracting(BriefingSection::topic).containsExactly("POPULAR_PLACE", "VIDEO_LANGUAGE", "VISIT_SEOUL_GAP");
         assertThat(briefing.sections().get(0).sentences()).containsExactly("광장시장 영상 18건");
     }
 
@@ -973,7 +973,7 @@ class AreaTrendCalculatorTest {
         claudeReturns(draftOf("요약", section("VISIT_SEOUL_GAP", "광장시장 18건"), section("POPULAR_PLACE", "광장시장 18건")));
 
         assertThat(briefingService.findBriefing().sections()).extracting(BriefingSection::topic)
-                .containsExactly("POPULAR_PLACE", "VISIT_SEOUL_GAP");
+                .containsExactly("POPULAR_PLACE", "VIDEO_LANGUAGE", "VISIT_SEOUL_GAP");
     }
 
     @Test
@@ -1045,7 +1045,7 @@ class AreaTrendCalculatorTest {
     }
 
     @Test
-    void dropsOnlySentencesWithNumberNotInDigestAndRemovesEmptiedSection() {
+    void dropsOnlySentencesWithNumberNotInDigestAndFillsEmptiedSection() {
         claudeReturns(draftOf("광장시장 영상 18건",
                 section("POPULAR_PLACE", "광장시장 영상 18건", "광장시장 영상 36건"),
                 section("VISIT_SEOUL_GAP", "광장시장 99곳 점검")));
@@ -1053,8 +1053,9 @@ class AreaTrendCalculatorTest {
         BriefingResponse briefing = briefingService.findBriefing();
 
         assertThat(briefing.isAvailable()).isTrue();
-        assertThat(briefing.sections()).hasSize(1);
         assertThat(briefing.sections().get(0).sentences()).containsExactly("광장시장 영상 18건");
+        assertThat(briefing.sections()).last().satisfies(section ->
+                assertThat(section.sentences()).containsExactly("비짓서울에 보완할 일은 새로 만들 콘텐츠 1건입니다."));
         verify(claudeClient, times(1)).requestStructuredOutput(any(), any());
         verify(callLogRecorder, times(1)).saveTrace(any(), any());
     }
@@ -1655,7 +1656,7 @@ class AreaTrendCalculatorTest {
         assertThat(digest.get("period").asText()).isEqualTo("2026-09-12 ~ 2026-12-12");
         assertThat(digest.get("analyzedShortsCount").asLong()).isEqualTo(120);
         assertThat(digest.get("todoCountByKind").get("새로 만들 콘텐츠").asInt()).isEqualTo(1);
-        assertThat(digest.get("todoCountByKind").get("검증 필요").asInt()).isEqualTo(1);
+        assertThat(digest.get("todoCountByKind").get("장소 확인 필요").asInt()).isEqualTo(1);
         assertThat(digest.get("todoCountByKind").get("번역 보강").asInt()).isZero();
         assertThat(digest.get("todoCountByKind").get("정보 오래됨").asInt()).isZero();
         assertThat(digest.get("videoCountByLanguage").get("영어").asInt()).isEqualTo(5);
