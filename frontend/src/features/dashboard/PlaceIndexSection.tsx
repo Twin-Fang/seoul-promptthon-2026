@@ -66,7 +66,7 @@ export function PlaceIndexSection({ retrieval }: PlaceIndexSectionProps) {
       <DashboardSection
         sectionId="engine"
         title="검색 색인 (RAG)"
-        description="재단 공식 장소를 의미로 찾기 위한 벡터 색인입니다. 색인이 없으면 키워드 검색만으로 대조합니다."
+        description="재단 공식 장소를 의미로 찾기 위한 벡터 색인입니다. 색인이 없으면 키워드 검색만으로 공식 정보를 대조합니다."
         resource={indexStatusResource}
         isOptionalFeature
         action={
@@ -120,7 +120,7 @@ function PlaceIndexBody({
     <div className="flex flex-col gap-4">
       {!status.isEnabled && (
         <InlineStatus tone="info" isMuted>
-          벡터 검색 연동 전 (키워드 검색만으로 대조 중)
+          벡터 검색 연동 전 (키워드 검색만으로 공식 정보 대조 중)
         </InlineStatus>
       )}
       {status.isRunning && (

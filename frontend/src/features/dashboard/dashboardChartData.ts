@@ -167,9 +167,9 @@ export function toAccuracyBars(metrics: AccuracyMetrics): PercentBar[] {
   const candidates: Array<[string, number | null]> = [
     ["추출 정밀도", metrics.extractionPrecision],
     ["추출 재현율", metrics.extractionRecall],
-    ["대조 정확도", metrics.matchingPrecision],
-    ["대조 재현율", metrics.matchingRecall],
-    ["대조 판정 정확도", metrics.matchDecisionAccuracy],
+    ["공식 정보 대조 정확도", metrics.matchingPrecision],
+    ["공식 정보 대조 재현율", metrics.matchingRecall],
+    ["공식 정보 대조 판정 정확도", metrics.matchDecisionAccuracy],
   ];
   return candidates.flatMap(([label, rate]) =>
     rate === null ? [] : [{ label, percent: rate * PERCENT_FACTOR }],

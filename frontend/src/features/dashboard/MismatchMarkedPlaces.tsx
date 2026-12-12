@@ -6,7 +6,7 @@ interface MismatchMarkedPlacesProps {
   onPlaceSelected: (place: MismatchMarkedPlace) => void;
 }
 
-/** 오매칭으로 제외한 곳: 근거가 모두 오매칭 표시되어 순위에서 빠진 곳, 눌러서 근거 확인·해제 */
+/** 불일치로 제외한 곳: 근거가 모두 오매칭 표시되어 순위에서 빠진 곳, 눌러서 근거 확인·해제 */
 export function MismatchMarkedPlaces({
   mismatchMarkedPlaces,
   onPlaceSelected,
@@ -18,10 +18,10 @@ export function MismatchMarkedPlaces({
   return (
     <div className="flex flex-col gap-2">
       <h3 className="font-display text-lg font-semibold text-text">
-        오매칭으로 제외한 곳 {mismatchMarkedPlaces.length}곳
+        불일치로 제외한 곳 {mismatchMarkedPlaces.length}곳
       </h3>
       <p className="text-xs text-text-muted">
-        근거 영상이 모두 오매칭으로 표시되어 순위에서 빠졌습니다. 잘못
+        근거 영상이 모두 불일치로 표시되어 순위에서 빠졌습니다. 잘못
         표시했다면 근거를 열어 해제할 수 있습니다.
       </p>
       <ul className="flex flex-col border-t border-text">

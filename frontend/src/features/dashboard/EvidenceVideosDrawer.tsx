@@ -77,7 +77,7 @@ export function EvidenceVideosDrawer({
         isOpen={isOpen}
         placement="side"
         title={place?.displayName ?? ""}
-        description="이 순위의 근거가 된 영상과 근거 구절입니다. 잘못 이어진 영상은 오매칭으로 표시하면 점수에서 빠지고, 여기서 다시 해제할 수 있습니다."
+        description="이 순위의 근거가 된 영상과 근거 구절입니다. 잘못 이어진 영상은 불일치로 표시하면 점수에서 빠지고, 여기서 다시 해제할 수 있습니다."
         closeLabel="닫기"
         onCloseRequested={() => onCloseRequested(hasMismatchChanged)}
       >
@@ -112,9 +112,9 @@ export function EvidenceVideosDrawer({
       </Modal>
       <ConfirmDialog
         isOpen={mentionIdToConfirm !== null}
-        title="오매칭으로 표시할까요?"
+        title="불일치로 표시할까요?"
         description="이 영상은 이 장소의 관심점수와 영상 수에서 빠집니다. 이 패널에서 언제든 다시 해제할 수 있습니다."
-        confirmLabel="오매칭 표시"
+        confirmLabel="불일치 표시"
         cancelLabel="취소"
         onConfirmed={() => {
           if (mentionIdToConfirm !== null) {
