@@ -34,6 +34,8 @@ interface KeyNumberCardProps {
   onSelected?: () => void;
   // 있으면 이 순서로 차례로 떠오름
   revealOrder?: number;
+  // 할 일이 없는 0건 등 강조하지 않을 카드 (회색 아이콘 칸, 가는 회색 숫자)
+  isMuted?: boolean;
 }
 
 const formatWholeCount = (count: number) => formatCount(Math.round(count));
@@ -52,6 +54,7 @@ export function KeyNumberCard({
   hint,
   onSelected,
   revealOrder,
+  isMuted = false,
 }: KeyNumberCardProps) {
   const body = (
     <>
@@ -60,7 +63,7 @@ export function KeyNumberCard({
           aria-hidden
           className={joinClassNames(
             "grid size-9 shrink-0 place-items-center rounded-control",
-            iconTileClassNameByTone[tone],
+            iconTileClassNameByTone[isMuted ? "neutral" : tone],
           )}
         >
           {isAiMark ? <AiSparkle size="md" state="idle" /> : <Icon name={iconName} className="size-5" />}
@@ -74,7 +77,7 @@ export function KeyNumberCard({
       </span>
       {/* 이름 줄 길이가 달라도 숫자·힌트는 같은 높이에 정렬 */}
       <span className="mt-auto flex flex-col gap-1.5">
-        <span className="text-feature font-extrabold text-text tabular-nums">
+        <span className={joinClassNames("text-feature tabular-nums", isMuted ? "font-semibold text-text-muted" : "font-extrabold text-text")}>
           {value === null ? (
             "-"
           ) : (
