@@ -119,21 +119,22 @@ export function PlaceTimelineRow({
                       : "border-transparent bg-surface-muted hover:border-border",
                   )}
                 >
-                  {/* 분류 칩 + 시간 한 줄: 칩이 길면 칩이 말줄임으로 줄어 시간과 겹치지 않음 */}
-                  <div className="flex w-full items-start justify-between gap-3">
+                  {/* 분류 칩 + 시간: 칩이 길면 글자를 줄바꿈하고, 시간과 한 줄에 못 담기면 시간이 아랫줄로 (잘림·겹침 없음) */}
+                  <div className="flex w-full flex-wrap items-start justify-between gap-x-3 gap-y-2">
                     <span
                       className={joinClassNames(
-                        "flex h-11.75 min-w-0 items-center gap-2 rounded-full px-5.75 text-base leading-none font-semibold tracking-compact text-text",
+                        "flex min-h-11.75 max-w-full items-center gap-2 rounded-full px-4.5 py-3 text-base leading-tight font-semibold tracking-compact text-text",
                         isSelected ? "bg-surface-muted" : "bg-surface",
                       )}
                     >
                       <Icon name={ICON_NAME_BY_PLACE_KIND[placeKind]} className="size-4.5 shrink-0 text-brand" />
-                      <span title={messages.toCategoryName(placeKind)} className="min-w-0 truncate">
+                      {/* 긴 한 단어는 언어별 하이픈으로, 그래도 안 되면 글자 단위로 꺾음 */}
+                      <span lang={messages.uiLanguage} className="min-w-0 [overflow-wrap:anywhere] hyphens-auto">
                         {messages.toCategoryName(placeKind)}
                       </span>
                     </span>
                     {moment.startSeconds !== null && (
-                      <span className="shrink-0 text-base leading-4 font-medium tracking-compact text-text-timestamp tabular-nums">
+                      <span className="ml-auto shrink-0 text-base leading-4 font-medium tracking-compact text-text-timestamp tabular-nums">
                         {formatTimestampText(moment.startSeconds)}
                       </span>
                     )}
