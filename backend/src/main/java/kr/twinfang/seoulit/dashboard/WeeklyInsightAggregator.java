@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import kr.twinfang.seoulit.common.KeywordKoreanNames;
 import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.TopFood;
 import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.TopTheme;
 import kr.twinfang.seoulit.extraction.VideoInsight;

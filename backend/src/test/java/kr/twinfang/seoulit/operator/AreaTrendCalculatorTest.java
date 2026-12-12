@@ -418,7 +418,7 @@ class AreaTrendCalculatorTest {
     private OperatorPlace createPlace(String placeKey, String category, long viewCount, OperatorVideo... videos) {
         List<OperatorVideo> videoList = List.of(videos);
         return new OperatorPlace(
-                placeKey, placeKey, List.of(placeKey), category, null, "근거", null,
+                placeKey, placeKey, List.of(placeKey), category, null, null, "근거", null,
                 viewCount, videoList.size(), Map.of("en", videoList.size()),
                 videoList.stream().map(OperatorVideo::videoId).collect(java.util.stream.Collectors.toSet()),
                 videoList);
@@ -1313,7 +1313,7 @@ class AreaTrendCalculatorTest {
 
     private OperatorPlace createPlace(String placeKey, String officialContentId) {
         return new OperatorPlace(
-                placeKey, "감꽃당", List.of("감꽃당", "gamkkotdang"), "attraction", null, "근거", officialContentId,
+                placeKey, "감꽃당", List.of("감꽃당", "gamkkotdang"), "attraction", null, null, "근거", officialContentId,
                 1_000L, 2, Map.of("en", 2), Set.of(1L, 2L), List.of());
     }
 }
@@ -1434,7 +1434,7 @@ class AreaTrendCalculatorTest {
 
     private OperatorPlace createPlace(String placeKey, String officialContentId) {
         return new OperatorPlace(
-                placeKey, placeKey, List.of(placeKey), "attraction", null, "근거", officialContentId,
+                placeKey, placeKey, List.of(placeKey), "attraction", null, null, "근거", officialContentId,
                 0L, 1, Map.of("en", 1), Set.of((long) placeKey.hashCode()),
                 List.of(new OperatorVideo(
                         (long) placeKey.hashCode(), "title", "url", "channel", 100L, "en",
@@ -1779,7 +1779,7 @@ class AreaTrendCalculatorTest {
 
     private OperatorPlace createPlace(String placeKey, String officialContentId) {
         return new OperatorPlace(
-                placeKey, placeKey, List.of(placeKey), "attraction", null, "근거", officialContentId,
+                placeKey, placeKey, List.of(placeKey), "attraction", null, null, "근거", officialContentId,
                 0L, 1, Map.of("en", 1), Set.of(1L), List.of());
     }
 }

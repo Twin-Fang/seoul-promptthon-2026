@@ -17,7 +17,6 @@ import { TREND_WEEK_COUNT, collectUniqueItems, toTopPlacesByViews, toWeekStart, 
 import { toDisplayableSections } from "../src/features/operator/trend/briefingTopics.ts";
 import { countTodos, toPriorityTodos, toTrendKeyNumbers, toTrendingAreas } from "../src/features/operator/trend/trendSummary.ts";
 import { toUsageGroups } from "../src/features/operator/analysis/usageGroups.ts";
-import { toKoreanKeywordName } from "../src/features/operator/analysis/keywordLabels.ts";
 import { addThousandsSeparatorsToText } from "../src/core/seoulitFormatters.ts";
 import { isWeeklyReportEmpty, toAccuracyBars, toCallTargetStats, toKeywordBars, toOverallSuccessRate, toRecentCallPoints, toRecentDailySeries, toRetrievalBars, toTokenSplit, toTopPlaceBars } from "../src/features/dashboard/dashboardChartData.ts";
 
@@ -445,10 +444,10 @@ test("filters combine search text, area and category", () => {
   assert.equal(isTodoFilterActive({ ...emptyFilter, sortKey: "recent" }), false);
 });
 
-test("filter options merge spellings of one area and count under the other filters", () => {
+test("filter options count Korean area names under the other filters", () => {
   const listItems = [
-    { ...item, placeKey: "a", areaHint: "Ikseon", category: "cafe", videoCountByLanguage: { en: 1 } },
-    { ...item, placeKey: "b", areaHint: "Ikseon-dong", category: "market", videoCountByLanguage: { en: 2, ja: 0 } },
+    { ...item, placeKey: "a", areaHint: "익선동", category: "cafe", videoCountByLanguage: { en: 1 } },
+    { ...item, placeKey: "b", areaHint: "익선동", category: "market", videoCountByLanguage: { en: 2, ja: 0 } },
     { ...item, placeKey: "c", areaHint: "익선동", category: "cafe", videoCountByLanguage: { ja: 1 } },
     { ...item, placeKey: "d", areaHint: "성수동", category: "cafe", videoCountByLanguage: { ja: 1 } },
     { ...item, placeKey: "e", areaHint: " ", category: null, videoCountByLanguage: {} },
@@ -823,13 +822,6 @@ test("priority todos use the todo screen sort, one row per place, kind order on 
   // 비짓서울 비교를 못 쓰면 확인 필요만
   const verifyOnly = toPriorityTodos({ isVisitSeoulCheckAvailable: false, newContent: [entry("a", 9)], translate: [], verify: [entry("v", 1)], outdated: [] });
   assert.deepEqual(verifyOnly.map(({ item: priority }) => priority.placeKey), ["v"]);
-});
-
-test("keyword names fall back to the original and ignore case", () => {
-  assert.equal(toKoreanKeywordName("Street Food", "theme"), "길거리 음식");
-  assert.equal(toKoreanKeywordName("bindaetteok", "food"), "빈대떡");
-  assert.equal(toKoreanKeywordName("mystery dish", "food"), "mystery dish");
-  assert.equal(toKoreanKeywordName("toString", "theme"), "toString");
 });
 
 test("large numbers in text get commas but years, dates and decimals stay", () => {
