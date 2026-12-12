@@ -31,7 +31,7 @@ export function TablePagination({
           <select
             value={pageSize}
             onChange={(event) => onPageSizeChanged(Number(event.target.value))}
-            className="h-8 rounded-notice border border-border bg-surface px-2 text-[0.8125rem] text-text"
+            className="seoulit-field h-8 rounded-notice border border-border bg-surface px-2 text-[0.8125rem] text-text"
           >
             {TABLE_PAGE_SIZE_OPTIONS.map((option) => (
               <option key={option} value={option}>
