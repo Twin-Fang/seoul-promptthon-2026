@@ -13,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import kr.twinfang.seoulit.extraction.ExtractedPlace;
+import kr.twinfang.seoulit.extraction.PlaceCategory;
 import kr.twinfang.seoulit.visitseoul.OfficialPlace;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -83,7 +84,10 @@ public class PlaceMention {
         placeMention.nameOriginal = extractedPlace.nameOriginal();
         placeMention.nameKo = blankToNull(extractedPlace.nameKo());
         placeMention.nameEn = blankToNull(extractedPlace.nameEn());
-        placeMention.category = extractedPlace.category().toCategoryGroup();
+        // 공식 장소가 있으면 공식 분류 우선 (AI 추정은 향수 매장을 음식점으로 볼 수 있음)
+        placeMention.category = PlaceCategory.resolveCategoryGroup(
+                extractedPlace.category().toCategoryGroup(),
+                officialPlace == null ? null : officialPlace.getCategoryGroup());
         placeMention.areaHint = blankToNull(extractedPlace.areaHint());
         placeMention.evidence = extractedPlace.evidence();
         placeMention.confidence = extractedPlace.confidence().toApiValue();
