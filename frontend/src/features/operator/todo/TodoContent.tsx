@@ -9,6 +9,7 @@ import { DownloadButton, OperatorPageHeader } from "../OperatorPageHeader";
 import { downloadTodoList } from "./downloadTodoList";
 import { toRelatedContentView } from "./relatedContentQueue";
 import { TodoDrawer } from "./TodoDrawer";
+import { TodoHistoryPanel } from "./TodoHistoryPanel";
 import { TodoFilterBar } from "./TodoFilterBar";
 import { TodoListPanel } from "./TodoListPanel";
 import { TodoSummary } from "./TodoSummary";
@@ -53,6 +54,8 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
   const visibleKinds = toVisibleTodoKinds(todos.isVisitSeoulCheckAvailable);
   // 한눈에 보기에서 항목을 눌러 왔으면 그 목록과 항목(서랍)을 바로 엶
   const [requestedKind, setRequestedKind] = useState<TodoListKind>(initialFocus?.kind ?? "newContent");
+  // 처리 내역 탭을 보는 중 (4목록 탭과 둘 중 하나)
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [selectedPlaceKey, setSelectedPlaceKey] = useState<string | null>(initialFocus?.placeKey ?? null);
   const selectedKind = visibleKinds.includes(requestedKind)
     ? requestedKind
@@ -147,11 +150,21 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
           kinds={visibleKinds}
           countByKind={list.visibleCountByKind}
           selectedKind={selectedKind}
+          isHistorySelected={isHistoryOpen}
           onKindSelected={(kind) => {
+            setIsHistoryOpen(false);
             setRequestedKind(kind);
             setSelectedPlaceKey(null);
           }}
+          onHistorySelected={() => {
+            setIsHistoryOpen(true);
+            setSelectedPlaceKey(null);
+          }}
         />
+        {isHistoryOpen ? (
+          <TodoHistoryPanel onReverted={onReloadRequested} />
+        ) : (
+          <>
         <TodoFilterBar
           filter={list.filter}
           options={list.filterOptions}
@@ -174,6 +187,8 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
           onPageSizeChanged={list.changePageSize}
           onItemSelected={(item) => setSelectedPlaceKey(item.placeKey)}
         />
+          </>
+        )}
       </div>
       <TodoDrawer
         item={selectedItem}
@@ -183,6 +198,11 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
             : toTodoStatus(selectedKind, selectedItem, selectedRelatedContentView)
         }
         relatedContentView={selectedRelatedContentView}
+        kind={selectedKind}
+        onResolved={() => {
+          setSelectedPlaceKey(null);
+          onReloadRequested();
+        }}
         onCloseRequested={closeDrawer}
       />
     </>
