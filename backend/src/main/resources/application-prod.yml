@@ -3,5 +3,8 @@ spring:
   config:
     import: file:/mnt/seoul-promptthon-2026/backend.env[.properties]
 seoulit:
+  operator:
+    # 기동 시 할 일·뜨는 지역 저장본을 미리 읽고 갱신
+    snapshot-warm-up: true
   web:
     allowed-origin: https://seoulit.suhsaechan.kr

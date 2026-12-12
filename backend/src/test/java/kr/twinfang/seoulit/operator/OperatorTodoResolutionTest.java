@@ -32,7 +32,9 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
     "seoulit.database.url=jdbc:h2:mem:operator-todo-resolution;DB_CLOSE_DELAY=-1",
     "seoulit.database.username=sa",
     "seoulit.database.password=",
-    "seoulit.seoul-open-api.key="
+    "seoulit.seoul-open-api.key=",
+    // 데이터를 바꿔 가며 확인하므로 저장본 캐시는 끔
+    "seoulit.operator.snapshot-cache-enabled=false"
 })
 @AutoConfigureMockMvc
 class OperatorTodoResolutionTest {
