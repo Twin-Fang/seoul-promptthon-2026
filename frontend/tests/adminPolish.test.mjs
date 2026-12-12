@@ -5,7 +5,6 @@ import { toLanguageColor } from "../src/core/languageColors.ts";
 import { toYouTubeVideoId } from "../src/core/youtubeVideoId.ts";
 import { FALLBACK_VIDEO_HEADING, toEvidenceVideoHeading } from "../src/features/operator/todo/evidenceVideoHeading.ts";
 import { filterTodoItems } from "../src/features/operator/todo/todoFilter.ts";
-import { toKoreanNeighborhoodName } from "../src/features/operator/todo/neighborhoodLabel.ts";
 import { hasNoViewCountData, toTodoViewCountText } from "../src/features/operator/todo/todoFormatters.ts";
 
 // 관리자 화면 정리: 숫자 올라가기 진행도, 영상 id 추출, 근거 영상 제목, 조회수 -, 지역·언어 표시
@@ -60,16 +59,8 @@ test("view count shows a dash only when no video view count was received", () =>
   assert.equal(toTodoViewCountText({ viewCount: 12000, videos: [video(12000), video(null)] }), "1.2만");
 });
 
-test("area names are Korean for display and unknown names stay as they are", () => {
-  assert.equal(toKoreanNeighborhoodName("Myeongdong"), "명동");
-  assert.equal(toKoreanNeighborhoodName("Seongsu-dong"), "성수동");
-  assert.equal(toKoreanNeighborhoodName("YEONGDEUNGPO"), "영등포");
-  assert.equal(toKoreanNeighborhoodName("Unknownville"), "Unknownville");
-  assert.equal(toKoreanNeighborhoodName("망원동"), "망원동");
-});
-
-test("todo search finds an English area hint by its Korean display name", () => {
-  const item = { displayName: "A", names: [], areaHint: "Seongsu", category: null, videoCountByLanguage: {} };
+test("todo search and area filter use the Korean area name the server sends", () => {
+  const item = { displayName: "A", names: [], areaHint: "성수동", category: null, videoCountByLanguage: {} };
   const filter = { searchText: "성수", area: null, category: null, language: null, sortKey: "videoCount" };
   assert.equal(filterTodoItems([item], filter).length, 1);
   assert.equal(filterTodoItems([item], { ...filter, searchText: "", area: "성수동" }).length, 1);

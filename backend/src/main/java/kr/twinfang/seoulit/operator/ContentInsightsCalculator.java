@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import kr.twinfang.seoulit.analysis.PlaceKeyBuilder;
+import kr.twinfang.seoulit.common.ContentLanguageCodes;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitSeoulCheck;
 import kr.twinfang.seoulit.operator.OperatorPlace.OperatorVideo;
 import kr.twinfang.seoulit.operator.OperatorResponses.ContentInsights;
@@ -180,6 +181,6 @@ public class ContentInsightsCalculator {
         if (language == null || language.isBlank()) {
             return UNKNOWN_LANGUAGE_CODE;
         }
-        return language.trim().split("-")[0].toLowerCase(Locale.ROOT);
+        return ContentLanguageCodes.toGroupingCode(language.trim().split("-")[0].toLowerCase(Locale.ROOT));
     }
 }

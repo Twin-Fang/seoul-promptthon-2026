@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
+import kr.twinfang.seoulit.common.ContentLanguageCodes;
 import kr.twinfang.seoulit.common.KoreanCodeLabels;
 import kr.twinfang.seoulit.common.OutputTextCleaner;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitSeoulUpdate;
@@ -188,7 +189,9 @@ public class OperatorBriefingDigestBuilder {
         for (MergedPlace place : placeByKey.values()) {
             for (OperatorVideo video : place.item.videos()) {
                 String languageName = KoreanCodeLabels.toLanguageName(
-                        video.language() == null || video.language().isBlank() ? UNKNOWN_LANGUAGE : video.language());
+                        video.language() == null || video.language().isBlank()
+                                ? UNKNOWN_LANGUAGE
+                                : ContentLanguageCodes.toGroupingCode(video.language()));
                 // 영상 ID를 모르는 영상은 중복을 가릴 수 없어 그대로 셈
                 if (video.videoId() == null || languageNameByVideoId.putIfAbsent(video.videoId(), languageName) == null) {
                     videoCountByLanguage.merge(languageName, 1, Integer::sum);

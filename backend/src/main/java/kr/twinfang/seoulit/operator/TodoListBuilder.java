@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import kr.twinfang.seoulit.analysis.PlaceKeyBuilder;
 import kr.twinfang.seoulit.common.KoreanCodeLabels;
+import kr.twinfang.seoulit.common.NeighborhoodKoreanNames;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.Existence;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitSeoulCheck;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitSeoulUpdate;
@@ -114,7 +115,7 @@ public class TodoListBuilder {
                 place.displayName(),
                 place.names(),
                 place.category(),
-                place.areaHint(),
+                NeighborhoodKoreanNames.toDisplayName(place.areaHint(), place.areaHintKo()),
                 place.viewCount(),
                 place.videoCount(),
                 place.videoCountByLanguage(),

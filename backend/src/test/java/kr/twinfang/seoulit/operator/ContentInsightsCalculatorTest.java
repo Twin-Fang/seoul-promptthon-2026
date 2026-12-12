@@ -109,7 +109,7 @@ class ContentInsightsCalculatorTest {
 
     private OperatorPlace place(String placeKey, List<OperatorVideo> videos) {
         return new OperatorPlace(
-                placeKey, placeKey, List.of(placeKey), null, null, "", null, 0L, videos.size(), Map.of(),
+                placeKey, placeKey, List.of(placeKey), null, null, null, "", null, 0L, videos.size(), Map.of(),
                 videos.stream().map(OperatorVideo::videoId).collect(java.util.stream.Collectors.toSet()), videos);
     }
 

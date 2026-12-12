@@ -4,7 +4,6 @@ import { formatCount } from "@/core/seoulitFormatters";
 import { BarList } from "@/design/components/BarList";
 import { ChartPanel } from "../ChartPanel";
 import { toKeywordBars } from "@/features/dashboard/dashboardChartData";
-import { toKoreanKeywordName, type KeywordKind } from "./keywordLabels";
 import { formatViewCount, toTopChannels } from "./analysisData";
 import { CoOccurringPlacesCard } from "./CoOccurringPlacesCard";
 import { LanguageRegionCard } from "./LanguageRegionCard";
@@ -16,8 +15,9 @@ const TOP_FOOD_COUNT = 5;
 function ThemesAndFoodsCard({ report }: { report: WeeklyReport }) {
   const themeBars = toKeywordBars(report.topThemes, TOP_THEME_COUNT);
   const foodBars = toKeywordBars(report.topFoods, TOP_FOOD_COUNT);
-  const toItems = (kind: KeywordKind, bars: typeof themeBars) =>
-    bars.map((bar) => ({ itemKey: `${kind}:${bar.label}`, label: toKoreanKeywordName(bar.label, kind), value: bar.count, valueText: `${formatCount(bar.count)}건` }));
+  // 한국어 이름은 서버가 이미 합쳐 보냄 (서버 KeywordKoreanNames 가 단일 원본)
+  const toItems = (kind: "theme" | "food", bars: typeof themeBars) =>
+    bars.map((bar) => ({ itemKey: `${kind}:${bar.label}`, label: bar.label, value: bar.count, valueText: `${formatCount(bar.count)}건` }));
   return (
     <ChartPanel title="뜨는 주제·음식" iconName="trendingUp" description="이 주 영상 글에 나온 횟수 (영상 수)">
       {themeBars.length === 0 && foodBars.length === 0 ? (

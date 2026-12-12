@@ -4,7 +4,6 @@ import {
   toRelatedContentView,
   type RelatedContentEntries,
 } from "./relatedContentQueue";
-import { toKoreanNeighborhoodName } from "./neighborhoodLabel";
 import type { TodoListKind } from "./todoFilter";
 import { todoLastColumnHeaderByKind, todoListLabelByKind } from "./todoLabels";
 import { toTodoStatus } from "./todoStatus";
@@ -112,7 +111,7 @@ export function TodoTable({
                 <PlaceCell item={item} />
               </td>
               <td className="truncate px-3 py-2.5 align-middle">
-                {item.areaHint === null ? "-" : toKoreanNeighborhoodName(item.areaHint)}
+                {item.areaHint === null ? "-" : item.areaHint}
               </td>
               <td className="px-3 py-2.5 align-middle">
                 <VideoCountCell
