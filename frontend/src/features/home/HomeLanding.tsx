@@ -60,6 +60,7 @@ export function HomeLanding({
         searchBar={
           <HeroSearchBar
             messages={landingMessages}
+            shortPlaceholder={messages.compactInputShortPlaceholder}
             query={query}
             errorText={errorText}
             isReady={onSearchRequested !== undefined}
