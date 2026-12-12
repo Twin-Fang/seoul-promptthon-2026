@@ -20,7 +20,8 @@ import kr.twinfang.seoulit.visitseoul.OfficialPlace;
 /**
  * 같은 영상 안에서 표기만 다른 같은 가게의 묶음 합치기: 괄호 설명만 다름, 지점명 없는 이름 <-> 지점명 붙은 이름
  * 공식 장소가 서로 다른 묶음, 지점이 여러 곳일 수 있는 모호한 이름은 합치지 않음 (집계 시점 적용, 저장 값은 그대로)
- * 예외: 같은 영상의 같은 체인(음식점·쇼핑, 이름 앞부분 같음)은 공식 장소(지점)가 달라도 한 묶음 (올리브영 명동거리점·명동점)
+ * 예외 1: 같은 영상에서 둘 다 공식 장소가 없고 한 글자만 다른 긴 이름은 한 묶음 (포스톤주·포스톤즈, 짝이 하나일 때만)
+ * 예외 2: 같은 영상의 같은 체인(음식점·쇼핑, 이름 앞부분 같음)은 공식 장소(지점)가 달라도 한 묶음 (올리브영 명동거리점·명동점)
  */
 final class SameVideoStoreGroupMerger {
 
@@ -103,9 +104,9 @@ final class SameVideoStoreGroupMerger {
                 partnerKeysByMention.computeIfAbsent(secondMention, key -> new HashSet<>()).add(firstMention.placeKey());
             }
         }
-        // 모호한 짝(GENERIC_AND_BRANCH)은 어느 쪽이든 짝이 하나뿐일 때만 인정 (같은 이름, 같은 체인은 그대로)
+        // 모호한 짝(GENERIC_AND_BRANCH, SIMILAR_SPELLING)은 어느 쪽이든 짝이 하나뿐일 때만 인정 (같은 이름, 같은 체인은 그대로)
         return edges.stream()
-                .filter(edge -> edge.match() != Match.GENERIC_AND_BRANCH
+                .filter(edge -> (edge.match() != Match.GENERIC_AND_BRANCH && edge.match() != Match.SIMILAR_SPELLING)
                         || isUnambiguous(edge, videoMentions, partnerKeysByMention))
                 .toList();
     }
@@ -132,9 +133,17 @@ final class SameVideoStoreGroupMerger {
                         || (match == Match.SAME_CHAIN && bestMatch == Match.NONE && isChainStorePair(first, second))) {
                     bestMatch = match;
                 }
+                if (match == Match.SIMILAR_SPELLING && bestMatch == Match.NONE && isBothWithoutOfficialPlace(first, second)) {
+                    bestMatch = match;
+                }
             }
         }
         return bestMatch;
+    }
+
+    // 한 글자 차이 인정 조건: 양쪽 다 공식 장소가 없음 (공식 장소가 있으면 공식 id로 판단)
+    private static boolean isBothWithoutOfficialPlace(PlaceMention first, PlaceMention second) {
+        return first.getOfficialPlace() == null && second.getOfficialPlace() == null;
     }
 
     // 같은 체인 인정 조건: 양쪽 다 공식 장소(지점)가 있고 음식점·쇼핑 (명소 이름의 앞부분 일치는 체인이 아님)

@@ -37,4 +37,26 @@ class SameStoreNameMatcherTest {
         assertThat(SameStoreNameMatcher.isChainStoreCategory("attraction")).isFalse();
         assertThat(SameStoreNameMatcher.isChainStoreCategory(null)).isFalse();
     }
+
+    // 한 글자 차이 (#457): 긴 이름의 철자 흔들림만 같은 가게로 봄
+    @Test
+    void marksLongNamesDifferingByOneLetterAsSimilarSpelling() {
+        assertThat(SameStoreNameMatcher.match("포스톤주", "포스톤즈")).isEqualTo(Match.SIMILAR_SPELLING);
+        assertThat(SameStoreNameMatcher.match("Poston Joo", "Poston Jou")).isEqualTo(Match.SIMILAR_SPELLING);
+    }
+
+    @Test
+    void doesNotMarkShortNamesDigitsOrBranchNamesAsSimilarSpelling() {
+        // 3글자 이하는 우연 일치
+        assertThat(SameStoreNameMatcher.match("카페온", "카페인")).isEqualTo(Match.NONE);
+        // 숫자 차이는 다른 가게
+        assertThat(SameStoreNameMatcher.match("카페 1호", "카페 2호")).isEqualTo(Match.NONE);
+        assertThat(SameStoreNameMatcher.match("망원동 포차1", "망원동 포차2")).isEqualTo(Match.NONE);
+        // 지점명이 붙은 이름끼리는 다른 지점
+        assertThat(SameStoreNameMatcher.match("스타벅스 성수점", "스타벅스 성동점")).isEqualTo(Match.NONE);
+        // 두 글자 이상 다름
+        assertThat(SameStoreNameMatcher.match("포스톤주", "포스튼즈")).isEqualTo(Match.NONE);
+        // 길이가 다름
+        assertThat(SameStoreNameMatcher.match("포스톤주", "포스톤주스")).isEqualTo(Match.NONE);
+    }
 }
