@@ -209,7 +209,7 @@ export const travelerMessagesKorean: TravelerMessages = {
   realtimeUnavailableReasonText: {
     NOT_MATCHED: "실시간 정보는 공식 확인된 장소에만 붙어요.",
     OUT_OF_COVERAGE: "이 장소 1km 안에 서울 실시간 측정 지역이 없어요.",
-    KEY_NOT_CONFIGURED: "실시간 혼잡 정보가 아직 연동되지 않았습니다.",
+    KEY_NOT_CONFIGURED: "실시간 혼잡 정보가 연동되지 않았습니다.",
     FETCH_FAILED: "서울 실시간 도시데이터가 응답하지 않았어요.",
   },
   congestionLevelText: {
