@@ -27,8 +27,8 @@ public class AnalysisCostLimiter {
 
     @Autowired
     public AnalysisCostLimiter(
-            @Value("${seoulit.rate-limit.analysis-per-client-hour:40}") int maximumPerClientHour,
-            @Value("${seoulit.rate-limit.analysis-per-day:500}") int maximumPerDay) {
+            @Value("${seoulit.rate-limit.analysis-per-client-hour:1000}") int maximumPerClientHour,
+            @Value("${seoulit.rate-limit.analysis-per-day:1000}") int maximumPerDay) {
         this(Clock.systemUTC(), maximumPerClientHour, maximumPerDay);
     }
 
