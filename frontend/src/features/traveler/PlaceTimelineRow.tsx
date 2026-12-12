@@ -119,20 +119,25 @@ export function PlaceTimelineRow({
                       : "border-transparent bg-surface-muted hover:border-border",
                   )}
                 >
-                  {moment.startSeconds !== null && (
-                    <span className="absolute top-5.5 right-5.5 text-base leading-4 font-medium tracking-compact text-text-timestamp tabular-nums">
-                      {formatTimestampText(moment.startSeconds)}
+                  {/* 분류 칩 + 시간 한 줄: 칩이 길면 칩이 말줄임으로 줄어 시간과 겹치지 않음 */}
+                  <div className="flex w-full items-start justify-between gap-3">
+                    <span
+                      className={joinClassNames(
+                        "flex h-11.75 min-w-0 items-center gap-2 rounded-full px-5.75 text-base leading-none font-semibold tracking-compact text-text",
+                        isSelected ? "bg-surface-muted" : "bg-surface",
+                      )}
+                    >
+                      <Icon name={ICON_NAME_BY_PLACE_KIND[placeKind]} className="size-4.5 shrink-0 text-brand" />
+                      <span title={messages.toCategoryName(placeKind)} className="min-w-0 truncate">
+                        {messages.toCategoryName(placeKind)}
+                      </span>
                     </span>
-                  )}
-                  <span
-                    className={joinClassNames(
-                      "flex items-center gap-2 h-11.75 rounded-full px-5.75 text-base leading-none font-semibold tracking-compact text-text",
-                      isSelected ? "bg-surface-muted" : "bg-surface",
+                    {moment.startSeconds !== null && (
+                      <span className="shrink-0 text-base leading-4 font-medium tracking-compact text-text-timestamp tabular-nums">
+                        {formatTimestampText(moment.startSeconds)}
+                      </span>
                     )}
-                  >
-                    <Icon name={ICON_NAME_BY_PLACE_KIND[placeKind]} className="size-4.5 text-brand" />
-                    {messages.toCategoryName(placeKind)}
-                  </span>
+                  </div>
                   <span className="mt-4 font-display text-subhead leading-6! font-semibold tracking-heading break-words text-text">
                     {placeName}
                   </span>

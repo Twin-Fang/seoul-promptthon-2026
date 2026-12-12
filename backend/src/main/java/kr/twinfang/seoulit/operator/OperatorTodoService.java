@@ -40,6 +40,7 @@ public class OperatorTodoService {
     private final OperatorPlaceCollector operatorPlaceCollector;
     private final OperatorDataClient operatorDataClient;
     private final TodoListBuilder todoListBuilder;
+    private final ContentInsightsCalculator contentInsightsCalculator;
     private final OperatorTodoResolutionService operatorTodoResolutionService;
     // 동시에 온 요청은 데이터 서버를 한 번만 조회 (결과를 남기지 않음)
     private final SingleFlight<TodoResponse> singleFlight = new SingleFlight<>();
@@ -77,7 +78,9 @@ public class OperatorTodoService {
                 excludeResolved(lists.newContent(), TodoListKind.NEW_CONTENT, resolvedKeys),
                 excludeResolved(lists.verify(), TodoListKind.VERIFY, resolvedKeys),
                 excludeResolved(lists.translate(), TodoListKind.TRANSLATE, resolvedKeys),
-                excludeResolved(lists.outdated(), TodoListKind.OUTDATED, resolvedKeys));
+                excludeResolved(lists.outdated(), TodoListKind.OUTDATED, resolvedKeys),
+                contentInsightsCalculator.calculate(
+                        places, lists, checks, todoListBuilder.findRegisteredNames(updates)));
     }
 
     private List<TodoItem> excludeResolved(

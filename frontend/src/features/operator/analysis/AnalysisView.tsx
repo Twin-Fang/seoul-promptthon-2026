@@ -35,6 +35,8 @@ import { AnalysisKeyNumbers } from "./AnalysisKeyNumbers";
 import { ChartPanel } from "../ChartPanel";
 import { InterestScoreExplainer } from "./InterestScoreExplainer";
 import { TopPlacesAnalysisTable } from "./TopPlacesAnalysisTable";
+import { LanguageRatioChart } from "./LanguageRatioChart";
+import { PlaceStatusRatioChart } from "./PlaceStatusRatioChart";
 import { TopViewedPlacesChart } from "./TopViewedPlacesChart";
 import { UsageSection } from "./UsageSection";
 
@@ -168,7 +170,7 @@ export function AnalysisView({
         )}
         {report !== null && !isReportEmpty && (
           <>
-            <AnalysisKeyNumbers report={report} />
+            <AnalysisKeyNumbers report={report} contentInsights={todos?.contentInsights ?? null} />
             <section className="flex min-w-0 flex-col gap-4">
               <div className="flex flex-col gap-0.5">
                 <h2 className="inline-flex items-center gap-2 text-lg font-extrabold text-text"><Icon name="barChart" className="size-5 text-accent-text" />관심 장소 상위 {placeRows.length}곳</h2>
@@ -189,9 +191,19 @@ export function AnalysisView({
             </section>
             <AnalysisInsightCards report={report} />
             {todos !== null && (
-              <ChartPanel title="조회수 많은 장소" iconName="eye" periodLabel="최근 3개월" description="회색은 최근 비짓서울에 등록된 곳, 조회수를 모르는 곳은 뺍니다">
-                <TopViewedPlacesChart todos={todos} />
-              </ChartPanel>
+              <>
+                <ChartPanel title="조회수 많은 장소" iconName="eye" periodLabel="최근 3개월" description="한 영상의 조회수는 그 영상에 나온 장소 수로 나눠 더했습니다. 회색은 비짓서울에 등록된 곳입니다">
+                  <TopViewedPlacesChart contentInsights={todos.contentInsights} />
+                </ChartPanel>
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <ChartPanel title="영상 언어 비율" iconName="globe" periodLabel="최근 3개월" description="같은 영상은 한 번만 셌습니다">
+                    <LanguageRatioChart languageRatios={todos.contentInsights.languageRatios} />
+                  </ChartPanel>
+                  <ChartPanel title="장소 상태 비율" iconName="mapPin" periodLabel="최근 3개월" description="비짓서울 조회를 마친 장소만 셌습니다">
+                    <PlaceStatusRatioChart placeStatusRatios={todos.contentInsights.placeStatusRatios} />
+                  </ChartPanel>
+                </div>
+              </>
             )}
             <UsageSection />
           </>
