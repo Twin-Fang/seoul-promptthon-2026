@@ -3,6 +3,7 @@
  */
 import type { AnalysisResponse, AnalyzedPlace } from "../api/seoulitApiTypes.ts";
 import type { SavedPlaceDetail } from "./savedPlaceDetails.ts";
+import { toPlaceShortsKey } from "./placeShortsKey.ts";
 import { toSecureImageUrl } from "./savedPlaceDetails.ts";
 import { toYouTubeThumbnailUrl, toYouTubeWatchUrlAt } from "./youtubeVideoId.ts";
 
@@ -10,6 +11,8 @@ import { toYouTubeThumbnailUrl, toYouTubeWatchUrlAt } from "./youtubeVideoId.ts"
 export interface LikedPlaceSource {
   // 결과 안의 장소 번호 (결과 화면 /r/{shareId}?place= 로 이동할 때 사용)
   placeMentionId: number;
+  // 쇼츠 수 조회 키 (만들 수 없으면 null)
+  placeShortsKey: string | null;
   officialImageUrl: string | null;
   // 그 장소가 나온 첫 장면 캡처
   sceneImageUrl: string | null;
@@ -71,6 +74,7 @@ export function toLikedPlaceSource(analysis: AnalysisResponse, detail: SavedPlac
   const extras = place.official?.extras;
   return {
     placeMentionId: place.placeMentionId,
+    placeShortsKey: toPlaceShortsKey(place),
     officialImageUrl: toSecureImageUrl(extras?.imageUrl),
     sceneImageUrl,
     videoThumbnailUrl: videoId ? toYouTubeThumbnailUrl(videoId) : null,
