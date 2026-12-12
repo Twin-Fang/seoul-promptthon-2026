@@ -18,7 +18,8 @@ import kr.twinfang.seoulit.timeline.VideoTimeline;
  * 같은 장소 카드 합치기: 공식 id 같음 > 합침, 공식 id 없는 쪽은 정규화 이름 같고 200m 이내(좌표 없으면 이름만)일 때 합침
  * 괄호 설명·지점명 유무만 다른 같은 가게도 합침 (SameStoreNameMatcher, 후보 묶음이 하나일 때만)
  * 공식 id가 서로 다르면 이름이 같아도 다른 장소, 애매하면 합치지 않음 (응답 시점 적용: 저장된 옛 결과 포함)
- * 예외: 같은 영상의 같은 체인(음식점·쇼핑, 이름 앞부분 같음)은 지점(공식 id)이 달라도 한 카드 (올리브영 명동거리점·명동점)
+ * 예외 1: 같은 영상에서 둘 다 공식 장소가 없고 한 글자만 다른 긴 이름은 한 카드 (포스톤주·포스톤즈, 후보 묶음이 하나일 때만)
+ * 예외 2: 같은 영상의 같은 체인(음식점·쇼핑, 이름 앞부분 같음)은 지점(공식 id)이 달라도 한 카드 (올리브영 명동거리점·명동점)
  */
 public final class DuplicatePlaceCardMerger {
 
@@ -68,6 +69,9 @@ public final class DuplicatePlaceCardMerger {
                 sameGroup = joinSameChainGroups(groups, placeCard);
             }
             if (sameGroup == null) {
+                sameGroup = findOnlySimilarSpellingGroup(groups, placeCard);
+            }
+            if (sameGroup == null) {
                 groups.add(new ArrayList<>(List.of(placeCard)));
             } else {
                 sameGroup.add(placeCard);
@@ -84,6 +88,20 @@ public final class DuplicatePlaceCardMerger {
                         && isNearbyOrLocationUnknown(member, candidate)))
                 .toList();
         return looseGroups.size() == 1 ? looseGroups.get(0) : null;
+    }
+
+    // 공식 장소 없는 카드끼리 한 글자 차이: 묶음 전원이 공식 장소 없이 한 글자 차이이고 후보 묶음이 하나뿐일 때만 (애매하면 null)
+    private static List<PlaceCard> findOnlySimilarSpellingGroup(List<List<PlaceCard>> groups, PlaceCard candidate) {
+        if (candidate.official() != null) {
+            return null;
+        }
+        List<List<PlaceCard>> similarGroups = groups.stream()
+                .filter(group -> group.stream().allMatch(member -> member.official() == null
+                        && isNearbyOrLocationUnknown(member, candidate))
+                        && group.stream().anyMatch(member ->
+                                matchesByName(member, candidate, SameStoreNameMatcher.Match.SIMILAR_SPELLING)))
+                .toList();
+        return similarGroups.size() == 1 ? similarGroups.get(0) : null;
     }
 
     // 같은 영상의 같은 체인 지점: 묶음 안 누군가와 체인이 같은 묶음을 모두 첫 묶음으로 합침 (없으면 null, 브랜드 이름만 있는 카드가 뒤에 와도 이어짐)

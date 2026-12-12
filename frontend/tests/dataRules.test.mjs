@@ -6,6 +6,7 @@ import { readSessionSnapshot, writeSessionSnapshot } from "../src/core/sessionSn
 import { applyStepEvent, createInitialStepViews, toFinishingStepViews, toStepViewsFromPipelineSteps } from "../src/features/traveler/pipelineStepViews.ts";
 import { runAnalysisWithFallback, toFallbackReason } from "../src/features/traveler/runAnalysisWithFallback.ts";
 import { toSharedInput } from "../src/features/traveler/toSharedInput.ts";
+import { toNowEvents } from "../src/features/traveler/toNowEvents.ts";
 import { toNowModel } from "../src/features/traveler/toNowModel.ts";
 import { toResultCards } from "../src/features/traveler/toResultCards.ts";
 import { toSafetyCards } from "../src/features/traveler/toSafetyCards.ts";
@@ -255,7 +256,7 @@ test("shared input: link from url or text, caption from the rest", () => {
 // 결과 화면은 실제 값만: 값이 없으면 빈 목록·null (예시로 채우지 않음)
 
 const labels = { visit: "가볼 만한 곳", food: "맛집·카페", events: "행사·문화", programs: "프로그램", free: "무료", paid: "유료" };
-const messages = { formatWalkMinutes: (minutes) => `걸어서 ${minutes}분`, nearbyFacilityTypeText: {} };
+const messages = { uiLanguage: "ko", waiting: { yearRoundText: "상시" }, formatWalkMinutes: (minutes) => `걸어서 ${minutes}분`, nearbyFacilityTypeText: {} };
 
 const realtime = (dataSource) => ({
   areaName: "익선동",
@@ -298,13 +299,41 @@ test("nearby attractions and programs become cards, without the place being view
 });
 
 test("event chip shows the kind and free only when the data has them", () => {
-  const event = (extra) => ({ title: "빛축제", address: null, venue: null, walkMinutes: 5, ...extra });
+  const event = (extra) => ({ title: "빛축제", address: null, venue: null, walkMinutes: 5, startsOn: "2026-12-10", endsOn: "2026-12-31", ...extra });
   const nearbyInfo = {
     facilities: [], restaurants: [], attractions: [], programs: [],
     events: [event({ subcategory: "축제-문화/예술", isFree: true }), event({ subcategory: null, isFree: null })],
   };
-  const cards = toResultCards(nearbyInfo, null, labels, { ...messages, uiLanguage: "ko" }, []);
+  const cards = toResultCards(nearbyInfo, null, labels, { ...messages, uiLanguage: "ko" }, [], new Date("2026-12-12T03:00:00Z"));
   assert.deepEqual(cards.events.map((card) => card.label), ["축제, 무료", "행사·문화"]);
+});
+
+test("events show their period, and finished or undated events are dropped (#459)", () => {
+  const event = (title, startsOn, endsOn) => ({ title, address: null, venue: "종묘", walkMinutes: 9, startsOn, endsOn });
+  const nearbyInfo = {
+    facilities: [], restaurants: [], attractions: [],
+    events: [
+      event("종묘대제", null, null),
+      event("끝난 전시", "2026-10-01", "2026-12-11"),
+      event("오늘 끝나는 전시", "2026-12-01", "2026-12-12"),
+      event("겨울 전시", "2026-12-09", "2027-01-30"),
+      event("하루 행사", "2026-12-20", "2026-12-20"),
+    ],
+    programs: [
+      { title: "끝난 강좌", address: null, venue: null, walkMinutes: 1, startsOn: "2026-11-01", endsOn: "2026-12-01" },
+      { title: "날짜 없는 강좌", address: null, venue: null, walkMinutes: 1 },
+    ],
+  };
+  // 서울 시간 2026-12-12 12:00
+  const cards = toResultCards(nearbyInfo, null, labels, messages, [], new Date("2026-12-12T03:00:00Z"));
+  assert.deepEqual(cards.events.map((card) => [card.title, card.description]), [
+    ["오늘 끝나는 전시", "12.1 ~ 12.12 · 걸어서 9분 · 종묘"],
+    ["겨울 전시", "12.9 ~ 1.30 · 걸어서 9분 · 종묘"],
+    ["하루 행사", "12.20 · 걸어서 9분 · 종묘"],
+  ]);
+  assert.deepEqual(cards.programs.map((card) => card.title), ["날짜 없는 강좌"]);
+  // 지금 상황 카드도 같은 기준
+  assert.equal(toNowEvents(null, nearbyInfo.events, "오늘", new Date("2026-12-12T03:00:00Z")).count, 3);
 });
 
 test("safety cards come only from the toilets and tourist information the data server returned", () => {

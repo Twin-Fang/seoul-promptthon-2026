@@ -39,7 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 @DataJpaTest(properties = "spring.config.import=")
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @ImportAutoConfiguration(JacksonAutoConfiguration.class)
-@Import({SavedAnalysisResultService.class, VideoUrlParser.class})
+@Import({SavedAnalysisResultService.class, OfficialCategoryCorrector.class, VideoUrlParser.class})
 class AnalysisReuseServiceTest {
 
     private static final String SHORTS_URL = "https://www.youtube.com/shorts/";

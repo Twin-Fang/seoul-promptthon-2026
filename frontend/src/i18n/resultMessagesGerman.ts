@@ -25,7 +25,7 @@ export const resultMessagesGerman: ResultMessages = {
   formatAsOf: (timeText) => `Heute, Stand ${timeText}`,
   formatExit: (exitNumber) => `Ausgang ${exitNumber}`,
   transitSourceText: { subway: "Seoul Real-Time City Data (U-Bahn)", bus: "Seouler Bus-Ankunftszeiten in Echtzeit", bike: "Seouler Leihfahrräder live", parking: "Seouler Parkdaten live" },
-  officialTransitSourceText: "Offizielle Daten der Seoul Tourism Organization",
+  foundationTransitSourceText: "Offizielle Daten der Seoul Tourism Organization",
   nearbyEventLabel: "Veranstaltungen in der Nähe",
   aiGuideLabel: "KI-Zusammenfassung",
   todayText: "Heute",

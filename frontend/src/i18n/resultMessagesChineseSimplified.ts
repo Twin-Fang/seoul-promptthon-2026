@@ -25,7 +25,7 @@ export const resultMessagesChineseSimplified: ResultMessages = {
   formatAsOf: (timeText) => `截至今天 ${timeText}`,
   formatExit: (exitNumber) => `${exitNumber}号出口`,
   transitSourceText: { subway: "首尔市地铁实时到站信息", bus: "首尔市公交到站信息", bike: "首尔市公共自行车实时信息", parking: "首尔市实时停车信息" },
-  officialTransitSourceText: "首尔旅游财团官方信息",
+  foundationTransitSourceText: "首尔旅游财团官方信息",
   nearbyEventLabel: "周边活动",
   aiGuideLabel: "AI 摘要",
   todayText: "今天",

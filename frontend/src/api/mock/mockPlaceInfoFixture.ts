@@ -10,7 +10,12 @@ export const mockNearbyInfo = {
     { type: "toilet", name: "시장 동문 쪽 공중화장실", walkMinutes: 1, distanceMeters: 60 },
   ],
   restaurants: [{ id: "tour-2378061", title: "Ikseon Dumpling House", address: null, venue: null, walkMinutes: 3 }],
-  events: [{ id: "event-c530327e31b65030", title: "Night walk at Unhyeongung", address: null, venue: null, walkMinutes: 9 }],
+  events: [
+    { id: "event-c530327e31b65030", title: "Night walk at Unhyeongung", address: null, venue: null, walkMinutes: 9, startsOn: "2026-12-01", endsOn: "2027-03-31" },
+    // 날짜를 모르는 행사와 끝난 행사는 목록에서 빠짐 (#459)
+    { id: "tour-141759", title: "Jongmyo Daejae", address: null, venue: null, walkMinutes: 9, startsOn: null, endsOn: null },
+    { id: "event-finished", title: "Finished autumn market", address: null, venue: null, walkMinutes: 4, startsOn: "2026-10-01", endsOn: "2026-11-30" },
+  ],
   attractions: [
     { id: "tour-130284", title: "Unhyeongung", address: "Jongno-gu", venue: null, walkMinutes: 6 },
     { id: "tour-1000001", title: "Changdeokgung", address: "Jongno-gu", venue: null, walkMinutes: 11 },

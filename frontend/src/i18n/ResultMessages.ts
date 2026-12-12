@@ -28,8 +28,8 @@ export interface ResultMessages {
   formatExit: (exitNumber: string) => string;
   // 실시간 교통 카드의 출처
   transitSourceText: Record<"subway" | "bus" | "bike" | "parking", string>;
-  // 실시간 값이 없는 교통 카드의 출처 (재단 공식 정보)
-  officialTransitSourceText: string;
+  // 재단 지하철 안내에서 온 교통 카드의 출처
+  foundationTransitSourceText: string;
   nearbyEventLabel: string;
   // 지금 상황 카드: 모델이 정리한 안내 표시, 오늘, 행사 구역으로 가는 문구
   aiGuideLabel: string;
@@ -123,7 +123,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatAsOf: (timeText) => `오늘 ${timeText} 기준`,
     formatExit: (exitNumber) => `${exitNumber}번 출구`,
     transitSourceText: { subway: "서울시 지하철 정보", bus: "서울시 버스 정류소 정보", bike: "서울시 따릉이 실시간 정보", parking: "서울시 실시간 주차 정보" },
-    officialTransitSourceText: "서울관광재단 공식 정보",
+    foundationTransitSourceText: "서울관광재단 공식 정보",
     nearbyEventLabel: "주변 행사",
     aiGuideLabel: "AI 요약",
     todayText: "오늘",
@@ -218,7 +218,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     formatAsOf: (timeText) => `As of ${timeText} today`,
     formatExit: (exitNumber) => `Exit ${exitNumber}`,
     transitSourceText: { subway: "Seoul subway station data", bus: "Seoul bus stop data", bike: "Seoul public bike live data", parking: "Seoul live parking data" },
-    officialTransitSourceText: "Seoul Tourism Organization official data",
+    foundationTransitSourceText: "Seoul Tourism Organization official data",
     nearbyEventLabel: "Nearby events",
     aiGuideLabel: "AI summary",
     todayText: "Today",

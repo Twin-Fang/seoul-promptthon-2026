@@ -21,6 +21,7 @@ public class SavedAnalysisResultService {
 
     private final AnalysisRepository analysisRepository;
     private final ObjectMapper objectMapper;
+    private final OfficialCategoryCorrector officialCategoryCorrector;
 
     /**
      * 응답 전체를 분석 행에 보관 (보관 실패는 응답에 영향 없음)
@@ -68,9 +69,10 @@ public class SavedAnalysisResultService {
             AnalysisResponse savedResponse = objectMapper.readerFor(AnalysisResponse.class)
                     .without(DeserializationFeature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE)
                     .readValue(analysis.getResponseJson());
-            // 옛 결과의 같은 장소 중복은 읽을 때 합침 (저장본은 그대로)
+            // 옛 결과는 읽을 때 분류를 공식 데이터로 바로잡고 같은 장소 중복을 합침 (저장본은 그대로)
+            AnalysisResponse correctedResponse = officialCategoryCorrector.correct(savedResponse);
             return Optional.of(new SavedResult(
-                    analysis, DuplicatePlaceCardMerger.mergeDuplicates(savedResponse).toCachedResult()));
+                    analysis, DuplicatePlaceCardMerger.mergeDuplicates(correctedResponse).toCachedResult()));
         } catch (JsonProcessingException exception) {
             log.warn("[saved result] failed : snapshot not readable id={}", analysis.getId());
             return Optional.empty();
