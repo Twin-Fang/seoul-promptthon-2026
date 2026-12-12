@@ -20,6 +20,7 @@ import { ResultSkeleton } from "./ResultSkeleton";
 import { SharedResultHeader } from "./SharedResultHeader";
 import { toTravelerErrorText } from "./toTravelerErrorText";
 import { TravelerFooter } from "./TravelerFooter";
+import { mergeTranslatedPlaces } from "@/core/mergeTranslatedPlaces";
 import { useTranslationRefresh } from "./useTranslationRefresh";
 
 type SharedResultViewState =
@@ -66,13 +67,17 @@ export function SharedResultPage({ shareId }: SharedResultPageProps) {
     };
   }, [shareId, reloadCount]);
 
-  // 번역이 뒤에서 끝나길 기다리는 동안 결과만 조용히 바꿈 (로딩 화면으로 돌아가지 않음)
+  // 번역이 뒤에서 끝나길 기다리는 동안 장소 글만 조용히 바꿈 (로딩 화면으로 돌아가지 않음)
   const onTranslationRefreshed = useCallback(
-    (analysis: AnalysisResponse) => setViewState({ phase: "loaded", analysis }),
+    (_shareId: string, refreshed: AnalysisResponse) =>
+      setViewState((previousState) =>
+        previousState.phase === "loaded"
+          ? { phase: "loaded", analysis: mergeTranslatedPlaces(previousState.analysis, refreshed) }
+          : previousState,
+      ),
     [],
   );
   useTranslationRefresh(
-    shareId,
     viewState.phase === "loaded" ? viewState.analysis : null,
     uiLanguage,
     onTranslationRefreshed,
