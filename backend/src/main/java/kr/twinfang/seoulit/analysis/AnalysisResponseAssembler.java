@@ -109,9 +109,7 @@ public class AnalysisResponseAssembler {
                     placeOutcome.verifiedSources(),
                     placeOutcome.matchResult());
         }
-        // 지하철 안내 노선 이름은 화면 언어로
-        OfficialPlaceView officialPlaceView =
-                placeOutcome.resolvedOfficialPlace().officialPlaceView().withLocalizedSubwayInfo(uiLanguage);
+        OfficialPlaceView officialPlaceView = placeOutcome.resolvedOfficialPlace().officialPlaceView();
         return new PlaceCard(
                 placeMention.getId(),
                 placeMention.getNameOriginal(),

@@ -4,7 +4,7 @@ import { todoStatusLabel, type TodoStatus } from "./todo/todoStatus";
 
 // 비짓서울 상태 > 색·아이콘 (할 일 표, 콘텐츠 분석 표, 뜨는 지역 장소 목록이 같은 뜻이면 같은 모양)
 const appearanceByStatus: Record<TodoStatus, { tone: BadgeTone; iconName?: IconName }> = {
-  none: { tone: "alertSolid" },
+  none: { tone: "alertSolid", iconName: "close" },
   candidate: { tone: "orange", iconName: "question" },
   registered: { tone: "verified", iconName: "checkCircle" },
   needsVerification: { tone: "orange", iconName: "search" },
@@ -20,7 +20,7 @@ interface VisitSeoulStatusBadgeProps {
   title?: string;
 }
 
-/** 비짓서울 상태 배지: 없음 강조, 후보 주황, 등록 초록, 번역 보라, 오래됨 회색, 확인 중 점선 */
+/** 비짓서울 상태 배지: 없음 X 강조, 후보 주황, 등록 초록, 번역 보라, 오래됨 회색, 확인 중 점선 */
 export function VisitSeoulStatusBadge({ status, label, title }: VisitSeoulStatusBadgeProps) {
   const { tone, iconName } = appearanceByStatus[status];
   return (

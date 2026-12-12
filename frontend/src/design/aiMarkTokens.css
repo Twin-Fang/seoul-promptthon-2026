@@ -1,0 +1,18 @@
+/* AI 표식 글자 그라데이션 토큰 (tokens.css 에서 분리: 파일 300줄 한도) */
+:root {
+  /* Figma 282:6391: 왼쪽 > 오른쪽, 테마와 무관하게 고정 */
+  --seoulit-ai-gradient-start: #ff2266;
+  --seoulit-ai-gradient-end: #ff90e3;
+}
+
+/* AI 브리핑 등장 시간 (결론 글자 흐름 > 칸 튀어나옴) */
+:root {
+  /* 결론: 글자당 간격(최대), 전체 상한 (글이 길면 간격을 줄여 상한 안에 끝남) */
+  --seoulit-stream-char-step: 20ms;
+  --seoulit-stream-max-total: 1000ms;
+  --seoulit-stream-word-duration: var(--seoulit-duration-base);
+  /* 칸: 하나씩 튀어나오는 간격과 한 칸의 길이 */
+  --seoulit-pop-step: 100ms;
+  --seoulit-pop-duration: var(--seoulit-duration-slow);
+  --seoulit-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

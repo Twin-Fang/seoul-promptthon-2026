@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.Map;
 import kr.twinfang.seoulit.nearby.NearbyNameLocalizer;
+import kr.twinfang.seoulit.visitseoul.OfficialPlaceView;
 import org.junit.jupiter.api.Test;
 
 class AnalysisPlaceNameLocalizerTest {
@@ -53,5 +54,23 @@ class AnalysisPlaceNameLocalizerTest {
         localizer.localize(response("ko", card("마포대교")));
 
         verify(nearbyNameLocalizer, never()).translateNamesPlain(any(), any());
+    }
+
+    // 공식 지하철 안내의 노선 이름을 화면 언어로 (한국어 화면은 그대로)
+    @Test
+    void translatesSubwayLineNamesInOfficialSubwayInfo() {
+        OfficialPlaceView official = new OfficialPlaceView(
+                "tour-1", "1", "Hongdae", null, null, "홍대입구 (2호선, 경의중앙선) 241m", null, null, null,
+                List.of(), List.of(), null, null);
+        AnalysisResponse.PlaceCard matchedCard = new AnalysisResponse.PlaceCard(
+                1L, "Hongdae", "Hongdae", "attraction", "evidence", "high", MatchStatus.MATCHED,
+                official, null, null, "TEXT", List.of(), null, null, List.of());
+
+        assertThat(localizer.localize(response("ja", matchedCard)).places().get(0).official().subwayInfo())
+                .isEqualTo("홍대입구 (2号線, 京義・中央線) 241m");
+        assertThat(localizer.localize(response("en", matchedCard)).places().get(0).official().subwayInfo())
+                .isEqualTo("홍대입구 (Line 2, Gyeongui-Jungang Line) 241m");
+        assertThat(localizer.localize(response("ko", matchedCard)).places().get(0).official().subwayInfo())
+                .isEqualTo("홍대입구 (2호선, 경의중앙선) 241m");
     }
 }

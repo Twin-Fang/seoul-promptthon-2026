@@ -18,11 +18,11 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import kr.twinfang.seoulit.calllog.CallTrace;
 import kr.twinfang.seoulit.calllog.PipelineStep;
+import kr.twinfang.seoulit.common.BackgroundRefresher;
 import kr.twinfang.seoulit.common.LogTextSanitizer;
 import kr.twinfang.seoulit.common.OutputTextCleaner;
 import kr.twinfang.seoulit.common.SeoulTime;
@@ -83,13 +83,10 @@ public class OperatorBriefingService {
     private final String systemPrompt;
     private final Clock clock;
     private final BriefingStore briefingStore;
-    // 뒤에서 digest 를 확인·재생성하는 실행기
-    private final Executor refreshExecutor;
     // 같은 digest 의 동시 요청은 Claude 를 한 번만 부름
     private final SingleFlight<BriefingResponse> singleFlight = new SingleFlight<>();
     // 뒤 갱신은 한 번에 1건, 시작 간격 제한
-    private final AtomicBoolean isRefreshRunning = new AtomicBoolean();
-    private volatile Instant lastRefreshStartedAt = Instant.MIN;
+    private final BackgroundRefresher refresher;
     // digest 해시 > 실패 후 재시도 가능 시각
     private final Map<String, Instant> retryAllowedAtByDigestHash = new ConcurrentHashMap<>();
 
@@ -133,7 +130,8 @@ public class OperatorBriefingService {
         this.systemPrompt = promptTemplateLoader.loadPrompt(SYSTEM_PROMPT_FILE_NAME);
         this.clock = clock;
         this.briefingStore = briefingStore;
-        this.refreshExecutor = refreshExecutor;
+        this.refresher = new BackgroundRefresher(clock, REFRESH_CHECK_INTERVAL, refreshExecutor,
+                failure -> logFailure("refresh " + failure.getClass().getSimpleName() + " " + failure.getMessage()));
     }
 
     /**
@@ -169,26 +167,7 @@ public class OperatorBriefingService {
 
     // 뒤 갱신 시작: 이미 실행 중이거나 최근에 시작했으면 건너뜀
     private void startRefreshInBackground(String storedDigestHash) {
-        Instant now = clock.instant();
-        if (now.isBefore(lastRefreshStartedAt.plus(REFRESH_CHECK_INTERVAL))
-                || !isRefreshRunning.compareAndSet(false, true)) {
-            return;
-        }
-        lastRefreshStartedAt = now;
-        try {
-            refreshExecutor.execute(() -> {
-                try {
-                    refreshIfDigestChanged(storedDigestHash);
-                } catch (RuntimeException failure) {
-                    logFailure("refresh " + failure.getClass().getSimpleName() + " " + failure.getMessage());
-                } finally {
-                    isRefreshRunning.set(false);
-                }
-            });
-        } catch (RuntimeException failure) {
-            isRefreshRunning.set(false);
-            throw failure;
-        }
+        refresher.startIfDue(() -> refreshIfDigestChanged(storedDigestHash));
     }
 
     // digest 해시가 저장본과 같으면 끝, 다르면 새로 생성해 저장
