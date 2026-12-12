@@ -2,6 +2,7 @@
  * 모의 모드 전용 고정 응답: 재단 운영자 화면 (할 일, 뜨는 지역, AI 브리핑, 관련 비짓서울 콘텐츠)
  * 장소 목록 하나에서 할 일과 지역을 함께 만들어 두 화면의 숫자가 서로 맞음. 모든 숫자는 예시
  */
+import { mockContentInsights } from "./mockContentInsightsFixture";
 import { toKoreanLanguageName } from "@/core/languageLabels";
 import type {
   AreaPlace,
@@ -164,6 +165,7 @@ export const mockOperatorTodos: OperatorTodos = {
   verify: pickTodoItems("verify"),
   translate: pickTodoItems("translate"),
   outdated: pickTodoItems("outdated"),
+  contentInsights: mockContentInsights,
 };
 
 interface MockAreaSource {

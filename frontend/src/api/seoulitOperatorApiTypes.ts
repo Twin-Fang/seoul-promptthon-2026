@@ -35,6 +35,33 @@ export interface TodoItem {
   videos: TodoVideo[];
 }
 
+/** 장소 1곳의 몫 조회수: 영상 조회수 ÷ 그 영상에 나온 장소 수를 영상마다 더한 값 (점그래프 한 점) */
+export interface PlaceViewShare {
+  placeKey: string;
+  displayName: string;
+  viewShare: number;
+  videoCount: number;
+  languageCount: number;
+  isRegistered: boolean;
+}
+
+/** 원그래프 조각: code 는 언어 코드(en, ja, zh, other) 또는 장소 상태, ratio 는 0~1 */
+export interface RatioSlice {
+  code: string;
+  count: number;
+  ratio: number;
+}
+
+// 장소 상태 코드: 비짓서울 정상 / 번역 필요 / 미등록 / 검증 필요
+export type PlaceStatusCode = "CONFIRMED" | "NEEDS_TRANSLATION" | "NOT_REGISTERED" | "NEEDS_VERIFICATION";
+
+/** 콘텐츠 분석 그래프용 계산 결과 (최근 3개월, 서버가 계산) */
+export interface ContentInsights {
+  topViewedPlaces: PlaceViewShare[];
+  languageRatios: RatioSlice[];
+  placeStatusRatios: RatioSlice[];
+}
+
 /** 할 일 4목록. uncheckedPlaceCount: 확인하지 못해 어느 목록에도 넣지 않은 장소 수 */
 export interface OperatorTodos {
   periodStart: string;
@@ -46,6 +73,7 @@ export interface OperatorTodos {
   verify: TodoItem[];
   translate: TodoItem[];
   outdated: TodoItem[];
+  contentInsights: ContentInsights;
 }
 
 // ok 찾음, notFound 없음, pending 아직 찾는 중, unavailable 지금 조회할 수 없음
