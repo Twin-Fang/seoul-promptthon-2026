@@ -176,7 +176,7 @@ export function DashboardContent() {
         <DashboardSection
           sectionId="places"
           eyebrow={weekLabel}
-          title="외국인 관심 장소 TOP 20"
+          title="외국인 관심 장소 상위 20곳"
           description="행을 누르면 근거 영상과 근거 구절을 볼 수 있습니다."
           resource={reportResource}
         >

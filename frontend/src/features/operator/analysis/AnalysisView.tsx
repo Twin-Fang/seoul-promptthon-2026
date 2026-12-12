@@ -48,7 +48,7 @@ interface AnalysisViewProps {
 
 const visitSeoulFilterOptions = [
   { value: "all", label: "전체" },
-  { value: "missingOnly", label: "없는 곳만" },
+  { value: "missingOnly", label: "미등록만" },
 ];
 
 /** 콘텐츠 분석 화면: 필터 > 숫자 4개 > TOP 장소 표(관심 지수 설명 접힘) > 카드 5개 > 조회수 많은 장소(3개월) > 이용자 */
@@ -171,7 +171,7 @@ export function AnalysisView({
             <AnalysisKeyNumbers report={report} />
             <section className="flex min-w-0 flex-col gap-4">
               <div className="flex flex-col gap-0.5">
-                <h2 className="inline-flex items-center gap-2 text-lg font-extrabold text-text"><Icon name="barChart" className="size-5 text-accent-text" />관심 장소 TOP {placeRows.length}</h2>
+                <h2 className="inline-flex items-center gap-2 text-lg font-extrabold text-text"><Icon name="barChart" className="size-5 text-accent-text" />관심 장소 상위 {placeRows.length}곳</h2>
                 <p className="text-xs text-text-muted">관심 지수 순입니다. 장소를 선택하면 근거 영상을 볼 수 있습니다.</p>
               </div>
               <InterestScoreExplainer interestScoreFormula={report.interestScoreFormula} />
@@ -189,7 +189,7 @@ export function AnalysisView({
             </section>
             <AnalysisInsightCards report={report} />
             {todos !== null && (
-              <ChartPanel title="조회수 많은 장소" periodLabel="최근 3개월" description="회색은 최근 비짓서울에 등록된 곳, 조회수를 모르는 곳은 뺍니다">
+              <ChartPanel title="조회수 많은 장소" iconName="eye" periodLabel="최근 3개월" description="회색은 최근 비짓서울에 등록된 곳, 조회수를 모르는 곳은 뺍니다">
                 <TopViewedPlacesChart todos={todos} />
               </ChartPanel>
             )}

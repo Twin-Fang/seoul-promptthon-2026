@@ -73,7 +73,7 @@ export function AreasView({ areasResource, todos, initialSelectedName }: AreasVi
         {data !== null && data.isAvailable && (
           <>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <KeyNumberCard label="분석된 쇼츠" iconName="video" tone="teal" value={data.totalVideoCount} />
+              <KeyNumberCard label="분석한 쇼츠" iconName="video" tone="teal" value={data.totalVideoCount} />
               <KeyNumberCard label="지도 표시 지역" iconName="mapPin" tone="accent" value={mapAreas.length} />
               <KeyNumberCard label="급상승 지역" iconName="trendingUp" tone="orange" value={mapAreas.filter((area) => area.isRising).length} />
               <KeyNumberCard label="AI 추정 장소" iconName="sparkles" tone="purple" value={data.aiEstimatedPlaceCount} />

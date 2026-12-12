@@ -33,6 +33,10 @@ class PlaceLanguageTextRulesTest {
         assertThat(PlaceTermTranslations.toLineName("2호선", "es")).isEqualTo("Línea 2");
         assertThat(PlaceTermTranslations.toLineName("경의중앙선", "de")).isEqualTo("Gyeongui-Jungang Line");
         assertThat(PlaceTermTranslations.toLineName("1호선", "ko")).isEqualTo("1호선");
+        // 한자 문화권 화면은 이름 있는 노선도 현지 표기
+        assertThat(PlaceTermTranslations.toLineName("경의중앙선", "ja")).isEqualTo("京義・中央線");
+        assertThat(PlaceTermTranslations.toLineName("분당선", "zh-TW")).isEqualTo("盆唐線");
+        assertThat(PlaceTermTranslations.toLineName("분당선", "zh-CN")).isEqualTo("盆唐线");
         assertThat(PlaceTermTranslations.toAccessibilityPhrase("엘리베이터 있음", "zh-TW")).isEqualTo("有電梯");
         // 표에 없는 값은 그대로 (AI 번역 대상)
         assertThat(PlaceTermTranslations.toAccessibilityPhrase("대여가능 (수동 2대)", "ja")).isEqualTo("대여가능 (수동 2대)");

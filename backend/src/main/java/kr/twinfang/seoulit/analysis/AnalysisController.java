@@ -29,6 +29,7 @@ public class AnalysisController {
     private final RequestRateLimiter requestRateLimiter;
     private final ShareRequestRateLimiter shareRequestRateLimiter;
     private final RealtimeRefresher realtimeRefresher;
+    private final AnalysisPlaceNameLocalizer analysisPlaceNameLocalizer;
 
     /**
      * 영상 분석 (IP 해시당 분당 요청 제한 + 새로 분석하는 건만 시간·하루 상한)
@@ -36,8 +37,8 @@ public class AnalysisController {
     @PostMapping("/analyses")
     public AnalysisResponse analyzeVideo(@RequestBody AnalysisRequest analysisRequest, HttpServletRequest request) {
         requestRateLimiter.checkRequestAllowed(request);
-        return analysisService.analyzeTravelerSubmission(
-                analysisRequest, PipelineStepListener.NO_OPERATION, ClientKeyResolver.toClientKey(request));
+        return analysisPlaceNameLocalizer.localize(analysisService.analyzeTravelerSubmission(
+                analysisRequest, PipelineStepListener.NO_OPERATION, ClientKeyResolver.toClientKey(request)));
     }
 
     /**
@@ -55,7 +56,8 @@ public class AnalysisController {
     @GetMapping("/analyses/shared/{shareId}")
     public AnalysisResponse findSharedAnalysis(@PathVariable String shareId, HttpServletRequest request) {
         shareRequestRateLimiter.checkRequestAllowed(request);
-        return realtimeRefresher.refresh(savedAnalysisResultService.findSharedResult(shareId));
+        return analysisPlaceNameLocalizer.localize(
+                realtimeRefresher.refresh(savedAnalysisResultService.findSharedResult(shareId)));
     }
 
     @PostMapping("/routes")

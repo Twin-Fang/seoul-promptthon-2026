@@ -79,7 +79,7 @@ export function LatestVideoCell({ item }: { item: TodoItem }) {
   );
 }
 
-/** 마지막 열: 새로 만들기·확인 필요 = 왜 한 줄, 번역 보강 = 빠진 언어, 정보 오래됨 = 수정일과 경과 개월 */
+/** 마지막 열: 새로 만들기·검증 필요 = 왜 한 줄, 번역 보강 = 빠진 언어, 정보 오래됨 = 수정일과 경과 개월 */
 export function LastColumnCell({
   kind,
   item,

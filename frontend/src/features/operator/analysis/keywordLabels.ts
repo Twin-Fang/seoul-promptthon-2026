@@ -13,6 +13,10 @@ const themeNameByKeyword: Readonly<Record<string, string>> = {
   hanok: "한옥",
   shopping: "쇼핑",
   "k-pop": "K-팝",
+  seongsu: "성수동",
+  "hanok village": "한옥마을",
+  "han river": "한강",
+  coffee: "커피",
 };
 
 // 음식: 추출 지침의 예시 값과 자주 나오는 값 (소문자 영어)
@@ -28,6 +32,7 @@ const foodNameByKeyword: Readonly<Record<string, string>> = {
   bibimbap: "비빔밥",
   "fried chicken": "치킨",
   ramyeon: "라면",
+  coffee: "커피",
 };
 
 export type KeywordKind = "theme" | "food";
