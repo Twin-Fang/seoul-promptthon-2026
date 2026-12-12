@@ -930,7 +930,7 @@ class AreaTrendCalculatorTest {
         clock = new MutableClock();
         briefingService = new OperatorBriefingService(
                 todoService, areaService, updateService, new OperatorBriefingDigestBuilder(new ObjectMapper()),
-                claudeClient, callLogRecorder, new PromptTemplateLoader(), clock);
+                claudeClient, callLogRecorder, new PromptTemplateLoader(), new InMemoryBriefingStore(), clock, Runnable::run);
         when(areaService.findAreas()).thenReturn(unavailableAreas());
         when(updateService.findUpdates(1)).thenReturn(noUpdates());
         when(todoService.findTodos()).thenReturn(todoResponse(
@@ -1123,26 +1123,19 @@ class AreaTrendCalculatorTest {
     }
 
     @Test
-    void callsClaudeAgainAfterCacheExpires() {
+    void returnsPreviousBriefingFirstThenGeneratesOnceWhenDigestChanges() {
         claudeReturns(validDraft());
+        BriefingResponse previous = briefingService.findBriefing();
 
-        briefingService.findBriefing();
-        clock.advance(Duration.ofHours(6).plusMinutes(1));
-        briefingService.findBriefing();
-
-        verify(claudeClient, times(2)).requestStructuredOutput(any(), any());
-    }
-
-    @Test
-    void callsClaudeAgainWhenDigestChanges() {
-        claudeReturns(validDraft());
-
-        briefingService.findBriefing();
         when(todoService.findTodos()).thenReturn(todoResponse(
                 List.of(todoItem("b", "성수", 500, 3, List.of())), List.of(), List.of(), List.of()));
         claudeReturns(draftOf("성수 500", section("POPULAR_PLACE", "성수 영상 3건")));
-        briefingService.findBriefing();
+        clock.advance(Duration.ofMinutes(6));
+        BriefingResponse whileChanged = briefingService.findBriefing();
 
+        assertThat(whileChanged).isEqualTo(previous);
+        verify(claudeClient, times(2)).requestStructuredOutput(any(), any());
+        assertThat(briefingService.findBriefing().summary()).isEqualTo("성수 500");
         verify(claudeClient, times(2)).requestStructuredOutput(any(), any());
     }
 

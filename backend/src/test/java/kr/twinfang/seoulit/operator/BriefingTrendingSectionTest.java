@@ -37,7 +37,8 @@ class BriefingTrendingSectionTest {
     private final OperatorBriefingService briefingService = new OperatorBriefingService(
             todoService, areaService, updateService, new OperatorBriefingDigestBuilder(new ObjectMapper()),
             claudeClient, mock(CallLogRecorder.class), new PromptTemplateLoader(),
-            Clock.fixed(Instant.parse("2026-12-12T00:00:00Z"), ZoneId.of("Asia/Seoul")));
+            new InMemoryBriefingStore(), Clock.fixed(Instant.parse("2026-12-12T00:00:00Z"), ZoneId.of("Asia/Seoul")),
+            Runnable::run);
 
     private void givenAreas(AreaResponse areas) {
         OperatorVideo video = new OperatorVideo(1L, "제목", "https://example.com", "채널", 10L, "ja",
