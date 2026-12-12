@@ -77,11 +77,11 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
                 {card.name}
               </p>
               {(count !== undefined || capacity !== undefined) && (
-                <p className="ml-auto flex shrink-0 items-baseline gap-1.5 text-right tracking-heading whitespace-nowrap">
+                <p className="ml-auto flex max-w-full flex-wrap items-baseline justify-end gap-x-1.5 text-right tracking-heading">
                   <span className="sr-only">{spokenCount}</span>
                   {/* 시안: 큰 민트 숫자 + 작고 옅은 총량 */}
-                  {count !== undefined && <strong aria-hidden className="text-metric font-bold text-tag-teal tabular-nums">{toVisibleCount(count)}</strong>}
-                  {capacity !== undefined && <span aria-hidden className="text-subhead font-light text-text-subtitle">{count !== undefined && "/ "}{toVisibleCount(capacity)}</span>}
+                  {count !== undefined && <strong aria-hidden className="text-metric font-bold whitespace-nowrap text-tag-teal tabular-nums">{toVisibleCount(count)}</strong>}
+                  {capacity !== undefined && <span aria-hidden className="text-subhead font-light whitespace-nowrap text-text-subtitle">{count !== undefined && "/ "}{toVisibleCount(capacity)}</span>}
                 </p>
               )}
             </div>
