@@ -119,6 +119,59 @@ class DuplicatePlaceCardMergerTest {
         assertThat(merged.places()).hasSize(3);
     }
 
+    @Test
+    void differentOfficialBranchesOfSameChainAreMergedIntoOneCard() {
+        PlaceCard town = shoppingCard(1L, "Olive Young Central Myeongdong Town", "tour-4009452", 37.5631, 126.9857);
+        PlaceCard central = shoppingCard(2L, "Olive Young Central Myeongdong", "tour-3305662", 37.5613, 126.9844);
+        PlaceCard plain = shoppingCard(3L, "Olive Young", "tour-3305676", 37.5640, 126.9860);
+        PlaceCard otherBrand = shoppingCard(4L, "Daiso Myeongdong Station", "tour-9", 37.5600, 126.9850);
+
+        AnalysisResponse merged =
+                DuplicatePlaceCardMerger.mergeDuplicates(response(List.of(town, central, plain, otherBrand), null));
+
+        assertThat(merged.places()).extracting(PlaceCard::placeMentionId).containsExactly(1L, 4L);
+    }
+
+    @Test
+    void japaneseResultOfVideo100MergesThreeOliveYoungBranchesIntoOneCard() {
+        // 운영 영상 100(analysis 130, 일본어 화면)의 실제 이름: 브랜드만 쓴 카드가 맨 뒤에 와도 이어져야 함
+        PlaceCard street = shoppingCardNamed(228L, "オリーブヤング セントラル明洞タウン",
+                "[事後免税店]Olive Young・ミョンドン（明洞）通り店", "tour-4009452");
+        PlaceCard store = shoppingCardNamed(233L, "オリブヤングセントラルミョンドン10",
+                "[事後免税店] Olive Young・ミョンドン（明洞）店", "tour-3305662");
+        PlaceCard town = shoppingCardNamed(234L, "OLIVE YOUNG",
+                "[事後免税店] Olive Young・ミョンドン（明洞）タウン店", "tour-3305676");
+        PlaceCard sky = unverifiedCardNamed(232L, "하늘전망대", "Seoul Sky Observatory");
+
+        AnalysisResponse merged =
+                DuplicatePlaceCardMerger.mergeDuplicates(response(List.of(street, store, town, sky), null));
+
+        assertThat(merged.places()).extracting(PlaceCard::placeMentionId).containsExactly(228L, 232L);
+    }
+
+    private PlaceCard shoppingCardNamed(Long placeMentionId, String nameOriginal, String title, String baseId) {
+        return new PlaceCard(
+                placeMentionId, nameOriginal, title, "shopping", "e" + placeMentionId, "high", MatchStatus.MATCHED,
+                officialView(title, baseId, 37.5631, 126.9857), null, null, "TEXT", List.of(), null, null, List.of());
+    }
+
+    @Test
+    void attractionsWhoseNamesShareOnlyTheStartAreKept() {
+        PlaceCard palace = matchedCard(1L, "Gyeongbokgung Palace", "tour-1", 37.5796, 126.9770, "a");
+        PlaceCard museum = matchedCard(2L, "Gyeongbokgung Palace Museum", "tour-2", 37.5800, 126.9770, "b");
+
+        AnalysisResponse merged = DuplicatePlaceCardMerger.mergeDuplicates(response(List.of(palace, museum), null));
+
+        assertThat(merged.places()).hasSize(2);
+    }
+
+    private PlaceCard shoppingCard(Long placeMentionId, String title, String baseId, double latitude, double longitude) {
+        return new PlaceCard(
+                placeMentionId, title, title, "shopping", "e" + placeMentionId, "high", MatchStatus.MATCHED,
+                officialView(title, baseId, latitude, longitude), null, null, "TEXT", List.of(), null, null,
+                List.of());
+    }
+
     private PlaceCard unverifiedCardNamed(Long placeMentionId, String nameOriginal, String displayName) {
         return new PlaceCard(
                 placeMentionId, nameOriginal, displayName, "shopping", "e" + placeMentionId, "high",
