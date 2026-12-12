@@ -140,6 +140,7 @@ export function OperatorShell() {
             areasResource={areasResource}
             todos={todos}
             initialSelectedName={focusedAreaName}
+            onTodosReloadRequested={todosResource.reload}
           />
         )}
         {currentView === "tools" && (

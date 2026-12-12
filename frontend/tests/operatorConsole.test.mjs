@@ -4,7 +4,7 @@ import { countForeignLanguageVideos, findHighestInterestScore, formatLikeRatio, 
 import { toDeltaText, toGrowthText, toMultipleLabel, toPeriodChangeText } from "../src/features/operator/areas/areaGrowth.ts";
 import { pickVisibleLabelNames } from "../src/features/operator/areas/areaLabelPlacement.ts";
 import { toBubbleRadius } from "../src/features/operator/areas/bubbleRadius.ts";
-import { collectCategoryNames, filterPlacesByCategory, findAreaTodoEntries, pickDefaultArea, toAreasSubtitle, toCategoryVideoCount, toLinePoints, toMapAreas, toOverviewOrder, toPlaceStatusLabel, toRisingRanking, toTopAreaCategory, toWeeklyTotals } from "../src/features/operator/areas/areaDisplay.ts";
+import { collectCategoryNames, filterPlacesByCategory, findAreaTodoEntries, pickDefaultArea, toAreasSubtitle, toCategoryVideoCount, toLinePoints, toMapAreas, toOverviewOrder, findPlaceTodoEntry, toRisingRanking, toTopAreaCategory, toWeeklyTotals } from "../src/features/operator/areas/areaDisplay.ts";
 import { toCoOccurringPairs, toLanguageRegionRows } from "../src/features/operator/analysis/placeInsights.ts";
 import { isWeeklyReportView, operatorMenuGroups, operatorSettingsMenuEntry, readOperatorView, readTodoListKind, toOperatorViewSearch, toTodoListSearch } from "../src/features/operator/operatorNavigation.ts";
 import { buildTodoFilterOptions, filterTodoItems, isTodoFilterActive, paginate, sortTodoItems } from "../src/features/operator/todo/todoFilter.ts";
@@ -268,11 +268,12 @@ test("area todos are found by place key in list order", () => {
 });
 
 test("place status comes from the first todo list holding the place", () => {
-  assert.equal(toPlaceStatusLabel(todos, "x"), "비짓서울 미등록");
-  assert.equal(toPlaceStatusLabel(todos, "z"), "장소 확인 필요");
-  assert.equal(toPlaceStatusLabel(todos, "w"), "비짓서울 번역 필요");
-  assert.equal(toPlaceStatusLabel(todos, "o"), "비짓서울 정보 오래됨");
-  assert.equal(toPlaceStatusLabel(todos, "none"), "정상 확인됨");
+  assert.equal(findPlaceTodoEntry(todos, ["x"])?.kind, "newContent");
+  assert.equal(findPlaceTodoEntry(todos, ["z"])?.kind, "verify");
+  assert.equal(findPlaceTodoEntry(todos, ["w"])?.kind, "translate");
+  assert.equal(findPlaceTodoEntry(todos, ["o"])?.kind, "outdated");
+  assert.equal(findPlaceTodoEntry(todos, ["none"]), null);
+  assert.equal(findPlaceTodoEntry(todos, ["none", "w", "x"])?.item.placeKey, "w");
 });
 
 test("line points span the width, zero sits at the bottom, max at the top", () => {

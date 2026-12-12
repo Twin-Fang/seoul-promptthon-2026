@@ -6,7 +6,7 @@ import { Badge } from "@/design/components/Badge";
 import { AreaCategoryBars } from "./AreaCategoryBars";
 import { AreaPlaceList } from "./AreaPlaceList";
 import { AreaTrendLine } from "./AreaTrendLine";
-import { filterPlacesByCategory, findAreaTodoEntries, isNewlyAppearedForRanking } from "./areaDisplay";
+import { filterPlacesByCategory, findAreaTodoEntries, isNewlyAppearedForRanking, type AreaTodoEntry } from "./areaDisplay";
 import { NEWLY_APPEARED_LABEL, toAreaChange, toPeriodChangeText } from "./areaGrowth";
 
 interface AreaDetailPanelProps {
@@ -17,6 +17,7 @@ interface AreaDetailPanelProps {
   onCategorySelected: (categoryName: string | null) => void;
   // 할 일을 아직 못 불러왔으면 null
   todos: OperatorTodos | null;
+  onTodoSelected: (entry: AreaTodoEntry) => void;
 }
 
 function StatCell({ label, children, isHighlighted }: { label: string; children: React.ReactNode; isHighlighted?: boolean }) {
@@ -31,7 +32,7 @@ function StatCell({ label, children, isHighlighted }: { label: string; children:
 }
 
 /** 고른 지역: 이름·급상승, 4주 대비 숫자, 주별 선 그래프, 분류별 막대, 대표 장소, 할 일 요약 */
-export function AreaDetailPanel({ area, categoryNames, categoryName, onCategorySelected, todos }: AreaDetailPanelProps) {
+export function AreaDetailPanel({ area, categoryNames, categoryName, onCategorySelected, todos, onTodoSelected }: AreaDetailPanelProps) {
   const places = filterPlacesByCategory(area.places, categoryName);
   const todoCount = todos === null ? null : findAreaTodoEntries(todos, area.placeKeys).length;
   return (
@@ -66,9 +67,9 @@ export function AreaDetailPanel({ area, categoryNames, categoryName, onCategoryS
       </div>
       <section className="flex flex-col gap-2">
         <h3 className="text-sm font-extrabold text-text">대표 장소 {categoryName === null ? "(전체)" : <OperatorCategoryLabel category={categoryName} />}</h3>
-        <AreaPlaceList places={places} todos={todos} />
+        <AreaPlaceList places={places} todos={todos} onTodoSelected={onTodoSelected} />
       </section>
-      <p className="rounded-notice border border-border px-4 py-3 text-center text-sm font-bold text-text">
+      <p className="text-center text-sm text-text-muted">
         {todoCount === null ? "할 일을 불러오는 중입니다" : `이 지역의 할 일 ${todoCount}건`}
       </p>
     </aside>

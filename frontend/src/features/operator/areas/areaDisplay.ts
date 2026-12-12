@@ -161,15 +161,18 @@ export const placeStatusLabelByKind: Record<AreaTodoKind, string> = {
   outdated: "비짓서울 정보 오래됨",
 };
 
-/** 장소가 들어 있는 첫 할 일 목록 > 상태 이름, 어느 목록에도 없으면 "정상 확인됨" */
-export function toPlaceStatusLabel(
+/** 같은 이름으로 합친 장소(placeKeys) 중 처음 나오는 할 일 (어느 목록에도 없으면 null) */
+export function findPlaceTodoEntry(
   todos: OperatorTodos,
-  placeKey: string,
-): string {
-  const kind = AREA_TODO_KINDS.find((todoKind) =>
-    todos[todoKind].some((item) => item.placeKey === placeKey),
-  );
-  return kind === undefined ? NO_ISSUE_STATUS_LABEL : placeStatusLabelByKind[kind];
+  placeKeys: readonly string[],
+): AreaTodoEntry | null {
+  for (const placeKey of placeKeys) {
+    const [firstEntry] = findAreaTodoEntries(todos, [placeKey]);
+    if (firstEntry !== undefined) {
+      return firstEntry;
+    }
+  }
+  return null;
 }
 
 export interface LinePoint {
