@@ -13,6 +13,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,7 +34,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * 장소 글 번역: 저장된 번역 확인 > 하루 한도 확인 > Claude 호출(칸 묶음 1회) > 숫자·URL·한글 검사 > 저장
+ * 장소 글 번역: 저장된 번역 확인 > 하루 한도 확인 > Claude 호출(칸 묶음 1회) > 숫자·URL·한글·영어 본문 검사 > 저장
  * 시간 초과·실패·한도 초과면 빈 결과 (호출하는 쪽이 원문을 씀), 같은 묶음 동시 요청은 호출 1건으로 합침
  */
 @Slf4j
@@ -136,6 +137,9 @@ public class PlaceTextTranslator {
         });
     }
 
+    // 영어 표기를 허용하는 이름 칸
+    private static final Set<String> NAME_FIELDS = Set.of("title", "name", "venue");
+
     /** 이름 1건의 칸 이름 (이름 묶음 저장과 읽기 공통) */
     public static final String NAME_FIELD = "name";
 
@@ -211,7 +215,7 @@ public class PlaceTextTranslator {
     }
 
     /**
-     * 칸별 검사: 원래 있던 칸, 비어 있지 않음, 숫자·URL 같음, 한글 안 남음(화면이 ko가 아닐 때) (하나라도 어기면 그 칸은 버림)
+     * 칸별 검사: 원래 있던 칸, 비어 있지 않음, 숫자·URL 같음, 한글 안 남음(화면이 ko가 아닐 때), 긴 글이 영어 본문 아님(es·fr·de) (하나라도 어기면 그 칸은 버림)
      */
     static Map<String, String> keepValidTranslations(
             Map<String, String> sourceTextByField, TranslatedTextList output, String language) {
@@ -226,8 +230,14 @@ public class PlaceTextTranslator {
             boolean isValid = sourceText != null && !translatedText.isEmpty()
                     && TranslationNumberGuard.hasSameNumbersAndUrls(sourceText, translatedText)
                     && (isKoreanScreen || !ScreenLanguageText.containsHangul(translatedText));
-            if (isValid) {
+            // 이름 칸은 영어 허용, 소개 같은 긴 글이 영어 본문이면 거부 (es, fr, de)
+            boolean isEnglishBody = isValid && !NAME_FIELDS.contains(entry.field())
+                    && EnglishBodyDetector.isEnglishBody(translatedText, language);
+            if (isValid && !isEnglishBody) {
                 validTextByField.put(entry.field(), translatedText);
+            } else if (isEnglishBody) {
+                log.warn("[place translation] rejected : field={} language={} english body instead of target language",
+                        entry.field(), language);
             } else {
                 log.warn("[place translation] rejected : field={} failed validation", entry == null ? null : entry.field());
             }
