@@ -4,7 +4,11 @@ import type { IconName } from "@/design/components/Icon";
 import { FactTerm } from "@/features/shared/FactTerm";
 import { OpeningHoursText } from "./OpeningHoursText";
 import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
+import { AiBadge } from "@/design/components/AiBadge";
 import { ExternalLink } from "@/design/components/ExternalLink";
+import { hasKoreanOfficialText } from "@/core/hasKoreanOfficialText";
+import { aiTranslationLabelByLanguage } from "@/i18n/aiTranslationMessages";
+import { koreanOriginalNoteByLanguage } from "@/i18n/koreanOriginalNoteMessages";
 import { getPlaceFactMessages } from "@/i18n/PlaceFactMessages";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
@@ -78,7 +82,10 @@ export function OfficialPlaceFacts({
 
   return (
     <div className="flex flex-col gap-6">
-      <h3 className="text-lg leading-none font-semibold tracking-compact text-text-panel-title">{resultMessages.officialPanelTitle}</h3>
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="text-lg leading-none font-semibold tracking-compact text-text-panel-title">{resultMessages.officialPanelTitle}</h3>
+        {official.isTranslated && <AiBadge label={aiTranslationLabelByLanguage[messages.uiLanguage]} />}
+      </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-5 text-lg leading-none font-medium">
         {rows.map((row) => (
           <div key={row.label} className="contents">
@@ -87,6 +94,9 @@ export function OfficialPlaceFacts({
           </div>
         ))}
       </dl>
+      {hasKoreanOfficialText(official, messages.uiLanguage) && (
+        <p className="text-sm leading-none text-text-muted">{koreanOriginalNoteByLanguage[messages.uiLanguage]}</p>
+      )}
     </div>
   );
 }

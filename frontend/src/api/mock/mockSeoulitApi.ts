@@ -3,7 +3,7 @@
  * 실제 모드에서는 이 파일을 불러오지 않음
  */
 import { resolveMockNearbyDetail } from "./mockNearbyDetailFixture";
-import { mockCityNow, mockNearbyInfo, mockTransit } from "./mockPlaceInfoFixture";
+import { mockCityNow, mockFoundationInfoWithImages, mockNearbyInfo, mockTransit } from "./mockPlaceInfoFixture";
 import { SeoulitApiError } from "../SeoulitApiError";
 import type { AnalysisRequest, AnalysisResponse } from "../seoulitApiTypes";
 import {
@@ -140,7 +140,9 @@ function resolveMockDashboardJson(pathWithoutQuery: string, path: string): unkno
     return mockRouteResponse;
   }
   if (pathWithoutQuery === "/api/places/official-info") {
-    return { status: "notFound", info: null };
+    // 감꽃당만 재단 사진 3장 (운영의 비짓서울 사진 403 재현용), 나머지는 정보 없음
+    const isGamkkotdang = new URLSearchParams(path.split("?")[1] ?? "").get("contentId") === "ENP031927";
+    return isGamkkotdang ? { status: "ok", info: mockFoundationInfoWithImages } : { status: "notFound", info: null };
   }
   // 재단 운영자 화면 (할 일, 뜨는 지역, AI 브리핑, 관련 비짓서울 콘텐츠)
   if (pathWithoutQuery === "/api/admin/operator/todos") {
