@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { toLanguageColor } from "../src/core/languageColors.ts";
 import { DEFAULT_TABLE_PAGE_SIZE, parseTablePageSize } from "../src/core/tablePageSize.ts";
-import { toKoreanNeighborhoodName } from "../src/features/operator/todo/neighborhoodLabel.ts";
 
 // 관리자 표 한 쪽 건수, 언어별 색(대비 4.5:1), 영어 지역명 한국어 표기 (#432)
 
@@ -53,8 +52,3 @@ test("언어 태그 글자는 라이트·다크 모두 대비 4.5:1 이상", () 
   }
 });
 
-test("영어로 뽑힌 자치구 이름도 한국어로 표시", () => {
-  assert.equal(toKoreanNeighborhoodName("Gangseo"), "강서");
-  assert.equal(toKoreanNeighborhoodName("Gangseo-gu"), "강서");
-  assert.equal(toKoreanNeighborhoodName("강서"), "강서");
-});

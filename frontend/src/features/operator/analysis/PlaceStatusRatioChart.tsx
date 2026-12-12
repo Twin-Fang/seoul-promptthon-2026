@@ -6,7 +6,7 @@ const appearanceByStatus: Record<PlaceStatusCode, { label: string; strokeClassNa
   CONFIRMED: { label: "비짓서울 정상", strokeClassName: "stroke-verified", backgroundClassName: "bg-verified" },
   NEEDS_TRANSLATION: { label: "번역 필요", strokeClassName: "stroke-tag-purple", backgroundClassName: "bg-tag-purple" },
   NOT_REGISTERED: { label: "비짓서울 미등록", strokeClassName: "stroke-accent", backgroundClassName: "bg-accent" },
-  NEEDS_VERIFICATION: { label: "검증 필요", strokeClassName: "stroke-caution", backgroundClassName: "bg-caution" },
+  NEEDS_VERIFICATION: { label: "장소 확인 필요", strokeClassName: "stroke-caution", backgroundClassName: "bg-caution" },
 };
 
 /** 장소 상태 비율: 비짓서울 조회를 마친 장소만 (조회 못 한 곳은 뺌) */

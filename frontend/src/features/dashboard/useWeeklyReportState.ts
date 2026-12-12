@@ -21,7 +21,7 @@ export interface WeeklyReportState {
 }
 
 /**
- * 주간 리포트 불러오기와 주 이동 (콘텐츠 분석·운영·비용·설정 화면이 같은 주를 공유)
+ * 주간 리포트 불러오기와 주 이동 (쇼츠 분석·관리 설정 화면이 같은 주를 공유)
  * isEnabled 가 false 면 부르지 않음 (주간 값을 안 쓰는 화면에서는 요청하지 않음)
  */
 export function useWeeklyReportState(isEnabled: boolean): WeeklyReportState {

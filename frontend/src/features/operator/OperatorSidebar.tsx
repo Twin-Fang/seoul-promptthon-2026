@@ -1,11 +1,19 @@
+import type { OperatorTodos } from "@/api/seoulitOperatorApiTypes";
 import { saveAdminToken } from "@/core/adminSessionStore";
 import { Icon, type IconName } from "@/design/components/Icon";
 import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { joinClassNames } from "@/design/joinClassNames";
 import { TravelerHomeLink } from "@/features/shared/TravelerHomeLink";
-import { operatorMenuEntries, type OperatorView } from "./operatorNavigation";
+import {
+  operatorMenuGroups,
+  operatorSettingsMenuEntry,
+  type OperatorMenuEntry,
+  type OperatorView,
+} from "./operatorNavigation";
+import type { TodoListKind } from "./todo/todoFilter";
+import { todoListIconNameByKind, toVisibleTodoKinds } from "./todo/todoLabels";
 
-// 메뉴 > 선 아이콘
+// 메뉴 > 선 아이콘 (할 일 목록 메뉴는 목록 종류의 아이콘)
 const iconNameByView: Record<OperatorView, IconName> = {
   trend: "trendingUp",
   todo: "checkSquare",
@@ -16,47 +24,88 @@ const iconNameByView: Record<OperatorView, IconName> = {
 
 interface OperatorSidebarProps {
   currentView: OperatorView;
-  // 할 일 총 건수 (불러오기 전이면 null)
-  todoCount: number | null;
-  // 뜨는 지역에서 급상승 지역 수 (불러오기 전이면 null)
+  currentTodoKind: TodoListKind;
+  // 할 일 목록별 건수 (불러오기 전이면 null)
+  todos: OperatorTodos | null;
+  // 지역 분석에서 급상승 지역 수 (불러오기 전이면 null)
   risingAreaCount: number | null;
   onViewSelected: (view: OperatorView) => void;
+  onTodoListSelected: (kind: TodoListKind) => void;
 }
 
-/** 메뉴 오른쪽 건수 알약: 할 일은 주홍, 그 밖은 어두운 회색 (고른 메뉴에서는 옅은 회색) */
-function MenuCount({
-  count,
-  isHot,
-  isCurrent,
-}: {
-  count: number;
-  isHot: boolean;
+interface MenuButtonProps {
+  entry: OperatorMenuEntry;
   isCurrent: boolean;
-}) {
+  // 오른쪽 건수 (없거나 0이면 숨김)
+  count: number | null;
+  onSelected: () => void;
+}
+
+/** 메뉴 한 줄: 아이콘 + 이름 + 건수 알약 (바로 할 일인 새로 만들기만 주홍, 나머지는 회색) */
+function MenuButton({ entry, isCurrent, count, onSelected }: MenuButtonProps) {
+  const isHot = entry.todoKind === "newContent";
   return (
-    <span
+    <button
+      type="button"
+      aria-current={isCurrent ? "page" : undefined}
+      onClick={onSelected}
       className={joinClassNames(
-        "ml-auto min-w-6 rounded-full px-1.75 text-center text-[0.71875rem] font-bold tabular-nums",
-        isHot && "bg-accent text-on-accent",
-        !isHot && isCurrent && "bg-surface-muted text-text",
-        !isHot && !isCurrent && "bg-on-inverse/15 text-on-inverse/85",
+        "flex w-full items-center gap-2.5 rounded-notice px-2.5 py-2.25 text-left text-sm whitespace-nowrap transition-colors duration-(--seoulit-duration-fast) focus-visible:outline-on-inverse",
+        isCurrent
+          ? "bg-on-inverse font-bold text-inverse"
+          : "font-semibold text-on-inverse/80 hover:bg-on-inverse/10 hover:text-on-inverse",
       )}
     >
-      {count}
-    </span>
+      <Icon name={entry.todoKind === undefined ? iconNameByView[entry.view] : todoListIconNameByKind[entry.todoKind]} />
+      {entry.label}
+      {count !== null && count > 0 && (
+        <span
+          className={joinClassNames(
+            "ml-auto min-w-6 rounded-full px-1.75 text-center text-[0.71875rem] font-bold tabular-nums",
+            isHot && "bg-accent text-on-accent",
+            !isHot && isCurrent && "bg-surface-muted text-text",
+            !isHot && !isCurrent && "bg-on-inverse/15 text-on-inverse/85",
+          )}
+        >
+          {count}
+        </span>
+      )}
+    </button>
   );
 }
 
-/** 운영자 사이드바: 화면 높이 전체의 잉크 면 (로고, 메뉴, 아래 재단 이름·장소 찾기·로그아웃), 좁은 화면에서는 위에 한 덩어리 */
+/** 운영자 사이드바: 화면 높이 전체의 잉크 면 (로고, 묶음별 메뉴, 아래 관리 설정·재단 이름·장소 찾기·로그아웃), 좁은 화면에서는 위에 한 덩어리 */
 export function OperatorSidebar({
   currentView,
-  todoCount,
+  currentTodoKind,
+  todos,
   risingAreaCount,
   onViewSelected,
+  onTodoListSelected,
 }: OperatorSidebarProps) {
-  const countByView: Partial<Record<OperatorView, number | null>> = {
-    todo: todoCount,
-    areas: risingAreaCount,
+  // 비짓서울 비교를 못 쓰면 화면과 같이 장소 확인만 남김
+  const visibleTodoKinds = toVisibleTodoKinds(todos?.isVisitSeoulCheckAvailable ?? true);
+
+  const renderMenuButton = (entry: OperatorMenuEntry) => {
+    const { view, todoKind } = entry;
+    if (todoKind !== undefined) {
+      return (
+        <MenuButton
+          entry={entry}
+          isCurrent={currentView === view && (currentTodoKind === todoKind || visibleTodoKinds.length === 1)}
+          count={todos === null ? null : todos[todoKind].length}
+          onSelected={() => onTodoListSelected(todoKind)}
+        />
+      );
+    }
+    return (
+      <MenuButton
+        entry={entry}
+        isCurrent={currentView === view}
+        count={view === "areas" ? risingAreaCount : null}
+        onSelected={() => onViewSelected(view)}
+      />
+    );
   };
 
   return (
@@ -65,37 +114,26 @@ export function OperatorSidebar({
         <SeoulitLogo className="h-4.5" />
         <span className="mt-1 block text-xs text-on-inverse/65">콘텐츠 관리자</span>
       </div>
-      <nav aria-label="운영자 메뉴" className="flex flex-col">
-        <ul className="flex flex-col gap-0.5">
-          {operatorMenuEntries.map(({ view, label }) => {
-            const isCurrent = view === currentView;
-            const iconName = iconNameByView[view];
-            const count = countByView[view] ?? null;
-            return (
-              <li key={view}>
-                <button
-                  type="button"
-                  aria-current={isCurrent ? "page" : undefined}
-                  onClick={() => onViewSelected(view)}
-                  className={joinClassNames(
-                    "flex w-full items-center gap-2.5 rounded-notice px-2.5 py-2.25 text-left text-sm whitespace-nowrap transition-colors duration-(--seoulit-duration-fast) focus-visible:outline-on-inverse",
-                    isCurrent
-                      ? "bg-on-inverse font-bold text-inverse"
-                      : "font-semibold text-on-inverse/80 hover:bg-on-inverse/10 hover:text-on-inverse",
-                  )}
-                >
-                  {iconName && <Icon name={iconName} />}
-                  {label}
-                  {count !== null && count > 0 && (
-                    <MenuCount count={count} isHot={view === "todo"} isCurrent={isCurrent} />
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+      <nav aria-label="운영자 메뉴" className="flex flex-1 flex-col gap-5">
+        {operatorMenuGroups.map(({ title, entries }) => (
+          <div key={title ?? "first"}>
+            {title !== null && (
+              <h2 className="px-2.5 pb-1.5 text-xs font-semibold text-on-inverse/55">{title}</h2>
+            )}
+            <ul className="grid grid-cols-2 gap-0.5 md:grid-cols-1">
+              {entries
+                .filter(({ todoKind }) => todoKind === undefined || visibleTodoKinds.includes(todoKind))
+                .map((entry) => (
+                  <li key={entry.label}>{renderMenuButton(entry)}</li>
+                ))}
+            </ul>
+          </div>
+        ))}
+        <div className="mt-auto border-t border-on-inverse/15 pt-3">
+          {renderMenuButton(operatorSettingsMenuEntry)}
+        </div>
       </nav>
-      <div className="mt-auto flex flex-col gap-3 px-2.5 pt-6 text-xs text-on-inverse/55">
+      <div className="flex flex-col gap-3 px-2.5 pt-4 text-xs text-on-inverse/55">
         <p>
           서울관광재단
           <br />

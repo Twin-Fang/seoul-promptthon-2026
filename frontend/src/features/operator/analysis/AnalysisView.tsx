@@ -3,11 +3,12 @@
 import { Icon } from "@/design/components/Icon";
 
 import { useMemo, useState } from "react";
+import { fetchEngineStatus } from "@/api/seoulitAdminApiClient";
 import type { WeeklyReport } from "@/api/seoulitApiTypes";
 import type { OperatorTodos } from "@/api/seoulitOperatorApiTypes";
 import { toCategoryName } from "@/core/categoryLabels";
 import { toKoreanLanguageName } from "@/core/languageLabels";
-import type { RemoteResource } from "@/core/useRemoteResource";
+import { useRemoteResource, type RemoteResource } from "@/core/useRemoteResource";
 import { EmptyState } from "@/design/components/EmptyState";
 import { ErrorState } from "@/design/components/ErrorState";
 import { Skeleton } from "@/design/components/Skeleton";
@@ -18,6 +19,7 @@ import {
   type EvidencePlace,
 } from "@/features/dashboard/EvidenceVideosDrawer";
 import { mergeTopPlacesByName } from "../placeNameMerge";
+import { ReportTools } from "@/features/dashboard/ReportTools";
 import { WeekControls } from "@/features/dashboard/WeekControls";
 import { FilterChipGroup, OperatorFilterBar } from "../OperatorFilterBar";
 import { toDottedDate } from "../todo/todoFormatters";
@@ -53,13 +55,15 @@ const visitSeoulFilterOptions = [
   { value: "missingOnly", label: "미등록만" },
 ];
 
-/** 콘텐츠 분석 화면: 필터 > 숫자 4개 > TOP 장소 표(관심 지수 설명 접힘) > 카드 5개 > 조회수 많은 장소(3개월) > 이용자 */
+/** 쇼츠 분석 화면: 필터 > 보고서 내려받기 > 숫자 4개 > TOP 장소 표(관심 지수 설명 접힘) > 카드 5개 > 조회수 많은 장소(3개월) > 이용자 */
 export function AnalysisView({
   reportResource,
   todos,
   weekLabel,
   onWeekShiftRequested,
 }: AnalysisViewProps) {
+  // AI 요약 버튼을 미리 막는 데 씀
+  const engineStatusResource = useRemoteResource(fetchEngineStatus);
   const [filter, setFilter] = useState<AnalysisFilter>({
     category: ALL_FILTER_VALUE,
     language: ALL_FILTER_VALUE,
@@ -112,7 +116,7 @@ export function AnalysisView({
   return (
     <>
       <OperatorPageHeader
-        title="콘텐츠 분석"
+        title="쇼츠 분석"
         subtitle={`${toDottedDate(weekLabel)} · 외국인이 쇼츠로 보는 서울 · 어떤 장소·주제·채널이 반응을 얻는지`}
         actions={
           <WeekControls
@@ -149,7 +153,7 @@ export function AnalysisView({
       <div className="flex flex-col gap-5 px-4 pt-5.5 pb-14 sm:px-7">
         {error !== null && report === null && (
           <ErrorState
-            title="콘텐츠 분석을 불러오지 못했습니다"
+            title="쇼츠 분석을 불러오지 못했습니다"
             message={toDashboardErrorText(error)}
             retryLabel="다시 시도"
             onRetryRequested={reload}
@@ -157,7 +161,7 @@ export function AnalysisView({
         )}
         {report === null && error === null && (
           <div role="status" className="flex flex-col gap-4">
-            <p className="text-base text-text">콘텐츠 분석을 불러오는 중입니다.</p>
+            <p className="text-base text-text">쇼츠 분석을 불러오는 중입니다.</p>
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-72 w-full" />
           </div>
@@ -165,11 +169,15 @@ export function AnalysisView({
         {report !== null && isReportEmpty && (
           <EmptyState
             title="이 주에는 아직 분석한 영상이 없습니다"
-            description="다른 주로 옮기거나 왼쪽 수집·연동 메뉴에서 영상을 모아 보세요."
+            description="다른 주로 옮기거나 왼쪽 관리 설정 메뉴에서 영상을 모아 보세요."
           />
         )}
         {report !== null && !isReportEmpty && (
           <>
+            <ReportTools
+              weekStart={report.weekStart}
+              isSummaryAvailable={engineStatusResource.data?.keys.isLlmConfigured !== false}
+            />
             <AnalysisKeyNumbers report={report} contentInsights={todos?.contentInsights ?? null} />
             <section className="flex min-w-0 flex-col gap-4">
               <div className="flex flex-col gap-0.5">

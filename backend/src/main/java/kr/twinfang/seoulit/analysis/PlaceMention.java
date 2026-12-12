@@ -58,6 +58,10 @@ public class PlaceMention {
     @Column(length = 150)
     private String areaHint;
 
+    // 추출 단계가 같이 준 한국어 동네 이름 (없으면 null, 예: 성수)
+    @Column(length = 150)
+    private String areaHintKo;
+
     // 근거 구절 80자 (ExtractedPlaceValidator.MAXIMUM_EVIDENCE_LENGTH)
     @Column(nullable = false, length = 100)
     private String evidence;
@@ -89,6 +93,7 @@ public class PlaceMention {
                 extractedPlace.category().toCategoryGroup(),
                 officialPlace == null ? null : officialPlace.getCategoryGroup());
         placeMention.areaHint = blankToNull(extractedPlace.areaHint());
+        placeMention.areaHintKo = blankToNull(extractedPlace.areaHintKo());
         placeMention.evidence = extractedPlace.evidence();
         placeMention.confidence = extractedPlace.confidence().toApiValue();
         placeMention.matchStatus = officialPlace == null ? MatchStatus.UNVERIFIED : MatchStatus.MATCHED;

@@ -66,8 +66,17 @@ const englishLanguageNameByCode: Record<string, string> = {
   unknown: "Unknown",
 };
 
-/** 언어 코드 > 한국어 이름, 모르는 코드는 코드 그대로 */
-export function toKoreanLanguageName(languageCode: string): string {
+// 언어가 아닌 ISO 특수 코드 (서버 ContentLanguageCodes 와 같은 목록: zxx 언어 없음, und 판별 불가, mis 미분류, mul 여러 언어, zx 는 zxx 를 자른 값)
+const nonLanguageCodes = new Set(["zx", "zxx", "und", "mis", "mul"]);
+
+// 특수 코드는 "other"(기타)로 모음, 나머지는 그대로
+function groupNonLanguageCode(languageCode: string): string {
+  return nonLanguageCodes.has(languageCode.toLowerCase()) ? "other" : languageCode;
+}
+
+/** 언어 코드 > 한국어 이름, 모르는 코드는 코드 그대로 (zxx·und 같은 특수 코드는 기타) */
+export function toKoreanLanguageName(rawLanguageCode: string): string {
+  const languageCode = groupNonLanguageCode(rawLanguageCode);
   return (
     koreanLanguageNameByCode[languageCode] ??
     koreanLanguageNameByCode[normalizeLanguageCode(languageCode)] ??
@@ -83,8 +92,9 @@ function normalizeLanguageCode(languageCode: string): string {
     : `${baseCode.toLowerCase()}-${regionCode.toUpperCase()}`;
 }
 
-/** 언어 코드 > 영어 이름, 모르는 코드는 코드 그대로 */
-export function toEnglishLanguageName(languageCode: string): string {
+/** 언어 코드 > 영어 이름, 모르는 코드는 코드 그대로 (특수 코드는 Other) */
+export function toEnglishLanguageName(rawLanguageCode: string): string {
+  const languageCode = groupNonLanguageCode(rawLanguageCode);
   return (
     englishLanguageNameByCode[languageCode] ??
     englishLanguageNameByCode[normalizeLanguageCode(languageCode)] ??
@@ -94,9 +104,10 @@ export function toEnglishLanguageName(languageCode: string): string {
 
 /** 언어 코드 > 화면 언어의 이름 (한국어·영어는 위 표, 그 밖의 화면 언어는 Intl 언어 이름, 모르는 코드는 코드 그대로) */
 export function toLanguageName(
-  languageCode: string,
+  rawLanguageCode: string,
   uiLanguage: UiLanguage,
 ): string {
+  const languageCode = groupNonLanguageCode(rawLanguageCode);
   if (uiLanguage === "ko") {
     return toKoreanLanguageName(languageCode);
   }

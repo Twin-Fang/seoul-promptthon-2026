@@ -2,7 +2,6 @@
  * 할 일 목록 거르기·정렬·쪽 나누기 (순수 함수 파일: 불러오기는 타입만)
  */
 import type { TodoItem } from "../../../api/seoulitOperatorApiTypes";
-import { toKoreanNeighborhoodName } from "./neighborhoodLabel.ts";
 import { findLatestPublishedOn } from "./todoMetrics.ts";
 
 export type TodoListKind = "newContent" | "verify" | "translate" | "outdated";
@@ -38,9 +37,9 @@ export function isTodoFilterActive(filter: TodoFilter): boolean {
   );
 }
 
-/** 항목의 동네 표시 이름 ("Ikseon", "Ikseon-dong" > "익선동"), 없으면 null */
+/** 항목의 동네 표시 이름 (서버가 한국어로 보냄), 없으면 null */
 function toAreaName(item: TodoItem): string | null {
-  const areaName = toKoreanNeighborhoodName(item.areaHint ?? "");
+  const areaName = item.areaHint?.trim() ?? "";
   return areaName === "" ? null : areaName;
 }
 
@@ -49,7 +48,7 @@ function matchesSearchText(item: TodoItem, searchText: string): boolean {
   if (searchWord === "") {
     return true;
   }
-  return [item.displayName, ...item.names, item.areaHint ?? "", toAreaName(item) ?? ""].some((text) =>
+  return [item.displayName, ...item.names, toAreaName(item) ?? ""].some((text) =>
     text.toLowerCase().includes(searchWord),
   );
 }

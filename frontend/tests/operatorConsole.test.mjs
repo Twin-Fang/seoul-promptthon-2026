@@ -4,9 +4,9 @@ import { countForeignLanguageVideos, findHighestInterestScore, formatLikeRatio, 
 import { toDeltaText, toGrowthText, toMultipleLabel, toPeriodChangeText } from "../src/features/operator/areas/areaGrowth.ts";
 import { pickVisibleLabelNames } from "../src/features/operator/areas/areaLabelPlacement.ts";
 import { toBubbleRadius } from "../src/features/operator/areas/bubbleRadius.ts";
-import { collectCategoryNames, filterPlacesByCategory, findAreaTodoEntries, pickDefaultArea, toAreasSubtitle, toCategoryVideoCount, toLinePoints, toMapAreas, toOverviewOrder, toPlaceStatusLabel, toRisingRanking, toTopAreaCategory, toWeeklyTotals } from "../src/features/operator/areas/areaDisplay.ts";
+import { collectCategoryNames, filterPlacesByCategory, findAreaTodoEntries, pickDefaultArea, toAreasSubtitle, toCategoryVideoCount, toLinePoints, toMapAreas, toOverviewOrder, findPlaceTodoEntry, toRisingRanking, toTopAreaCategory, toWeeklyTotals } from "../src/features/operator/areas/areaDisplay.ts";
 import { toCoOccurringPairs, toLanguageRegionRows } from "../src/features/operator/analysis/placeInsights.ts";
-import { isWeeklyReportView, operatorMenuEntries, readOperatorView, toOperatorViewSearch } from "../src/features/operator/operatorNavigation.ts";
+import { isWeeklyReportView, operatorMenuGroups, operatorSettingsMenuEntry, readOperatorView, readTodoListKind, toOperatorViewSearch, toTodoListSearch } from "../src/features/operator/operatorNavigation.ts";
 import { buildTodoFilterOptions, filterTodoItems, isTodoFilterActive, paginate, sortTodoItems } from "../src/features/operator/todo/todoFilter.ts";
 import { buildTodoSummaryCards, countDaysBetween, countMonthsBetween, findLatestPublishedOn, toLanguageVideoCounts } from "../src/features/operator/todo/todoMetrics.ts";
 import { toTodoStatus } from "../src/features/operator/todo/todoStatus.ts";
@@ -17,7 +17,6 @@ import { TREND_WEEK_COUNT, collectUniqueItems, toTopPlacesByViews, toWeekStart, 
 import { toDisplayableSections } from "../src/features/operator/trend/briefingTopics.ts";
 import { countTodos, toPriorityTodos, toTrendKeyNumbers, toTrendingAreas } from "../src/features/operator/trend/trendSummary.ts";
 import { toUsageGroups } from "../src/features/operator/analysis/usageGroups.ts";
-import { toKoreanKeywordName } from "../src/features/operator/analysis/keywordLabels.ts";
 import { addThousandsSeparatorsToText } from "../src/core/seoulitFormatters.ts";
 import { isWeeklyReportEmpty, toAccuracyBars, toCallTargetStats, toKeywordBars, toOverallSuccessRate, toRecentCallPoints, toRecentDailySeries, toRetrievalBars, toTokenSplit, toTopPlaceBars } from "../src/features/dashboard/dashboardChartData.ts";
 
@@ -170,7 +169,7 @@ test("채널은 영상 수와 조회수 합으로 모으고 같은 영상은 한
 
 // operatorAreas
 {
-// 뜨는 지역 화면의 순수 함수 검사: 원 크기, 배수 글, 순위, 분류 필터, 주별 합, 장소 상태, 선 그래프 좌표
+// 지역 분석 화면의 순수 함수 검사: 원 크기, 배수 글, 순위, 분류 필터, 주별 합, 장소 상태, 선 그래프 좌표
 
 const area = (name, videoCount, multiple, isRising, extra = {}) => ({
   name, latitude: 37.5, longitude: 127, videoCount, weeklyVideoCounts: [], recentVideoCount: 0,
@@ -268,11 +267,12 @@ test("area todos are found by place key in list order", () => {
 });
 
 test("place status comes from the first todo list holding the place", () => {
-  assert.equal(toPlaceStatusLabel(todos, "x"), "비짓서울 미등록");
-  assert.equal(toPlaceStatusLabel(todos, "z"), "검증 필요");
-  assert.equal(toPlaceStatusLabel(todos, "w"), "비짓서울 번역 필요");
-  assert.equal(toPlaceStatusLabel(todos, "o"), "비짓서울 정보 오래됨");
-  assert.equal(toPlaceStatusLabel(todos, "none"), "정상 확인됨");
+  assert.equal(findPlaceTodoEntry(todos, ["x"])?.kind, "newContent");
+  assert.equal(findPlaceTodoEntry(todos, ["z"])?.kind, "verify");
+  assert.equal(findPlaceTodoEntry(todos, ["w"])?.kind, "translate");
+  assert.equal(findPlaceTodoEntry(todos, ["o"])?.kind, "outdated");
+  assert.equal(findPlaceTodoEntry(todos, ["none"]), null);
+  assert.equal(findPlaceTodoEntry(todos, ["none", "w", "x"])?.item.placeKey, "w");
 });
 
 test("line points span the width, zero sits at the bottom, max at the top", () => {
@@ -287,20 +287,32 @@ test("line points span the width, zero sits at the bottom, max at the top", () =
 {
 // 개편된 메뉴 순서와 기존 관리자 북마크의 이동 경로를 검증한다.
 
-test("한눈에 보기가 첫 화면이고 메뉴는 다섯 개다 (주소 값은 trend 그대로)", () => {
-  assert.deepEqual(operatorMenuEntries.map(({ view, label }) => [view, label]), [
-    ["trend", "한눈에 보기"],
-    ["todo", "할 일"],
-    ["areas", "뜨는 지역"],
-    ["analysis", "콘텐츠 분석"],
-    ["tools", "수집·연동"],
+const allMenuEntries = [...operatorMenuGroups.flatMap(({ entries }) => entries), operatorSettingsMenuEntry];
+
+test("메뉴는 첫 화면, 비짓서울 콘텐츠, 쇼츠 동향 묶음이고 관리 설정은 따로 둔다", () => {
+  assert.deepEqual(operatorMenuGroups.map(({ title, entries }) => [title, entries.map(({ label }) => label)]), [
+    [null, ["한눈에 보기"]],
+    ["비짓서울 콘텐츠", ["새로 만들기", "번역 보강", "정보 오래됨", "장소 확인"]],
+    ["쇼츠 동향", ["지역 분석", "쇼츠 분석"]],
   ]);
-  for (const { view } of operatorMenuEntries) {
+  assert.equal(operatorSettingsMenuEntry.label, "관리 설정");
+  for (const { view } of allMenuEntries) {
     assert.equal(readOperatorView(toOperatorViewSearch(view)), view);
   }
   assert.equal(readOperatorView(""), "trend");
   assert.equal(readOperatorView("?view=unknown"), "trend");
   assert.equal(readOperatorView("?view=constructor"), "trend");
+});
+
+test("할 일 목록은 주소로 다시 열리고 기존 주소는 새로 만들기를 연다", () => {
+  assert.equal(toTodoListSearch("newContent"), "?view=todo");
+  assert.equal(readTodoListKind("?view=todo"), "newContent");
+  assert.equal(readTodoListKind("?view=todo&list=unknown"), "newContent");
+  for (const kind of ["translate", "outdated", "verify"]) {
+    const search = toTodoListSearch(kind);
+    assert.equal(readOperatorView(search), "todo");
+    assert.equal(readTodoListKind(search), kind);
+  }
 });
 
 test("이전 메뉴 링크는 관련 화면으로 연다", () => {
@@ -313,10 +325,10 @@ test("이전 메뉴 링크는 관련 화면으로 연다", () => {
   assert.equal(readOperatorView("?weekStart=2026-12-07"), "analysis");
 });
 
-test("주 시작일은 콘텐츠 분석·수집·연동 주소에만 추가한다", () => {
+test("주 시작일은 쇼츠 분석·관리 설정 주소에만 추가한다", () => {
   const date = "2026-12-07";
   assert.deepEqual(
-    operatorMenuEntries.map(({ view }) => view).filter(isWeeklyReportView),
+    allMenuEntries.map(({ view }) => view).filter(isWeeklyReportView),
     ["analysis", "tools"],
   );
   assert.equal(toOperatorViewSearch("trend", date), "");
@@ -432,10 +444,10 @@ test("filters combine search text, area and category", () => {
   assert.equal(isTodoFilterActive({ ...emptyFilter, sortKey: "recent" }), false);
 });
 
-test("filter options merge spellings of one area and count under the other filters", () => {
+test("filter options count Korean area names under the other filters", () => {
   const listItems = [
-    { ...item, placeKey: "a", areaHint: "Ikseon", category: "cafe", videoCountByLanguage: { en: 1 } },
-    { ...item, placeKey: "b", areaHint: "Ikseon-dong", category: "market", videoCountByLanguage: { en: 2, ja: 0 } },
+    { ...item, placeKey: "a", areaHint: "익선동", category: "cafe", videoCountByLanguage: { en: 1 } },
+    { ...item, placeKey: "b", areaHint: "익선동", category: "market", videoCountByLanguage: { en: 2, ja: 0 } },
     { ...item, placeKey: "c", areaHint: "익선동", category: "cafe", videoCountByLanguage: { ja: 1 } },
     { ...item, placeKey: "d", areaHint: "성수동", category: "cafe", videoCountByLanguage: { ja: 1 } },
     { ...item, placeKey: "e", areaHint: " ", category: null, videoCountByLanguage: {} },
@@ -810,13 +822,6 @@ test("priority todos use the todo screen sort, one row per place, kind order on 
   // 비짓서울 비교를 못 쓰면 확인 필요만
   const verifyOnly = toPriorityTodos({ isVisitSeoulCheckAvailable: false, newContent: [entry("a", 9)], translate: [], verify: [entry("v", 1)], outdated: [] });
   assert.deepEqual(verifyOnly.map(({ item: priority }) => priority.placeKey), ["v"]);
-});
-
-test("keyword names fall back to the original and ignore case", () => {
-  assert.equal(toKoreanKeywordName("Street Food", "theme"), "길거리 음식");
-  assert.equal(toKoreanKeywordName("bindaetteok", "food"), "빈대떡");
-  assert.equal(toKoreanKeywordName("mystery dish", "food"), "mystery dish");
-  assert.equal(toKoreanKeywordName("toString", "theme"), "toString");
 });
 
 test("large numbers in text get commas but years, dates and decimals stay", () => {

@@ -1,5 +1,5 @@
 /**
- * 뜨는 지역 화면의 순수 함수: 설명 글, 정렬·순위, 분류 필터, 주별 합, 장소 상태, 선 그래프 좌표
+ * 지역 분석 화면의 순수 함수: 설명 글, 정렬·순위, 분류 필터, 주별 합, 장소 상태, 선 그래프 좌표
  * 순수 함수 파일 (타입과 순수 함수 파일 areaGrowth 외에 불러오지 않음)
  */
 import type {
@@ -156,20 +156,23 @@ export function findAreaTodoEntries(
 
 export const placeStatusLabelByKind: Record<AreaTodoKind, string> = {
   newContent: "비짓서울 미등록",
-  verify: "검증 필요",
+  verify: "장소 확인 필요",
   translate: "비짓서울 번역 필요",
   outdated: "비짓서울 정보 오래됨",
 };
 
-/** 장소가 들어 있는 첫 할 일 목록 > 상태 이름, 어느 목록에도 없으면 "정상 확인됨" */
-export function toPlaceStatusLabel(
+/** 같은 이름으로 합친 장소(placeKeys) 중 처음 나오는 할 일 (어느 목록에도 없으면 null) */
+export function findPlaceTodoEntry(
   todos: OperatorTodos,
-  placeKey: string,
-): string {
-  const kind = AREA_TODO_KINDS.find((todoKind) =>
-    todos[todoKind].some((item) => item.placeKey === placeKey),
-  );
-  return kind === undefined ? NO_ISSUE_STATUS_LABEL : placeStatusLabelByKind[kind];
+  placeKeys: readonly string[],
+): AreaTodoEntry | null {
+  for (const placeKey of placeKeys) {
+    const [firstEntry] = findAreaTodoEntries(todos, [placeKey]);
+    if (firstEntry !== undefined) {
+      return firstEntry;
+    }
+  }
+  return null;
 }
 
 export interface LinePoint {

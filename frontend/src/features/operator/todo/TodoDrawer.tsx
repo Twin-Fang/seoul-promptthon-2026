@@ -7,7 +7,6 @@ import { ExternalLink } from "@/design/components/ExternalLink";
 import { Icon } from "@/design/components/Icon";
 import { joinClassNames } from "@/design/joinClassNames";
 import { DetailSection } from "./DetailSection";
-import { toKoreanNeighborhoodName } from "./neighborhoodLabel";
 import type { RelatedContentView } from "./relatedContentQueue";
 import { RelatedContentList, SameContentNote } from "./RelatedContentSection";
 import { VisitSeoulStatusBadge } from "../VisitSeoulStatusBadge";
@@ -98,7 +97,7 @@ export function TodoDrawer({
             <div className="min-w-0 flex-1">
               <p className="text-xs text-text-muted">
                 {[
-                  content.areaHint === null ? null : toKoreanNeighborhoodName(content.areaHint),
+                  content.areaHint,
                   content.category === null
                     ? null
                     : toCategoryName(content.category, "ko"),

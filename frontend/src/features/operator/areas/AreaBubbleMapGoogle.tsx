@@ -171,7 +171,7 @@ export function AreaBubbleMapGoogle({
       <div
         ref={containerRef}
         role="application"
-        aria-label="뜨는 지역 지도"
+        aria-label="지역 분석 지도"
         className="h-96 w-full lg:h-[40rem]"
       />
     </div>

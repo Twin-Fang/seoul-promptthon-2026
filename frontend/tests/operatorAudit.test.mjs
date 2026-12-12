@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { isNewlyAppeared, isSmallSample, toGrowthText, toMultipleLabel } from "../src/features/operator/areas/areaGrowth.ts";
 import { toGrowthIndicator, toNewlyAppearedRanking, toRisingRanking } from "../src/features/operator/areas/areaDisplay.ts";
 import { mergeAreaPlacesByName, mergeTopPlacesByName, normalizePlaceName } from "../src/features/operator/placeNameMerge.ts";
-import { toKoreanNeighborhoodName } from "../src/features/operator/todo/neighborhoodLabel.ts";
 import { toWeekRelativeLabel } from "../src/features/dashboard/weekRelativeLabel.ts";
 
 const area = (name, previousVideoCount, recentVideoCount, isRising = false) => ({
@@ -101,14 +100,6 @@ test("TOP 장소: 비짓서울 상태는 등록이 확인된 쪽 기준, 같은 
   assert.equal(unregistered.isInVisitSeoul, false);
   // 이름이 다른 장소는 합치지 않음
   assert.equal(mergeTopPlacesByName([place("e", 5, 1, true, [], []), { ...place("f", 4, 1, true, [], []), displayName: "북촌 한옥 카페" }]).length, 2);
-});
-
-test("동네 이름은 한국어로, 모르면 그대로", () => {
-  assert.equal(toKoreanNeighborhoodName("Myeongdong"), "명동");
-  assert.equal(toKoreanNeighborhoodName("Anguk"), "안국");
-  assert.equal(toKoreanNeighborhoodName("Ikseon-dong"), "익선동");
-  assert.equal(toKoreanNeighborhoodName("성수"), "성수");
-  assert.equal(toKoreanNeighborhoodName("Unknownville"), "Unknownville");
 });
 
 test("지난주는 끝난 주만, 오늘이 든 주는 이번 주", () => {
