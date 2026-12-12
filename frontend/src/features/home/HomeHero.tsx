@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { UiLanguage } from "@/core/uiLanguages";
+import { SeoulitFlowerMark } from "@/design/components/SeoulitFlowerMark";
 import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { HeaderActions } from "@/features/shared/HeaderActions";
 import type { LandingMessages } from "@/i18n/LandingMessages";
@@ -32,7 +33,10 @@ export function HomeHero({
         <HeroBackground activeSlideIndex={activeSlideIndex} />
 
         <header className="relative z-10 flex items-center justify-between gap-4 px-6 pt-7 sm:px-10 2xl:px-15.5 2xl:pt-12">
-          <SeoulitLogo className="h-5 sm:h-6" />
+          <span className="flex items-center gap-2.5">
+            <SeoulitFlowerMark className="size-7 sm:size-8" />
+            <SeoulitLogo className="h-5 sm:h-6" />
+          </span>
           <HeaderActions tone="onPhoto" />
         </header>
 

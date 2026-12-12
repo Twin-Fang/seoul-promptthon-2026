@@ -1,12 +1,31 @@
-// 앱 아이콘 생성: brand/seoulit-app-icon.svg (원본) > PNG 사본들 + favicon.ico (사본은 손으로 고치지 않음)
+// 앱 아이콘 생성: brand/seoulit-flower.png (원본) > 아이콘 PNG 사본들 + favicon.ico + 화면용 꽃 표식 (사본은 손으로 고치지 않음)
 // 실행: node scripts/generateAppIcons.mjs
-import { writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const sourceIconPath = join(projectRoot, "brand/seoulit-app-icon.svg");
+const sourceFlowerPath = join(projectRoot, "brand/seoulit-flower.png");
+// 아이콘 바탕색: src/design/tokens.css 의 canvas 라이트 값과 같음
+const ICON_BACKGROUND_COLOR = "#ffffff";
+// 꽃이 아이콘 한 변에서 차지하는 비율 (마스크 안전 영역 안)
+const FLOWER_SCALE_IN_ICON = 0.7;
+
+// 바탕 위 가운데에 꽃을 올린 정사각 아이콘 PNG
+async function renderIcon(sizePixels) {
+  const flowerSizePixels = Math.round(sizePixels * FLOWER_SCALE_IN_ICON);
+  const flowerBuffer = await sharp(sourceFlowerPath)
+    .resize(flowerSizePixels, flowerSizePixels, { kernel: "lanczos3" })
+    .png()
+    .toBuffer();
+  return sharp({
+    create: { width: sizePixels, height: sizePixels, channels: 4, background: ICON_BACKGROUND_COLOR },
+  })
+    .composite([{ input: flowerBuffer, gravity: "center" }])
+    .png()
+    .toBuffer();
+}
 
 // 출력: 경로, 한 변 크기(픽셀)
 const outputIcons = [
@@ -19,12 +38,15 @@ const outputIcons = [
 ];
 
 for (const { outputPath, sizePixels } of outputIcons) {
-  await sharp(sourceIconPath, { density: 300 })
-    .resize(sizePixels, sizePixels)
-    .png()
-    .toFile(join(projectRoot, outputPath));
+  writeFileSync(join(projectRoot, outputPath), await renderIcon(sizePixels));
   console.log(`[app icons] wrote ${outputPath} (${sizePixels}px)`);
 }
+
+// 화면용 꽃 표식 (투명 바탕, 화면 컴포넌트 SeoulitFlowerMark 가 사용)
+const FLOWER_MARK_OUTPUT_PATH = "public/brand/seoulit-flower.png";
+mkdirSync(join(projectRoot, "public/brand"), { recursive: true });
+copyFileSync(sourceFlowerPath, join(projectRoot, FLOWER_MARK_OUTPUT_PATH));
+console.log(`[app icons] wrote ${FLOWER_MARK_OUTPUT_PATH}`);
 
 // 브라우저 탭 기본 아이콘 (favicon.ico): PNG 2장(32, 48)을 ICO 한 파일에 담음
 const FAVICON_OUTPUT_PATH = "src/app/favicon.ico";
@@ -34,12 +56,7 @@ const ICO_HEADER_BYTES = 6;
 const ICO_ENTRY_BYTES = 16;
 
 const faviconImages = await Promise.all(
-  FAVICON_SIZES_PIXELS.map((sizePixels) =>
-    sharp(sourceIconPath, { density: 300 })
-      .resize(sizePixels, sizePixels)
-      .png()
-      .toBuffer(),
-  ),
+  FAVICON_SIZES_PIXELS.map((sizePixels) => renderIcon(sizePixels)),
 );
 const icoHeader = Buffer.alloc(ICO_HEADER_BYTES);
 // 예약 0, 종류 1(아이콘), 그림 수
