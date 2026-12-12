@@ -81,6 +81,8 @@ export function CongestionForecastBars({
             ? `${levelText} · ${populationFormatter.format(Number(forecast.populationMinimum))}~${populationFormatter.format(Number(forecast.populationMaximum))}`
             : levelText;
           const isCalmest = forecastIndex === calmestIndex;
+          // 좁은 화면: 시각이 서로 붙으므로 한산한 시각을 기준으로 한 칸씩 건너 표시
+          const isHiddenOnNarrowScreen = Math.abs(forecastIndex - calmestIndex) % 2 === 1;
           return (
             <li key={forecast.time} title={barTitle} className="flex min-w-0 max-w-15 flex-1 flex-col items-center">
               <span className="relative h-43.75 w-full">
@@ -95,7 +97,8 @@ export function CongestionForecastBars({
               {/* 시각 줄 높이 28: 한산한 시각은 청록 알약 (시안 137:6798) */}
               <span
                 className={joinClassNames(
-                  "mt-1.5 flex h-7 items-center justify-center rounded-full text-xs leading-none whitespace-nowrap tabular-nums sm:text-base",
+                  "mt-1.5 flex h-7 items-center justify-center rounded-full text-xs leading-none whitespace-nowrap tabular-nums sm:text-sm xl:text-base",
+                  isHiddenOnNarrowScreen && "max-sm:invisible",
                   isCalmest ? "bg-tag-teal px-3 font-medium text-on-photo" : "tracking-compact text-text-subtitle",
                 )}
               >

@@ -1,6 +1,7 @@
 package kr.twinfang.seoulit.nearby;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -15,6 +16,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Optional;
 import kr.twinfang.seoulit.analysis.AnalysisResultStore;
+import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -66,6 +68,23 @@ class NearbyServiceTest {
         assertThat(NearbyService.toPlaces(Optional.of(new ObjectMapper().readTree(responseJson)), "ko"))
                 .extracting(NearbyResponse.NearbyPlace::imageUrl)
                 .containsExactly("https://tong.visitkorea.or.kr/a.jpg", "https://tong.visitkorea.or.kr/b.jpg", null);
+    }
+
+    // 출처 ID 안에 하이픈이 있는 공공 예약 프로그램 (program-XML-JG251201)
+    @Test
+    void acceptsPlaceIdWithHyphenInsideSourceId() {
+        when(visitSeoulMcpClient.fetchPlace(eq("program-XML-JG251201"), anyString(), any()))
+                .thenReturn(Optional.empty());
+
+        assertThat(nearbyService.findNearbyDetail("program-XML-JG251201", "de")).isNotNull();
+    }
+
+    @Test
+    void rejectsPlaceIdOutsideKnownFormat() {
+        for (String placeId : List.of("shop-123", "tour-", "tour--1", "tour-../1", "program-a b")) {
+            assertThatThrownBy(() -> nearbyService.findNearbyDetail(placeId, "ko"))
+                    .isInstanceOf(SeoulitException.class);
+        }
     }
 
     @Test
