@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { toSafeExternalUrl } from "../src/core/toSafeExternalUrl.ts";
 import { aiTranslationLabelByLanguage } from "../src/i18n/aiTranslationMessages.ts";
 import { UI_LANGUAGES } from "../src/core/uiLanguages.ts";
-import { toTransitCards } from "../src/features/traveler/toTransitCards.ts";
+import { parseSubwayInfo, toTransitCards } from "../src/features/traveler/toTransitCards.ts";
+import { toOfficialSubwayStations } from "../src/features/traveler/toOfficialSubwayStations.ts";
 
 // 장소 언어: 스킴 없는 홈페이지, AI 번역 문구 9개 언어, 번역된 호선·이름의 교통 카드
 
@@ -58,4 +59,16 @@ test("번역 이름이 없으면 실시간 지하철 카드는 원래 역 이름
     { status: "ok", subwayArrivals: [{ station: "서울숲", line: "2호선", direction: null, message: null }] }, [], null,
   );
   assert.equal(card.name, "서울숲");
+});
+
+test("화면 언어로 바뀐 지하철 안내의 노선은 번호 배지와 노선 이름으로 나눔 (한국어 노선명 없음)", () => {
+  const japanese = parseSubwayInfo("홍대입구 (2号線, 京義・中央線) 241m");
+  assert.deepEqual(japanese, { lineNumbers: ["2"], lineNames: ["京義・中央線"], name: "홍대입구", exitNumber: null, distanceMeters: 241 });
+  const english = parseSubwayInfo("Hongdae (Line 2, Gyeongui-Jungang Line) 241m");
+  assert.deepEqual(english.lineNumbers, ["2"]);
+  assert.deepEqual(english.lineNames, ["Gyeongui-Jungang Line"]);
+  const [station] = toOfficialSubwayStations("홍대입구 (2号線, 京義・中央線) 241m");
+  assert.deepEqual(station, { lineNumbers: ["2"], stationText: "홍대입구 241m" });
+  // 번호 노선이 없는 괄호는 노선 표기가 아니라 그대로
+  assert.equal(toOfficialSubwayStations("서울역 (신한은행 앞) 100m")[0].stationText, "서울역 (신한은행 앞) 100m");
 });

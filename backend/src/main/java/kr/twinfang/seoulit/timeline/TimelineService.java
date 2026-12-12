@@ -59,7 +59,7 @@ public class TimelineService {
             log.info("[timeline] succeeded : video={} segments={} places={} {}ms", videoId,
                     mergedTimeline.segments().size(), mergedTimeline.places().size(), elapsedMilliseconds);
             return timelineResponseBuilder.build(
-                    mergedTimeline, toOfficialViews(placeOutcomes),
+                    mergedTimeline, toOfficialViews(placeOutcomes, uiLanguage),
                     placeOutcomes.stream().map(PlaceOutcome::locatedPlace).toList(), videoId, canonicalUrl, analyzerResult.title(),
                     analyzerResult.durationSeconds(), elapsedMilliseconds, stepRecorder.buildSummaries());
         } finally {
@@ -107,10 +107,10 @@ public class TimelineService {
     }
 
     // 대조 실패는 null
-    private List<OfficialPlaceView> toOfficialViews(List<PlaceOutcome> placeOutcomes) {
+    private List<OfficialPlaceView> toOfficialViews(List<PlaceOutcome> placeOutcomes, String uiLanguage) {
         return placeOutcomes.stream()
                 .map(PlaceOutcome::resolvedOfficialPlace)
-                .map(resolvedPlace -> resolvedPlace == null ? null : resolvedPlace.officialPlaceView())
+                .map(resolvedPlace -> resolvedPlace == null ? null : resolvedPlace.officialPlaceView().withLocalizedSubwayInfo(uiLanguage))
                 .toList();
     }
 
