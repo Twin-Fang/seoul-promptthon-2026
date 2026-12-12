@@ -26,9 +26,8 @@ export interface LandingMessages {
   searchButton: string;
   unsupportedLinkError: string;
 
-  // 추천 입력: query 가 null 이면 예시 영상(또는 예시 글)
+  // 추천 구역 제목 (알약은 서버가 준 저장 결과)
   inspirationTitle: string;
-  inspirations: Array<{ label: string; query: string | null }>;
 
   // 찾는 방법 2가지: 제목은 로고 앞뒤 글
   methodsTitle: { beforeLogo: string; afterLogo: string };

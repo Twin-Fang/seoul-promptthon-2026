@@ -28,6 +28,8 @@ public record OfficialInfoResponse(String status, Info info) {
             String categoryPath,
             String businessDays,
             List<String> tags,
+            // AI 번역한 값이 하나라도 있는지 (화면의 "AI 번역" 표시)
+            boolean isTranslated,
             // 데이터 서버 응답 원본
             JsonNode raw) {
     }

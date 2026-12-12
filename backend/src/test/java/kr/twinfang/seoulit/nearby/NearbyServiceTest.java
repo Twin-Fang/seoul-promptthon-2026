@@ -1,6 +1,7 @@
 package kr.twinfang.seoulit.nearby;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -15,6 +16,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Optional;
 import kr.twinfang.seoulit.analysis.AnalysisResultStore;
+import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -22,8 +24,15 @@ import org.junit.jupiter.api.Test;
 class NearbyServiceTest {
 
     private final VisitSeoulMcpClient visitSeoulMcpClient = mock(VisitSeoulMcpClient.class);
-    private final NearbyService nearbyService =
-            new NearbyService(visitSeoulMcpClient, mock(AnalysisResultStore.class));
+    private final NearbyNameLocalizer nearbyNameLocalizer = mock(NearbyNameLocalizer.class);
+    private final NearbyService nearbyService = new NearbyService(
+            visitSeoulMcpClient, mock(AnalysisResultStore.class), mock(NearbyDetailLocalizer.class), nearbyNameLocalizer);
+
+    // 이름 변환은 응답을 그대로 돌려주는 것으로 대체
+    @org.junit.jupiter.api.BeforeEach
+    void passNamesThrough() {
+        when(nearbyNameLocalizer.localize(any(), anyString())).thenAnswer(call -> call.getArgument(0));
+    }
 
     @Test
     void returnsAttractionsAndProgramsFromSeparateSearches() throws JsonProcessingException {
@@ -59,6 +68,23 @@ class NearbyServiceTest {
         assertThat(NearbyService.toPlaces(Optional.of(new ObjectMapper().readTree(responseJson)), "ko"))
                 .extracting(NearbyResponse.NearbyPlace::imageUrl)
                 .containsExactly("https://tong.visitkorea.or.kr/a.jpg", "https://tong.visitkorea.or.kr/b.jpg", null);
+    }
+
+    // 출처 ID 안에 하이픈이 있는 공공 예약 프로그램 (program-XML-JG251201)
+    @Test
+    void acceptsPlaceIdWithHyphenInsideSourceId() {
+        when(visitSeoulMcpClient.fetchPlace(eq("program-XML-JG251201"), anyString(), any()))
+                .thenReturn(Optional.empty());
+
+        assertThat(nearbyService.findNearbyDetail("program-XML-JG251201", "de")).isNotNull();
+    }
+
+    @Test
+    void rejectsPlaceIdOutsideKnownFormat() {
+        for (String placeId : List.of("shop-123", "tour-", "tour--1", "tour-../1", "program-a b")) {
+            assertThatThrownBy(() -> nearbyService.findNearbyDetail(placeId, "ko"))
+                    .isInstanceOf(SeoulitException.class);
+        }
     }
 
     @Test
@@ -109,7 +135,7 @@ class NearbyServiceTest {
                 + "\"openingHours\": null, \"attributes\": {\"accessible\": true, \"stopNumber\": \"01915\"}}]}";
 
         NearbyResponse.NearbyFacility facility =
-                NearbyService.toFacilities(Optional.of(new ObjectMapper().readTree(responseJson))).get(0);
+                NearbyService.toFacilities(Optional.of(new ObjectMapper().readTree(responseJson)), "ko").get(0);
 
         assertThat(facility.phone()).isEqualTo("합동 : 02-1");
         assertThat(facility.address()).isEqualTo("종로 194-7");

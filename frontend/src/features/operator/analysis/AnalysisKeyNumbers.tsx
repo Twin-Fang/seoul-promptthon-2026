@@ -22,7 +22,7 @@ export function AnalysisKeyNumbers({ report }: { report: WeeklyReport }) {
   const evidenceVideoCount = listDistinctEvidenceVideos(report.topPlaces).length;
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <KeyNumberCard label="분석한 영상" iconName="video" tone="teal" value={total} hint="이 주에 분석한 쇼츠" revealOrder={0} />
+      <KeyNumberCard label="분석한 영상" iconName="video" tone="teal" value={total} hint="분석일 기준 · 이 주" revealOrder={0} />
       <KeyNumberCard
         label="언급된 장소"
         iconName="mapPin"

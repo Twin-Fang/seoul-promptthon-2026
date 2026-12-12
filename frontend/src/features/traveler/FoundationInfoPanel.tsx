@@ -5,8 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { fetchOfficialInfo } from "@/api/seoulitApiClient";
 import type { OfficialInfo } from "@/api/seoulitOfficialInfoApiTypes";
 import { toSafeExternalUrl } from "@/core/toSafeExternalUrl";
+import { AiBadge } from "@/design/components/AiBadge";
 import { ExternalLink } from "@/design/components/ExternalLink";
 import { InlineStatus } from "@/design/components/InlineStatus";
+import { aiTranslationLabelByLanguage } from "@/i18n/aiTranslationMessages";
 import { getPlaceFactMessages } from "@/i18n/PlaceFactMessages";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
@@ -108,7 +110,10 @@ export function FoundationInfoPanel({
 
   return (
     <section className="flex animate-fade flex-col gap-3">
-      <h4 className="label-caps">{messages.foundationInfoTitle}</h4>
+      <div className="flex flex-wrap items-center gap-2">
+        <h4 className="label-caps">{messages.foundationInfoTitle}</h4>
+        {info.isTranslated && <AiBadge label={aiTranslationLabelByLanguage[uiLanguage]} />}
+      </div>
       {visibleImageUrls.length > 0 && (
         <ul className="grid grid-cols-3 gap-2">
           {visibleImageUrls.map((imageUrl) => (

@@ -7,6 +7,11 @@ import { isYouTubeLink } from "../src/features/traveler/isYouTubeLink.ts";
 import { paceSteps } from "../src/core/loadingPace.ts";
 import { isRepeatedText } from "../src/core/isRepeatedText.ts";
 import { MAXIMUM_REVEAL_MILLISECONDS, shouldStartReveal, toRevealStepMilliseconds } from "../src/features/traveler/sceneReveal.ts";
+import { toInspirationLabel } from "../src/features/home/toInspirationLabel.ts";
+import { buildMockInspirations } from "../src/api/mock/mockInspirationFixture.ts";
+import { landingMessagesKorean } from "../src/i18n/landingMessagesKorean.ts";
+import { toSharedResultPath } from "../src/core/routes.ts";
+import { readFileSync } from "node:fs";
 import { toTypingFrame } from "../src/features/home/toTypingFrame.ts";
 import { applyStepEvent, createInitialStepViews, toEstimatedStepViews, toFinishingStepViews } from "../src/features/traveler/pipelineStepViews.ts";
 import { toWaitingChecklistRows } from "../src/features/traveler/toWaitingChecklistRows.ts";
@@ -383,5 +388,29 @@ test("past the end keeps the last segment, no segments means none", () => {
 test("clock text is m:ss", () => {
   assert.equal(formatClockText(0), "0:00");
   assert.equal(formatClockText(65.9), "1:05");
+});
+}
+
+// 홈 추천 버튼: 라벨, 결과 주소, 고정 문구 제거
+{
+test("추천 라벨은 대표 장소 이름 앞 2개를 점으로 잇는다", () => {
+  assert.equal(
+    toInspirationLabel({ shareId: "a", placeNames: ["창덕궁", "광장시장", "카페"], thumbnailUrl: null, placeCount: 3 }),
+    "창덕궁 · 광장시장",
+  );
+  assert.equal(toInspirationLabel({ shareId: "a", placeNames: ["창덕궁"], thumbnailUrl: null, placeCount: 1 }), "창덕궁");
+});
+
+test("모의 추천은 3건이고 누르면 /r/{shareId} 로 이동한다", () => {
+  const mockInspirations = buildMockInspirations("ko");
+  assert.equal(mockInspirations.length, 3);
+  assert.equal(mockInspirations[0].placeNames[0], "창덕궁");
+  assert.equal(toSharedResultPath(mockInspirations[0].shareId), `/r/${mockInspirations[0].shareId}`);
+});
+
+test("고정 추천 문구와 예시 글 제출 경로는 홈에 남지 않는다", () => {
+  assert.equal("inspirations" in landingMessagesKorean, false);
+  const homeLandingSource = readFileSync(new URL("../src/features/home/HomeLanding.tsx", import.meta.url), "utf8");
+  assert.equal(homeLandingSource.includes("exampleCaptions"), false);
 });
 }

@@ -13,11 +13,6 @@ export const landingMessagesKorean: LandingMessages = {
   unsupportedLinkError: "YouTube 링크만 읽을 수 있어요. 아니면 장소를 글로 적어 주세요.",
 
   inspirationTitle: "Need some inspirations?",
-  inspirations: [
-    { label: "A Day in Jongno, 0:58", query: null },
-    { label: "광장시장", query: "광장시장" },
-    { label: "안국역 근처 한옥 카페", query: "안국역 근처 한옥 카페" },
-  ],
 
   methodsTitle: { beforeLogo: "", afterLogo: "으로 빠르게 장소를 찾아요" },
   linkMethod: {

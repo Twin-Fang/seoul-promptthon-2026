@@ -20,7 +20,7 @@ import { KeyNumbers } from "./KeyNumbers";
 import { PriorityTodoList } from "./PriorityTodoList";
 import { TrendingAreaList } from "./TrendingAreaList";
 import { WeeklyVideoChart } from "./TrendCharts";
-import { toPriorityTodos, toTrendKeyNumbers, toTrendingAreas } from "./trendSummary";
+import { toMostFeaturedAreas, toPriorityTodos, toTrendKeyNumbers, toTrendingAreas } from "./trendSummary";
 
 interface TrendViewProps {
   todosResource: RemoteResource<OperatorTodos>;
@@ -66,6 +66,7 @@ export function TrendView({ todosResource, areasResource, briefing, onViewSelect
               />
               <TrendingAreaList
                 trendingAreas={toTrendingAreas(areas)}
+                mostFeaturedAreas={toMostFeaturedAreas(areas)}
                 isLoading={areas === null && areasResource.error === null}
                 onAreaSelected={onAreaSelected}
                 onAllAreasRequested={() => onViewSelected("areas")}

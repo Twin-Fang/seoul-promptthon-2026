@@ -12,10 +12,17 @@ import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
+import java.util.Optional;
 import java.util.List;
+import kr.twinfang.seoulit.analysis.Analysis;
+import kr.twinfang.seoulit.analysis.AnalysisRepository;
+import kr.twinfang.seoulit.analysis.InspirationCandidate;
 import kr.twinfang.seoulit.analysis.PlaceMention;
 import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
 import kr.twinfang.seoulit.common.SeoulitException;
+import kr.twinfang.seoulit.inspiration.Inspiration;
+import kr.twinfang.seoulit.inspiration.InspirationService;
+import kr.twinfang.seoulit.liveinfo.LiveInfoCache;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -127,4 +134,94 @@ class PlaceShortsServiceTest {
         assertThat(reader.readFirstAppearanceSeconds("not json", 1L)).isEmpty();
     }
 }
+
+    // 홈 추천 선택: 영상·채널 중복 제외, 공식 확인 장소 이름 먼저, 최대 3건, 5분 보관
+    @Nested
+    class InspirationServiceTest {
+
+        private final AnalysisRepository analysisRepository = mock(AnalysisRepository.class);
+        private final InspirationService inspirationService =
+                new InspirationService(analysisRepository, new LiveInfoCache(), new ObjectMapper());
+
+        private InspirationCandidate candidate(long analysisId, long videoId, String channelTitle) {
+            return new InspirationCandidate(
+                    analysisId, "share" + analysisId, videoId, channelTitle, "http://img/" + analysisId, 100L, 3, 2);
+        }
+
+        private void givenResponse(long analysisId, String responseJson) {
+            Analysis analysis = mock(Analysis.class);
+            when(analysis.getResponseJson()).thenReturn(responseJson);
+            when(analysisRepository.findById(analysisId)).thenReturn(Optional.of(analysis));
+        }
+
+        private String placesJson(String... nameAndStatusPairs) {
+            StringBuilder places = new StringBuilder();
+            for (int index = 0; index < nameAndStatusPairs.length; index += 2) {
+                places.append(index == 0 ? "" : ",").append("{\"displayName\":\"").append(nameAndStatusPairs[index])
+                        .append("\",\"matchStatus\":\"").append(nameAndStatusPairs[index + 1]).append("\"}");
+            }
+            return "{\"places\":[" + places + "]}";
+        }
+
+        private void givenCandidates(String language, InspirationCandidate... candidates) {
+            when(analysisRepository.findInspirationCandidates(eq(language), eq(2L), any()))
+                    .thenReturn(List.of(candidates));
+        }
+
+        @Test
+        void skipsSameVideoAndSameChannelAndKeepsThree() {
+            givenCandidates("ko",
+                    candidate(1, 10, "채널A"), candidate(2, 10, "채널B"), candidate(3, 11, " 채널a "),
+                    candidate(4, 12, "채널C"), candidate(5, 13, "채널D"), candidate(6, 14, "채널E"));
+            for (long analysisId = 1; analysisId <= 6; analysisId++) {
+                givenResponse(analysisId, placesJson("가게" + analysisId, "UNVERIFIED", "궁" + analysisId, "MATCHED"));
+            }
+
+            List<Inspiration> inspirations = inspirationService.findInspirations("ko");
+
+            assertThat(inspirations).extracting(Inspiration::shareId).containsExactly("share1", "share4", "share5");
+        }
+
+        @Test
+        void listsOfficialPlaceNamesFirstAndHidesInternalIds() {
+            givenCandidates("ko", candidate(1, 10, "채널A"));
+            givenResponse(1, placesJson("카페", "UNVERIFIED", "창덕궁", "MATCHED", "창덕궁", "MATCHED", "광장시장", "MATCHED"));
+
+            Inspiration inspiration = inspirationService.findInspirations("ko").get(0);
+
+            assertThat(inspiration.placeNames()).containsExactly("창덕궁", "광장시장", "카페");
+            assertThat(inspiration.placeCount()).isEqualTo(3);
+            assertThat(inspiration.thumbnailUrl()).isEqualTo("https://img/1");
+        }
+
+        @Test
+        void skipsAnalysesWhoseStoredPlacesAreFewerThanTwoOrUnreadable() {
+            givenCandidates("ko", candidate(1, 10, "채널A"), candidate(2, 11, "채널B"), candidate(3, 12, "채널C"));
+            givenResponse(1, placesJson("창덕궁", "MATCHED", "창덕궁", "MATCHED"));
+            givenResponse(2, "not json");
+            givenResponse(3, placesJson("창덕궁", "MATCHED", "광장시장", "MATCHED"));
+
+            assertThat(inspirationService.findInspirations("ko")).extracting(Inspiration::shareId)
+                    .containsExactly("share3");
+        }
+
+        @Test
+        void usesEnglishWhenLanguageMissingAndRejectsUnsupportedLanguage() {
+            givenCandidates("en");
+
+            assertThat(inspirationService.findInspirations(" ")).isEmpty();
+            verify(analysisRepository).findInspirationCandidates(eq("en"), eq(2L), any());
+            assertThatThrownBy(() -> inspirationService.findInspirations("xx")).isInstanceOf(SeoulitException.class);
+        }
+
+        @Test
+        void servesRepeatedRequestFromCacheIncludingEmptyList() {
+            givenCandidates("ko");
+
+            inspirationService.findInspirations("ko");
+            inspirationService.findInspirations("KO");
+
+            verify(analysisRepository, org.mockito.Mockito.times(1)).findInspirationCandidates(any(), eq(2L), any());
+        }
+    }
 }
