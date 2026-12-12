@@ -38,8 +38,8 @@ public class NearbyService {
     // 분류별 장소 수, 가볼 만한 곳은 가로 카드 줄이라 더 많이
     private static final int NEARBY_PLACE_COUNT = 10;
     private static final int NEARBY_ATTRACTION_COUNT = 12;
-    // 데이터 서버 장소 ID 형식: tour-123, event-abc, program-S26...
-    private static final Pattern PLACE_ID_PATTERN = Pattern.compile("^(tour|event|program)-[A-Za-z0-9]{1,40}$");
+    // 데이터 서버 장소 ID 형식: tour-123, event-abc, program-S26..., program-XML-JG251201 (출처 ID 안에 하이픈·밑줄 가능)
+    private static final Pattern PLACE_ID_PATTERN = Pattern.compile("^(tour|event|program)-[A-Za-z0-9][A-Za-z0-9_-]{0,59}$");
     private static final String MESSAGE_INVALID_PLACE_ID = "Unknown place id.";
     private static final Pattern ENCODED_BYTE_PATTERN = Pattern.compile("%[0-9A-Fa-f]{2}");
     private static final String MESSAGE_COORDINATES_OUT_OF_RANGE = "Coordinates must be in Seoul.";
