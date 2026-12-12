@@ -495,13 +495,13 @@ const baseTodos = {
   ],
 };
 
-test("summary cards count this week, 5+ videos, Japanese gaps and year-old edits", () => {
+test("summary cards count this week, 5+ videos, all translation gaps and year-old edits", () => {
   const countOf = (todos) =>
     Object.fromEntries(buildTodoSummaryCards(todos).map((card) => [card.summaryKey, card.count]));
   assert.deepEqual(countOf(baseTodos), {
     newThisWeek: 2,
     manyVideosNotRegistered: 1,
-    japaneseEditionMissing: 1,
+    translationMissing: 2,
     outdatedOverYear: 1,
   });
 });
@@ -509,6 +509,24 @@ test("summary cards count this week, 5+ videos, Japanese gaps and year-old edits
 test("summary cards that need the visit seoul comparison are dropped without it", () => {
   const cards = buildTodoSummaryCards({ ...baseTodos, isVisitSeoulCheckAvailable: false });
   assert.deepEqual(cards.map((card) => card.summaryKey), ["newThisWeek"]);
+});
+
+test("translation gap card counts every language and lists the top missing languages", () => {
+  const card = buildTodoSummaryCards(baseTodos).find((summary) => summary.summaryKey === "translationMissing");
+  assert.equal(card.label, "번역 빠진 장소");
+  assert.deepEqual(card.missingLanguageCounts, [
+    { languageCode: "ru", placeCount: 2 },
+    { languageCode: "ja", placeCount: 1 },
+  ]);
+});
+
+test("summary cards with nothing to do say everything is checked", () => {
+  const cards = buildTodoSummaryCards({ ...baseTodos, newContent: [], translate: [], outdated: [] });
+  for (const summaryKey of ["manyVideosNotRegistered", "translationMissing", "outdatedOverYear"]) {
+    const card = cards.find((summary) => summary.summaryKey === summaryKey);
+    assert.equal(card.count, 0);
+    assert.equal(card.description, "모두 정상 확인됨");
+  }
 });
 
 test("derived values: language chips, day and month gaps, latest video", () => {
