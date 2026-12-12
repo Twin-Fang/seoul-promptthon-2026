@@ -85,9 +85,9 @@ seoulit:
     allowed-origin: http://localhost:3000
   # 호출 제한: 분당 요청 수, 새로 분석하는 건의 클라이언트별 1시간·전체 하루 상한, 반복 요청을 1번만 세는 시간
   rate-limit:
-    analysis-per-minute: ${ANALYSIS_REQUESTS_PER_MINUTE:20}
-    analysis-per-client-hour: ${ANALYSIS_LIMIT_PER_CLIENT_HOUR:40}
-    analysis-per-day: ${ANALYSIS_LIMIT_PER_DAY:500}
+    analysis-per-minute: ${ANALYSIS_REQUESTS_PER_MINUTE:60}
+    analysis-per-client-hour: ${ANALYSIS_LIMIT_PER_CLIENT_HOUR:1000}
+    analysis-per-day: ${ANALYSIS_LIMIT_PER_DAY:1000}
     duplicate-window-seconds: ${DUPLICATE_WINDOW_SECONDS:600}
     # 데이터 서버 get_transit 하루 호출 상한 (외부 한도 1,000회)
     transit-per-day: ${TRANSIT_LIMIT_PER_DAY:1000}
