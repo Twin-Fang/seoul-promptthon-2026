@@ -2,6 +2,7 @@ package kr.twinfang.seoulit.liveinfo;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpServletRequest;
+import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +20,7 @@ public class LiveInfoController {
     private final LiveInfoService liveInfoService;
     private final NowGuideService nowGuideService;
     private final LiveInfoRateLimiter liveInfoRateLimiter;
+    private final TransitNameLocalizer transitNameLocalizer;
 
     @GetMapping("/open-status")
     public OpenStatusResponse findOpenStatus(@RequestParam String contentId, HttpServletRequest request) {
@@ -46,8 +48,10 @@ public class LiveInfoController {
 
     @GetMapping("/transit")
     public JsonNode findTransit(
-            @RequestParam double latitude, @RequestParam double longitude, HttpServletRequest request) {
+            @RequestParam double latitude, @RequestParam double longitude,
+            @RequestParam(defaultValue = "ko") String language, HttpServletRequest request) {
         liveInfoRateLimiter.checkRequestAllowed(request);
-        return liveInfoService.findTransit(latitude, longitude);
+        return transitNameLocalizer.localize(
+                liveInfoService.findTransit(latitude, longitude), VisitSeoulLanguages.toDataServerLanguage(language));
     }
 }

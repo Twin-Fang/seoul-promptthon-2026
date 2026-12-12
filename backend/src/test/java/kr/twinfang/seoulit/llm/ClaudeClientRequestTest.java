@@ -256,6 +256,7 @@ class ClaudeClientRequestTest {
             case MATCH_JUDGE -> "place-match-judge-system.txt";
             case REPORT_SUMMARY -> "report-summary-system.txt";
             case NOW_GUIDE -> "now-guide-system.txt";
+            case PLACE_TRANSLATION -> "place-translation-system.txt";
         };
         Class<?> outputType = switch (task) {
             case EXTRACTION -> ExtractedPlaceList.class;
@@ -263,6 +264,7 @@ class ClaudeClientRequestTest {
             case MATCH_JUDGE -> PlaceMatchJudgementList.class;
             case REPORT_SUMMARY -> ReportSummary.class;
             case NOW_GUIDE -> NowGuide.class;
+            case PLACE_TRANSLATION -> kr.twinfang.seoulit.placelanguage.TranslatedTextList.class;
         };
         long maximumOutputTokens = task == LlmTask.EXTRACTION || task == LlmTask.MATCH_JUDGE ? 4000 : 1500;
         String systemPrompt = promptTemplateLoader.loadPrompt(promptFileName).replace("{{summaryLanguage}}", "한국어");

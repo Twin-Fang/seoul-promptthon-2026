@@ -22,6 +22,8 @@ export interface OfficialInfo {
   categoryPath?: string | null;
   businessDays?: string | null;
   tags?: string[];
+  // AI 번역한 값이 하나라도 있는지 ("AI 번역" 표시)
+  isTranslated?: boolean;
   // 데이터 서버 응답 원본
   raw?: unknown;
 }
