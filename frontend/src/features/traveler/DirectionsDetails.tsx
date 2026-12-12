@@ -91,9 +91,9 @@ export function DirectionsDetails({ cards, messages }: { cards: TransitCard[]; m
                 {[card.stopNumber && `${factMessages.stopNumberLabel} ${card.stopNumber}`, card.address].filter(Boolean).join(" · ")}
               </p>
             )}
-            {/* 출처 줄 (재단 공식 정보에서 온 카드는 공식 출처) */}
+            {/* 출처 줄 (재단 지하철 안내에서 온 카드만 재단, 나머지는 서울시 자료) */}
             <p className="mt-auto pt-3 text-xs leading-none tracking-compact text-text-subtitle">
-              {card.isOfficialSource ? resultMessages.officialTransitSourceText : resultMessages.transitSourceText[card.kind]}
+              {card.isFoundationSource ? resultMessages.foundationTransitSourceText : resultMessages.transitSourceText[card.kind]}
             </p>
           </li>
         );
