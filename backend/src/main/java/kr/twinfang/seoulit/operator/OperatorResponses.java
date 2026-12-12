@@ -49,6 +49,41 @@ public final class OperatorResponses {
     }
 
     /**
+     * 장소 1곳의 몫 조회수 (점그래프 한 점)
+     * viewShare: 영상 조회수 ÷ 그 영상에 나온 장소 수를 영상마다 더한 값 (조회수를 아는 영상만)
+     * languageCount: 영상 언어 수 (언어 미상 제외)
+     */
+    public record PlaceViewShare(
+            String placeKey,
+            String displayName,
+            long viewShare,
+            int videoCount,
+            int languageCount,
+            boolean isRegistered) {
+    }
+
+    /**
+     * 원그래프 조각 1개. code: 언어 코드(en, ja, other 등) 또는 장소 상태(CONFIRMED, NEEDS_TRANSLATION,
+     * NOT_REGISTERED, NEEDS_VERIFICATION), ratio: 전체 중 비율 (0~1)
+     */
+    public record RatioSlice(String code, int count, double ratio) {
+    }
+
+    /**
+     * 콘텐츠 분석 그래프용 계산 결과 (최근 3개월)
+     * topViewedPlaces: 몫 조회수 큰 순, languageRatios: 영상 언어 비율, placeStatusRatios: 확인한 장소의 상태 비율
+     */
+    public record ContentInsights(
+            List<PlaceViewShare> topViewedPlaces,
+            List<RatioSlice> languageRatios,
+            List<RatioSlice> placeStatusRatios) {
+
+        public static ContentInsights empty() {
+            return new ContentInsights(List.of(), List.of(), List.of());
+        }
+    }
+
+    /**
      * totalVideoCount는 기간 안에 분석한 영상 수 (장소가 없는 영상 포함)
      */
     public record TodoResponse(
@@ -60,7 +95,23 @@ public final class OperatorResponses {
             List<TodoItem> newContent,
             List<TodoItem> verify,
             List<TodoItem> translate,
-            List<TodoItem> outdated) {
+            List<TodoItem> outdated,
+            ContentInsights contentInsights) {
+
+        // 그래프 계산 없이 만드는 경우 (그래프 칸은 빈 값)
+        public TodoResponse(
+                LocalDate periodStart,
+                LocalDate periodEnd,
+                long totalVideoCount,
+                boolean isVisitSeoulCheckAvailable,
+                int uncheckedPlaceCount,
+                List<TodoItem> newContent,
+                List<TodoItem> verify,
+                List<TodoItem> translate,
+                List<TodoItem> outdated) {
+            this(periodStart, periodEnd, totalVideoCount, isVisitSeoulCheckAvailable, uncheckedPlaceCount,
+                    newContent, verify, translate, outdated, ContentInsights.empty());
+        }
     }
 
     /**

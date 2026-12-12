@@ -1740,7 +1740,7 @@ class AreaTrendCalculatorTest {
 
     private final OperatorTodoService operatorTodoService = new OperatorTodoService(
             placeMentionRepository, analysisRepository, operatorPlaceCollector, operatorDataClient,
-            new TodoListBuilder(), mock(OperatorTodoResolutionService.class));
+            new TodoListBuilder(), new ContentInsightsCalculator(), mock(OperatorTodoResolutionService.class));
 
     @Test
     @SuppressWarnings("unchecked")
