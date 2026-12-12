@@ -21,7 +21,7 @@ export function SavedPlacesCard() {
   }
   const topPlaces = statistics?.topPlaces.slice(0, TOP_SAVED_PLACE_COUNT) ?? [];
   return (
-    <ChartPanel title="여행자가 저장한 장소" periodLabel="전체 기간" description="하트를 눌러 저장한 사람이 많은 장소 (저장 수)">
+    <ChartPanel title="여행자가 저장한 장소" iconName="heart" periodLabel="전체 기간" description="하트를 눌러 저장한 사람이 많은 장소 (저장 수)">
       {statistics === null ? (
         <Skeleton className="h-32 w-full" />
       ) : topPlaces.length === 0 ? (

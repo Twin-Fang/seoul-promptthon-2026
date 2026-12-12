@@ -45,7 +45,7 @@ public class OperatorBriefingDigestBuilder {
     private static final String TREND_RISING = "급상승";
     private static final String TREND_NEWLY_APPEARED = "새로 등장";
     private static final String KIND_NEW_CONTENT = "새로 만들 콘텐츠";
-    private static final String KIND_VERIFY = "확인 필요";
+    private static final String KIND_VERIFY = "검증 필요";
     private static final String KIND_TRANSLATE = "번역 보강";
     private static final String KIND_OUTDATED = "정보 오래됨";
 

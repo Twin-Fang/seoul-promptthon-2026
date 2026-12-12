@@ -25,7 +25,7 @@ export function KeyNumbers({ keyNumbers, onViewSelected }: KeyNumbersProps) {
         iconName="checkSquare"
         tone="accent"
         value={keyNumbers.todoCount}
-        hint="새로 만들기·확인·번역·갱신"
+        hint="새로 만들기·검증·번역·갱신"
         onSelected={() => onViewSelected("todo")}
       />
       <KeyNumberCard
@@ -37,7 +37,7 @@ export function KeyNumbers({ keyNumbers, onViewSelected }: KeyNumbersProps) {
         onSelected={() => onViewSelected("areas")}
       />
       <KeyNumberCard
-        label="비짓서울에 없는 곳"
+        label="비짓서울 미등록 장소"
         iconName="landmark"
         tone="purple"
         value={keyNumbers.missingFromVisitSeoulCount}

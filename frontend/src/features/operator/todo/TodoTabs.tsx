@@ -14,7 +14,7 @@ interface TodoTabsProps {
 // 목록 종류 > 아이콘·아이콘 색 (고른 탭은 잉크 바탕이라 글자색을 따름)
 const appearanceByKind: Record<TodoListKind, { iconName: IconName; iconClassName: string }> = {
   newContent: { iconName: "video", iconClassName: "text-accent-text" },
-  verify: { iconName: "question", iconClassName: "text-caution" },
+  verify: { iconName: "search", iconClassName: "text-caution" },
   translate: { iconName: "globe", iconClassName: "text-tag-purple" },
   outdated: { iconName: "calendar", iconClassName: "text-text-muted" },
 };

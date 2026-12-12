@@ -60,7 +60,8 @@ export type IconName =
   | "home"
   | "clock"
   | "building"
-  | "phone";
+  | "phone"
+  | "eye";
 
 interface IconProps {
   name: IconName;
@@ -134,6 +135,7 @@ const pathByIconName: Record<IconName, string> = {
   home: "M3 11.5L12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6",
   clock: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5H8",
   building: "M4 21V4h9v17M13 9h7v12M2.500 21h19M7 8h3M7 12h3M7 16h3M16 13h1.500M16 17h1.500",
+  eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z",
   phone: "M6 3h3l2 5-2.500 1.500a11 11 0 006 6L16 13l5 2v3a3 3 0 01-3 3A15 15 0 013 6a3 3 0 013-3z",
   bed: "M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6M7 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 };
