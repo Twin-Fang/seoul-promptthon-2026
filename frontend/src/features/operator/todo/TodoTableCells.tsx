@@ -1,9 +1,8 @@
 import type { TodoItem } from "@/api/seoulitOperatorApiTypes";
-import { toKoreanLanguageName } from "@/core/languageLabels";
 import { formatCount } from "@/core/seoulitFormatters";
-import { Badge } from "@/design/components/Badge";
 import { MeterBar } from "@/design/components/MeterBar";
 import { LanguageChip } from "../LanguageChip";
+import { LanguageTag } from "../LanguageTag";
 import { OperatorCategoryLabel } from "../OperatorCategoryLabel";
 import type { TodoListKind } from "./todoFilter";
 import { toTodoViewCountText, toDottedDate } from "./todoFormatters";
@@ -102,9 +101,7 @@ export function LastColumnCell({
       return (
         <span className="flex flex-wrap gap-1">
           {item.missingLanguages.map((languageCode) => (
-            <Badge key={languageCode} tone="purple">
-              {toKoreanLanguageName(languageCode)}
-            </Badge>
+            <LanguageTag key={languageCode} languageCode={languageCode} />
           ))}
         </span>
       );

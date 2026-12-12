@@ -145,7 +145,7 @@ export function TopPlacesAnalysisTable({
   ];
 
   return (
-    <DataTable
+    <DataTable paginationName="analysis-top-places"
       caption={`관심 장소 TOP ${places.length}`}
       columns={columns}
       rows={places}

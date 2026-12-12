@@ -1,5 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { usePaginatedRows } from "@/core/usePaginatedRows";
 import { joinClassNames } from "../joinClassNames";
+import { TablePagination } from "./TablePagination";
 
 export interface DataTableColumn<Row> {
   columnKey: string;
@@ -24,6 +28,8 @@ interface DataTableProps<Row> {
   // 지금 열어 본 행 (옅은 면으로 표시)
   isRowSelected?: (row: Row) => boolean;
   appearance?: DataTableAppearance;
+  // 있으면 표 아래에 쪽 나누기 (기본 20건, 10·20·50개씩 보기, 이 이름으로 선택값 저장)
+  paginationName?: string;
 }
 
 const classNamesByAppearance: Record<
@@ -59,7 +65,7 @@ const classNamesByAppearance: Record<
 };
 
 /** 표: 줄무늬 없음, plain 은 작은 대문자 머리 아래 잉크 1px 선, card 는 둥근 테두리 판, 행 선택·열어 본 행 표시 지원 (행에 data-row-key) */
-export function DataTable<Row>({
+function DataTableBody<Row>({
   caption,
   columns,
   rows,
@@ -140,4 +146,27 @@ export function DataTable<Row>({
       </table>
     </div>
   );
+}
+
+/** 쪽 나누기를 켠 표 (paginationName 이 있을 때) */
+function PaginatedDataTable<Row>({ paginationName, rows, ...tableProps }: DataTableProps<Row> & { paginationName: string }) {
+  const pagination = usePaginatedRows(rows, paginationName);
+  return (
+    <div className="flex flex-col">
+      <DataTableBody {...tableProps} rows={pagination.pageRows} />
+      <TablePagination
+        totalCount={pagination.totalCount}
+        page={pagination.page}
+        pageCount={pagination.pageCount}
+        pageSize={pagination.pageSize}
+        onPageChanged={pagination.changePage}
+        onPageSizeChanged={pagination.changePageSize}
+      />
+    </div>
+  );
+}
+
+/** 데이터 표: 머리 줄 + 행, paginationName 을 주면 쪽 나누기 포함 */
+export function DataTable<Row>({ paginationName, ...tableProps }: DataTableProps<Row>) {
+  return paginationName === undefined ? <DataTableBody {...tableProps} /> : <PaginatedDataTable {...tableProps} paginationName={paginationName} />;
 }

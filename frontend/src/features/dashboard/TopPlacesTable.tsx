@@ -152,7 +152,7 @@ export function TopPlacesTable({
   ];
 
   return (
-    <DataTable
+    <DataTable paginationName="dashboard-top-places"
       caption="외국인 관심 장소 TOP 20"
       columns={columns}
       rows={topPlaces}

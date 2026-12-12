@@ -166,10 +166,12 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
           pageItems={list.pageItems}
           page={list.page}
           pageCount={list.pageCount}
+          pageSize={list.pageSize}
           referenceDate={todos.periodEnd}
           selectedPlaceKey={selectedItem?.placeKey ?? null}
           relatedContentEntries={relatedContentEntries}
           onPageChanged={list.changePage}
+          onPageSizeChanged={list.changePageSize}
           onItemSelected={(item) => setSelectedPlaceKey(item.placeKey)}
         />
       </div>

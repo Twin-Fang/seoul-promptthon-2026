@@ -40,7 +40,7 @@ export function SavedPlaceRecordList({ filter }: { filter: SavedPlaceFilter }) {
         </InlineStatus>
       )}
       {data !== null && (
-        <DataTable
+        <DataTable paginationName="saved-place-records"
           caption="하트 전체 기록"
           columns={[
             {
