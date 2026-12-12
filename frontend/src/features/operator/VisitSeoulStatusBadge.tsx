@@ -2,7 +2,7 @@ import { Badge, type BadgeTone } from "@/design/components/Badge";
 import type { IconName } from "@/design/components/Icon";
 import { todoStatusLabel, type TodoStatus } from "./todo/todoStatus";
 
-// 비짓서울 상태 > 색·아이콘 (할 일 표, 콘텐츠 분석 표, 뜨는 지역 장소 목록이 같은 뜻이면 같은 모양)
+// 비짓서울 상태 > 색·아이콘 (할 일 표, 콘텐츠 분석 표, 지역 분석 장소 목록이 같은 뜻이면 같은 모양)
 const appearanceByStatus: Record<TodoStatus, { tone: BadgeTone; iconName?: IconName }> = {
   none: { tone: "alertSolid", iconName: "close" },
   candidate: { tone: "orange", iconName: "question" },

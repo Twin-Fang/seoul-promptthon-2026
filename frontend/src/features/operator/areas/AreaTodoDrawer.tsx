@@ -13,7 +13,7 @@ interface AreaTodoDrawerProps {
   onCloseRequested: () => void;
 }
 
-/** 뜨는 지역에서 누른 장소의 상세: 할 일 화면과 같은 서랍을 그 자리에서 엶 (후보 조회는 새로 만들기만) */
+/** 지역 분석에서 누른 장소의 상세: 할 일 화면과 같은 서랍을 그 자리에서 엶 (후보 조회는 새로 만들기만) */
 export function AreaTodoDrawer({ entry, onResolved, onCloseRequested }: AreaTodoDrawerProps) {
   const relatedContentName = entry?.kind === "newContent" ? entry.item.displayName : null;
   const relatedContentEntries = useRelatedContent(relatedContentName === null ? [] : [relatedContentName]);

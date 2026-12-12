@@ -15,7 +15,7 @@ function toTrendingAreaHint(keyNumbers: TrendKeyNumbers): string {
   return `급상승 ${keyNumbers.risingAreaCount} · 새로 등장 ${keyNumbers.newlyAppearedAreaCount}`;
 }
 
-/** 핵심 숫자 4개: 분석한 쇼츠, 지금 할 일(할 일로), 뜨는 지역(급상승+새로 등장, 뜨는 지역으로), 비짓서울에 없는 곳 */
+/** 핵심 숫자 4개: 분석한 쇼츠, 지금 할 일(할 일로), 뜨는 지역(급상승+새로 등장, 지역 분석으로), 비짓서울에 없는 곳 */
 export function KeyNumbers({ keyNumbers, onViewSelected }: KeyNumbersProps) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
