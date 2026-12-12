@@ -13,7 +13,9 @@ public record NearbyDetailResponse(
         // get_place 원본 (화면의 "전체 데이터")
         JsonNode raw,
         // 장소 기본 값 (조회 실패면 null): 상세 페이지가 raw 없이 그리는 값
-        BasicPlace place) {
+        BasicPlace place,
+        // AI 번역한 값이 하나라도 있는지 (화면의 "AI 번역" 표시)
+        boolean isTranslated) {
 
     // categoryCode: restaurant, event, program, attraction 등 큰 분류 (없으면 null)
     // imageUrl: https 사진 주소, categoryName: 표시용 분류명, isFree: 요금 정보가 없으면 null

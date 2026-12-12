@@ -49,13 +49,16 @@ const fullPlaceDetail: NearbyDetail = {
     categoryName: "역사 관광지",
     isFree: false,
     source: "tourApi",
-    homepage: "https://www.unhyeongung.or.kr",
+    // 스킴 없는 홈페이지 (https:// 가 붙어 "웹사이트 열기" 버튼이 나옴)
+    homepage: "www.unhyeongung.or.kr",
     priceText: "성인 1,000원",
     openingHours: "09:00-18:00 (동절기 17:00까지)",
     latitude: 37.5742,
     longitude: 126.9867,
     openStatus: { state: "open", opensAt: null, closesAt: "18:00" },
   },
+  // 번역한 값이 있는 장소 (AI 번역 표시)
+  isTranslated: true,
 };
 
 // 행사: 기간·열리는 곳이 있고 영업시간은 없음

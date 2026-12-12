@@ -83,9 +83,9 @@ export function usePlaceInfo(
   const guide = useCachedRequest(city.result?.status === "ok" && pointKey ? `guide:${pointKey}:${uiLanguage}` : null, () =>
     fetchCityNowGuide(latitude as number, longitude as number, uiLanguage),
   );
-  const transitKey = pointKey !== null && isChosenByUser ? `transit:${pointKey}` : null;
+  const transitKey = pointKey !== null && isChosenByUser ? `transit:${pointKey}:${uiLanguage}` : null;
   const transit = useCachedRequest(transitKey, () =>
-    fetchTransit(latitude as number, longitude as number).then((result) => ({ result, fetchedAt: new Date().toISOString() })),
+    fetchTransit(latitude as number, longitude as number, uiLanguage).then((result) => ({ result, fetchedAt: new Date().toISOString() })),
   );
   return {
     nearbyInfo: nearby.result,

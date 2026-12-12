@@ -187,8 +187,8 @@ export function fetchCityNowGuide(latitude: number, longitude: number, uiLanguag
 }
 
 /** 좌표 주변 교통: 지하철·버스 도착, 주차장, 따릉이 */
-export function fetchTransit(latitude: number, longitude: number): Promise<Transit> {
-  return requestJson({ method: "GET", path: `/api/places/transit?${toPointQuery(latitude, longitude)}` });
+export function fetchTransit(latitude: number, longitude: number, uiLanguage: UiLanguage): Promise<Transit> {
+  return requestJson({ method: "GET", path: `/api/places/transit?${toPointQuery(latitude, longitude)}&language=${uiLanguage}` });
 }
 
 const toPointQuery = (latitude: number, longitude: number) =>

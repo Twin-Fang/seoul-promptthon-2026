@@ -1,0 +1,47 @@
+package kr.twinfang.seoulit.placelanguage;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+class PlaceLanguageTextRulesTest {
+
+    @Test
+    void needsTranslationWhenHangulRemainsOrDataIsAnotherForeignLanguage() {
+        assertThat(ScreenLanguageText.needsTranslation("두산아트센터", "ja", "ko")).isTrue();
+        // es 요청에 영어로 대신 온 글
+        assertThat(ScreenLanguageText.needsTranslation("Doosan Art Center", "es", "en")).isTrue();
+        assertThat(ScreenLanguageText.needsTranslation("Centro de arte", "es", "es")).isFalse();
+        // 한글이 없는 고유 표기·숫자는 그대로
+        assertThat(ScreenLanguageText.needsTranslation("Space 111", "ja", "ko")).isFalse();
+        assertThat(ScreenLanguageText.needsTranslation("02-708-5001", "ja", "ko")).isFalse();
+        // 한국어 화면에 외국어만 있을 때
+        assertThat(ScreenLanguageText.needsTranslation("Closed on Mondays", "ko", "en")).isTrue();
+        assertThat(ScreenLanguageText.needsTranslation("월요일 휴무", "ko", "ko")).isFalse();
+    }
+
+    @Test
+    void numberGuardComparesDigitsAndUrls() {
+        assertThat(TranslationNumberGuard.hasSameNumbersAndUrls("종로33길 15, 02-708-5001", "Jongno 33-gil 15, 02-708-5001")).isTrue();
+        assertThat(TranslationNumberGuard.hasSameNumbersAndUrls("종로33길 15", "Jongno 33-gil 51")).isFalse();
+        assertThat(TranslationNumberGuard.hasSameNumbersAndUrls("www.a.com 참고", "See www.b.com")).isFalse();
+    }
+
+    @Test
+    void translatesLineNamesAndFixedAccessibilityPhrases() {
+        assertThat(PlaceTermTranslations.toLineName("1호선", "ja")).isEqualTo("1号線");
+        assertThat(PlaceTermTranslations.toLineName("2호선", "es")).isEqualTo("Línea 2");
+        assertThat(PlaceTermTranslations.toLineName("경의중앙선", "de")).isEqualTo("Gyeongui-Jungang Line");
+        assertThat(PlaceTermTranslations.toLineName("1호선", "ko")).isEqualTo("1호선");
+        assertThat(PlaceTermTranslations.toAccessibilityPhrase("엘리베이터 있음", "zh-TW")).isEqualTo("有電梯");
+        // 표에 없는 값은 그대로 (AI 번역 대상)
+        assertThat(PlaceTermTranslations.toAccessibilityPhrase("대여가능 (수동 2대)", "ja")).isEqualTo("대여가능 (수동 2대)");
+    }
+
+    @Test
+    void formatsTranslatedNameWithKoreanOriginal() {
+        assertThat(NameWithOriginal.format("斗山アートセンター", "두산아트센터", "ja")).isEqualTo("斗山アートセンター (두산아트센터)");
+        assertThat(NameWithOriginal.format("두산아트센터", "두산아트센터", "ko")).isEqualTo("두산아트센터");
+        assertThat(NameWithOriginal.format("Space 111", "Space 111", "ja")).isEqualTo("Space 111");
+    }
+}
