@@ -14,6 +14,7 @@ import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.SecureImageUrl;
 import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.liveinfo.LiveInfoService;
+import kr.twinfang.seoulit.placelanguage.PlaceTermTranslations;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulLanguages;
 import kr.twinfang.seoulit.visitseoul.VisitSeoulMcpClient;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +47,8 @@ public class NearbyService {
 
     private final VisitSeoulMcpClient visitSeoulMcpClient;
     private final AnalysisResultStore analysisResultStore;
+    private final NearbyDetailLocalizer nearbyDetailLocalizer;
+    private final NearbyNameLocalizer nearbyNameLocalizer;
 
     public NearbyResponse findNearby(double latitude, double longitude, String uiLanguage) {
         // 좌표 검증 (NaN 포함)
@@ -57,12 +60,13 @@ public class NearbyService {
         CallTrace callTrace = new CallTrace();
         try {
             NearbyQuery query = new NearbyQuery(latitude, longitude, language, callTrace);
-            return new NearbyResponse(
-                    toFacilities(visitSeoulMcpClient.findFacilities(latitude, longitude, language, callTrace)),
+            // 이름은 화면 언어로 (재단·저장된 번역만, 새 번역은 뒤에서)
+            return nearbyNameLocalizer.localize(new NearbyResponse(
+                    toFacilities(visitSeoulMcpClient.findFacilities(latitude, longitude, language, callTrace), language),
                     searchPlaces(query, RESTAURANT_CATEGORIES, NEARBY_PLACE_COUNT),
                     searchPlaces(query, EVENT_CATEGORIES, NEARBY_PLACE_COUNT),
                     searchPlaces(query, ATTRACTION_CATEGORIES, NEARBY_ATTRACTION_COUNT),
-                    searchPlaces(query, PROGRAM_CATEGORIES, NEARBY_PLACE_COUNT));
+                    searchPlaces(query, PROGRAM_CATEGORIES, NEARBY_PLACE_COUNT)), language);
         } finally {
             // 호출 기록 저장 (성공·실패 공통)
             analysisResultStore.saveCallsWithoutAnalysis(callTrace);
@@ -77,7 +81,11 @@ public class NearbyService {
         String language = VisitSeoulLanguages.toDataServerLanguage(uiLanguage);
         CallTrace callTrace = new CallTrace();
         try {
-            return toDetail(visitSeoulMcpClient.fetchPlace(placeId, language, callTrace), language);
+            Optional<JsonNode> content = visitSeoulMcpClient.fetchPlace(placeId, language, callTrace);
+            // 재단 글 > 저장된 번역 > 번역 > 원문 순으로 화면 언어에 맞춤
+            return content.map(found -> nearbyDetailLocalizer.localize(
+                            placeId, language, found, toDetail(content, language)))
+                    .orElseGet(() -> toDetail(content, language));
         } finally {
             // 호출 기록 저장 (성공·실패 공통)
             analysisResultStore.saveCallsWithoutAnalysis(callTrace);
@@ -89,17 +97,21 @@ public class NearbyService {
         List<NearbyDetailResponse.Station> stations = StreamSupport.stream(place.path("subway").spliterator(), false)
                 .map(station -> new NearbyDetailResponse.Station(
                         station.path("name").asText(),
-                        StreamSupport.stream(station.path("lines").spliterator(), false).map(JsonNode::asText).toList(),
+                        StreamSupport.stream(station.path("lines").spliterator(), false)
+                                .map(line -> PlaceTermTranslations.toLineName(line.asText(), language)).toList(),
                         station.path("distanceMeters").asInt(),
                         station.path("walkMinutes").asInt()))
                 .toList();
         JsonNode access = place.path("accessibility");
         NearbyDetailResponse.Accessibility accessibility = access.isObject()
                 ? new NearbyDetailResponse.Accessibility(
-                        toNullableText(access, "wheelchair"), toNullableText(access, "elevator"),
-                        toNullableText(access, "restroom"), toNullableText(access, "parking"),
-                        toNullableText(access, "route"), toNullableText(access, "stroller"),
-                        toNullableText(access, "lactationRoom"))
+                        toAccessibilityText(access, "wheelchair", language),
+                        toAccessibilityText(access, "elevator", language),
+                        toAccessibilityText(access, "restroom", language),
+                        toAccessibilityText(access, "parking", language),
+                        toAccessibilityText(access, "route", language),
+                        toAccessibilityText(access, "stroller", language),
+                        toAccessibilityText(access, "lactationRoom", language))
                 : null;
         // 장소 기본 값: 목록과 같은 변환 (조회 실패면 모두 null)
         NearbyResponse.NearbyPlace basicPlace = content.map(found -> toPlace(found, language)).orElse(null);
@@ -107,7 +119,12 @@ public class NearbyService {
                 toNullableText(place, "summary"), toNullableText(place, "closedDays"),
                 toNullableText(place, "phone"), toNullableText(place, "audience"),
                 toNullableText(place, "reservationStatus"), stations, accessibility, content.orElse(null),
-                toBasicPlace(basicPlace, place));
+                toBasicPlace(basicPlace, place), false);
+    }
+
+    // 접근성 문구: 정해진 문구는 번역표로 (나머지는 원문, 화면 언어로의 번역은 NearbyDetailLocalizer)
+    private static String toAccessibilityText(JsonNode access, String fieldName, String language) {
+        return PlaceTermTranslations.toAccessibilityPhrase(toNullableText(access, fieldName), language);
     }
 
     private List<NearbyResponse.NearbyPlace> searchPlaces(NearbyQuery query, List<String> categories, int placeCount) {
@@ -120,25 +137,26 @@ public class NearbyService {
     private record NearbyQuery(double latitude, double longitude, String language, CallTrace callTrace) {
     }
 
-    static List<NearbyResponse.NearbyFacility> toFacilities(Optional<JsonNode> content) {
+    static List<NearbyResponse.NearbyFacility> toFacilities(Optional<JsonNode> content, String language) {
         return content.map(found -> StreamSupport.stream(found.path("facilities").spliterator(), false)
                         .map(facility -> new NearbyResponse.NearbyFacility(
                                 facility.path("type").asText(),
                                 facility.path("name").asText(),
+                                null,
                                 facility.path("walkMinutes").asInt(),
                                 facility.path("distanceMeters").asInt(),
                                 toNullableText(facility, "address"),
                                 decodePhone(toNullableText(facility, "phone")),
                                 toNullableText(facility, "openingHours"),
-                                toAttributes(facility.path("attributes")),
+                                toAttributes(facility.path("attributes"), language),
                                 facility))
                         .toList())
                 .orElse(List.of());
     }
 
-    private static NearbyResponse.FacilityAttributes toAttributes(JsonNode attributes) {
+    private static NearbyResponse.FacilityAttributes toAttributes(JsonNode attributes, String language) {
         List<String> lines = StreamSupport.stream(attributes.path("lines").spliterator(), false)
-                .map(JsonNode::asText)
+                .map(line -> PlaceTermTranslations.toLineName(line.asText(), language))
                 .toList();
         return new NearbyResponse.FacilityAttributes(
                 lines,

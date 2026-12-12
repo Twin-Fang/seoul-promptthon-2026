@@ -149,6 +149,7 @@ public class OperatorBriefingService {
         CallTrace callTrace = new CallTrace();
         try {
             Set<String> digestNumbers = BriefingNumberChecker.extractNumberTokens(digest);
+            boolean hasTrendingAreas = digestBuilder.hasTrendingAreas(digest);
             String userMessage = DIGEST_OPENING_TAG + "\n" + digest + "\n" + DIGEST_CLOSING_TAG;
             for (int attemptNumber = 1; attemptNumber <= MAXIMUM_ATTEMPT_COUNT; attemptNumber++) {
                 OperatorBriefingDraft draft = claudeClient.requestStructuredOutput(
@@ -156,7 +157,7 @@ public class OperatorBriefingService {
                                 LlmTask.REPORT_SUMMARY, PipelineStep.S7, OPERATION_NAME, systemPrompt,
                                 userMessage, OperatorBriefingDraft.class, MAXIMUM_OUTPUT_TOKENS),
                         callTrace);
-                ValidationOutcome outcome = validate(draft, digestNumbers);
+                ValidationOutcome outcome = validate(draft, digestNumbers, hasTrendingAreas);
                 if (outcome.rejectionReason() == null) {
                     return outcome.briefing();
                 }
@@ -189,7 +190,8 @@ public class OperatorBriefingService {
     }
 
     // 출력 검증 (비어 있음, topic 값·중복, 섹션당 문장 수, 길이) > 숫자 근거: 문장은 근거 없는 것만 제외, 요약은 거절
-    private ValidationOutcome validate(OperatorBriefingDraft draft, Set<String> digestNumbers) {
+    private ValidationOutcome validate(
+            OperatorBriefingDraft draft, Set<String> digestNumbers, boolean hasTrendingAreas) {
         Optional<String> rejectionReason = findFormatRejectionReason(draft);
         if (rejectionReason.isPresent()) {
             return new ValidationOutcome(null, rejectionReason.get());
@@ -198,8 +200,9 @@ public class OperatorBriefingService {
         if (!unknownSummaryNumbers.isEmpty()) {
             return new ValidationOutcome(null, "number not in digest " + unknownSummaryNumbers);
         }
-        // 문장이 다 빠진 섹션은 제거, 표시 순서는 topic 정의 순서
+        // 뜨는 지역이 없으면 그 소제목 제거, 문장이 다 빠진 섹션도 제거, 표시 순서는 topic 정의 순서
         List<BriefingSection> sections = draft.sections().stream()
+                .filter(section -> hasTrendingAreas || !BriefingTopic.TRENDING_AREA.name().equals(section.topic()))
                 .sorted(Comparator.comparingInt(section -> BriefingTopic.valueOf(section.topic()).ordinal()))
                 .map(section -> new BriefingSection(
                         section.topic(), dropSentencesWithUnknownNumbers(section.topic(), section.sentences(), digestNumbers)))

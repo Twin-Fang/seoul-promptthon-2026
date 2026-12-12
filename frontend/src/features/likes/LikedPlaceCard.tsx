@@ -27,7 +27,9 @@ export function LikedPlaceCard({ placeName, detail, uiLanguage }: LikedPlaceCard
       ? detail.label
       : likesMessages[uiLanguage].categoryNames[detail.category]
     : null;
-  const { photoUrls, source } = useLikedPlaceInfo(detail, placeName, uiLanguage);
+  const { photoUrls, source, nearbyDetail } = useLikedPlaceInfo(detail, placeName, uiLanguage);
+  // 주변 장소는 화면 언어로 받은 이름 (조회 전·실패면 저장된 이름)
+  const displayName = nearbyDetail?.place?.title ?? placeName;
   // 영상 장소는 결과 화면의 그 장소, 주변 장소는 장소 페이지 (알 수 없으면 링크 아님)
   const linkPath = toLikedPlaceLinkPath(detail, source?.placeMentionId ?? null);
   const sourceName = detail?.source ? resultMessages.sourceNameBySource[detail.source] : undefined;
@@ -51,7 +53,7 @@ export function LikedPlaceCard({ placeName, detail, uiLanguage }: LikedPlaceCard
       </PlaceCardPhoto>
       <div className="flex flex-1 flex-col items-start gap-4 p-5 sm:p-6">
         <CardTitleLink href={linkPath} className="font-display text-subhead leading-tight font-semibold tracking-heading break-words text-text">
-          {placeName}
+          {displayName}
         </CardTitleLink>
         {sourceName && (
           <span className="flex h-6 items-center rounded-full bg-text/5 px-3 text-xs text-text-subtle">{sourceName}</span>

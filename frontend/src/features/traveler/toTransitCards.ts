@@ -32,6 +32,9 @@ export interface TransitCard {
 
 type Facility = NearbyInfo["facilities"][number];
 
+/** 시설 이름 > 화면 언어로 번역된 이름 우선 ("번역 (한국어 이름)", 비교·짝짓기는 계속 name 으로) */
+const toFacilityName = (facility: Facility) => facility.displayName || facility.name;
+
 const emptyCard = (kind: TransitKind, name: string): TransitCard => ({
   kind,
   lineNumbers: [],
@@ -46,8 +49,8 @@ const emptyCard = (kind: TransitKind, name: string): TransitCard => ({
 /** 역 이름 비교용: 공백, "역", "Station" 제거 */
 const toStationKey = (name: string) => name.replace(/station|역|\s/gi, "").toLowerCase();
 
-/** "1호선", "Line 3", "3" > "3" (1~9호선만) */
-const toLineNumber = (line: string | null) => line?.match(/^(?:Line\s*)?([1-9])(?:호선)?$/i)?.[1] ?? null;
+/** "1호선", "Line 3", "3号線", "Línea 2", "3" > "3" (1~9호선만, 번호 앞뒤는 화면 언어별 "호선" 낱말) */
+const toLineNumber = (line: string | null) => line?.match(/^[^\d]{0,12}?([1-9])[^\d]{0,4}$/)?.[1] ?? null;
 
 /** 재단 지하철 안내 첫 줄 > 노선, 역 이름, 출구, 거리 (모양이 다르면 원문을 이름으로) */
 export function parseSubwayInfo(subwayInfo: string) {
@@ -132,7 +135,7 @@ export function toTransitCards(
     return { ...card, ...values, lineNumbers };
   };
   const toFacilityCard = (type: "subway" | "bus" | "bike", facility: Facility): TransitCard => ({
-    ...withFacility(emptyCard(type, type === "bike" ? toBikeStationDisplayName(facility.name) : facility.name), facility),
+    ...withFacility(emptyCard(type, type === "bike" ? toBikeStationDisplayName(toFacilityName(facility)) : toFacilityName(facility)), facility),
     isOfficialSource: true,
   });
 
@@ -156,13 +159,13 @@ export function toTransitCards(
 
   const busStops = transit?.busStops ?? [];
   const liveBuses = busStops.map((stop) => ({
-    ...withFacility(emptyCard("bus", stop.name), facilitiesOfType("bus").find(({ name }) => name === stop.name)),
+    ...withFacility(emptyCard("bus", stop.displayName || stop.name), facilitiesOfType("bus").find(({ name }) => name === stop.name)),
     distanceMeters: stop.distanceMeters,
     stopNumber: stop.stopNumber ?? undefined,
   }));
   const bikeStations = transit?.bikeStations ?? [];
   const liveBikes = bikeStations.map((station) => ({
-    ...withFacility(emptyCard("bike", toBikeStationDisplayName(station.name)), facilitiesOfType("bike").find(({ name }) => name === station.name)),
+    ...withFacility(emptyCard("bike", toBikeStationDisplayName(station.displayName || station.name)), facilitiesOfType("bike").find(({ name }) => name === station.name)),
     distanceMeters: station.distanceMeters,
     availableBikes: station.availableBikes ?? undefined,
     bikeCapacity: station.totalRacks ?? undefined,
@@ -176,7 +179,7 @@ export function toTransitCards(
   const buses = [...liveBuses, ...toOtherCards("bus", busStops.map(({ name }) => name))];
   const bikes = [...liveBikes, ...toOtherCards("bike", bikeStations.map(({ name }) => name))];
   const parkings = (transit?.parkingLots ?? []).map((lot) => ({
-    ...emptyCard("parking", lot.name),
+    ...emptyCard("parking", lot.displayName || lot.name),
     distanceMeters: lot.distanceMeters ?? null,
     walkMinutes: lot.walkMinutes ?? null,
     parkedCount: lot.parkedCount ?? undefined,
