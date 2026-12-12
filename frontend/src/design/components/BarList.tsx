@@ -14,20 +14,22 @@ export interface BarListItem {
 interface BarListProps {
   items: BarListItem[];
   chartLabel: string;
+  // 장소 이름처럼 긴 라벨용 넓은 칸
+  isLabelWide?: boolean;
 }
 
 // 값이 0 이어도 막대 끝이 보이도록 두는 최소 폭 (%)
 const MINIMUM_BAR_WIDTH_PERCENT = 2;
 
 /** 가로 막대 목록: 주홍 막대(강조 안 함은 회색)가 0에서 자라고, 값은 막대 오른쪽 (고정폭 숫자) */
-export function BarList({ items, chartLabel }: BarListProps) {
+export function BarList({ items, chartLabel, isLabelWide = false }: BarListProps) {
   const highestValue = Math.max(...items.map((item) => item.value), 1);
   return (
     <ul aria-label={chartLabel} className="flex flex-col gap-2.5">
       {items.map((item, itemIndex) => (
         <li
           key={item.itemKey}
-          className="grid grid-cols-[minmax(0,7rem)_1fr] items-center gap-3 text-sm"
+          className={joinClassNames("grid items-center gap-3 text-sm", isLabelWide ? "grid-cols-[minmax(0,7rem)_1fr] sm:grid-cols-[minmax(0,14rem)_1fr]" : "grid-cols-[minmax(0,7rem)_1fr]")}
         >
           <span className="truncate text-text" title={item.label}>
             {item.label}
