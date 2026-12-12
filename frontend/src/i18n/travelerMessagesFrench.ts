@@ -27,6 +27,7 @@ export const travelerMessagesFrench: TravelerMessages = {
     "Un Reel Instagram ? Collez ici sa légende ou sa description. Elle est lue une seule fois et n’est pas conservée.",
   eitherInputHint: "Un lien ou une légende seule suffit.",
   compactInputPlaceholder: "Saisissez un lien Shorts ou la description d’un lieu",
+  compactInputShortPlaceholder: "Lien ou lieu",
   compactAnalyzeButton: "Analyser",
   findButton: "Trouver des lieux",
   emptyInputMessage: "Collez d’abord un lien YouTube ou une légende.",

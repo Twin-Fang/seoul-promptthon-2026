@@ -25,6 +25,7 @@ export const travelerMessagesKorean: TravelerMessages = {
   eitherInputHint: "링크와 캡션 중 하나만 있어도 돼요.",
   // 결과 머리줄 입력 칸(시안): 안내 문구와 버튼
   compactInputPlaceholder: "쇼츠 링크나 장소 설명을 입력하세요",
+  compactInputShortPlaceholder: "링크나 장소 설명",
   compactAnalyzeButton: "분석하기",
   findButton: "장소 찾기",
   emptyInputMessage: "YouTube 링크나 캡션을 먼저 넣어 주세요.",
