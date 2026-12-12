@@ -1,5 +1,5 @@
 /**
- * 재단 운영자 API 호출 (/api/admin/operator/**): 할 일 목록, 관련 비짓서울 콘텐츠, 비짓서울 새 소식, 뜨는 지역, 축제·행사
+ * 재단 운영자 API 호출 (/api/admin/operator/**): 할 일 목록·처리, 관련 비짓서울 콘텐츠, 비짓서울 새 소식, 뜨는 지역, 축제·행사
  * 토큰 붙이기·만료 처리는 seoulitApiClient 의 sendRequest
  */
 import { requestJson } from "./seoulitApiClient";
@@ -11,6 +11,9 @@ import type {
   OperatorTodos,
   OperatorUpdates,
   RelatedContent,
+  TodoResolution,
+  TodoResolutionHistory,
+  TodoResolveRequest,
 } from "./seoulitOperatorApiTypes";
 
 /** 할 일 4목록 (데이터 서버에 묻느라 최대 1분쯤 걸릴 수 있음) */
@@ -57,4 +60,21 @@ export function fetchOperatorFestivals(options: {
 /** AI 브리핑: 서버가 보관한 이번 주 요약 (없으면 isAvailable false) */
 export function fetchOperatorBriefing(): Promise<OperatorBriefing> {
   return requestJson({ method: "GET", path: "/api/admin/operator/briefing" });
+}
+
+const TODO_RESOLUTIONS_PATH = "/api/admin/operator/todos/resolutions";
+
+/** 할 일 처리 (사유 필수, 처리하면 목록에서 빠짐) */
+export function resolveOperatorTodo(request: TodoResolveRequest): Promise<TodoResolution> {
+  return requestJson({ method: "POST", path: TODO_RESOLUTIONS_PATH, requestBody: request });
+}
+
+/** 처리 내역: 최근 처리순, 되돌린 기록 포함 */
+export function fetchTodoResolutions(): Promise<TodoResolutionHistory> {
+  return requestJson({ method: "GET", path: TODO_RESOLUTIONS_PATH });
+}
+
+/** 처리 되돌리기 (할 일 목록에 다시 나옴) */
+export function revertTodoResolution(resolutionId: number): Promise<TodoResolution> {
+  return requestJson({ method: "DELETE", path: `${TODO_RESOLUTIONS_PATH}/${resolutionId}` });
 }

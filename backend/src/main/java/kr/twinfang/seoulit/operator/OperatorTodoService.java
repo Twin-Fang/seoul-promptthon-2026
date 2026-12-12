@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 import kr.twinfang.seoulit.analysis.AnalysisRepository;
 import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
@@ -15,6 +16,7 @@ import kr.twinfang.seoulit.operator.OperatorDataTypes.PlaceQuery;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.UpdatePage;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitSeoulCheck;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitSeoulUpdate;
+import kr.twinfang.seoulit.operator.OperatorResponses.TodoItem;
 import kr.twinfang.seoulit.operator.OperatorResponses.TodoLists;
 import kr.twinfang.seoulit.operator.OperatorResponses.TodoResponse;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,7 @@ public class OperatorTodoService {
     private final OperatorPlaceCollector operatorPlaceCollector;
     private final OperatorDataClient operatorDataClient;
     private final TodoListBuilder todoListBuilder;
+    private final OperatorTodoResolutionService operatorTodoResolutionService;
     // 동시에 온 요청은 데이터 서버를 한 번만 조회 (결과를 남기지 않음)
     private final SingleFlight<TodoResponse> singleFlight = new SingleFlight<>();
 
@@ -63,16 +66,24 @@ public class OperatorTodoService {
                 .orElseGet(List::of);
 
         TodoLists lists = todoListBuilder.build(places, checks, existence, updates);
+        // 처리 중인 항목 제외 (목록·탭·사이드바 건수가 모두 이 응답에서 나옴)
+        Map<TodoListKind, Set<String>> resolvedKeys = operatorTodoResolutionService.findResolvedPlaceKeysByListKind();
         return new TodoResponse(
                 periodStart,
                 periodEnd,
                 analysisRepository.countDistinctVideosSince(since),
                 checks.isPresent(),
                 lists.uncheckedPlaceCount(),
-                lists.newContent(),
-                lists.verify(),
-                lists.translate(),
-                lists.outdated());
+                excludeResolved(lists.newContent(), TodoListKind.NEW_CONTENT, resolvedKeys),
+                excludeResolved(lists.verify(), TodoListKind.VERIFY, resolvedKeys),
+                excludeResolved(lists.translate(), TodoListKind.TRANSLATE, resolvedKeys),
+                excludeResolved(lists.outdated(), TodoListKind.OUTDATED, resolvedKeys));
+    }
+
+    private List<TodoItem> excludeResolved(
+            List<TodoItem> items, TodoListKind listKind, Map<TodoListKind, Set<String>> resolvedKeys) {
+        Set<String> resolvedPlaceKeys = resolvedKeys.getOrDefault(listKind, Set.of());
+        return items.stream().filter(item -> !resolvedPlaceKeys.contains(item.placeKey())).toList();
     }
 
     // 공식 장소에 연결됐거나 비짓서울에 있는 곳은 실재를 물을 필요가 없음
