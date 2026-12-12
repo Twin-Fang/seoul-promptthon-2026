@@ -25,7 +25,7 @@ export const resultMessagesChineseTraditional: ResultMessages = {
   formatAsOf: (timeText) => `截至今天 ${timeText}`,
   formatExit: (exitNumber) => `${exitNumber}號出口`,
   transitSourceText: { subway: "首爾市地鐵即時到站資訊", bus: "首爾市公車到站資訊", bike: "首爾市公共自行車即時資訊", parking: "首爾市即時停車資訊" },
-  officialTransitSourceText: "首爾觀光財團官方資訊",
+  foundationTransitSourceText: "首爾觀光財團官方資訊",
   nearbyEventLabel: "周邊活動",
   aiGuideLabel: "AI 摘要",
   todayText: "今天",

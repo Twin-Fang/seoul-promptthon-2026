@@ -25,7 +25,7 @@ export const resultMessagesJapanese: ResultMessages = {
   formatAsOf: (timeText) => `本日 ${timeText} 時点`,
   formatExit: (exitNumber) => `${exitNumber}番出口`,
   transitSourceText: { subway: "ソウル市 地下鉄リアルタイム到着情報", bus: "ソウル市 バス到着情報", bike: "ソウル市 公共自転車リアルタイム情報", parking: "ソウル市 リアルタイム駐車情報" },
-  officialTransitSourceText: "ソウル観光財団の公式情報",
+  foundationTransitSourceText: "ソウル観光財団の公式情報",
   nearbyEventLabel: "周辺のイベント",
   aiGuideLabel: "AIまとめ",
   todayText: "本日",

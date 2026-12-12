@@ -436,14 +436,14 @@ test("official subway line with trailing distance becomes badge, name and distan
     distanceMeters: 386,
   });
   const [card] = toTransitCards(null, [], "Jongno 5(o)-ga (1호선) 202m");
-  assert.deepEqual([card.name, card.lineNumbers, card.distanceMeters, card.isOfficialSource], ["Jongno 5(o)-ga", ["1"], 202, true]);
+  assert.deepEqual([card.name, card.lineNumbers, card.distanceMeters, card.isFoundationSource], ["Jongno 5(o)-ga", ["1"], 202, true]);
 });
 
-test("bike station number prefix is dropped and facility cards use the official source", () => {
+test("bike station number prefix is dropped and facility cards are not the foundation source", () => {
   const [card] = toTransitCards({ status: "ok", bikeStations: [{ name: "453. 종로오가 지하쇼핑센터 14번출구", distanceMeters: 100, availableBikes: 7, totalRacks: 10 }] }, [], null);
-  assert.deepEqual([card.name, card.isLive, card.isOfficialSource], ["종로오가 지하쇼핑센터 14번출구", true, false]);
+  assert.deepEqual([card.name, card.isLive, card.isFoundationSource], ["종로오가 지하쇼핑센터 14번출구", true, false]);
   const [facilityCard] = toTransitCards(null, [{ type: "bus", name: "창덕궁 앞", walkMinutes: 3, distanceMeters: 160 }], null);
-  assert.equal(facilityCard.isOfficialSource, true);
+  assert.equal(facilityCard.isFoundationSource, false);
 });
 
 test("subway arrivals are ignored: walking time and exit are merged into one station card without arrival rows", () => {
@@ -508,7 +508,7 @@ test("bus stop number is kept and arrivals are dropped", () => {
   assert.deepEqual([card.stopNumber, card.isLive, "rows" in card], ["01915", false, false]);
 });
 
-const sampleCard = (kind, name) => ({ kind, name, lineNumbers: [], exitNumber: null, walkMinutes: null, distanceMeters: null, isLive: false, isOfficialSource: false });
+const sampleCard = (kind, name) => ({ kind, name, lineNumbers: [], exitNumber: null, walkMinutes: null, distanceMeters: null, isLive: false, isFoundationSource: false });
 const toNames = (cards) => cards.map((card) => card.name);
 
 test("split: subway 2 + bus 1 + bike 1 are primary, the rest fold", () => {

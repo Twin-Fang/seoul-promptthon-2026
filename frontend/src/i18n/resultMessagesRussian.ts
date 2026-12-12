@@ -26,7 +26,7 @@ export const resultMessagesRussian: ResultMessages = {
   formatAsOf: (timeText) => `Сегодня на ${timeText}`,
   formatExit: (exitNumber) => `Выход ${exitNumber}`,
   transitSourceText: { subway: "Городские данные Сеула в реальном времени (метро)", bus: "Прибытие автобусов Сеула в реальном времени", bike: "Прокат велосипедов Сеула в реальном времени", parking: "Парковки Сеула в реальном времени" },
-  officialTransitSourceText: "Официальные данные Сеульской туристической организации",
+  foundationTransitSourceText: "Официальные данные Сеульской туристической организации",
   nearbyEventLabel: "События рядом",
   aiGuideLabel: "Сводка ИИ",
   todayText: "Сегодня",
