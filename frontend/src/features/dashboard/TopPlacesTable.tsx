@@ -109,7 +109,7 @@ export function TopPlacesTable({
           <StatusSeal
             tone="missing"
             label="찾지 못함"
-            title="없음이 아니라 자동 대조 실패일 수 있습니다"
+            title="없음이 아니라 자동 공식 정보 대조 실패일 수 있습니다"
           />
         ),
     },

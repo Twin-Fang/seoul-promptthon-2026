@@ -1,6 +1,7 @@
 package kr.twinfang.seoulit.analysis;
 
 import java.util.regex.Pattern;
+import kr.twinfang.seoulit.extraction.PlaceCategory;
 
 /**
  * 같은 가게의 표기 차이 판정: 괄호 설명 제거 후 같음, 지점명 없는 이름 <-> 지점명 붙은 이름
@@ -10,9 +11,10 @@ public final class SameStoreNameMatcher {
 
     /**
      * NONE 다름, SAME_NAME 괄호 설명을 빼면 같은 이름, GENERIC_AND_BRANCH 한쪽만 지점명이 붙음 (지점이 여러 곳일 수 있어 호출부가 모호성을 확인)
+     * SAME_CHAIN 한쪽 이름이 다른 쪽 이름의 앞 단어들과 같음 (올리브영 <-> 올리브영 명동 센트럴, 호출부가 공식 장소·분류로 체인인지 확인)
      */
     public enum Match {
-        NONE, SAME_NAME, GENERIC_AND_BRANCH
+        NONE, SAME_NAME, GENERIC_AND_BRANCH, SAME_CHAIN
     }
 
     // 괄호·대괄호 설명: (CHAAKAN), [유네스코 세계유산]
@@ -21,8 +23,20 @@ public final class SameStoreNameMatcher {
     private static final Pattern BRANCH_SUFFIX_PATTERN = Pattern.compile("\\s+\\S{1,10}(점|店)$");
     // 이보다 짧은 이름은 우연히 같을 수 있어 비교하지 않음
     private static final int MINIMUM_NAME_LENGTH = 3;
+    // 단어 구분: 공백, 가운뎃점 (Olive Young・ミョンドン店)
+    private static final String WORD_DELIMITER_REGEX = "[\\s・·]+";
+    // 체인 이름(브랜드)으로 볼 최소 길이: 한 글자 차이 우연 일치 방지 (올리브영 = 4)
+    private static final int MINIMUM_CHAIN_NAME_LENGTH = 4;
 
     private SameStoreNameMatcher() {
+    }
+
+    /**
+     * 체인점이 될 수 있는 분류인가 (음식점, 쇼핑만: 궁궐·전망대 같은 명소는 이름이 앞부분만 같아도 다른 장소)
+     */
+    public static boolean isChainStoreCategory(String categoryGroup) {
+        return PlaceCategory.RESTAURANT.toCategoryGroup().equals(categoryGroup)
+                || PlaceCategory.SHOPPING.toCategoryGroup().equals(categoryGroup);
     }
 
     public static Match match(String firstName, String secondName) {
@@ -46,7 +60,23 @@ public final class SameStoreNameMatcher {
         if (isSecondBranchOnly && PlaceKeyBuilder.normalizeName(secondBase).equals(firstNormalized)) {
             return Match.GENERIC_AND_BRANCH;
         }
-        return Match.NONE;
+        return isBrandPrefix(first, second) || isBrandPrefix(second, first) ? Match.SAME_CHAIN : Match.NONE;
+    }
+
+    // 짧은 이름의 단어들이 긴 이름의 앞 단어들과 같음 (더 긴 쪽이 단어가 더 많음)
+    private static boolean isBrandPrefix(String brandName, String longerName) {
+        String[] brandWords = brandName.split(WORD_DELIMITER_REGEX);
+        String[] longerWords = longerName.split(WORD_DELIMITER_REGEX);
+        if (PlaceKeyBuilder.normalizeName(brandName).length() < MINIMUM_CHAIN_NAME_LENGTH
+                || brandWords.length >= longerWords.length) {
+            return false;
+        }
+        for (int index = 0; index < brandWords.length; index++) {
+            if (!brandWords[index].equals(longerWords[index])) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static String removeBrackets(String name) {

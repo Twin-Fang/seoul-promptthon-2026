@@ -20,11 +20,11 @@ const extractionBadgeByOutcome: Record<ExtractionOutcome, OutcomeBadge> = {
 };
 
 const matchBadgeByOutcome: Record<MatchOutcome, OutcomeBadge> = {
-  CORRECT_MATCH: { label: "정답 항목과 대조", tone: "verified" },
-  WRONG_MATCH: { label: "다른 항목과 대조", tone: "alert" },
-  MISSED_MATCH: { label: "대조 못 함", tone: "alert" },
+  CORRECT_MATCH: { label: "정답 항목과 공식 정보 대조", tone: "verified" },
+  WRONG_MATCH: { label: "다른 항목과 공식 정보 대조", tone: "alert" },
+  MISSED_MATCH: { label: "공식 정보 대조 못 함", tone: "alert" },
   CORRECT_UNVERIFIED: { label: "없는 곳을 미확인으로 둠", tone: "verified" },
-  FALSE_MATCH: { label: "없는 곳을 대조", tone: "alert" },
+  FALSE_MATCH: { label: "없는 곳을 공식 정보 대조", tone: "alert" },
   UNLABELLED: { label: "채점 제외", tone: "neutral" },
 };
 
