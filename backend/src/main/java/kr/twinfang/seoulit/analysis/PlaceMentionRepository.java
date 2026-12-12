@@ -1,6 +1,7 @@
 package kr.twinfang.seoulit.analysis;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
 import kr.twinfang.seoulit.video.VideoPlatform;
@@ -83,6 +84,23 @@ public interface PlaceMentionRepository extends JpaRepository<PlaceMention, Long
             @Param("placeKey") String placeKey,
             @Param("excludedExternalVideoId") String excludedExternalVideoId,
             Pageable pageable);
+
+    /**
+     * 장소 키별 쇼츠 수: [placeKey, 영상 수] (후보 조건은 findShortsCandidatesByPlaceKey 와 같고 영상 중복은 1건, 없는 키는 행 없음)
+     */
+    @Query("""
+            select placeMention.placeKey, count(distinct video.id)
+            from PlaceMention placeMention
+            join placeMention.analysis analysis
+            join analysis.video video
+            where placeMention.placeKey in :placeKeys
+              and placeMention.isMarkedMismatch = false
+              and analysis.status <> kr.twinfang.seoulit.analysis.AnalysisStatus.FAILED
+              and analysis.responseJson is not null
+              and\s""" + VideoPlatform.LINKED_VIDEO_CONDITION + "\n" + """
+            group by placeMention.placeKey
+            """)
+    List<Object[]> countShortsByPlaceKeys(@Param("placeKeys") Collection<String> placeKeys);
 
     long countByMatchStatus(MatchStatus matchStatus);
 

@@ -1,6 +1,8 @@
 import type { UiLanguage } from "@/api/seoulitApiTypes";
 import type { SavedPlaceDetail } from "@/core/savedPlaceDetails";
+import { toPlaceShortsKeyByName } from "@/core/placeShortsKey";
 import { useLikedPlaceInfo } from "@/core/useLikedPlaceInfo";
+import { usePlaceShortsCount } from "@/core/usePlaceShortsCount";
 import { toLikedPlaceLinkPath } from "@/core/toLikedPlaceLinkPath";
 import { toMapSearchUrl } from "@/core/toMapSearchUrl";
 import { joinClassNames } from "@/design/joinClassNames";
@@ -27,9 +29,12 @@ export function LikedPlaceCard({ placeName, detail, uiLanguage }: LikedPlaceCard
       ? detail.label
       : likesMessages[uiLanguage].categoryNames[detail.category]
     : null;
-  const { photoUrls, source, nearbyDetail } = useLikedPlaceInfo(detail, placeName, uiLanguage);
+  const { photoUrls, source, nearbyDetail, isLoading } = useLikedPlaceInfo(detail, placeName, uiLanguage);
   // 주변 장소는 화면 언어로 받은 이름 (조회 전·실패면 저장된 이름)
   const displayName = nearbyDetail?.place?.title ?? placeName;
+  // 결과에서 찾은 장소는 그 장소의 키, 못 찾았으면 저장된 이름으로 (조회 중에는 키가 바뀌므로 기다림)
+  const shortsKey = isLoading ? null : (source?.placeShortsKey ?? toPlaceShortsKeyByName(placeName));
+  const relatedShortCount = usePlaceShortsCount(shortsKey);
   // 영상 장소는 결과 화면의 그 장소, 주변 장소는 장소 페이지 (알 수 없으면 링크 아님)
   const linkPath = toLikedPlaceLinkPath(detail, source?.placeMentionId ?? null);
   const sourceName = detail?.source ? resultMessages.sourceNameBySource[detail.source] : undefined;
@@ -55,6 +60,9 @@ export function LikedPlaceCard({ placeName, detail, uiLanguage }: LikedPlaceCard
         <CardTitleLink href={linkPath} className="font-display text-subhead leading-tight font-semibold tracking-heading break-words text-text">
           {displayName}
         </CardTitleLink>
+        {relatedShortCount !== null && relatedShortCount > 0 && (
+          <p className="text-base text-text-subtle">{likesMessages[uiLanguage].formatRelatedShortsCount(relatedShortCount)}</p>
+        )}
         {sourceName && (
           <span className="flex h-6 items-center rounded-full bg-text/5 px-3 text-xs text-text-subtle">{sourceName}</span>
         )}

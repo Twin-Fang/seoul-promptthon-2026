@@ -9,14 +9,14 @@ interface OperatorPageHeaderProps {
   actions?: ReactNode;
 }
 
-/** 운영자 화면 머리: 위에 붙는 흰 줄(72), 제목 + 한 줄 설명, 오른쪽 단추, 아래 가는 선 */
+/** 운영자 화면 머리: 제목 + 한 줄 설명, 조작은 넓은 화면(lg 이상)에서만 오른쪽, 좁으면 아래 (가로 넘침 방지) */
 export function OperatorPageHeader({
   title,
   subtitle,
   actions,
 }: OperatorPageHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 flex min-h-18 items-center justify-between gap-4 border-b border-border bg-surface px-4 py-3 sm:px-7">
+    <header className="sticky top-0 z-30 flex min-h-18 flex-col gap-2 border-b border-border bg-surface px-4 py-3 sm:px-7 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
       <div className="min-w-0">
         <h1 className="text-input font-extrabold! whitespace-nowrap text-text">
           {title}
@@ -26,7 +26,7 @@ export function OperatorPageHeader({
         )}
       </div>
       {actions !== undefined && (
-        <div className="flex shrink-0 items-center gap-2">{actions}</div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2 lg:shrink-0">{actions}</div>
       )}
     </header>
   );

@@ -61,6 +61,13 @@ export async function resolveMockJson<ResponseBody>(
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
     return buildMockInspirations(new URLSearchParams(path.split("?")[1] ?? "").get("language") ?? "en") as ResponseBody;
   }
+  if (pathWithoutQuery === "/api/places/shorts-counts") {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    // 모의 모드: 첫 키는 많은 수, 둘째 키는 1건, 나머지는 0건 (숨김 확인용)
+    return Object.fromEntries(
+      new URLSearchParams(path.split("?")[1] ?? "").getAll("placeKeys").map((placeKey, keyIndex) => [placeKey, [54, 1][keyIndex] ?? 0]),
+    ) as ResponseBody;
+  }
   if (/^\/api\/places\/[^/]+\/shorts$/.test(pathWithoutQuery)) {
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
     return [] as ResponseBody;

@@ -102,6 +102,25 @@ class PlaceShortsServiceTest {
     }
 
     
+    @Test
+    void countsShortsOfManyPlaceKeysInOneQueryAndFillsMissingKeysWithZero() {
+        when(placeMentionRepository.countShortsByPlaceKeys(any()))
+                .thenReturn(java.util.Collections.singletonList(new Object[] {"official:abc", 54L}));
+
+        assertThat(service.countPlaceShorts(List.of("official:abc", "name:none", "official:abc")))
+                .containsEntry("official:abc", 54).containsEntry("name:none", 0).hasSize(2);
+        verify(placeMentionRepository, org.mockito.Mockito.times(1)).countShortsByPlaceKeys(any());
+    }
+
+    @Test
+    void rejectsEmptyOrTooManyOrBlankPlaceKeysForCount() {
+        assertThatThrownBy(() -> service.countPlaceShorts(List.of())).isInstanceOf(SeoulitException.class);
+        assertThatThrownBy(() -> service.countPlaceShorts(List.of(" "))).isInstanceOf(SeoulitException.class);
+        assertThatThrownBy(() -> service.countPlaceShorts(
+                java.util.Collections.nCopies(PlaceShortsService.MAXIMUM_COUNT_PLACE_KEY_COUNT + 1, "name:a")))
+                .isInstanceOf(SeoulitException.class);
+    }
+
     @Nested
     class AppearanceSecondsReaderTest {
 
