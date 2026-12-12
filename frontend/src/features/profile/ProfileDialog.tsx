@@ -100,7 +100,7 @@ export function ProfileDialog({ isOpen, uiLanguage, onConfirmed, onCloseRequeste
                 setProfile({ ...profile, countryCode: (event.target.value || null) as CountryCode | null })
               }
               className={joinClassNames(
-                "h-16 w-full cursor-pointer appearance-none rounded-field border border-border bg-surface pr-14 pl-6 text-base transition-colors hover:border-border-strong",
+                "seoulit-field h-16 w-full cursor-pointer appearance-none rounded-field border border-border bg-surface pr-14 pl-6 text-base transition-colors hover:border-border-strong",
                 profile.countryCode === null && "text-text-muted",
               )}
             >

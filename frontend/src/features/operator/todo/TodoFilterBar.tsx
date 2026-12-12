@@ -39,7 +39,7 @@ function SelectBox({ label, value, isActive = false, options, onValueSelected }:
         value={value}
         onChange={(changeEvent) => onValueSelected(changeEvent.target.value)}
         className={joinClassNames(
-          "h-10 max-w-52 cursor-pointer appearance-none truncate rounded-notice border bg-surface pr-9 pl-3.5 text-sm font-semibold text-text transition-colors duration-(--seoulit-duration-fast) hover:border-text",
+          "seoulit-field h-10 max-w-52 cursor-pointer appearance-none truncate rounded-notice border bg-surface pr-9 pl-3.5 text-sm font-semibold text-text transition-colors duration-(--seoulit-duration-fast) hover:border-text",
           isActive ? "border-text" : "border-border",
         )}
       >
@@ -82,7 +82,7 @@ function FilterSelect({ label, selectedValue, options, toOptionLabel, onValueSel
 export function TodoFilterBar({ filter, options, isFiltered, onFilterChanged, onFilterCleared }: TodoFilterBarProps) {
   return (
     <div role="search" aria-label="할 일 거르기" className="flex flex-wrap items-center gap-2">
-      <label className="flex h-10 w-full items-center gap-2 rounded-notice border border-border bg-surface px-3.5 text-text-muted transition-colors duration-(--seoulit-duration-fast) focus-within:border-accent sm:w-64">
+      <label className="seoulit-field flex h-10 w-full items-center gap-2 rounded-notice border border-border bg-surface px-3.5 text-text-muted transition-colors duration-(--seoulit-duration-fast) sm:w-64">
         <Icon name="search" className="size-4" />
         <input
           type="search"

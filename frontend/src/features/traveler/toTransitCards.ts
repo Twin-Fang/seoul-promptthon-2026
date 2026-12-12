@@ -52,15 +52,30 @@ const emptyCard = (kind: TransitKind, name: string): TransitCard => ({
 const toStationKey = (name: string) => name.replace(/station|역|\s/gi, "").toLowerCase();
 
 /** "1호선", "Line 3", "3号線", "Línea 2", "3" > "3" (1~9호선만, 번호 앞뒤는 화면 언어별 "호선" 낱말) */
-const toLineNumber = (line: string | null) => line?.match(/^[^\d]{0,12}?([1-9])[^\d]{0,4}$/)?.[1] ?? null;
+export const toLineNumber = (line: string | null) => line?.match(/^[^\d]{0,12}?([1-9])[^\d]{0,4}$/)?.[1] ?? null;
 
 /** 재단 지하철 안내 첫 줄 > 노선, 역 이름, 출구, 거리 (모양이 다르면 원문을 이름으로) */
-export function parseSubwayInfo(subwayInfo: string) {
+export function parseSubwayInfo(subwayInfo: string): {
+  lineNumbers: string[];
+  lineNames?: string[];
+  name: string;
+  exitNumber: string | null;
+  distanceMeters: number | null;
+} {
   const text = subwayInfo.split("\n")[0].replace(/\s+/g, " ").trim();
-  // "역이름 (1호선, 5호선) 202m" 모양: 노선은 괄호 안, 거리는 끝
-  const trailing = text.match(/^(.+?)\s*\(((?:[1-9]호선[,·/ ]*)+)\)\s*(\d+)\s*m$/);
-  if (trailing) {
-    return { lineNumbers: trailing[2].match(/[1-9]/g) ?? [], name: trailing[1], exitNumber: null, distanceMeters: Number(trailing[3]) };
+  // "역이름 (1호선, 5호선) 202m" 모양: 노선은 괄호 안(화면 언어 표기, 번호 없는 노선 이름 포함), 거리는 끝
+  const trailing = text.match(/^(.+?)\s*\(([^()]+)\)\s*(\d+)\s*m$/);
+  const trailingLines = trailing ? trailing[2].split(/[,·/]/).map((line) => line.trim()).filter(Boolean) : [];
+  const trailingLineNumbers = trailingLines.map(toLineNumber).filter((lineNumber) => lineNumber !== null);
+  if (trailing && trailingLineNumbers.length > 0) {
+    const lineNames = trailingLines.filter((line) => toLineNumber(line) === null);
+    return {
+      lineNumbers: trailingLineNumbers,
+      ...(lineNames.length > 0 && { lineNames }),
+      name: trailing[1],
+      exitNumber: null,
+      distanceMeters: Number(trailing[3]),
+    };
   }
   // "지하철 1호선 종로5가역 8번 출구,  62m" 모양: 머리말 "지하철", 거리는 쉼표 뒤
   const matched =
@@ -126,6 +141,7 @@ function mergeOfficialSubways(subways: TransitCard[], subwayInfo: string | null)
       exitDistanceMeters,
       distanceMeters: card.distanceMeters ?? official.distanceMeters,
       lineNumbers: card.lineNumbers.length > 0 ? card.lineNumbers : official.lineNumbers,
+      lineNames: card.lineNames?.length ? card.lineNames : official.lineNames,
     }, ...cards.filter((_, index) => index !== matchedIndex)];
   }, subways);
 }
