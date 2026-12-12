@@ -36,6 +36,10 @@ public class NearbyDetailLocalizer {
     private static final String AUDIENCE_SLOT = "audience";
     private static final String RESERVATION_SLOT = "reservationStatus";
     private static final String ACCESSIBILITY_SLOT_PREFIX = "accessibility.";
+    // 지하철 역 이름 칸: subwayStation.0, subwayStation.1 (순서는 detail.subway 순서)
+    private static final String STATION_SLOT_PREFIX = "subwayStation.";
+    // 데이터 서버가 번체 화면에도 간체 역 이름을 주므로 항상 번역 대상
+    private static final String TRADITIONAL_CHINESE = "zh-TW";
     private static final List<String> ACCESSIBILITY_KEYS =
             List.of("wheelchair", "elevator", "restroom", "parking", "route", "stroller", "lactationRoom");
 
@@ -64,14 +68,49 @@ public class NearbyDetailLocalizer {
                 resolvedTextBySlot.put(slot.getKey(), slot.getValue());
             }
         }
-        Map<String, String> translatedTextBySlot = placeTextTranslator.translate(placeId, language, sourceTextBySlot);
+        Map<String, String> bodyTranslatedTextBySlot = placeTextTranslator.translate(placeId, language, sourceTextBySlot);
+        // 역 이름은 별도 묶음 (본문 묶음의 저장된 번역 키를 바꾸지 않음)
+        Map<String, String> stationSourceBySlot = findStationNameSources(detail, language);
+        Map<String, String> translatedStationBySlot = placeTextTranslator.translate(placeId, language, stationSourceBySlot);
+        sourceTextBySlot.putAll(stationSourceBySlot);
+        Map<String, String> translatedTextBySlot = mergeTexts(bodyTranslatedTextBySlot, translatedStationBySlot);
         sourceTextBySlot.forEach((slotName, sourceText) -> resolvedTextBySlot.put(
                 slotName, translatedTextBySlot.containsKey(slotName)
                         ? formatTranslatedText(slotName, translatedTextBySlot.get(slotName), sourceText, language)
                         : sourceText));
-        boolean isTranslated = !translatedTextBySlot.isEmpty() || (officialInfo != null && officialInfo.isTranslated());
+        // 제목·소개를 번역하지 못해 원문이 나가면 AI 번역 표시를 붙이지 않음
+        boolean hasUntranslatedMainText = sourceTextBySlot.keySet().stream()
+                .anyMatch(slotName -> isMainTextSlot(slotName) && !translatedTextBySlot.containsKey(slotName));
+        boolean isTranslated = (!translatedTextBySlot.isEmpty() && !hasUntranslatedMainText)
+                || (officialInfo != null && officialInfo.isTranslated());
         String phone = officialInfo != null && isPresent(officialInfo.phone()) ? officialInfo.phone() : detail.phone();
         return buildDetail(detail, resolvedTextBySlot, phone, isTranslated);
+    }
+
+    private static boolean isMainTextSlot(String slotName) {
+        return TITLE_SLOT.equals(slotName) || SUMMARY_SLOT.equals(slotName);
+    }
+
+    private static Map<String, String> mergeTexts(Map<String, String> first, Map<String, String> second) {
+        Map<String, String> merged = new LinkedHashMap<>(first);
+        merged.putAll(second);
+        return merged;
+    }
+
+    // 지하철 역 이름 > 번역 칸 (한글이 남은 이름, 번체 화면은 간체가 섞여 있어 전부)
+    private static Map<String, String> findStationNameSources(NearbyDetailResponse detail, String language) {
+        Map<String, String> sourceTextBySlot = new LinkedHashMap<>();
+        if (VisitSeoulLanguages.KOREAN.equals(language) || detail.subway() == null) {
+            return sourceTextBySlot;
+        }
+        for (int stationIndex = 0; stationIndex < detail.subway().size(); stationIndex++) {
+            String stationName = detail.subway().get(stationIndex).name();
+            if (isPresent(stationName)
+                    && (ScreenLanguageText.containsHangul(stationName) || TRADITIONAL_CHINESE.equals(language))) {
+                sourceTextBySlot.put(STATION_SLOT_PREFIX + stationIndex, stationName);
+            }
+        }
+        return sourceTextBySlot;
     }
 
     // 재단 정보 중 화면 언어판 (조회 실패·화면 언어가 아닌 언어판·한국어 화면·행사 장소는 null)
@@ -155,8 +194,25 @@ public class NearbyDetailLocalizer {
                         accessibilityTexts.get(6));
         return new NearbyDetailResponse(
                 textBySlot.get(SUMMARY_SLOT), textBySlot.get(CLOSED_DAYS_SLOT), phone, textBySlot.get(AUDIENCE_SLOT),
-                textBySlot.get(RESERVATION_SLOT), detail.subway(), accessibility, detail.raw(), localizedPlace,
+                textBySlot.get(RESERVATION_SLOT), localizeStations(detail.subway(), textBySlot), accessibility,
+                detail.raw(), localizedPlace,
                 isTranslated);
+    }
+
+    // 번역한 역 이름으로 교체 (번역 못 한 역은 원문)
+    private static List<NearbyDetailResponse.Station> localizeStations(
+            List<NearbyDetailResponse.Station> stations, Map<String, String> textBySlot) {
+        if (stations == null) {
+            return null;
+        }
+        List<NearbyDetailResponse.Station> localizedStations = new ArrayList<>();
+        for (int stationIndex = 0; stationIndex < stations.size(); stationIndex++) {
+            NearbyDetailResponse.Station station = stations.get(stationIndex);
+            String stationName = textBySlot.getOrDefault(STATION_SLOT_PREFIX + stationIndex, station.name());
+            localizedStations.add(new NearbyDetailResponse.Station(
+                    stationName, station.lines(), station.distanceMeters(), station.walkMinutes()));
+        }
+        return localizedStations;
     }
 
     private static String readAccessibilityText(NearbyDetailResponse.Accessibility accessibility, String key) {
