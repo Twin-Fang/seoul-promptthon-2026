@@ -1,9 +1,12 @@
 import type { FormEvent, RefObject } from "react";
 import { joinClassNames } from "@/design/joinClassNames";
 import type { LandingMessages } from "@/i18n/LandingMessages";
+import { useFittingPlaceholder } from "./useFittingPlaceholder";
 
 interface HeroSearchBarProps {
   messages: LandingMessages;
+  // 긴 안내 문구가 칸에 안 들어가는 폭에서 대신 보이는 짧은 문구
+  shortPlaceholder: string;
   query: string;
   errorText: string | null;
   // 브라우저 준비 전(서버 렌더)에는 false
@@ -16,6 +19,7 @@ interface HeroSearchBarProps {
 /** 사진 위 흰 검색창: 입력이 비면 옅은 분홍, 쓰면 진해지는 분석 버튼 */
 export function HeroSearchBar({
   messages,
+  shortPlaceholder,
   query,
   errorText,
   isReady,
@@ -23,6 +27,11 @@ export function HeroSearchBar({
   onQueryChanged,
   onSubmitted,
 }: HeroSearchBarProps) {
+  const { placeholder, isMeasured } = useFittingPlaceholder(
+    inputRef,
+    messages.searchPlaceholder,
+    shortPlaceholder,
+  );
   const canSubmit = isReady && query.trim() !== "";
   const onFormSubmitted = (event: FormEvent) => {
     event.preventDefault();
@@ -39,16 +48,19 @@ export function HeroSearchBar({
           type="text"
           value={query}
           onChange={(event) => onQueryChanged(event.target.value)}
-          placeholder={messages.searchPlaceholder}
+          placeholder={placeholder}
           aria-label={messages.searchLabel}
           aria-invalid={errorText !== null}
-          className="h-14 min-w-0 flex-1 rounded-field bg-transparent px-5 text-base text-field-on-photo-text placeholder:text-field-on-photo-hint sm:text-lg 2xl:h-16 2xl:px-8 2xl:text-input"
+          className={joinClassNames(
+            "h-14 min-w-0 flex-1 rounded-field bg-transparent px-3 text-base text-field-on-photo-text sm:px-5 sm:text-lg 2xl:h-16 2xl:px-8 2xl:text-input",
+            isMeasured ? "placeholder:text-field-on-photo-hint" : "placeholder:text-transparent",
+          )}
         />
         <button
           type="submit"
           disabled={!canSubmit}
           className={joinClassNames(
-            "seoulit-shine h-14 shrink-0 rounded-button px-5 text-base font-semibold text-on-photo transition-all duration-(--seoulit-duration-base) ease-spring sm:px-7 sm:text-lg 2xl:h-16 2xl:w-30 2xl:px-0 2xl:text-input",
+            "seoulit-shine h-14 shrink-0 rounded-button px-3 text-base font-semibold text-on-photo transition-all duration-(--seoulit-duration-base) ease-spring sm:px-7 sm:text-lg 2xl:h-16 2xl:w-30 2xl:px-0 2xl:text-input",
             canSubmit
               ? "cursor-pointer bg-brand hover:scale-[1.04] hover:bg-accent-hover active:scale-95"
               : "bg-accent-soft",
