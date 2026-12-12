@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import kr.twinfang.seoulit.analysis.PlaceKeyBuilder;
 import kr.twinfang.seoulit.analysis.PlaceMention;
+import kr.twinfang.seoulit.common.ContentLanguageCodes;
 import kr.twinfang.seoulit.common.SeoulTime;
 import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.EvidenceVideo;
 import kr.twinfang.seoulit.dashboard.WeeklyReportResponse.MismatchMarkedPlace;
@@ -157,7 +158,9 @@ public class WeeklyPlaceAggregator {
     }
 
     static String toLanguageKey(String contentLanguage) {
-        return contentLanguage == null || contentLanguage.isBlank() ? UNKNOWN_LANGUAGE : contentLanguage;
+        return contentLanguage == null || contentLanguage.isBlank()
+                ? UNKNOWN_LANGUAGE
+                : ContentLanguageCodes.toGroupingCode(contentLanguage);
     }
 
     private TopPlace withRank(TopPlace place, int rank) {

@@ -52,4 +52,16 @@ class KeywordKoreanNamesTest {
 
         assertThat(topFoods).containsExactly(new TopFood("떡볶이", 2), new TopFood("pizza", 1));
     }
+
+    @Test
+    void mergesEnglishNamesSeenInProductionIntoKorean() {
+        Map<Long, String> insights = Map.of(
+                1L, insightJson("[\"korean food\",\"bagel\"]", "[{\"name\":\"Korean BBQ\",\"placeName\":\"\"}]"),
+                2L, insightJson("[\"한식\",\"베이글\"]", "[]"));
+
+        WeeklyInsightSummary summary = aggregator.aggregateInsights(insights);
+
+        assertThat(summary.topThemes()).containsExactly(new TopTheme("베이글", 2), new TopTheme("한식", 2));
+        assertThat(summary.topFoods()).containsExactly(new TopFood("바비큐", 1));
+    }
 }
