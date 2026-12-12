@@ -114,4 +114,55 @@ class PlaceTextTranslatorTest {
         // 원문 안의 닫는 태그는 무력화되어 태그는 끝에 한 번만
         assertThat(userMessage.split("</source_texts>", -1)).hasSize(2);
     }
+
+    // 검사에서 버려진 칸은 같은 호출 안에서 1회 다시 요청해 살림 (12월 숫자 누락 사례)
+    @Test
+    void retriesRejectedFieldOnceAndKeepsTheRetriedTranslation() {
+        Map<String, String> source = Map.of("title", "(12월) 스마트팜 야간 프로그램");
+        when(claudeClient.requestStructuredOutput(any(), any(CallTrace.class)))
+                .thenReturn(new TranslatedTextList(List.of(new TranslatedTextList.Entry("title", "(Décembre) Programme de nuit"))))
+                .thenReturn(new TranslatedTextList(List.of(new TranslatedTextList.Entry("title", "(12 décembre) Programme de nuit"))));
+
+        Map<String, String> translated = createTranslator(10).translate("program-1", "fr", source);
+
+        assertThat(translated).containsEntry("title", "(12 décembre) Programme de nuit");
+        verify(claudeClient, org.mockito.Mockito.times(2)).requestStructuredOutput(any(), any(CallTrace.class));
+    }
+
+    // 저장본에 없는 칸(예전에 버려진 칸)만 다시 번역해 저장본에 합침
+    @Test
+    void translatesOnlyMissingFieldsWhenStoredTranslationIsPartial() throws Exception {
+        PlaceTextTranslator translator = createTranslator(10);
+        Map<String, String> source = Map.of("title", "두산아트센터", "closedDays", "매주 월요일");
+        PlaceTranslationEntry partialEntry = PlaceTranslationEntry.create(
+                "key", "tour-9", "es", "hash", "{\"title\":\"Centro de Arte Doosan\"}");
+        when(repository.findById(any())).thenReturn(Optional.of(partialEntry));
+        when(claudeClient.requestStructuredOutput(any(), any(CallTrace.class)))
+                .thenReturn(new TranslatedTextList(List.of(new TranslatedTextList.Entry("closedDays", "Cerrado los lunes"))));
+
+        Map<String, String> translated = translator.translate("tour-9", "es", source);
+
+        assertThat(translated).containsEntry("title", "Centro de Arte Doosan").containsEntry("closedDays", "Cerrado los lunes");
+        verify(repository).save(any(PlaceTranslationEntry.class));
+    }
+
+    // 역 이름 칸은 영어 표기 허용 (공식 영문 역명)
+    @Test
+    void keepsEnglishOfficialStationNameInLatinLanguage() {
+        Map<String, String> source = Map.of("subwayStation.0", "서울숲");
+        TranslatedTextList output = new TranslatedTextList(List.of(new TranslatedTextList.Entry("subwayStation.0", "Seoul Forest")));
+
+        assertThat(PlaceTextTranslator.keepValidTranslations(source, output, "de")).containsEntry("subwayStation.0", "Seoul Forest");
+    }
+
+    // 이름 묶음 번역: 저장된 것 없이 호출해 키별 이름을 돌려줌
+    @Test
+    void translatesNamesBatchSynchronously() {
+        when(claudeClient.requestStructuredOutput(any(), any(CallTrace.class)))
+                .thenReturn(new TranslatedTextList(List.of(new TranslatedTextList.Entry("k1", "Yanghwa Bridge"))));
+
+        Map<String, String> translated = createTranslator(10).translateNames(Map.of("k1", "마포대교"), "zh-TW");
+
+        assertThat(translated).containsEntry("k1", "Yanghwa Bridge");
+    }
 }
