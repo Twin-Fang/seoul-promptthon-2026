@@ -1333,7 +1333,7 @@ class AreaTrendCalculatorTest {
 
     private final OperatorAreaService operatorAreaService = new OperatorAreaService(
             placeMentionRepository, analysisRepository, operatorPlaceCollector, operatorDataClient,
-            new AreaTrendCalculator(), new OperatorProperties(3, 2.0));
+            new AreaTrendCalculator(), new OperatorProperties(3, 2.0), SnapshotCache.noCache());
 
     @Test
     void reportsUnavailableWithZeroValuesWhenVisitRatesAreMissing() {
@@ -1740,7 +1740,8 @@ class AreaTrendCalculatorTest {
 
     private final OperatorTodoService operatorTodoService = new OperatorTodoService(
             placeMentionRepository, analysisRepository, operatorPlaceCollector, operatorDataClient,
-            new TodoListBuilder(), new ContentInsightsCalculator(), mock(OperatorTodoResolutionService.class));
+            new TodoListBuilder(), new ContentInsightsCalculator(), mock(OperatorTodoResolutionService.class),
+            SnapshotCache.noCache());
 
     @Test
     @SuppressWarnings("unchecked")

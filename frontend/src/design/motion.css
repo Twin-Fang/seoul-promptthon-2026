@@ -161,39 +161,6 @@
   }
 }
 
-/* AI 별: 커졌다 작아지며 90도씩 돎 (별 모양이 4방향 대칭이라 이음매가 안 보임) */
-@keyframes seoulit-sparkle-spin {
-  from {
-    transform: scale(0.85) rotate(0deg);
-  }
-  50% {
-    transform: scale(1.15) rotate(45deg);
-  }
-  to {
-    transform: scale(0.85) rotate(90deg);
-  }
-}
-
-.seoulit-ai-sparkle-part {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: seoulit-sparkle-spin var(--seoulit-sparkle-duration) ease-in-out
-    infinite;
-  /* 작은 별은 한 바퀴의 일부만큼 앞서 시작해 엇갈림 */
-  animation-delay: calc(
-    var(--seoulit-sparkle-phase, 0) * var(--seoulit-sparkle-duration) * -1
-  );
-}
-
-/* 한 바퀴: 대기는 느림 x 9, 생성 중은 느림 x 3 */
-.seoulit-ai-sparkle[data-state="idle"] {
-  --seoulit-sparkle-duration: calc(var(--seoulit-duration-slow) * 9);
-}
-
-.seoulit-ai-sparkle[data-state="generating"] {
-  --seoulit-sparkle-duration: calc(var(--seoulit-duration-slow) * 3);
-}
-
 /* 차례로 나타나기: --seoulit-stagger-order(0부터) x 간격 */
 .seoulit-stagger {
   animation-delay: calc(

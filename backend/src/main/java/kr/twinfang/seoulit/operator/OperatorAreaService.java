@@ -5,11 +5,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.UnaryOperator;
 import kr.twinfang.seoulit.analysis.AnalysisRepository;
 import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
 import kr.twinfang.seoulit.common.SeoulTime;
-import kr.twinfang.seoulit.common.SingleFlight;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.PlaceArea;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.PlaceQuery;
 import kr.twinfang.seoulit.operator.OperatorDataTypes.VisitRates;
@@ -27,7 +25,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class OperatorAreaService {
 
-    private static final String SINGLE_FLIGHT_KEY = "areas";
+    private static final String SNAPSHOT_KEY = "areas";
     // 숫자 id만 있는 예전 재단 ID는 공식 장소 id가 아님 (공식 장소 id는 tour-132183처럼 '-'가 있음)
     private static final String OFFICIAL_ID_SEPARATOR = "-";
 
@@ -37,11 +35,14 @@ public class OperatorAreaService {
     private final OperatorDataClient operatorDataClient;
     private final AreaTrendCalculator areaTrendCalculator;
     private final OperatorProperties operatorProperties;
-    // 동시에 온 요청은 데이터 서버를 한 번만 조회 (결과를 남기지 않음)
-    private final SingleFlight<AreaResponse> singleFlight = new SingleFlight<>();
+    // 지역 판정 결과 저장본: 바로 반환하고 뒤에서 갱신, 동시 요청은 1회만 계산
+    private final SnapshotCache snapshotCache;
 
+    /**
+     * 뜨는 지역 조회: 저장본 > 즉시 반환 (데이터 서버가 안 될 때의 빈 응답은 저장하지 않음)
+     */
     public AreaResponse findAreas() {
-        return singleFlight.run(SINGLE_FLIGHT_KEY, this::createAreas, UnaryOperator.identity());
+        return snapshotCache.get(SNAPSHOT_KEY, AreaResponse.class, this::createAreas, AreaResponse::isAvailable);
     }
 
     private AreaResponse createAreas() {

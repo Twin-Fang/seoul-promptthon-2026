@@ -153,6 +153,13 @@ public record AnalysisResponse(
                     locatedPlace, verifiedSources, matchResult);
         }
 
+        PlaceCard withOfficial(OfficialPlaceView localizedOfficial) {
+            return new PlaceCard(
+                    placeMentionId, nameOriginal, displayName, category, evidence, confidence, matchStatus,
+                    localizedOfficial, realtime, realtimeUnavailableReason, evidenceSource, matchCandidates, mapLinks,
+                    locatedPlace, verifiedSources, matchResult);
+        }
+
         PlaceCard withRealtime(RealtimeAreaInfo currentRealtime, RealtimeUnavailableReason currentReason) {
             return new PlaceCard(
                     placeMentionId, nameOriginal, displayName, category, evidence, confidence, matchStatus, official,

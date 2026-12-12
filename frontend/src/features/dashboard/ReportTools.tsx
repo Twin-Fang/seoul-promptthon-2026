@@ -8,7 +8,7 @@ import {
 } from "@/api/seoulitAdminApiClient";
 import { toSeoulitApiError } from "@/api/SeoulitApiError";
 import { saveBlobAsFile } from "@/core/saveBlobAsFile";
-import { AiBadge } from "@/design/components/AiBadge";
+import { AiMark } from "@/design/components/AiMark";
 import { Button } from "@/design/components/Button";
 import { ConfirmDialog } from "@/design/components/ConfirmDialog";
 import { InlineStatus } from "@/design/components/InlineStatus";
@@ -131,7 +131,7 @@ export function ReportTools({
 
       {summaryLines !== null && (
         <div className="animate-rise pt-2">
-          {isTemplateSummary ? <p className="label-caps">요약</p> : <AiBadge label="AI 요약" sparkleState="idle" />}
+          {isTemplateSummary ? <p className="label-caps">요약</p> : <AiMark label="AI 요약" sparkleState="idle" />}
           <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-base text-text">
             {summaryLines.map((summaryLine) => (
               <li key={summaryLine}>{summaryLine}</li>

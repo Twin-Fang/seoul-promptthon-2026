@@ -66,9 +66,14 @@ export function KeyNumberCard({
             iconTileClassNameByTone[isMuted ? "neutral" : tone],
           )}
         >
-          {isAiMark ? <AiSparkle size="md" state="idle" /> : <Icon name={iconName} className="size-5" />}
+          {isAiMark ? <AiSparkle size="sm" state="idle" /> : <Icon name={iconName} className="size-5" />}
         </span>
-        <span className="min-w-0 flex-1 text-sm leading-snug font-semibold text-text-muted">
+        <span
+          className={joinClassNames(
+            "min-w-0 flex-1 text-sm leading-snug font-semibold",
+            isAiMark ? "seoulit-ai-gradient-text self-center" : "text-text-muted",
+          )}
+        >
           {label}
         </span>
         {onSelected !== undefined && (

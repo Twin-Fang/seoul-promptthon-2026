@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * 결과 카드의 장소 이름을 화면 언어로: 한글이 남은 displayName만 저장된 번역 > 번역(최대 대기) 순으로 교체
+ * 결과 카드를 화면 언어로: 공식 지하철 안내의 노선 이름(번역표), 한글이 남은 displayName(저장된 번역 > 번역, 최대 대기)
  * 번역하지 못한 이름은 원문 유지, 저장된 분석 결과는 바꾸지 않고 응답 사본만 바꿈
  */
 @Slf4j
@@ -21,6 +21,23 @@ public class AnalysisPlaceNameLocalizer {
     private final NearbyNameLocalizer nearbyNameLocalizer;
 
     public AnalysisResponse localize(AnalysisResponse response) {
+        return localizePlaceNames(localizeSubwayLineNames(response));
+    }
+
+    // 공식 지하철 안내의 노선 이름 > 화면 언어 (저장된 결과·예전 결과 공통, 이미 바뀐 값은 그대로)
+    private AnalysisResponse localizeSubwayLineNames(AnalysisResponse response) {
+        String language = response.uiLanguageOrDefault();
+        if (VisitSeoulLanguages.KOREAN.equals(language) || response.places() == null) {
+            return response;
+        }
+        return response.withPlaces(response.places().stream()
+                .map(placeCard -> placeCard.official() == null
+                        ? placeCard
+                        : placeCard.withOfficial(placeCard.official().withLocalizedSubwayInfo(language)))
+                .toList());
+    }
+
+    private AnalysisResponse localizePlaceNames(AnalysisResponse response) {
         String language = response.uiLanguageOrDefault();
         if (VisitSeoulLanguages.KOREAN.equals(language) || response.places() == null) {
             return response;
