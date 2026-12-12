@@ -155,7 +155,7 @@ const resultMessagesByLanguage: Record<UiLanguage, ResultMessages> = {
     sourceNameBySource: {
       tourApi: "공공데이터 · 한국관광공사",
       seoulCulturalEvent: "공공데이터 · 서울 문화행사",
-      seoulReservation: "공공데이터 · 서울 공공서비스예약",
+      seoulReservation: "공공데이터 · 서울시 공공서비스예약",
       visitSeoul: "비짓서울 · 서울관광재단",
     },
     detailLabels: { period: "기간", venue: "장소", address: "주소", walk: "거리", price: "요금", hours: "시간", free: "무료", homepage: "웹사이트 열기", close: "닫기", closedDays: "휴무일", audience: "관람 대상", reservation: "예약", phone: "전화", subway: "지하철", accessibility: "편의시설", wheelchair: "휠체어", elevator: "엘리베이터", restroom: "화장실", parking: "주차", route: "접근로", stroller: "유모차", lactationRoom: "수유실" },

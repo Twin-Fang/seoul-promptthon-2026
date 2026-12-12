@@ -43,7 +43,7 @@ export const landingMessagesKorean: LandingMessages = {
     tourApi: { name: "한국관광공사 TourAPI", description: "다국어 관광 정보, 주변 관광지" },
     cityData: { name: "서울 실시간 도시데이터", description: "혼잡도, 날씨, 대기질" },
     culturalEvents: { name: "서울시 문화행사", description: "주변 축제·공연" },
-    publicReservation: { name: "서울 공공서비스 예약", description: "체험 프로그램" },
+    publicReservation: { name: "서울시 공공서비스예약", description: "체험 프로그램" },
     visitSeoul: { name: "서울관광재단 Visit Seoul", description: "서울 관광 명소와 공식 장소 정보" },
     publicToilets: { name: "서울시 공중화장실", description: "주변 공중화장실 위치" },
     restaurantLicense: { name: "음식점 인허가", description: "영업 상태" },
