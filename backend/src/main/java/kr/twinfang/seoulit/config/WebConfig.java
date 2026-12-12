@@ -22,7 +22,7 @@ public class WebConfig implements WebMvcConfigurer {
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping(API_PATH_PATTERN)
                 .allowedOrigins(seoulitProperties.web().allowedOrigin())
-                .allowedMethods("GET", "POST", "OPTIONS")
+                .allowedMethods("GET", "POST", "DELETE", "OPTIONS")
                 .allowedHeaders("Content-Type")
                 .maxAge(CORS_MAX_AGE_SECONDS);
     }

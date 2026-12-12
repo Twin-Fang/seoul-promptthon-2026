@@ -108,6 +108,16 @@ class OperatorTodoResolutionTest {
                 .andExpect(jsonPath("$.resolutions[2].isReverted").value(true));
     }
 
+    // 브라우저는 프록시를 거쳐도 Origin 헤더를 붙여 보냄: 되돌리기(DELETE)가 CORS 검사에서 막히지 않아야 함 (#433)
+    @Test
+    void revertsResolutionWhenRequestCarriesAllowedOrigin() throws Exception {
+        long resolutionId = resolveAndReadId("place-cors", "verify", "done", "처리함");
+        mockMvc.perform(asAdmin(delete(RESOLUTIONS_PATH + "/" + resolutionId))
+                        .header(HttpHeaders.ORIGIN, "http://localhost:3000"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isReverted").value(true));
+    }
+
     private long resolveAndReadId(String placeKey, String listKind, String resolutionType, String reason) throws Exception {
         String responseBody = mockMvc.perform(asAdmin(post(RESOLUTIONS_PATH)).contentType(MediaType.APPLICATION_JSON)
                         .content(body(placeKey, listKind, resolutionType, reason)))
