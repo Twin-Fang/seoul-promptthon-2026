@@ -73,4 +73,34 @@ class AnalysisPlaceNameLocalizerTest {
         assertThat(localizer.localize(response("ko", matchedCard)).places().get(0).official().subwayInfo())
                 .isEqualTo("홍대입구 (2호선, 경의중앙선) 241m");
     }
+
+    // 저장된 역 이름 번역은 역 이름만 바꾸고 노선 이름도 화면 언어로, 번역이 없는 역은 원문 유지
+    @Test
+    void translatesStationNamesInOfficialSubwayInfo() {
+        when(nearbyNameLocalizer.findStoredStationNamesOrQueue(any(), eq("fr"))).thenReturn(Map.of("수유(강북구청)", "Suyu (Gangbuk-gu Office)"));
+        OfficialPlaceView official = new OfficialPlaceView(
+                "tour-1", "1", "Artbox", null, null, "수유(강북구청) 146 m\n화계 (우이신설선) 700m", null, null, null,
+                List.of(), List.of(), null, null);
+        AnalysisResponse.PlaceCard matchedCard = new AnalysisResponse.PlaceCard(
+                1L, "Artbox", "Artbox", "attraction", "evidence", "high", MatchStatus.MATCHED,
+                official, null, null, "TEXT", List.of(), null, null, List.of());
+
+        assertThat(localizer.localize(response("fr", matchedCard)).places().get(0).official().subwayInfo())
+                .isEqualTo("Suyu (Gangbuk-gu Office) 146 m\n화계 (Ui-Sinseol Line) 700m");
+    }
+
+    // 역 이름 번역 호출이 실패해도 결과 응답은 그대로 나감
+    @Test
+    void keepsResponseWhenStationTranslationFails() {
+        when(nearbyNameLocalizer.findStoredStationNamesOrQueue(any(), any())).thenThrow(new IllegalStateException("down"));
+        OfficialPlaceView official = new OfficialPlaceView(
+                "tour-1", "1", "Artbox", null, null, "서울숲 (분당선) 264m", null, null, null,
+                List.of(), List.of(), null, null);
+        AnalysisResponse.PlaceCard matchedCard = new AnalysisResponse.PlaceCard(
+                1L, "Artbox", "Artbox", "attraction", "evidence", "high", MatchStatus.MATCHED,
+                official, null, null, "TEXT", List.of(), null, null, List.of());
+
+        assertThat(localizer.localize(response("de", matchedCard)).places().get(0).official().subwayInfo())
+                .isEqualTo("서울숲 (Bundang Line) 264m");
+    }
 }

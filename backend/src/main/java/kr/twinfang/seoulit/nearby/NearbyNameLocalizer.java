@@ -88,6 +88,30 @@ public class NearbyNameLocalizer {
         return translateNamesWithKey(koreanStationNames, language, NearbyNameLocalizer::toStationKey);
     }
 
+    /**
+     * 지하철 역 이름 > 화면 언어 역 이름 (저장된 번역만, 없는 역은 뒤에서 번역해 다음 요청부터 사용: 응답을 늦추지 않음)
+     */
+    public Map<String, String> findStoredStationNamesOrQueue(Collection<String> koreanStationNames, String language) {
+        if (VisitSeoulLanguages.KOREAN.equals(language)) {
+            return Map.of();
+        }
+        Map<String, String> koreanNameByKey = new LinkedHashMap<>();
+        koreanStationNames.stream().filter(ScreenLanguageText::containsHangul).distinct()
+                .forEach(koreanName -> koreanNameByKey.put(toStationKey(koreanName), koreanName));
+        Map<String, String> storedNameByKey = placeTextTranslator.findStoredNames(koreanNameByKey, language);
+        Map<String, String> translatedNameByKoreanName = new HashMap<>();
+        Map<String, String> missingNameByKey = new LinkedHashMap<>();
+        koreanNameByKey.forEach((key, koreanName) -> {
+            if (storedNameByKey.containsKey(key)) {
+                translatedNameByKoreanName.put(koreanName, storedNameByKey.get(key));
+            } else if (missingNameByKey.size() < MAXIMUM_BACKGROUND_NAME_COUNT) {
+                missingNameByKey.put(key, koreanName);
+            }
+        });
+        placeTextTranslator.translateNamesInBackground(missingNameByKey, language);
+        return translatedNameByKoreanName;
+    }
+
     private Map<String, String> translateNamesWithKey(
             Collection<String> koreanNames, String language, Function<String, String> toKey) {
         if (VisitSeoulLanguages.KOREAN.equals(language)) {

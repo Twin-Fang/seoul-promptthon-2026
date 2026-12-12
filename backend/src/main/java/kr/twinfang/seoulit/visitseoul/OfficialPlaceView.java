@@ -5,8 +5,10 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Map;
 import kr.twinfang.seoulit.common.SeoulTime;
 import kr.twinfang.seoulit.placelanguage.PlaceTermTranslations;
+import kr.twinfang.seoulit.placelanguage.SubwayInfoStationNames;
 
 /**
  * 공식 장소 정보 1건(특정 언어판): 장소 카드의 official 칸
@@ -73,11 +75,19 @@ public record OfficialPlaceView(
     }
 
     /**
-     * 지하철 안내의 노선 이름 > 화면 언어 (나머지 값은 그대로)
+     * 지하철 안내의 노선 이름 > 화면 언어 (역 이름·나머지 값은 그대로)
      */
     public OfficialPlaceView withLocalizedSubwayInfo(String language) {
+        return withLocalizedSubwayInfo(language, Map.of());
+    }
+
+    /**
+     * 지하철 안내의 역 이름(번역한 이름이 있는 역만)·노선 이름 > 화면 언어 (나머지 값은 그대로)
+     */
+    public OfficialPlaceView withLocalizedSubwayInfo(String language, Map<String, String> translatedStationByKoreanName) {
+        String stationLocalizedInfo = SubwayInfoStationNames.replaceStationNames(subwayInfo, translatedStationByKoreanName);
         return new OfficialPlaceView(
-                contentId, baseId, title, summary, address, PlaceTermTranslations.toSubwayInfoText(subwayInfo, language),
+                contentId, baseId, title, summary, address, PlaceTermTranslations.toSubwayInfoText(stationLocalizedInfo, language),
                 operatingHours, latitude, longitude, availableLanguages, missingLanguages, sourceFetchedAt, extras);
     }
 
