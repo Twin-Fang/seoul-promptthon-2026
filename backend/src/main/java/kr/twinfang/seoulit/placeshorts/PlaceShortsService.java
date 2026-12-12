@@ -7,6 +7,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import kr.twinfang.seoulit.analysis.PlaceMention;
 import kr.twinfang.seoulit.analysis.PlaceMentionRepository;
+import kr.twinfang.seoulit.common.ContentLanguageCodes;
 import kr.twinfang.seoulit.common.ErrorCode;
 import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.video.Video;
@@ -70,7 +71,7 @@ public class PlaceShortsService {
         String videoId = video.getExternalVideoId();
         return new PlaceShort(
                 videoId, YOUTUBE_WATCH_URL_PREFIX + videoId + "&t=" + appearanceSeconds + "s",
-                video.getContentLanguage(), video.getTitle(), video.getChannelTitle(), video.getViewCount(),
+                ContentLanguageCodes.toGroupingCode(video.getContentLanguage()), video.getTitle(), video.getChannelTitle(), video.getViewCount(),
                 appearanceSeconds);
     }
 }

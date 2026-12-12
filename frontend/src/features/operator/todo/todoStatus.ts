@@ -5,7 +5,7 @@ import type { TodoItem } from "../../../api/seoulitOperatorApiTypes";
 import type { RelatedContentView } from "./relatedContentQueue.ts";
 import type { TodoListKind } from "./todoFilter.ts";
 
-// none 미등록, candidate 후보 있음, registered 등록됨, needsVerification 검증 필요, translate 번역 필요, outdated 정보 오래됨, checking 후보 확인 중
+// none 미등록, candidate 후보 있음, registered 등록됨, needsVerification 장소 확인 필요, translate 번역 필요, outdated 정보 오래됨, checking 후보 확인 중
 export type TodoStatus =
   | "none"
   | "candidate"
@@ -48,7 +48,7 @@ export const todoStatusLabel: Record<TodoStatus, string> = {
   none: "미등록",
   candidate: "후보 있음",
   registered: "등록됨",
-  needsVerification: "검증 필요",
+  needsVerification: "장소 확인 필요",
   translate: "번역 필요",
   outdated: "정보 오래됨",
   checking: "확인 중",

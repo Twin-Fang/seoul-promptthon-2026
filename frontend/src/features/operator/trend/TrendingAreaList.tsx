@@ -13,7 +13,7 @@ interface TrendingAreaListProps {
   // 불러오는 중·실패·데이터 서버 답 없음을 빈 목록과 구분
   status: TrendingAreaCardStatus;
   onRetryRequested: () => void;
-  // 지역을 누르면 뜨는 지역 화면에서 그 지역을 고른 채로 엶
+  // 지역을 누르면 지역 분석 화면에서 그 지역을 고른 채로 엶
   onAreaSelected: (areaName: string) => void;
   onAllAreasRequested: () => void;
 }

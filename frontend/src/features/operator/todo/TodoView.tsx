@@ -7,11 +7,15 @@ import { Skeleton } from "@/design/components/Skeleton";
 import { joinClassNames } from "@/design/joinClassNames";
 import { toDashboardErrorText } from "@/features/dashboard/dashboardLabels";
 import { OperatorPageHeader } from "../OperatorPageHeader";
+import { VISIT_SEOUL_CONTENT_TITLE } from "../operatorNavigation";
 import { TodoContent, type TodoFocus } from "./TodoContent";
+import type { TodoListKind } from "./todoFilter";
 import { todoListKinds } from "./todoLabels";
 
 interface TodoViewProps {
   todosResource: RemoteResource<OperatorTodos>;
+  requestedKind: TodoListKind;
+  onKindSelected: (kind: TodoListKind) => void;
   // 한눈에 보기에서 눌러 온 항목 (바로 열어 보임)
   initialFocus: TodoFocus | null;
 }
@@ -39,12 +43,12 @@ function TodoLoading() {
 }
 
 /** 할 일 화면: 값이 오면 본문(머리 포함), 그 전에는 머리 + 불러오는 중·실패 (다시 불러오는 동안·실패해도 마지막 값 유지) */
-export function TodoView({ todosResource, initialFocus }: TodoViewProps) {
+export function TodoView({ todosResource, requestedKind, onKindSelected, initialFocus }: TodoViewProps) {
   const { data, error, isFetching, reload } = todosResource;
 
   return (
     <>
-      {data === null && <OperatorPageHeader title="할 일" />}
+      {data === null && <OperatorPageHeader title={VISIT_SEOUL_CONTENT_TITLE} />}
       {error !== null && (
         <div className="px-4 pt-5.5 sm:px-7">
           <ErrorState
@@ -71,7 +75,13 @@ export function TodoView({ todosResource, initialFocus }: TodoViewProps) {
             isFetching && "opacity-60",
           )}
         >
-          <TodoContent todos={data} initialFocus={initialFocus} onReloadRequested={reload} />
+          <TodoContent
+            todos={data}
+            requestedKind={requestedKind}
+            onKindSelected={onKindSelected}
+            initialFocus={initialFocus}
+            onReloadRequested={reload}
+          />
         </div>
       )}
     </>

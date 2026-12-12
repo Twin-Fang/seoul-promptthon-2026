@@ -9,6 +9,7 @@ import java.util.Set;
 /**
  * 최근 영상에 나온 장소 1곳 (영상은 한 번만 셈)
  * names: 데이터 서버에 같은 곳인지 물을 이름 (공식 제목 먼저)
+ * areaHint: 영어 동네 이름 (데이터 서버 조회용), areaHintKo: 분석 때 저장한 한국어 이름 (없으면 null)
  * officialContentId: 공식 장소와 연결 안 됐으면 null
  * evidence: 영상에서 뽑은 근거 구절
  */
@@ -18,6 +19,7 @@ public record OperatorPlace(
         List<String> names,
         String category,
         String areaHint,
+        String areaHintKo,
         String evidence,
         String officialContentId,
         long viewCount,

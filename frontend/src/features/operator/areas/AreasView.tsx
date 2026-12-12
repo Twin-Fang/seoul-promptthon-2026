@@ -16,6 +16,7 @@ import { AreaCategoryChips } from "./AreaCategoryChips";
 import { AreaDetailPanel } from "./AreaDetailPanel";
 import { AreaOverviewTable } from "./AreaOverviewTable";
 import { AreaRankingChips } from "./AreaRankingChips";
+import { AreaTodoDrawer } from "./AreaTodoDrawer";
 import {
   collectCategoryNames,
   pickDefaultArea,
@@ -23,6 +24,7 @@ import {
   toMapAreas,
   toNewlyAppearedRanking,
   toRisingRanking,
+  type AreaTodoEntry,
 } from "./areaDisplay";
 
 interface AreasViewProps {
@@ -31,12 +33,15 @@ interface AreasViewProps {
   todos: OperatorTodos | null;
   // 한눈에 보기에서 눌러 온 지역 (처음 고른 지역, 없으면 기본 지역)
   initialSelectedName: string | null;
+  // 장소의 할 일을 처리한 뒤 할 일 다시 불러오기
+  onTodosReloadRequested: () => void;
 }
 
-/** 뜨는 지역 화면: 집계 > 급상승·새로 등장 순위 > 분류 칩이 달린 원 지도 + 고른 지역 패널 > 전체 지역 표 */
-export function AreasView({ areasResource, todos, initialSelectedName }: AreasViewProps) {
+/** 지역 분석 화면: 집계 > 급상승·새로 등장 순위 > 분류 칩이 달린 원 지도 + 고른 지역 패널 > 전체 지역 표 */
+export function AreasView({ areasResource, todos, initialSelectedName, onTodosReloadRequested }: AreasViewProps) {
   const { data, error, isFetching, reload } = areasResource;
   const [selectedName, setSelectedName] = useState<string | null>(initialSelectedName);
+  const [selectedTodo, setSelectedTodo] = useState<AreaTodoEntry | null>(null);
   const [categoryName, setCategoryName] = useState<string | null>(null);
   const mapAreas = useMemo(() => (data === null ? [] : toMapAreas(data.areas)), [data]);
   const categoryNames = useMemo(() => collectCategoryNames(mapAreas), [mapAreas]);
@@ -49,7 +54,7 @@ export function AreasView({ areasResource, todos, initialSelectedName }: AreasVi
   return (
     <>
       <OperatorPageHeader
-        title="뜨는 지역"
+        title="지역 분석"
         subtitle={data !== null && data.isAvailable ? toAreasSubtitle(data.risingMultiple) : undefined}
       />
       <div className="flex flex-col gap-6 px-4 pt-5.5 pb-14 sm:px-7">
@@ -61,14 +66,14 @@ export function AreasView({ areasResource, todos, initialSelectedName }: AreasVi
         )}
         {error !== null && (
           <ErrorState
-            title={data === null ? "뜨는 지역을 불러오지 못했습니다" : "최신 값을 불러오지 못해 이전 값을 보여 줍니다"}
+            title={data === null ? "지역 분석을 불러오지 못했습니다" : "최신 값을 불러오지 못해 이전 값을 보여 줍니다"}
             message={toDashboardErrorText(error)}
             retryLabel="다시 시도"
             onRetryRequested={reload}
           />
         )}
         {data !== null && !data.isAvailable && (
-          <EmptyState title="지금은 뜨는 지역을 볼 수 없습니다" description="잠시 뒤에 다시 열어 주세요." />
+          <EmptyState title="지금은 지역 분석을 볼 수 없습니다" description="잠시 뒤에 다시 열어 주세요." />
         )}
         {data !== null && data.isAvailable && (
           <>
@@ -96,7 +101,7 @@ export function AreasView({ areasResource, todos, initialSelectedName }: AreasVi
                       <p className="text-xs text-text-muted">원 크기 = 그 지역 쇼츠 수 · 진한 분홍 = 급상승 · 연한 분홍 = 늘어남 · 원을 누르면 오른쪽에 자세히</p>
                     </div>
                   </div>
-                  <AreaDetailPanel area={selectedArea} categoryNames={categoryNames} categoryName={categoryName} onCategorySelected={setCategoryName} todos={todos} />
+                  <AreaDetailPanel area={selectedArea} categoryNames={categoryNames} categoryName={categoryName} onCategorySelected={setCategoryName} todos={todos} onTodoSelected={setSelectedTodo} />
                 </div>
                 <AreaOverviewTable areas={mapAreas} outsideAreas={data.outsideAreas} selectedName={shownSelectedName} onAreaSelected={setSelectedName} />
               </>
@@ -104,6 +109,14 @@ export function AreasView({ areasResource, todos, initialSelectedName }: AreasVi
           </>
         )}
       </div>
+      <AreaTodoDrawer
+        entry={selectedTodo}
+        onResolved={() => {
+          setSelectedTodo(null);
+          onTodosReloadRequested();
+        }}
+        onCloseRequested={() => setSelectedTodo(null)}
+      />
     </>
   );
 }

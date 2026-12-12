@@ -6,6 +6,7 @@ import { Button } from "@/design/components/Button";
 import { EmptyState } from "@/design/components/EmptyState";
 import { InlineStatus } from "@/design/components/InlineStatus";
 import { DownloadButton, OperatorPageHeader } from "../OperatorPageHeader";
+import { VISIT_SEOUL_CONTENT_TITLE } from "../operatorNavigation";
 import { downloadTodoList } from "./downloadTodoList";
 import { toRelatedContentView } from "./relatedContentQueue";
 import { TodoDrawer } from "./TodoDrawer";
@@ -44,18 +45,20 @@ export interface TodoFocus {
 
 interface TodoContentProps {
   todos: OperatorTodos;
-  // 처음 열 목록과 항목 (없으면 새로 만들기 목록)
+  // 왼쪽 메뉴·탭에서 고른 목록
+  requestedKind: TodoListKind;
+  onKindSelected: (kind: TodoListKind) => void;
+  // 처음 열 항목 (없으면 서랍을 닫은 채 시작)
   initialFocus: TodoFocus | null;
   onReloadRequested: () => void;
 }
 
 /** 할 일 본문: 머리(내려받기) > 요약 숫자 > 탭 > 필터 줄 > 표 + 오른쪽 서랍 */
-export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoContentProps) {
+export function TodoContent({ todos, requestedKind, onKindSelected, initialFocus, onReloadRequested }: TodoContentProps) {
   const visibleKinds = toVisibleTodoKinds(todos.isVisitSeoulCheckAvailable);
-  // 한눈에 보기에서 항목을 눌러 왔으면 그 목록과 항목(서랍)을 바로 엶
-  const [requestedKind, setRequestedKind] = useState<TodoListKind>(initialFocus?.kind ?? "newContent");
   // 처리 내역 탭을 보는 중 (4목록 탭과 둘 중 하나)
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  // 한눈에 보기에서 항목을 눌러 왔으면 그 항목(서랍)을 바로 엶
   const [selectedPlaceKey, setSelectedPlaceKey] = useState<string | null>(initialFocus?.placeKey ?? null);
   const selectedKind = visibleKinds.includes(requestedKind)
     ? requestedKind
@@ -84,7 +87,7 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
 
   const header = (
     <OperatorPageHeader
-      title="할 일"
+      title={VISIT_SEOUL_CONTENT_TITLE}
       subtitle={toTodoSubtitle(todos)}
       actions={(["csv", "md"] as const).map((format) => (
         <DownloadButton
@@ -129,7 +132,7 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
       <div className="flex flex-col gap-5 px-4 pt-5.5 pb-14 sm:px-7">
         {!todos.isVisitSeoulCheckAvailable && (
           <InlineStatus tone="warning">
-            비짓서울과 비교하는 기능을 지금 쓸 수 없어 “검증 필요” 목록만 보여
+            비짓서울과 비교하는 기능을 지금 쓸 수 없어 “장소 확인” 목록만 보여
             드립니다.
           </InlineStatus>
         )}
@@ -153,7 +156,7 @@ export function TodoContent({ todos, initialFocus, onReloadRequested }: TodoCont
           isHistorySelected={isHistoryOpen}
           onKindSelected={(kind) => {
             setIsHistoryOpen(false);
-            setRequestedKind(kind);
+            onKindSelected(kind);
             setSelectedPlaceKey(null);
           }}
           onHistorySelected={() => {

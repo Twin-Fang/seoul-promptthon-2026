@@ -13,6 +13,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import kr.twinfang.seoulit.analysis.PlaceMention;
+import kr.twinfang.seoulit.common.ContentLanguageCodes;
 import kr.twinfang.seoulit.common.SeoulTime;
 import kr.twinfang.seoulit.dashboard.WeeklyPlaceGroupMerger;
 import kr.twinfang.seoulit.operator.OperatorPlace.OperatorVideo;
@@ -78,6 +79,11 @@ public class OperatorPlaceCollector {
                         .filter(Objects::nonNull)
                         .findFirst()
                         .orElse(null),
+                countedMentions.stream()
+                        .map(PlaceMention::getAreaHintKo)
+                        .filter(Objects::nonNull)
+                        .findFirst()
+                        .orElse(null),
                 representativeMention.getEvidence(),
                 officialPlace == null ? null : officialPlace.getBaseId(),
                 videos.stream()
@@ -128,7 +134,7 @@ public class OperatorPlaceCollector {
                 video.getUrl(),
                 video.getChannelTitle(),
                 video.getViewCount(),
-                video.getContentLanguage(),
+                ContentLanguageCodes.toGroupingCode(video.getContentLanguage()),
                 LocalDate.ofInstant(publishedAt, SeoulTime.ZONE_ID),
                 placeMention.getEvidence());
     }
@@ -136,7 +142,9 @@ public class OperatorPlaceCollector {
     private Map<String, Integer> countVideosByLanguage(List<OperatorVideo> videos) {
         Map<String, Integer> videoCountByLanguage = new LinkedHashMap<>();
         videos.forEach(video -> videoCountByLanguage.merge(
-                video.language() == null || video.language().isBlank() ? UNKNOWN_LANGUAGE : video.language(),
+                video.language() == null || video.language().isBlank()
+                        ? UNKNOWN_LANGUAGE
+                        : ContentLanguageCodes.toGroupingCode(video.language()),
                 1,
                 Integer::sum));
         return Collections.unmodifiableMap(videoCountByLanguage);

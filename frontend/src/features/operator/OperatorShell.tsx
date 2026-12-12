@@ -14,14 +14,15 @@ import { OperatorSidebar } from "./OperatorSidebar";
 import {
   isWeeklyReportView,
   readOperatorView,
+  readTodoListKind,
   toOperatorViewSearch,
+  toTodoListSearch,
   type OperatorView,
 } from "./operatorNavigation";
 import type { TodoFocus } from "./todo/TodoContent";
 import type { TodoListKind } from "./todo/todoFilter";
 import { TodoView } from "./todo/TodoView";
 import { ToolsView } from "./tools/ToolsView";
-import { countTodos } from "./trend/trendSummary";
 import { TrendView } from "./trend/TrendView";
 
 /**
@@ -34,10 +35,14 @@ export function OperatorShell() {
   const [currentView, setCurrentView] = useState<OperatorView>(() =>
     readOperatorView(window.location.search),
   );
-  // 한눈에 보기에서 눌러 온 항목: 할 일 화면의 그 항목, 뜨는 지역 화면의 그 지역 (메뉴로 옮기면 비움)
+  // 비짓서울 콘텐츠에서 보는 목록 (메뉴와 화면 안 탭이 함께 씀)
+  const [todoKind, setTodoKind] = useState<TodoListKind>(() => readTodoListKind(window.location.search));
+  // 메뉴나 한눈에 보기에서 들어올 때마다 올려 목록 화면을 처음 상태로 엶 (처리 내역·서랍 닫힘)
+  const [todoEntryCount, setTodoEntryCount] = useState(0);
+  // 한눈에 보기에서 눌러 온 항목: 할 일 화면의 그 항목, 지역 분석 화면의 그 지역 (메뉴로 옮기면 비움)
   const [todoFocus, setTodoFocus] = useState<TodoFocus | null>(null);
   const [focusedAreaName, setFocusedAreaName] = useState<string | null>(null);
-  // 콘텐츠 분석·수집·연동이 주간 값을 씀 (주 이동은 여기서 주소와 함께 처리)
+  // 쇼츠 분석·관리 설정이 주간 값을 씀 (주 이동은 여기서 주소와 함께 처리)
   const weeklyReport = useWeeklyReportState(isWeeklyReportView(currentView));
   // 데이터 서버 값이라 이 탭에도 따로 보관하지 않음 (snapshotKey 없음)
   const todosResource = useRemoteResource(fetchOperatorTodos);
@@ -50,29 +55,41 @@ export function OperatorShell() {
     areasResource.data === null || !areasResource.data.isAvailable
       ? null
       : areasResource.data.areas.filter((area) => area.isRising).length;
-  const todoCount = todos === null ? null : countTodos(todos);
+
+  const replaceAddressSearch = (search: string) =>
+    window.history.replaceState(null, "", `${window.location.pathname}${search}`);
 
   const moveToView = (view: OperatorView) => {
     setCurrentView(view);
-    // 주소에도 반영 (새로고침해도 같은 화면, 콘텐츠 분석은 보던 주도 함께)
-    window.history.replaceState(
-      null,
-      "",
-      `${window.location.pathname}${toOperatorViewSearch(view, weeklyReport.requestedWeekStart)}`,
-    );
+    // 주소에도 반영 (새로고침해도 같은 화면, 쇼츠 분석은 보던 주도 함께)
+    replaceAddressSearch(toOperatorViewSearch(view, weeklyReport.requestedWeekStart));
+  };
+
+  // 화면 안 탭: 거르기 조건은 유지하고 목록만 바꿈
+  const changeTodoKind = (kind: TodoListKind) => {
+    setTodoKind(kind);
+    replaceAddressSearch(toTodoListSearch(kind));
+  };
+
+  const openTodoList = (kind: TodoListKind, focus: TodoFocus | null) => {
+    setTodoFocus(focus);
+    setFocusedAreaName(null);
+    setTodoEntryCount((entryCount) => entryCount + 1);
+    setCurrentView("todo");
+    changeTodoKind(kind);
   };
 
   const selectView = (view: OperatorView) => {
+    if (view === "todo") {
+      openTodoList("newContent", null);
+      return;
+    }
     setTodoFocus(null);
     setFocusedAreaName(null);
     moveToView(view);
   };
 
-  const openTodo = (kind: TodoListKind, placeKey: string) => {
-    setTodoFocus({ kind, placeKey });
-    setFocusedAreaName(null);
-    moveToView("todo");
-  };
+  const openTodo = (kind: TodoListKind, placeKey: string) => openTodoList(kind, { kind, placeKey });
 
   const openArea = (areaName: string) => {
     setTodoFocus(null);
@@ -83,11 +100,7 @@ export function OperatorShell() {
   const shiftWeek = (weekOffset: number) => {
     const shiftedWeekStart = weeklyReport.shiftWeek(weekOffset);
     if (shiftedWeekStart !== null) {
-      window.history.replaceState(
-        null,
-        "",
-        `${window.location.pathname}${toOperatorViewSearch(currentView, shiftedWeekStart)}`,
-      );
+      replaceAddressSearch(toOperatorViewSearch(currentView, shiftedWeekStart));
     }
   };
 
@@ -95,9 +108,11 @@ export function OperatorShell() {
     <div className="flex min-h-dvh flex-col md:block">
       <OperatorSidebar
         currentView={currentView}
-        todoCount={todoCount}
+        currentTodoKind={todoKind}
+        todos={todos}
         risingAreaCount={risingAreaCount}
         onViewSelected={selectView}
+        onTodoListSelected={(kind) => openTodoList(kind, null)}
       />
       <div className="min-w-0 flex-1 md:ml-56">
         {currentView === "trend" && (
@@ -112,21 +127,24 @@ export function OperatorShell() {
           />
         )}
         {currentView === "todo" && (
-          <TodoView todosResource={todosResource} initialFocus={todoFocus} />
+          <TodoView
+            key={todoEntryCount}
+            todosResource={todosResource}
+            requestedKind={todoKind}
+            onKindSelected={changeTodoKind}
+            initialFocus={todoFocus}
+          />
         )}
         {currentView === "areas" && (
           <AreasView
             areasResource={areasResource}
             todos={todos}
             initialSelectedName={focusedAreaName}
+            onTodosReloadRequested={todosResource.reload}
           />
         )}
         {currentView === "tools" && (
-          <ToolsView
-            reportResource={weeklyReport.reportResource}
-            weekLabel={weeklyReport.weekLabel}
-            onWeekShiftRequested={shiftWeek}
-          />
+          <ToolsView reportResource={weeklyReport.reportResource} />
         )}
         {currentView === "analysis" && (
           <AnalysisView

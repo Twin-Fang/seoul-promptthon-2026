@@ -189,13 +189,11 @@ public class YouTubeClient {
         return highQualityUrl.isBlank() ? readText(thumbnails.path("default"), "url") : highQualityUrl;
     }
 
-    // 음성 언어 우선, 없으면 기본 언어 (앞 2자만: en-US > en)
+    // 음성 언어 우선, 없으면 기본 언어 (지역 뗀 2자 코드만: en-US > en, zxx·fil 같은 3자 코드는 null > 추출 단계가 판별)
     private String readLanguage(JsonNode snippet) {
         String language = snippet.path("defaultAudioLanguage").asText(snippet.path("defaultLanguage").asText(""));
-        if (language.length() < LANGUAGE_CODE_LENGTH) {
-            return null;
-        }
-        return language.substring(0, LANGUAGE_CODE_LENGTH).toLowerCase();
+        String primaryLanguage = language.split("[-_]")[0].toLowerCase();
+        return primaryLanguage.length() == LANGUAGE_CODE_LENGTH ? primaryLanguage : null;
     }
 
     private String readText(JsonNode node, String fieldName) {
