@@ -110,3 +110,11 @@ export function toMostFeaturedAreas(
     .sort((first, second) => second.videoCount - first.videoCount || first.name.localeCompare(second.name, "ko"))
     .slice(0, limit);
 }
+
+/** 뜨는 지역 카드가 보일 상태: loading 불러오는 중, failed 요청 실패(값이 없을 때만), unavailable 데이터 서버 답 없음, ready 값 있음 */
+export type TrendingAreaCardStatus = "loading" | "failed" | "unavailable" | "ready";
+
+export function toTrendingAreaCardStatus(areas: OperatorAreas | null, hasError: boolean): TrendingAreaCardStatus {
+  if (areas === null) return hasError ? "failed" : "loading";
+  return areas.isAvailable ? "ready" : "unavailable";
+}

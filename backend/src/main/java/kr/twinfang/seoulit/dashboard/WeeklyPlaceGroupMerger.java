@@ -15,7 +15,8 @@ import kr.twinfang.seoulit.visitseoul.OfficialPlace;
 
 /**
  * 집계 시점의 같은 곳 합치기 (저장된 place_key는 그대로): 미대조 묶음끼리, 미대조 묶음 > 대조된 공식 장소 묶음
- * 합치는 조건 2개: 정리한 한국어·영어 이름이 다른 미대조 묶음과 같음, 같은 주에 대조된 공식 장소의 한국어·영어 제목과 같음
+ * 합치는 조건 3개: 정리한 한국어·영어 이름이 다른 미대조 묶음과 같음, 같은 주에 대조된 공식 장소의 한국어·영어 제목과 같음,
+ * 같은 영상 안에서 표기만 다른 같은 가게(SameVideoStoreGroupMerger)
  */
 public final class WeeklyPlaceGroupMerger {
 
@@ -55,7 +56,7 @@ public final class WeeklyPlaceGroupMerger {
                 groupNames.forEach(groupName -> nameKeyByName.putIfAbsent(groupName, targetPlaceKey));
             }
         });
-        return mergedMentionsByPlaceKey;
+        return SameVideoStoreGroupMerger.merge(mergedMentionsByPlaceKey);
     }
 
     // 대조된 공식 장소의 정리한 한국어·영어 제목 > 그 집계 키
