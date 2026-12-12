@@ -148,4 +148,40 @@ class BriefingStoreBehaviorTest {
 
         verify(claudeClient, times(1)).requestStructuredOutput(any(), any());
     }
+
+    @Test
+    void tooLongSummaryIsRetriedOnceAndShortOneIsSaved() {
+        givenPlace("광장시장", 100);
+        String longSummary = "광장시장 영상이 가장 많이 나왔고 다른 장소도 많이 나왔으며 확인 필요 항목을 먼저 확인하고 번역도 채워야 합니다 100";
+        OperatorBriefingDraft.Section section =
+                new OperatorBriefingDraft.Section("POPULAR_PLACE", List.of("광장시장 영상 1건"));
+        when(claudeClient.requestStructuredOutput(any(), any()))
+                .thenReturn(new OperatorBriefingDraft(longSummary, List.of(section)))
+                .thenReturn(new OperatorBriefingDraft("광장시장 영상이 가장 많이 나왔고, 100건부터 채워야 합니다.", List.of(section)));
+
+        BriefingResponse briefing = newService(Runnable::run).findBriefing();
+
+        verify(claudeClient, times(2)).requestStructuredOutput(any(), any());
+        assertThat(briefing.summary()).isEqualTo("광장시장 영상이 가장 많이 나왔고, 100건부터 채워야 합니다.");
+    }
+
+    @Test
+    void changedPromptRegeneratesSavedBriefing() {
+        givenPlace("광장시장", 100);
+        givenClaudeSummary("광장시장 100", "광장시장 영상 1건");
+        newService(Runnable::run).findBriefing();
+        verify(claudeClient, times(1)).requestStructuredOutput(any(), any());
+
+        // 같은 digest, 다른 프롬프트: 즉시 저장본을 주고 뒤 갱신에서 다시 생성
+        PromptTemplateLoader changedPromptLoader = mock(PromptTemplateLoader.class);
+        when(changedPromptLoader.loadPrompt(any())).thenReturn("바뀐 프롬프트");
+        givenClaudeSummary("광장시장 새 결론 100", "광장시장 영상 1건");
+        OperatorBriefingService service = new OperatorBriefingService(
+                todoService, areaService, updateService, new OperatorBriefingDigestBuilder(new ObjectMapper()),
+                claudeClient, mock(CallLogRecorder.class), changedPromptLoader, store, clock, Runnable::run);
+        service.findBriefing();
+
+        verify(claudeClient, times(2)).requestStructuredOutput(any(), any());
+        assertThat(store.findLatest().orElseThrow().response().summary()).isEqualTo("광장시장 새 결론 100");
+    }
 }
