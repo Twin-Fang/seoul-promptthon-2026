@@ -39,7 +39,7 @@ export function OperatorShell() {
   const [todoKind, setTodoKind] = useState<TodoListKind>(() => readTodoListKind(window.location.search));
   // 메뉴나 한눈에 보기에서 들어올 때마다 올려 목록 화면을 처음 상태로 엶 (처리 내역·서랍 닫힘)
   const [todoEntryCount, setTodoEntryCount] = useState(0);
-  // 한눈에 보기에서 눌러 온 항목: 할 일 화면의 그 항목, 뜨는 지역 화면의 그 지역 (메뉴로 옮기면 비움)
+  // 한눈에 보기에서 눌러 온 항목: 할 일 화면의 그 항목, 지역 분석 화면의 그 지역 (메뉴로 옮기면 비움)
   const [todoFocus, setTodoFocus] = useState<TodoFocus | null>(null);
   const [focusedAreaName, setFocusedAreaName] = useState<string | null>(null);
   // 쇼츠 분석·관리 설정이 주간 값을 씀 (주 이동은 여기서 주소와 함께 처리)

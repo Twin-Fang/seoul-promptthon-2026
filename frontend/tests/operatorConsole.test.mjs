@@ -170,7 +170,7 @@ test("채널은 영상 수와 조회수 합으로 모으고 같은 영상은 한
 
 // operatorAreas
 {
-// 뜨는 지역 화면의 순수 함수 검사: 원 크기, 배수 글, 순위, 분류 필터, 주별 합, 장소 상태, 선 그래프 좌표
+// 지역 분석 화면의 순수 함수 검사: 원 크기, 배수 글, 순위, 분류 필터, 주별 합, 장소 상태, 선 그래프 좌표
 
 const area = (name, videoCount, multiple, isRising, extra = {}) => ({
   name, latitude: 37.5, longitude: 127, videoCount, weeklyVideoCounts: [], recentVideoCount: 0,
@@ -294,7 +294,7 @@ test("메뉴는 첫 화면, 비짓서울 콘텐츠, 쇼츠 동향 묶음이고 �
   assert.deepEqual(operatorMenuGroups.map(({ title, entries }) => [title, entries.map(({ label }) => label)]), [
     [null, ["한눈에 보기"]],
     ["비짓서울 콘텐츠", ["새로 만들기", "번역 보강", "정보 오래됨", "장소 확인"]],
-    ["쇼츠 동향", ["뜨는 지역", "쇼츠 분석"]],
+    ["쇼츠 동향", ["지역 분석", "쇼츠 분석"]],
   ]);
   assert.equal(operatorSettingsMenuEntry.label, "관리 설정");
   for (const { view } of allMenuEntries) {

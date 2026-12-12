@@ -108,7 +108,7 @@ export const operatorMenuGroups: readonly OperatorMenuGroup[] = [
   {
     title: "쇼츠 동향",
     entries: [
-      { view: "areas", label: "뜨는 지역" },
+      { view: "areas", label: "지역 분석" },
       { view: "analysis", label: "쇼츠 분석" },
     ],
   },

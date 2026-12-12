@@ -37,7 +37,7 @@ interface AreasViewProps {
   onTodosReloadRequested: () => void;
 }
 
-/** 뜨는 지역 화면: 집계 > 급상승·새로 등장 순위 > 분류 칩이 달린 원 지도 + 고른 지역 패널 > 전체 지역 표 */
+/** 지역 분석 화면: 집계 > 급상승·새로 등장 순위 > 분류 칩이 달린 원 지도 + 고른 지역 패널 > 전체 지역 표 */
 export function AreasView({ areasResource, todos, initialSelectedName, onTodosReloadRequested }: AreasViewProps) {
   const { data, error, isFetching, reload } = areasResource;
   const [selectedName, setSelectedName] = useState<string | null>(initialSelectedName);
@@ -54,7 +54,7 @@ export function AreasView({ areasResource, todos, initialSelectedName, onTodosRe
   return (
     <>
       <OperatorPageHeader
-        title="뜨는 지역"
+        title="지역 분석"
         subtitle={data !== null && data.isAvailable ? toAreasSubtitle(data.risingMultiple) : undefined}
       />
       <div className="flex flex-col gap-6 px-4 pt-5.5 pb-14 sm:px-7">
@@ -66,14 +66,14 @@ export function AreasView({ areasResource, todos, initialSelectedName, onTodosRe
         )}
         {error !== null && (
           <ErrorState
-            title={data === null ? "뜨는 지역을 불러오지 못했습니다" : "최신 값을 불러오지 못해 이전 값을 보여 줍니다"}
+            title={data === null ? "지역 분석을 불러오지 못했습니다" : "최신 값을 불러오지 못해 이전 값을 보여 줍니다"}
             message={toDashboardErrorText(error)}
             retryLabel="다시 시도"
             onRetryRequested={reload}
           />
         )}
         {data !== null && !data.isAvailable && (
-          <EmptyState title="지금은 뜨는 지역을 볼 수 없습니다" description="잠시 뒤에 다시 열어 주세요." />
+          <EmptyState title="지금은 지역 분석을 볼 수 없습니다" description="잠시 뒤에 다시 열어 주세요." />
         )}
         {data !== null && data.isAvailable && (
           <>

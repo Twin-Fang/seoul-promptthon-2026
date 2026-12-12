@@ -27,7 +27,7 @@ interface OperatorSidebarProps {
   currentTodoKind: TodoListKind;
   // 할 일 목록별 건수 (불러오기 전이면 null)
   todos: OperatorTodos | null;
-  // 뜨는 지역에서 급상승 지역 수 (불러오기 전이면 null)
+  // 지역 분석에서 급상승 지역 수 (불러오기 전이면 null)
   risingAreaCount: number | null;
   onViewSelected: (view: OperatorView) => void;
   onTodoListSelected: (kind: TodoListKind) => void;
