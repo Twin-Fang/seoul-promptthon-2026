@@ -59,8 +59,13 @@ public class OperatorBriefingService {
     private static final int MAXIMUM_FAILURE_MEMO_COUNT = 20;
     private static final int MAXIMUM_SUMMARY_LENGTH = 120;
     private static final int MAXIMUM_SENTENCE_LENGTH = 100;
+    // 결론 목표 길이 (프롬프트는 40자 안팎): 넘으면 한 번 재시도, 마지막 시도는 MAXIMUM_SUMMARY_LENGTH 이내면 통과
+    private static final int PREFERRED_MAXIMUM_SUMMARY_LENGTH = 50;
     // Claude 호출 최대 횟수 (최초 1회 + 거절 사유를 덧붙인 재시도 1회)
     private static final int MAXIMUM_ATTEMPT_COUNT = 2;
+    private static final String SUMMARY_TOO_LONG_REASON = "summary longer than 50 characters";
+    private static final String SUMMARY_TOO_LONG_RETRY_NOTICE =
+            "\n\n이전 응답의 summary가 너무 길었다. 40자 안팎 1문장으로, 핵심 장소 1곳과 가장 큰 할 일 1개(숫자 포함)만 담아 다시 작성하라.";
     private static final String RETRY_NOTICE_PREFIX =
             "\n\n이전 응답이 거절되었다. 자료에 없는 숫자를 쓰지 말고 형식을 지켜 다시 작성하라. 사유: ";
     // 섹션 1개당 문장 수
@@ -242,6 +247,13 @@ public class OperatorBriefingService {
                         callTrace);
                 ValidationOutcome outcome = validate(draft, digestNumbers, hasTrendingAreas);
                 if (outcome.rejectionReason() == null) {
+                    // 결론이 너무 길면 한 번 재시도 (마지막 시도는 그대로 통과)
+                    if (attemptNumber < MAXIMUM_ATTEMPT_COUNT
+                            && codePointLength(outcome.briefing().summary()) > PREFERRED_MAXIMUM_SUMMARY_LENGTH) {
+                        logFailure("output rejected : " + SUMMARY_TOO_LONG_REASON);
+                        userMessage = userMessage + SUMMARY_TOO_LONG_RETRY_NOTICE;
+                        continue;
+                    }
                     return outcome.briefing();
                 }
                 logFailure("output rejected : " + outcome.rejectionReason());
@@ -370,9 +382,11 @@ public class OperatorBriefingService {
         log.warn("[operator briefing] failed : {}", LogTextSanitizer.sanitize(cause));
     }
 
+    // 프롬프트 본문 + digest 해시: 프롬프트가 바뀌면 저장본과 달라져 다시 생성됨
     private String hashDigest(String digest) {
         try {
-            byte[] hashBytes = MessageDigest.getInstance("SHA-256").digest(digest.getBytes(StandardCharsets.UTF_8));
+            byte[] hashBytes = MessageDigest.getInstance("SHA-256")
+                    .digest((systemPrompt + "\n" + digest).getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(hashBytes);
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 is not available", exception);
