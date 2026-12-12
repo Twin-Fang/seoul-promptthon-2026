@@ -87,8 +87,9 @@ export function TodoDrawer({
       aria-hidden={!isOpen}
       inert={!isOpen}
       className={joinClassNames(
-        "fixed inset-y-0 right-0 z-40 flex w-full max-w-sheet flex-col border-l border-border bg-surface shadow-float transition-transform duration-(--seoulit-duration-slow) ease-out",
-        isOpen ? "translate-x-0" : "translate-x-full",
+        "fixed inset-y-0 right-0 z-40 flex w-full max-w-sheet flex-col border-l border-border bg-surface transition-transform duration-(--seoulit-duration-slow) ease-out",
+        // 닫힌 동안 그림자가 화면 오른쪽 안으로 번지지 않게 열릴 때만 줌
+        isOpen ? "translate-x-0 shadow-float" : "translate-x-full",
       )}
     >
       {content !== null && (

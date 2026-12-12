@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { isMockApiEnabled } from "@/api/seoulitApiClient";
 import { Badge } from "@/design/components/Badge";
 import { toButtonClassName } from "@/design/components/Button";
+import { SeoulitFlowerMark } from "@/design/components/SeoulitFlowerMark";
 import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { ThemeToggle } from "@/design/components/ThemeToggle";
 import { toFloatingBarSurfaceClassName } from "@/design/floatingBarSurface";
@@ -51,6 +52,7 @@ export function AppTopBar({
           className="flex items-center gap-2.5"
           onTravelerHomeRequested={onTravelerHomeRequested}
         >
+          <SeoulitFlowerMark className="size-7" />
           <SeoulitLogo className="h-5 text-text" />
         </TravelerHomeLink>
         {/* 링크 숨김 시에도 로고가 가운데로 쏠리지 않게 빈 칸 유지 */}
