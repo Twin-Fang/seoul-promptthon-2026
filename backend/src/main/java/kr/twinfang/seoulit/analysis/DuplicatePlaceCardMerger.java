@@ -18,6 +18,7 @@ import kr.twinfang.seoulit.timeline.VideoTimeline;
  * 같은 장소 카드 합치기: 공식 id 같음 > 합침, 공식 id 없는 쪽은 정규화 이름 같고 200m 이내(좌표 없으면 이름만)일 때 합침
  * 괄호 설명·지점명 유무만 다른 같은 가게도 합침 (SameStoreNameMatcher, 후보 묶음이 하나일 때만)
  * 공식 id가 서로 다르면 이름이 같아도 다른 장소, 애매하면 합치지 않음 (응답 시점 적용: 저장된 옛 결과 포함)
+ * 예외: 같은 영상의 같은 체인(음식점·쇼핑, 이름 앞부분 같음)은 지점(공식 id)이 달라도 한 카드 (올리브영 명동거리점·명동점)
  */
 public final class DuplicatePlaceCardMerger {
 
@@ -64,6 +65,9 @@ public final class DuplicatePlaceCardMerger {
                     .findFirst()
                     .orElseGet(() -> findOnlyLooseGroup(groups, placeCard));
             if (sameGroup == null) {
+                sameGroup = joinSameChainGroups(groups, placeCard);
+            }
+            if (sameGroup == null) {
                 groups.add(new ArrayList<>(List.of(placeCard)));
             } else {
                 sameGroup.add(placeCard);
@@ -82,10 +86,38 @@ public final class DuplicatePlaceCardMerger {
         return looseGroups.size() == 1 ? looseGroups.get(0) : null;
     }
 
+    // 같은 영상의 같은 체인 지점: 묶음 안 누군가와 체인이 같은 묶음을 모두 첫 묶음으로 합침 (없으면 null, 브랜드 이름만 있는 카드가 뒤에 와도 이어짐)
+    private static List<PlaceCard> joinSameChainGroups(List<List<PlaceCard>> groups, PlaceCard candidate) {
+        List<List<PlaceCard>> chainGroups = groups.stream()
+                .filter(group -> group.stream().anyMatch(member -> isSameChainStore(member, candidate)))
+                .toList();
+        if (chainGroups.isEmpty()) {
+            return null;
+        }
+        List<PlaceCard> firstGroup = chainGroups.get(0);
+        chainGroups.stream().skip(1).forEach(otherGroup -> {
+            firstGroup.addAll(otherGroup);
+            groups.remove(otherGroup);
+        });
+        return firstGroup;
+    }
+
+    // 양쪽 다 공식 장소가 있고 음식점·쇼핑이며 이름 앞부분이 같음
+    private static boolean isSameChainStore(PlaceCard first, PlaceCard second) {
+        return first.official() != null && second.official() != null
+                && SameStoreNameMatcher.isChainStoreCategory(first.category())
+                && SameStoreNameMatcher.isChainStoreCategory(second.category())
+                && matchesByName(first, second, SameStoreNameMatcher.Match.SAME_CHAIN);
+    }
+
     private static boolean isSameStoreByName(PlaceCard first, PlaceCard second) {
+        return matchesByName(first, second, SameStoreNameMatcher.Match.SAME_NAME)
+                || matchesByName(first, second, SameStoreNameMatcher.Match.GENERIC_AND_BRANCH);
+    }
+
+    private static boolean matchesByName(PlaceCard first, PlaceCard second, SameStoreNameMatcher.Match expectedMatch) {
         return collectRawNames(first).stream().anyMatch(firstName -> collectRawNames(second).stream()
-                .anyMatch(secondName -> SameStoreNameMatcher.match(firstName, secondName)
-                        != SameStoreNameMatcher.Match.NONE));
+                .anyMatch(secondName -> SameStoreNameMatcher.match(firstName, secondName) == expectedMatch));
     }
 
     private static List<String> collectRawNames(PlaceCard placeCard) {

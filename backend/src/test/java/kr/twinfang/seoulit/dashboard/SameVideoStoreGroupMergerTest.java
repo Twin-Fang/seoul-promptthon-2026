@@ -18,7 +18,7 @@ import kr.twinfang.seoulit.visitseoul.OfficialPlace;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-// 같은 영상 안 같은 가게 합치기 (#406): 운영 영상 100(일본어 명동 쇼츠)의 실제 이름 조합을 고정
+// 같은 영상 안 같은 가게·같은 체인 합치기 (#406): 운영 영상 100(일본어 명동 쇼츠)의 실제 이름 조합을 고정
 class SameVideoStoreGroupMergerTest {
 
     @Test
@@ -43,7 +43,7 @@ class SameVideoStoreGroupMergerTest {
     }
 
     @Test
-    void keepsDifferentOfficialPlacesOfSameBrand() {
+    void mergesDifferentOfficialBranchesOfSameChainInOneVideo() {
         Video video = createVideo(100L);
         List<PlaceMention> mentions = List.of(
                 createMention(video, "Olive Young Central Myeongdong Town", "", "オリーブヤング セントラル明洞タウン",
@@ -52,7 +52,40 @@ class SameVideoStoreGroupMergerTest {
                         "オリブヤングセントラルミョンドン10", createOfficialPlace("tour-3305662")),
                 createMention(video, "Olive Young", "올리브영", "OLIVE YOUNG", createOfficialPlace("tour-3305676")));
 
-        assertThat(WeeklyPlaceGroupMerger.mergeSamePlaces(mentions)).hasSize(3);
+        assertThat(WeeklyPlaceGroupMerger.mergeSamePlaces(mentions)).hasSize(1);
+    }
+
+    @Test
+    void keepsSameChainBranchesInDifferentVideos() {
+        List<PlaceMention> mentions = List.of(
+                createMention(createVideo(1L), "Olive Young Central Myeongdong", "올리브영 명동 센트럴", "OLIVE YOUNG 1",
+                        createOfficialPlace("tour-3305662")),
+                createMention(createVideo(2L), "Olive Young", "올리브영", "OLIVE YOUNG 2",
+                        createOfficialPlace("tour-3305676")));
+
+        assertThat(WeeklyPlaceGroupMerger.mergeSamePlaces(mentions)).hasSize(2);
+    }
+
+    @Test
+    void keepsDifferentBrandsInOneVideo() {
+        Video video = createVideo(100L);
+        List<PlaceMention> mentions = List.of(
+                createMention(video, "Olive Young Myeongdong", "올리브영 명동점", "OLIVE YOUNG", createOfficialPlace("tour-1")),
+                createMention(video, "Daiso Myeongdong", "다이소 명동점", "DAISO", createOfficialPlace("tour-2")));
+
+        assertThat(WeeklyPlaceGroupMerger.mergeSamePlaces(mentions)).hasSize(2);
+    }
+
+    @Test
+    void keepsAttractionsWhoseNamesShareOnlyTheStart() {
+        Video video = createVideo(100L);
+        List<PlaceMention> mentions = List.of(
+                createMention(video, "Gyeongbokgung Palace", "경복궁", "景福宮", createOfficialPlace("tour-1"),
+                        PlaceCategory.ATTRACTION),
+                createMention(video, "Gyeongbokgung Palace Museum", "경복궁 박물관", "景福宮博物館", createOfficialPlace("tour-2"),
+                        PlaceCategory.ATTRACTION));
+
+        assertThat(WeeklyPlaceGroupMerger.mergeSamePlaces(mentions)).hasSize(2);
     }
 
     @Test
@@ -94,10 +127,16 @@ class SameVideoStoreGroupMergerTest {
 
     private static PlaceMention createMention(
             Video video, String nameEn, String nameKo, String nameOriginal, OfficialPlace officialPlace) {
+        return createMention(video, nameEn, nameKo, nameOriginal, officialPlace, PlaceCategory.SHOPPING);
+    }
+
+    private static PlaceMention createMention(
+            Video video, String nameEn, String nameKo, String nameOriginal, OfficialPlace officialPlace,
+            PlaceCategory category) {
         Analysis analysis = Analysis.create(video, "ja", AnalysisStatus.SUCCEEDED, false, false, 0, null, null);
         return PlaceMention.create(
                 analysis,
-                new ExtractedPlace(nameOriginal, nameKo, nameEn, PlaceCategory.SHOPPING, "Myeongdong", "evidence",
+                new ExtractedPlace(nameOriginal, nameKo, nameEn, category, "Myeongdong", "evidence",
                         ExtractionConfidence.HIGH),
                 officialPlace);
     }

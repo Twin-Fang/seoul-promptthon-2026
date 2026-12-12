@@ -46,7 +46,7 @@ export function CollectionFunnelRow({ collectionFunnel }: CollectionFunnelRowPro
             hint="서로 다른 장소 수"
           />
           <MetricCard
-            label="공식 데이터와 대조"
+            label="공식 정보 대조"
             value={matchedPlaceCount}
             hint={toShareHint(
               matchedPlaceCount,
