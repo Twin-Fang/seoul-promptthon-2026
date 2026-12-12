@@ -78,7 +78,7 @@ export function RelatedContentList({
   }
   return (
     <DetailSection title="비슷한 비짓서울 콘텐츠">
-      <AiBadge label="AI 추천" className="mb-2" />
+      <AiBadge label="AI 추천" sparkleState="idle" className="mb-2" />
       <p className="mb-2 text-xs text-text-muted">
         같은 곳이라고 단정하지 않습니다. 담당자가 직접 확인해 주세요.
       </p>

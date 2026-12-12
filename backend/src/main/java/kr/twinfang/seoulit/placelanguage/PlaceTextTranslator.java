@@ -276,13 +276,15 @@ public class PlaceTextTranslator {
             String language, Map<String, String> sourceTextByField, boolean isNameBatch) {
         CallTrace callTrace = new CallTrace();
         try {
+            Map<String, String> rejectionReasonByField = new LinkedHashMap<>();
             Map<String, String> validTextByField = requestAndValidate(
-                    language, sourceTextByField, isNameBatch, callTrace, null);
+                    language, sourceTextByField, isNameBatch, callTrace, null, rejectionReasonByField);
             Map<String, String> rejectedSourceByField = new LinkedHashMap<>(sourceTextByField);
             rejectedSourceByField.keySet().removeAll(validTextByField.keySet());
             if (!rejectedSourceByField.isEmpty() && dailyCallLimiter.tryAcquire()) {
                 Map<String, String> retriedTextByField = requestAndValidate(
-                        language, rejectedSourceByField, isNameBatch, callTrace, RETRY_INSTRUCTION);
+                        language, rejectedSourceByField, isNameBatch, callTrace,
+                        buildRetryInstruction(rejectionReasonByField), new LinkedHashMap<>());
                 Map<String, String> mergedTextByField = new LinkedHashMap<>(validTextByField);
                 mergedTextByField.putAll(retriedTextByField);
                 return mergedTextByField;
@@ -298,14 +300,22 @@ public class PlaceTextTranslator {
 
     private Map<String, String> requestAndValidate(
             String language, Map<String, String> sourceTextByField, boolean isNameBatch, CallTrace callTrace,
-            String extraInstruction) {
+            String extraInstruction, Map<String, String> rejectionReasonByField) {
         TranslatedTextList output = claudeClient.requestStructuredOutput(
                 new LlmRequest<>(
                         LlmTask.PLACE_TRANSLATION, PipelineStep.S5, OPERATION_NAME, systemPrompt,
                         buildUserMessage(language, sourceTextByField, extraInstruction), TranslatedTextList.class,
                         MAXIMUM_OUTPUT_TOKENS),
                 callTrace);
-        return keepValidTranslations(sourceTextByField, output, language, isNameBatch);
+        return keepValidTranslations(sourceTextByField, output, language, isNameBatch, rejectionReasonByField);
+    }
+
+    // 버려진 칸 > 재요청 지시 (칸마다 버려진 이유)
+    private static String buildRetryInstruction(Map<String, String> rejectionReasonByField) {
+        StringBuilder instruction = new StringBuilder(RETRY_INSTRUCTION);
+        rejectionReasonByField.forEach((field, reason) ->
+                instruction.append(" Field ").append(field).append(": ").append(reason).append('.'));
+        return instruction.toString();
     }
 
     /**
@@ -319,30 +329,50 @@ public class PlaceTextTranslator {
     // isNameBatch: 모든 칸이 이름 (영어 표기 허용)
     static Map<String, String> keepValidTranslations(
             Map<String, String> sourceTextByField, TranslatedTextList output, String language, boolean isNameBatch) {
+        return keepValidTranslations(sourceTextByField, output, language, isNameBatch, new LinkedHashMap<>());
+    }
+
+    // rejectionReasonByField: 버려진 칸 > 이유 (재요청 지시에 씀)
+    static Map<String, String> keepValidTranslations(
+            Map<String, String> sourceTextByField, TranslatedTextList output, String language, boolean isNameBatch,
+            Map<String, String> rejectionReasonByField) {
         Map<String, String> validTextByField = new LinkedHashMap<>();
         if (output == null || output.entries() == null) {
             return validTextByField;
         }
-        boolean isKoreanScreen = VisitSeoulLanguages.KOREAN.equals(language);
         for (TranslatedTextList.Entry entry : output.entries()) {
             String sourceText = entry == null || entry.field() == null ? null : sourceTextByField.get(entry.field());
             String translatedText = entry == null || entry.text() == null ? "" : entry.text().strip();
-            boolean isValid = sourceText != null && !translatedText.isEmpty()
-                    && TranslationNumberGuard.hasSameNumbersAndUrls(sourceText, translatedText)
-                    && (isKoreanScreen || !ScreenLanguageText.containsHangul(translatedText));
-            // 이름 칸은 영어 허용, 소개 같은 긴 글이 영어 본문이면 거부 (es, fr, de)
-            boolean isEnglishBody = isValid && !isNameBatch && !isNameField(entry.field())
-                    && EnglishBodyDetector.isEnglishBody(translatedText, language);
-            if (isValid && !isEnglishBody) {
+            String rejectionReason = sourceText == null ? "unknown field"
+                    : findRejectionReason(sourceText, translatedText, language, isNameBatch || isNameField(entry.field()));
+            if (rejectionReason == null) {
                 validTextByField.put(entry.field(), translatedText);
-            } else if (isEnglishBody) {
-                log.warn("[place translation] rejected : field={} language={} english body instead of target language",
-                        entry.field(), language);
             } else {
-                log.warn("[place translation] rejected : field={} failed validation", entry == null ? null : entry.field());
+                log.warn("[place translation] rejected : field={} language={} reason={}",
+                        entry == null ? null : entry.field(), language, rejectionReason);
+                if (sourceText != null) {
+                    rejectionReasonByField.put(entry.field(), rejectionReason);
+                }
             }
         }
         return validTextByField;
+    }
+
+    // 검사에 걸리면 이유(영어 문구, 재요청 지시에 그대로 씀), 통과면 null
+    private static String findRejectionReason(String sourceText, String translatedText, String language, boolean isName) {
+        if (translatedText.isEmpty()) {
+            return "the answer was empty";
+        }
+        if (!TranslationNumberGuard.hasSameNumbersAndUrls(sourceText, translatedText)) {
+            return "numbers or URLs differ from the source; keep every digit group exactly as in the source";
+        }
+        if (!VisitSeoulLanguages.KOREAN.equals(language) && ScreenLanguageText.containsHangul(translatedText)) {
+            return "the answer still contains Korean characters; transliterate names with the target script or Latin letters";
+        }
+        if (!isName && EnglishBodyDetector.isEnglishBody(translatedText, language)) {
+            return "the answer is English, not the target language";
+        }
+        return null;
     }
 
     private static boolean isNameField(String field) {
