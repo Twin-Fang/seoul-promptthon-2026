@@ -1,0 +1,50 @@
+/*
+ * 언어별 색 토큰 (관리자): 점·막대는 -dot, 연한 태그는 -dot 18% 바탕 위에 -text 글자 (대비 4.5:1 이상은 테스트로 검사)
+ * light-dark(라이트, 다크) 한 줄에 두 값
+ */
+
+:root {
+  --seoulit-language-ko-dot: light-dark(#2563eb, #5c8af0);
+  --seoulit-language-ko-text: light-dark(#1b49ad, #93b1f5);
+  --seoulit-language-en-dot: light-dark(#16a34a, #50ba77);
+  --seoulit-language-en-text: light-dark(#0d622c, #78ca96);
+  --seoulit-language-ja-dot: light-dark(#dc2626, #e55c5c);
+  --seoulit-language-ja-text: light-dark(#9a1b1b, #ee9898);
+  --seoulit-language-zh-cn-dot: light-dark(#ca8a04, #d7a743);
+  --seoulit-language-zh-cn-text: light-dark(#734e02, #dfb866);
+  --seoulit-language-zh-tw-dot: light-dark(#0891b2, #46adc5);
+  --seoulit-language-zh-tw-text: light-dark(#055b70, #77c2d5);
+  --seoulit-language-es-dot: light-dark(#8a6a3f, #a78f6f);
+  --seoulit-language-es-text: light-dark(#654e2e, #c5b59f);
+  --seoulit-language-fr-dot: light-dark(#4f46e5, #7b74ec);
+  --seoulit-language-fr-text: light-dark(#443cc4, #aca8f3);
+  --seoulit-language-de-dot: light-dark(#475569, #75808f);
+  --seoulit-language-de-text: light-dark(#435164, #acb3bc);
+  --seoulit-language-ru-dot: light-dark(#65a30d, #8cba4a);
+  --seoulit-language-ru-text: light-dark(#3c6208, #a1c76b);
+  --seoulit-language-ms-dot: light-dark(#0d9488, #4aafa6);
+  --seoulit-language-ms-text: light-dark(#085d56, #7ac4bd);
+}
+
+@theme inline {
+  --color-language-ko-dot: var(--seoulit-language-ko-dot);
+  --color-language-ko-text: var(--seoulit-language-ko-text);
+  --color-language-en-dot: var(--seoulit-language-en-dot);
+  --color-language-en-text: var(--seoulit-language-en-text);
+  --color-language-ja-dot: var(--seoulit-language-ja-dot);
+  --color-language-ja-text: var(--seoulit-language-ja-text);
+  --color-language-zh-cn-dot: var(--seoulit-language-zh-cn-dot);
+  --color-language-zh-cn-text: var(--seoulit-language-zh-cn-text);
+  --color-language-zh-tw-dot: var(--seoulit-language-zh-tw-dot);
+  --color-language-zh-tw-text: var(--seoulit-language-zh-tw-text);
+  --color-language-es-dot: var(--seoulit-language-es-dot);
+  --color-language-es-text: var(--seoulit-language-es-text);
+  --color-language-fr-dot: var(--seoulit-language-fr-dot);
+  --color-language-fr-text: var(--seoulit-language-fr-text);
+  --color-language-de-dot: var(--seoulit-language-de-dot);
+  --color-language-de-text: var(--seoulit-language-de-text);
+  --color-language-ru-dot: var(--seoulit-language-ru-dot);
+  --color-language-ru-text: var(--seoulit-language-ru-text);
+  --color-language-ms-dot: var(--seoulit-language-ms-dot);
+  --color-language-ms-text: var(--seoulit-language-ms-text);
+}

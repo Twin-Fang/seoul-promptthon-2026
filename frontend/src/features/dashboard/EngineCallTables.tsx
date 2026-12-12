@@ -114,7 +114,7 @@ export function EngineCallTables({
         {callsByTarget.length === 0 ? (
           <p className="text-sm text-text-muted">아직 호출 기록이 없습니다</p>
         ) : (
-          <DataTable
+          <DataTable paginationName="engine-calls-by-target"
             caption="대상별 외부 호출"
             columns={callsByTargetColumns}
             rows={callsByTarget}
@@ -135,7 +135,7 @@ export function EngineCallTables({
           </p>
         )}
         {recentCalls.length > 0 && (
-          <DataTable
+          <DataTable paginationName="engine-recent-calls"
             caption="최근 호출 기록"
             columns={recentCallColumns}
             rows={recentCalls}

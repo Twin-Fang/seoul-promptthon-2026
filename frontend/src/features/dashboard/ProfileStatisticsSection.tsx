@@ -53,7 +53,7 @@ function ProfileStatisticsBody({ statistics }: { statistics: ProfileStatistics }
       {statistics.groups.length === 0 ? (
         <p className="text-sm text-text-muted">{statistics.minimumGroupSize}건 이상 모인 값이 아직 없습니다</p>
       ) : (
-        <DataTable
+        <DataTable paginationName="profile-statistics"
           caption="여행자 정보 항목별 건수"
           columns={[
             { columnKey: "dimension", header: "항목", renderCell: (group) => dimensionNames[group.dimension] },
