@@ -564,12 +564,15 @@ test("now events keep the count, show at most two, and prefer live events", () =
     { name: "행사 B", period: null, place: null, url: null, isPaid: "Y" },
     { name: "행사 C", period: null, place: null, url: null },
   ];
-  const result = toNowEvents(live, [{ title: "주변 행사", address: null, venue: null, walkMinutes: null }], "오늘");
+  // 오늘 날짜에 기대지 않도록 기준 시각을 행사 날짜로 고정
+  // (UTC 12시: 서울 21시이고, 테스트를 돌리는 기기 시간대가 UTC-12~UTC+11이면 그 날짜도 12월 12일)
+  const now = new Date("2026-12-12T12:00:00Z");
+  const result = toNowEvents(live, [{ title: "주변 행사", address: null, venue: null, walkMinutes: null }], "오늘", now);
   assert.equal(result.count, 3);
   assert.deepEqual(result.events.map((event) => [event.title, event.isFree]), [["행사 A", true], ["행사 B", false]]);
-  const nearby = toNowEvents(null, [{ title: "[구청] 걷기 행사", isFree: true, startsOn: "2026-12-12", endsOn: "2026-12-12", address: null, venue: null, walkMinutes: null }], "오늘");
+  const nearby = toNowEvents(null, [{ title: "[구청] 걷기 행사", isFree: true, startsOn: "2026-12-12", endsOn: "2026-12-12", address: null, venue: null, walkMinutes: null }], "오늘", now);
   assert.deepEqual(nearby.events, [{ title: "걷기 행사", period: "오늘", isFree: true }]);
-  assert.deepEqual(toNowEvents([], [], "오늘"), { count: 0, events: [] });
+  assert.deepEqual(toNowEvents([], [], "오늘", now), { count: 0, events: [] });
 });
 
 const liveCityNow = {
