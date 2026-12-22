@@ -22,6 +22,7 @@ import type { CityNow, NowGuide, Transit, OpenStatusResponse } from "./seoulitLi
 import type { SeoulCard } from "./seoulitSeoulCardApiTypes";
 import type { OfficialInfoResponse } from "./seoulitOfficialInfoApiTypes";
 import type { Inspiration } from "./seoulitInspirationApiTypes";
+import type { McpToolInfo } from "./seoulitDashboardApiTypes";
 import type { PlaceShort } from "./seoulitPlaceShortsApiTypes";
 import type {
   TimelineRequest,
@@ -213,4 +214,23 @@ export function fetchOfficialInfo(
     method: "GET",
     path: `/api/places/official-info?${query.toString()}`,
   });
+}
+
+// ───── MCP 서버 (외부 에이전트 안내 화면) ─────
+
+// 엔진 MCP 서버 주소 (next.config 의 /mcp 프록시, 백엔드 McpServerController)
+export const MCP_ENDPOINT_PATH = "/mcp";
+
+interface McpToolListAnswer {
+  result?: { tools?: McpToolInfo[] };
+}
+
+/** MCP 서버의 도구 목록 (JSON-RPC tools/list, 토큰이 필요한 서버면 401 오류) */
+export async function fetchMcpToolList(): Promise<McpToolInfo[]> {
+  const answer = await requestJson<McpToolListAnswer>({
+    method: "POST",
+    path: MCP_ENDPOINT_PATH,
+    requestBody: { jsonrpc: "2.0", id: 1, method: "tools/list" },
+  });
+  return answer.result?.tools ?? [];
 }

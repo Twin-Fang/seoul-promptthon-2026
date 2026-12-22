@@ -1,5 +1,5 @@
 import type { AnalyzedPlace } from "@/api/seoulitApiTypes";
-import type { SeoulitDataToolName } from "@/i18n/mcpMessages";
+import type { McpFlowStepId, SeoulitDataToolName } from "@/i18n/mcpMessages";
 import type { ResultSectionId } from "./resultSectionIds";
 
 /**
@@ -57,6 +57,16 @@ export function toSectionMcpTools(facts: SectionToolFacts): Record<ResultSection
     programs: ["search_places"],
   };
 }
+
+// 홈 흐름 단계 > 그 단계에서 부르는 도구 (추출은 AI만, 대조는 S3, 공식 정보는 S5·재단 정보 조회)
+export const MCP_FLOW_STEPS: Array<{ stepId: McpFlowStepId; toolNames: SeoulitDataToolName[] }> = [
+  { stepId: "extract", toolNames: [] },
+  { stepId: "match", toolNames: ["match_place"] },
+  { stepId: "connect", toolNames: ["get_place", "get_official_info"] },
+];
+
+// 결과 화면 주변 구역을 채우는 도구 (NearbyService, LiveInfoService)
+export const NEARBY_SECTION_TOOL_NAMES: SeoulitDataToolName[] = ["search_places", "find_facilities", "get_city_now", "get_transit"];
 
 // 홈·안내 화면에 보여 줄 도구 순서 (장소 대조 > 공식 정보 > 주변 구역)
 export const SEOULIT_DATA_TOOL_NAMES: SeoulitDataToolName[] = [
