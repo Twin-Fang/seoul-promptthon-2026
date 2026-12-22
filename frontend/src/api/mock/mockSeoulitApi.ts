@@ -20,6 +20,7 @@ import {
 } from "./mockOperatorFixture";
 import { buildMockOperatorTodos, MOCK_TODO_RESOLUTIONS_PATH, resolveMockTodoResolution } from "./mockTodoResolutionFixture";
 import { buildMockLikedAnalysis, buildMockTimelineResponse } from "./mockTimelineFixture";
+import { MOCK_PROMPT_SETTINGS_PATH, resolveMockPromptSetting } from "./mockPromptSettingFixture";
 
 // 분석 호출 대기 흉내 (진행 표시 확인용)
 const MOCK_ANALYSIS_DELAY_MILLISECONDS = 4000;
@@ -130,6 +131,13 @@ export async function resolveMockJson<ResponseBody>(
   if (pathWithoutQuery.startsWith(MOCK_TODO_RESOLUTIONS_PATH)) {
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
     return resolveMockTodoResolution(pathWithoutQuery, requestBody) as ResponseBody;
+  }
+  if (pathWithoutQuery.startsWith(MOCK_PROMPT_SETTINGS_PATH)) {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    const promptResponse = resolveMockPromptSetting(pathWithoutQuery, requestBody);
+    if (promptResponse !== undefined) {
+      return promptResponse as ResponseBody;
+    }
   }
   await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
   return resolveMockDashboardJson(pathWithoutQuery, path) as ResponseBody;

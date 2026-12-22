@@ -251,3 +251,33 @@ export interface McpInfo {
   // 호출에 Bearer 토큰이 필요한지
   isTokenRequired?: boolean;
 }
+
+// ───── AI 판정 프롬프트 (/api/admin/prompts, 값과 이력은 데이터 서버가 저장) ─────
+
+/** 설정 1건: 지금 값, 기본값, 관리자가 바꾼 값인지, 바꾼 시각(UTC, 기본값이면 null) */
+export interface PromptSetting {
+  key: string;
+  description: string;
+  value: string;
+  defaultValue: string;
+  isOverridden: boolean;
+  updatedAt: string | null;
+}
+
+export interface PromptSettingList {
+  settings: PromptSetting[];
+}
+
+/** 변경 이력 1건: 값이 null 이면 기본값 상태 */
+export interface PromptSettingChange {
+  key: string;
+  oldValue: string | null;
+  newValue: string | null;
+  changedBy: string;
+  reason: string | null;
+  changedAt: string;
+}
+
+export interface PromptSettingHistory {
+  items: PromptSettingChange[];
+}
