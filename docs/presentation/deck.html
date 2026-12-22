@@ -72,7 +72,7 @@ code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; 
 .pair span { display: block; font-size: 22px; margin-top: 8px; color: var(--sub); }
 
 /* 기능 쪽: 창 틀 영상 + 단계 3개 */
-.feature { display: grid; grid-template-columns: 744px 1fr; gap: 56px; align-items: center; }
+.feature { display: grid; grid-template-columns: 700px 1fr; gap: 64px; align-items: center; }
 .steps { position: relative; padding-left: 32px; }
 .steps::before { content: ""; position: absolute; left: 5px; top: 14px; bottom: 30px; width: 2px; background: #d9dde3; }
 .step { position: relative; }
@@ -117,7 +117,7 @@ code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; 
 
 /* 전체 보기 (?grid) */
 body.grid { background: #888; overflow: auto; }
-body.grid #deck { display: grid; grid-template-columns: repeat(3, 640px); gap: 16px; padding: 16px; }
+body.grid #deck { display: grid; grid-template-columns: repeat(auto-fill, 640px); gap: 16px; padding: 16px; }
 body.grid .slide { display: flex; position: relative; left: 0; top: 0; transform: none; zoom: .5; }
 
 /* 인쇄로 확인할 때: 한 쪽에 한 장 */
