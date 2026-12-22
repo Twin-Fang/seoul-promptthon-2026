@@ -12,7 +12,7 @@ import {
 } from "./mockAnalysisFixture";
 import { buildMockInspirations } from "./mockInspirationFixture";
 import { mockSeoulCards } from "./mockSeoulCardFixture";
-import { mockEngineStatus, mockSavedPlaceStatistics, mockWeeklyReport } from "./mockDashboardFixture";
+import { mockEngineStatus, mockMcpTools, mockSavedPlaceStatistics, mockWeeklyReport } from "./mockDashboardFixture";
 import {
   mockOperatorAreas,
   mockOperatorBriefing,
@@ -231,32 +231,7 @@ function resolveMockDashboardJson(pathWithoutQuery: string, path: string): unkno
       jsonrpc: "2.0",
       id: 1,
       result: {
-        tools: [
-          {
-            name: "extract_places_from_video",
-            description: "Extract real Seoul places from a short-form video (YouTube link and/or pasted caption), verify each against the Seoul Tourism Organization official data, and attach crowd information. Provide url or caption_text (at least one).",
-            inputSchema: {
-              type: "object",
-              properties: {
-                url: { type: "string", description: "YouTube video or Shorts link" },
-                caption_text: { type: "string", description: "Caption text pasted from the video" },
-                language: { type: "string", enum: ["en", "ko"], description: "Language of the place cards (default en)" },
-              },
-              additionalProperties: false,
-            },
-          },
-          {
-            name: "weekly_trend_report",
-            description: "Weekly report of Seoul places that foreign-language short-form videos are talking about: ranking by interest score, places not found in the official data by auto-matching, and popular places with missing language versions.",
-            inputSchema: {
-              type: "object",
-              properties: {
-                week_start: { type: "string", description: "Any date in the target week, YYYY-MM-DD (default: this week, Asia/Seoul)" },
-              },
-              additionalProperties: false,
-            },
-          },
-        ],
+        tools: mockMcpTools,
       },
     };
   }

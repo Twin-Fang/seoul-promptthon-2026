@@ -664,3 +664,69 @@ test("대기 안내는 20초부터", () => {
   assert.equal(shouldShowLongWaitNotice(LONG_WAIT_NOTICE_DELAY_MILLISECONDS - 1000), false);
   assert.equal(shouldShowLongWaitNotice(20_000), true);
 });
+
+// MCP 도구 표시 (#194): 응답 값에서 정한 도구만, 9개 언어 문구
+{
+const { toPlaceMcpTools, toSectionMcpTools, MCP_FLOW_STEPS, NEARBY_SECTION_TOOL_NAMES, SEOULIT_DATA_TOOL_NAMES, toMcpRequestExamples, toCurlExample } =
+  await import("../src/features/traveler/mcpToolSources.ts");
+const { mcpMessagesByLanguage } = await import("../src/i18n/mcpMessages.ts");
+
+const matchedPlace = { matchStatus: "MATCHED", official: { title: "경복궁" }, verifiedSources: ["visitSeoul"] };
+
+test("확정된 장소는 대조 > 공식 상세, 재단 안내를 불러온 뒤에만 재단 도구", () => {
+  assert.deepEqual(toPlaceMcpTools(matchedPlace, false), ["match_place", "get_place"]);
+  assert.deepEqual(toPlaceMcpTools(matchedPlace, true), ["match_place", "get_place", "get_official_info"]);
+});
+
+test("확정되지 않은 장소는 대조 도구만, 대조 기록이 없는 예전 결과는 도구 표시 없음", () => {
+  assert.deepEqual(toPlaceMcpTools({ matchStatus: "UNMATCHED", official: null, verifiedSources: [] }, true), ["match_place"]);
+  assert.deepEqual(toPlaceMcpTools({ matchStatus: "MATCHED", official: { title: "x" } }, true), []);
+  assert.deepEqual(toPlaceMcpTools({ matchStatus: "MATCHED", official: { title: "x" }, verifiedSources: null }, true), []);
+});
+
+test("구역 도구는 값이 있는 출처만 (지금 상황·교통이 없으면 빈 목록)", () => {
+  const empty = toSectionMcpTools({ hasCityNow: false, hasLiveTransit: false, hasNearbyEvents: false, hasCityNowEvents: false });
+  assert.deepEqual(empty.now, []);
+  assert.deepEqual(empty.directions, []);
+  assert.deepEqual(empty.events, []);
+  assert.deepEqual(empty.safety, ["find_facilities"]);
+  const full = toSectionMcpTools({ hasCityNow: true, hasLiveTransit: true, hasNearbyEvents: true, hasCityNowEvents: true });
+  assert.deepEqual(full.now, ["get_city_now"]);
+  assert.deepEqual(full.directions, ["get_transit"]);
+  assert.deepEqual(full.events, ["search_places", "get_city_now"]);
+});
+
+test("홈 흐름: 추출은 AI만, 대조·공식 정보는 실제 도구, 모든 도구는 안내 목록 안에", () => {
+  assert.deepEqual(MCP_FLOW_STEPS.map((step) => step.stepId), ["extract", "match", "connect"]);
+  assert.deepEqual(MCP_FLOW_STEPS[0].toolNames, []);
+  for (const toolName of [...MCP_FLOW_STEPS.flatMap((step) => step.toolNames), ...NEARBY_SECTION_TOOL_NAMES]) {
+    assert.ok(SEOULIT_DATA_TOOL_NAMES.includes(toolName), toolName);
+  }
+});
+
+test("복사용 예시: tools/list, 첫 도구 tools/call, 토큰이 필요하면 헤더 자리만", () => {
+  const { listRequest, callRequest } = toMcpRequestExamples("extract_places_from_video");
+  assert.equal(listRequest.method, "tools/list");
+  assert.deepEqual(callRequest.params, { name: "extract_places_from_video", arguments: {} });
+  assert.equal(toMcpRequestExamples(null).callRequest, null);
+  assert.ok(!toCurlExample("https://example.test/mcp", false).includes("Authorization"));
+  assert.ok(toCurlExample("https://example.test/mcp", true).includes("Bearer <token>"));
+});
+
+test("MCP 문구는 9개 언어 모두 같은 항목을 빈칸 없이 채운다", () => {
+  const languages = Object.keys(mcpMessagesByLanguage);
+  assert.equal(languages.length, 9);
+  const koreanKeys = Object.keys(mcpMessagesByLanguage.ko).sort();
+  for (const language of languages) {
+    const messages = mcpMessagesByLanguage[language];
+    assert.deepEqual(Object.keys(messages).sort(), koreanKeys, language);
+    for (const [key, value] of Object.entries(messages)) {
+      if (typeof value === "string") assert.ok(value.trim().length > 0, `${language}.${key}`);
+    }
+    for (const toolName of SEOULIT_DATA_TOOL_NAMES) assert.ok(messages.toolPurposes[toolName]?.trim(), `${language}.${toolName}`);
+    for (const stepId of ["extract", "match", "connect"]) assert.ok(messages.homeSteps[stepId].title.trim(), `${language}.${stepId}`);
+    assert.ok(messages.formatToolCount(2).includes("2"), language);
+    assert.ok(messages.formatTrailToolCount(3).includes("3"), language);
+  }
+});
+}
