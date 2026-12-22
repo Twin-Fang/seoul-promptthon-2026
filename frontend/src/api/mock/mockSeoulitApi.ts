@@ -20,6 +20,7 @@ import {
 } from "./mockOperatorFixture";
 import { buildMockOperatorTodos, MOCK_TODO_RESOLUTIONS_PATH, resolveMockTodoResolution } from "./mockTodoResolutionFixture";
 import { buildMockLikedAnalysis, buildMockTimelineResponse } from "./mockTimelineFixture";
+import { resolveMockPromptSetting } from "./mockPromptSettingFixture";
 
 // 분석 호출 대기 흉내 (진행 표시 확인용)
 const MOCK_ANALYSIS_DELAY_MILLISECONDS = 4000;
@@ -206,6 +207,13 @@ function resolveMockDashboardJson(pathWithoutQuery: string, path: string): unkno
         { dimension: "interest", value: "shopping", count: 9 },
       ],
     };
+  }
+  if (pathWithoutQuery.startsWith("/api/admin/prompts")) {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    const promptResponse = resolveMockPromptSetting(pathWithoutQuery, requestBody);
+    if (promptResponse !== undefined) {
+      return promptResponse as ResponseBody;
+    }
   }
   if (pathWithoutQuery === "/api/admin/engine-status") {
     return mockEngineStatus;

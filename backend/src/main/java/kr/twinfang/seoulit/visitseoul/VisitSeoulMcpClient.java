@@ -28,8 +28,10 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 /**
- * 서울릿 데이터 서버 MCP 호출: match_place, get_place, get_data_status, find_facilities, search_places, get_official_info
- * JSON-RPC tools/call 직접 호출 (초기화 절차 없음), Bearer 인증, 타임아웃 8초, 재시도 1회 (get_official_info는 재시도 없음)
+ * 서울릿 데이터 서버 MCP 호출: match_place, get_place, get_data_status, find_facilities, search_places, get_official_info,
+ * 관리자 설정 도구 3개 (list_settings, update_setting, get_setting_history)
+ * JSON-RPC tools/call 직접 호출 (초기화 절차 없음), Bearer 인증, 타임아웃 8초, 재시도 1회
+ * (get_official_info·update_setting 등은 재시도 없음)
  */
 @Slf4j
 @Component
@@ -43,9 +45,12 @@ public class VisitSeoulMcpClient implements ToolCaller {
     public static final String TOOL_GET_OFFICIAL_INFO = "get_official_info";
     public static final String TOOL_GET_CITY_NOW = "get_city_now";
     public static final String TOOL_GET_TRANSIT = "get_transit";
-    // 외부 호출 한도를 함께 쓰는 도구: 재시도 없음
+    public static final String TOOL_LIST_SETTINGS = "list_settings";
+    public static final String TOOL_UPDATE_SETTING = "update_setting";
+    public static final String TOOL_GET_SETTING_HISTORY = "get_setting_history";
+    // 재시도 없음: 외부 호출 한도를 함께 쓰는 도구, 다시 부르면 이력이 두 번 남는 설정 수정
     private static final Set<String> TOOLS_WITHOUT_RETRY =
-            Set.of(TOOL_GET_OFFICIAL_INFO, TOOL_GET_CITY_NOW, TOOL_GET_TRANSIT);
+            Set.of(TOOL_GET_OFFICIAL_INFO, TOOL_GET_CITY_NOW, TOOL_GET_TRANSIT, TOOL_UPDATE_SETTING);
     // 최초 1회 + 재시도 1회
     private static final int MAXIMUM_ATTEMPT_COUNT = 2;
     private static final String JSON_RPC_VERSION = "2.0";
@@ -233,6 +238,41 @@ public class VisitSeoulMcpClient implements ToolCaller {
     }
 
     /**
+     * 관리자 설정 목록 (실패하면 예외: 화면에 원인을 보여 줌)
+     */
+    public JsonNode listSettings() {
+        return callToolOrThrow(TOOL_LIST_SETTINGS, Map.of());
+    }
+
+    /**
+     * 관리자 설정 1건 수정, 값이 비면 기본값으로 복귀 (재시도 없음, 실패하면 예외)
+     */
+    public JsonNode updateSetting(String key, String value, String changedBy, String reason) {
+        Map<String, Object> toolArguments = new LinkedHashMap<>();
+        toolArguments.put("key", key);
+        toolArguments.put("value", value);
+        toolArguments.put("changedBy", changedBy);
+        putIfPresent(toolArguments, "reason", reason);
+        return callToolOrThrow(TOOL_UPDATE_SETTING, toolArguments);
+    }
+
+    /**
+     * 관리자 설정 변경 이력, 최신 순 (실패하면 예외)
+     */
+    public JsonNode fetchSettingHistory(String key, int limit) {
+        Map<String, Object> toolArguments = new LinkedHashMap<>();
+        toolArguments.put("key", key);
+        toolArguments.put("limit", limit);
+        return callToolOrThrow(TOOL_GET_SETTING_HISTORY, toolArguments);
+    }
+
+    // 관리자 도구 호출: 도구에 따라 재시도, 마지막 실패를 그대로 던짐
+    private JsonNode callToolOrThrow(String toolName, Map<String, Object> toolArguments) {
+        int maximumAttemptCount = TOOLS_WITHOUT_RETRY.contains(toolName) ? 1 : MAXIMUM_ATTEMPT_COUNT;
+        return callToolOrThrow(PipelineStep.S7, toolName, toolArguments, new CallTrace(), maximumAttemptCount);
+    }
+
+    /**
      * 운영자 화면용 도구 호출: 어떤 도구든 재시도 없음, match_place는 분석과 동시 호출 상한을 함께 씀 (실패하면 빈 값)
      */
     @Override
@@ -258,11 +298,23 @@ public class VisitSeoulMcpClient implements ToolCaller {
         return callTool(pipelineStep, toolName, toolArguments, callTrace, maximumAttemptCount);
     }
 
-    // 도구 호출: 시도마다 호출 기록, 재시도 불가 오류는 즉시 중단 (실패하면 null)
+    // 도구 호출 (실패하면 null)
     private JsonNode callTool(
             PipelineStep pipelineStep, String toolName, Map<String, Object> toolArguments, CallTrace callTrace,
             int maximumAttemptCount) {
-        for (int attemptNumber = 1;attemptNumber <= maximumAttemptCount; attemptNumber++) {
+        try {
+            return callToolOrThrow(pipelineStep, toolName, toolArguments, callTrace, maximumAttemptCount);
+        } catch (RestClientException | McpResponseException exception) {
+            return null;
+        }
+    }
+
+    // 도구 호출: 시도마다 호출 기록, 재시도 불가 오류는 즉시 중단 (실패하면 마지막 예외)
+    private JsonNode callToolOrThrow(
+            PipelineStep pipelineStep, String toolName, Map<String, Object> toolArguments, CallTrace callTrace,
+            int maximumAttemptCount) {
+        RuntimeException lastFailure = new McpResponseException("no attempt");
+        for (int attemptNumber = 1; attemptNumber <= maximumAttemptCount; attemptNumber++) {
             Stopwatch stopwatch = Stopwatch.start();
             try {
                 JsonNode content = mcpResponseParser.parseStructuredContent(postToolCall(toolName, toolArguments));
@@ -280,12 +332,13 @@ public class VisitSeoulMcpClient implements ToolCaller {
                         pipelineStep, CallTarget.VISIT_SEOUL_MCP, toolName, stopwatch.measureElapsedMilliseconds(), reason));
                 log.warn("[data server mcp] failed : {} attempt={} {}ms ({})",
                         toolName, attemptNumber, stopwatch.measureElapsedMilliseconds(), reason);
+                lastFailure = exception;
                 if (exception instanceof McpResponseException responseException && !responseException.isRetryable()) {
                     break;
                 }
             }
         }
-        return null;
+        throw lastFailure;
     }
 
     private String postToolCall(String toolName, Map<String, Object> toolArguments) {

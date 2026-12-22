@@ -1,5 +1,5 @@
 /**
- * 관리자 API 호출 (/api/admin/**): 로그인, 대시보드, 평가
+ * 관리자 API 호출 (/api/admin/**): 로그인, 대시보드, 평가, AI 판정 프롬프트
  * 토큰 붙이기·만료 처리는 seoulitApiClient 의 sendRequest
  */
 import {
@@ -20,6 +20,9 @@ import type {
   McpInfo,
   PlaceIndexRebuildResponse,
   PlaceIndexStatus,
+  PromptSetting,
+  PromptSettingHistory,
+  PromptSettingList,
   WeeklyReport,
   WeeklyReportSummary,
 } from "./seoulitApiTypes";
@@ -131,5 +134,33 @@ export function startEvaluation(
   return requestJson({
     method: "POST",
     path: `/api/admin/evaluation/${kind === "ACCURACY" ? "accuracy" : "injection"}/run`,
+  });
+}
+
+// ───── AI 판정 프롬프트 ─────
+
+export function fetchPromptSettings(): Promise<PromptSettingList> {
+  return requestJson({ method: "GET", path: "/api/admin/prompts" });
+}
+
+/** 프롬프트 수정: value 가 비면 기본값으로 복귀, reason 은 선택 */
+export function updatePromptSetting(
+  key: string,
+  value: string,
+  reason: string,
+): Promise<PromptSetting> {
+  return requestJson({
+    method: "PUT",
+    path: `/api/admin/prompts/${encodeURIComponent(key)}`,
+    requestBody: { value, reason: reason.trim() === "" ? null : reason },
+  });
+}
+
+export function fetchPromptSettingHistory(
+  key: string,
+): Promise<PromptSettingHistory> {
+  return requestJson({
+    method: "GET",
+    path: `/api/admin/prompts/${encodeURIComponent(key)}/history`,
   });
 }
