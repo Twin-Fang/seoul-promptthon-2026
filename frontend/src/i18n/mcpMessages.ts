@@ -70,7 +70,7 @@ const korean: McpMessages = {
   trailTitle: "MCP 확인 과정",
   formatTrailToolCount: (toolCount) => `도구 ${toolCount}개`,
   serverName: "서울릿 데이터 MCP",
-  trailNote: "이 장소의 값을 채운 도구를 처리 순서대로 보여 줘요.",
+  trailNote: "이 장소의 값이 나온 도구를 처리 순서대로 보여 줘요. 저장해 둔 값을 쓴 경우에는 이번에 다시 부르지 않았을 수 있어요.",
   toolPurposes: {
     match_place: "공식 데이터에서 같은 장소를 찾고 확정",
     get_place: "공식 장소 정보 (주소, 운영시간, 가까운 역)",
@@ -120,7 +120,7 @@ const english: McpMessages = {
   trailTitle: "MCP check trail",
   formatTrailToolCount: (toolCount) => `${toolCount} ${toolCount === 1 ? "tool" : "tools"}`,
   serverName: "SEOULIT data MCP",
-  trailNote: "The tools that filled in this place, in the order they ran.",
+  trailNote: "The tools these values come from, in processing order. If a saved copy was used, the tool may not have been called again this time.",
   toolPurposes: {
     match_place: "Finds and confirms the same place in official data",
     get_place: "Official place details (address, hours, nearby stations)",
@@ -170,7 +170,7 @@ const japanese: McpMessages = {
   trailTitle: "MCP確認の流れ",
   formatTrailToolCount: (toolCount) => `ツール${toolCount}件`,
   serverName: "SEOULITデータMCP",
-  trailNote: "この場所の値を埋めたツールを処理順に表示します。",
+  trailNote: "この場所の値の出どころとなったツールを処理順に表示します。保存済みの値を使った場合、今回は呼び出していないことがあります。",
   toolPurposes: {
     match_place: "公式データで同じ場所を探して確定",
     get_place: "公式の場所情報（住所、営業時間、最寄り駅）",
@@ -220,7 +220,7 @@ const simplifiedChinese: McpMessages = {
   trailTitle: "MCP 核实过程",
   formatTrailToolCount: (toolCount) => `${toolCount} 个工具`,
   serverName: "SEOULIT 数据 MCP",
-  trailNote: "按运行顺序显示填写此地点信息的工具。",
+  trailNote: "按处理顺序显示此地点信息来自的工具。如果使用了已保存的数据，本次可能没有再次调用。",
   toolPurposes: {
     match_place: "在官方数据中查找并确认同一地点",
     get_place: "官方地点信息（地址、营业时间、附近车站）",
@@ -270,7 +270,7 @@ const traditionalChinese: McpMessages = {
   trailTitle: "MCP 核實過程",
   formatTrailToolCount: (toolCount) => `${toolCount} 個工具`,
   serverName: "SEOULIT 資料 MCP",
-  trailNote: "依執行順序顯示填入此地點資訊的工具。",
+  trailNote: "依處理順序顯示此地點資訊來自的工具。如果使用了已儲存的資料，本次可能沒有再次呼叫。",
   toolPurposes: {
     match_place: "在官方資料中尋找並確認同一地點",
     get_place: "官方地點資訊（地址、營業時間、附近車站）",
@@ -320,7 +320,7 @@ const spanish: McpMessages = {
   trailTitle: "Recorrido de comprobación MCP",
   formatTrailToolCount: (toolCount) => `${toolCount} ${toolCount === 1 ? "herramienta" : "herramientas"}`,
   serverName: "MCP de datos de SEOULIT",
-  trailNote: "Las herramientas que completaron este lugar, en el orden en que se ejecutaron.",
+  trailNote: "Las herramientas de las que vienen estos datos, en orden de proceso. Si se usó una copia guardada, puede que esta vez no se haya vuelto a llamar.",
   toolPurposes: {
     match_place: "Busca y confirma el mismo lugar en los datos oficiales",
     get_place: "Datos oficiales del lugar (dirección, horario, estaciones cercanas)",
@@ -370,7 +370,7 @@ const french: McpMessages = {
   trailTitle: "Parcours de vérification MCP",
   formatTrailToolCount: (toolCount) => `${toolCount} ${toolCount === 1 ? "outil" : "outils"}`,
   serverName: "MCP de données SEOULIT",
-  trailNote: "Les outils qui ont rempli ce lieu, dans l'ordre d'exécution.",
+  trailNote: "Les outils d'où viennent ces données, dans l'ordre de traitement. Si une copie enregistrée a servi, l'outil n'a peut-être pas été rappelé cette fois.",
   toolPurposes: {
     match_place: "Trouve et confirme le même lieu dans les données officielles",
     get_place: "Données officielles du lieu (adresse, horaires, stations proches)",
@@ -420,7 +420,7 @@ const german: McpMessages = {
   trailTitle: "MCP-Prüfweg",
   formatTrailToolCount: (toolCount) => `${toolCount} ${toolCount === 1 ? "Werkzeug" : "Werkzeuge"}`,
   serverName: "SEOULIT-Daten-MCP",
-  trailNote: "Die Werkzeuge, die diesen Ort ausgefüllt haben, in der Reihenfolge ihres Aufrufs.",
+  trailNote: "Die Werkzeuge, aus denen diese Werte stammen, in Verarbeitungsreihenfolge. Wurde eine gespeicherte Kopie genutzt, wurde das Werkzeug diesmal eventuell nicht erneut aufgerufen.",
   toolPurposes: {
     match_place: "Findet und bestätigt denselben Ort in den offiziellen Daten",
     get_place: "Offizielle Ortsangaben (Adresse, Öffnungszeiten, Stationen in der Nähe)",
@@ -470,7 +470,7 @@ const russian: McpMessages = {
   trailTitle: "Ход проверки MCP",
   formatTrailToolCount: (toolCount) => `Инструментов: ${toolCount}`,
   serverName: "MCP данных SEOULIT",
-  trailNote: "Инструменты, которые заполнили сведения об этом месте, в порядке вызова.",
+  trailNote: "Инструменты, из которых взяты эти сведения, в порядке обработки. Если использована сохранённая копия, инструмент в этот раз мог не вызываться.",
   toolPurposes: {
     match_place: "Находит и подтверждает то же место в официальных данных",
     get_place: "Официальные сведения о месте (адрес, часы работы, ближайшие станции)",
