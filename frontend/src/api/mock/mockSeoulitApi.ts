@@ -12,7 +12,7 @@ import {
 } from "./mockAnalysisFixture";
 import { buildMockInspirations } from "./mockInspirationFixture";
 import { mockSeoulCards } from "./mockSeoulCardFixture";
-import { mockEngineStatus, mockSavedPlaceStatistics, mockWeeklyReport } from "./mockDashboardFixture";
+import { mockEngineStatus, mockMcpTools, mockSavedPlaceStatistics, mockWeeklyReport } from "./mockDashboardFixture";
 import {
   mockOperatorAreas,
   mockOperatorBriefing,
@@ -232,6 +232,16 @@ function resolveMockDashboardJson(pathWithoutQuery: string, path: string): unkno
   }
   if (pathWithoutQuery === "/api/admin/place-index/rebuild") {
     return { isStarted: true };
+  }
+  // 엔진 MCP 서버 tools/list (외부 에이전트 안내 화면): 백엔드 두 도구와 같은 이름·설명
+  if (pathWithoutQuery === "/mcp") {
+    return {
+      jsonrpc: "2.0",
+      id: 1,
+      result: {
+        tools: mockMcpTools,
+      },
+    };
   }
   if (pathWithoutQuery === "/api/admin/mcp-info") {
     return {
