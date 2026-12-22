@@ -5,6 +5,7 @@ import { getPlaceFactMessages } from "@/i18n/PlaceFactMessages";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { RESULT_SECTION_IDS, type ResultSectionId } from "./resultSectionIds";
+import { toSectionMcpTools } from "./mcpToolSources";
 import { toNowModel } from "./toNowModel";
 import { toResultCards } from "./toResultCards";
 import { toSafetyCards } from "./toSafetyCards";
@@ -65,8 +66,15 @@ export function toResultSectionContent(
     transit,
     facilities: nearbyInfo?.facilities.map((facility) => facility.raw ?? facility),
   };
+  const mcpToolsBySection = toSectionMcpTools({
+    hasCityNow: cityNow !== null,
+    hasLiveTransit: liveTransit !== null,
+    hasNearbyEvents: cards.events.some((card) => card.place !== undefined),
+    hasCityNowEvents: cards.events.some((card) => card.place === undefined),
+  });
   return {
     rawData,
+    mcpToolsBySection,
     nowModel,
     cards,
     safetyCards,
