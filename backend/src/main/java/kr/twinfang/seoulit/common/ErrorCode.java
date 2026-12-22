@@ -21,6 +21,7 @@ public enum ErrorCode {
     EXTERNAL_KEY_REQUIRED(HttpStatus.BAD_REQUEST, "This feature needs an external API key that is not configured."),
     EXTERNAL_QUOTA_LIMIT(
             HttpStatus.TOO_MANY_REQUESTS, "The external API daily quota is used up. Showing data collected so far."),
+    DATA_SERVER_FAILED(HttpStatus.BAD_GATEWAY, "The data server call failed. Try again later."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error.");
 
     private final HttpStatus httpStatus;
