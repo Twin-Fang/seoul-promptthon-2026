@@ -84,7 +84,7 @@
 | `llm/ClaudeClient.findEffort` | Sonnet(2차 모델 포함)은 항상 low, Haiku만 단계별 effort | 정상 |
 | `LLM_MODEL_EXTRACTION/_TIMELINE/_JUDGE/_REPORT`, `LLM_FALLBACK_MODEL` | 어떤 문자열이든 받는다. 허용 목록이 없어 운영 환경 변수에 Opus를 넣으면 그대로 호출된다 | 운영 변수 값은 비밀 저장소라 읽지 못함. 후속: 허용 목록 검사 또는 기동 시 경고 |
 | `application.yml`의 `seoulit.llm.model: ${LLM_MODEL:claude-sonnet-5-5}` | 코드에서 읽지 않는 죽은 키 (`LlmTaskSettings`는 `LLM_MODEL`을 읽지 않음) | 후속: 키 제거 |
-| `docs/dev/DEV-SPEC.md`(49, 97, 322, 669, 709행), `FUNCTIONAL-SPEC.md`(86행), `ONSITE-REBUILD-PLAN.md`(34, 37행) | `claude-opus-5-5`가 기본값이라고 적힌 옛 문서 | 후속: 현행 설정으로 고침 |
+| `docs/dev/DEV-SPEC.md`(49, 97, 322, 669, 709행), `FUNCTIONAL-SPEC.md`(86행) | `claude-opus-5-5`가 기본값이라고 적힌 옛 문서 | 후속: 현행 설정으로 고침 |
 | `frontend/src/api/mock/mockDashboardFixture.ts:72` | 목업 데이터의 모델명 | 화면 표시용이라 영향 없음 |
 | `backend/src/test/.../ClaudeClientRequestTest.java` | 1차 모델 실패 시 2차 대체를 확인하려고 Opus 문자열을 씀 | 테스트 전용 |
 
