@@ -63,6 +63,7 @@ function TravelerScreen({
     state: runnerState,
     startAnalysis,
     mergeTimeline,
+    mergeTranslation,
   } = useAnalysisRunner();
   const [sharedInput] = useState(readSharedInputFromLocation);
   // 검색칸은 항상 빈 칸으로 시작 (제출한 링크를 다시 채워 넣지 않음)
@@ -195,6 +196,7 @@ function TravelerScreen({
         messages={messages}
         onAnalysisRequested={onAnalysisRequested}
         onTimelineArrived={mergeTimeline}
+        onTranslationRefreshed={mergeTranslation}
         onWaitingChanged={setIsWaitingForAnalysis}
       />
       <TravelerFooter messages={messages} />

@@ -9,7 +9,7 @@ import {
   type GoogleMapsWithOverlay,
   type GoogleOverlayView,
 } from "../maps/loadGoogleMaps";
-import { createPlaceDotElement, setPlaceDotSelected, syncPlaceDotGlowPhase } from "../maps/placeDotElement";
+import { createPlaceDotElement, setPlaceDotLabel, setPlaceDotSelected, syncPlaceDotGlowPhase, toPlaceDotGeometryKey } from "../maps/placeDotElement";
 import { joinClassNames } from "../joinClassNames";
 import { DEFAULT_MAP_HEIGHT_CLASS_NAME, type PlaceDotMapProps } from "./PlaceDotMap";
 
@@ -44,11 +44,19 @@ export function GooglePlaceDotMap({
     callbacksRef.current = { onDotSelected, onMapUnavailable };
   }, [onDotSelected, onMapUnavailable]);
 
+  // 지도는 위치·색이 바뀔 때만 다시 만듦 (번역으로 이름만 바뀌면 확대·중심 유지)
+  const latestDotsRef = useRef(dots);
+  useEffect(() => {
+    latestDotsRef.current = dots;
+  }, [dots]);
+  const geometryKey = toPlaceDotGeometryKey(dots);
+
   // 키 거부 > 대체 지도
   useEffect(() => subscribeGoogleMapsFailure(() => callbacksRef.current.onMapUnavailable()), []);
 
   // 지도와 마커 만들기
   useEffect(() => {
+    const dots = latestDotsRef.current;
     let isDisposed = false;
     const googleOverlays: GoogleOverlayView[] = [];
     const overlays = new Map<number, PlaceDotOverlay>();
@@ -110,7 +118,7 @@ export function GooglePlaceDotMap({
       setMapState(null);
       googleOverlays.forEach((overlay) => overlay.setMap(null));
     };
-  }, [apiKey, language, dots]);
+  }, [apiKey, language, geometryKey]);
 
   // 선택 반영: 크기·그림자와 맨 위 순서만 바꿈
   useEffect(() => {
@@ -118,6 +126,7 @@ export function GooglePlaceDotMap({
     for (const dot of dots) {
       const overlay = mapState.overlays.get(dot.id);
       if (overlay === undefined) continue;
+      setPlaceDotLabel(overlay.element, dot.label);
       const isSelected = dot.id === selectedId;
       setPlaceDotSelected(overlay.element, isSelected);
       overlay.anchor.style.zIndex = String(isSelected ? SELECTED_Z_INDEX : DEFAULT_Z_INDEX);

@@ -24,6 +24,7 @@ export const travelerMessagesChineseTraditional: TravelerMessages = {
     "Instagram 連續短片？請在此貼上文案或說明。只會讀取一次，不會儲存。",
   eitherInputHint: "只填連結或只填文案都可以。",
   compactInputPlaceholder: "輸入 Shorts 連結或景點描述",
+  compactInputShortPlaceholder: "連結或景點描述",
   compactAnalyzeButton: "開始分析",
   findButton: "尋找景點",
   emptyInputMessage: "請先貼上 YouTube 連結或文案。",

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { APP_NAME, APP_VERSION } from "@/core/appInfo";
-import { HOME_PATH, PRIVACY_POLICY_PATH } from "@/core/routes";
+import { HOME_PATH, MCP_GUIDE_PATH, PRIVACY_POLICY_PATH } from "@/core/routes";
 import { useHasMounted } from "@/core/useHasMounted";
 import { ExternalLink } from "@/design/components/ExternalLink";
 import { QrCode } from "@/design/components/QrCode";
 import { SeoulitLogo } from "@/design/components/SeoulitLogo";
 import { ThemeToggle } from "@/design/components/ThemeToggle";
+import { getMcpMessages } from "@/i18n/mcpMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 
 // 데이터를 제공하는 기관의 공식 주소
@@ -51,6 +52,9 @@ export function TravelerFooter({
             </Link>
             <Link href={PRIVACY_POLICY_PATH} className={SERVICE_LINK_CLASS_NAME}>
               {messages.footerPrivacyLabel}
+            </Link>
+            <Link href={MCP_GUIDE_PATH} className={SERVICE_LINK_CLASS_NAME}>
+              {getMcpMessages(messages.uiLanguage).footerLinkLabel}
             </Link>
           </nav>
 

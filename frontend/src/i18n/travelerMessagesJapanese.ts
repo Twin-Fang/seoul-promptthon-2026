@@ -24,6 +24,7 @@ export const travelerMessagesJapanese: TravelerMessages = {
     "Instagramのリールなら、キャプションや説明文をここに貼り付けてください。一度読み取るだけで保存はされません。",
   eitherInputHint: "リンクかキャプションのどちらか一方だけでも大丈夫です。",
   compactInputPlaceholder: "ショートのリンクやスポットの説明を入力",
+  compactInputShortPlaceholder: "リンクか場所の説明",
   compactAnalyzeButton: "分析する",
   findButton: "スポットを探す",
   emptyInputMessage: "先にYouTubeのリンクかキャプションを入力してください。",

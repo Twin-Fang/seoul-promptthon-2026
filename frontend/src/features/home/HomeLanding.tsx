@@ -6,6 +6,7 @@ import { isYouTubeLink } from "../traveler/isYouTubeLink";
 import { HeroSearchBar } from "./HeroSearchBar";
 import { HomeHero } from "./HomeHero";
 import { HomeScrollHeader } from "./HomeScrollHeader";
+import { McpFlowSection } from "./McpFlowSection";
 import { MethodSection } from "./MethodSection";
 import { PublicDataSection } from "./PublicDataSection";
 import { toHeroSearchInput } from "./toHeroSearchInput";
@@ -16,7 +17,7 @@ interface HomeLandingProps {
   onSearchRequested?: (videoUrl: string | null, captionText: string | null) => void;
 }
 
-/** 홈 화면: 히어로 검색 > 찾는 방법 > 공공데이터 */
+/** 홈 화면: 히어로 검색 > 찾는 방법 > MCP 확인 흐름 > 공공데이터 */
 export function HomeLanding({
   messages,
   onSearchRequested,
@@ -60,6 +61,7 @@ export function HomeLanding({
         searchBar={
           <HeroSearchBar
             messages={landingMessages}
+            shortPlaceholder={messages.compactInputShortPlaceholder}
             query={query}
             errorText={errorText}
             isReady={onSearchRequested !== undefined}
@@ -73,6 +75,7 @@ export function HomeLanding({
         messages={landingMessages}
         onSuggestionSelected={onSuggestionSelected}
       />
+      <McpFlowSection uiLanguage={messages.uiLanguage} />
       <PublicDataSection messages={landingMessages} />
     </>
   );

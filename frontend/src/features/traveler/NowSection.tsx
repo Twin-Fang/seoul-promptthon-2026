@@ -9,9 +9,19 @@ import { NowCard } from "./NowCard";
 import { NowEventCard } from "./NowEventCard";
 import { ResultCardSection } from "./ResultCardSection";
 import type { NowModel } from "./toNowModel";
+import type { SeoulitDataToolName } from "@/i18n/mcpMessages";
 
 /** "지금 가도 괜찮을까요?": 혼잡도, 날씨, 대기질, 주변 행사 카드 + 시간대별 혼잡 막대 (값이 있는 칸만) */
-export function NowSection({ model, messages }: { model: NowModel; messages: TravelerMessages }) {
+export function NowSection({
+  model,
+  mcpTools,
+  messages,
+}: {
+  model: NowModel;
+  // 제목 아래 작은 출처 표시 (없으면 생략)
+  mcpTools?: { toolNames: SeoulitDataToolName[]; label: string };
+  messages: TravelerMessages;
+}) {
   const resultMessages = getResultMessages(messages.uiLanguage);
   const factMessages = getPlaceFactMessages(messages.uiLanguage);
   // 값이 있는 줄만
@@ -37,6 +47,7 @@ export function NowSection({ model, messages }: { model: NowModel; messages: Tra
     <ResultCardSection
       sectionId="now"
       title={resultMessages.nowTitle}
+      mcpTools={mcpTools}
       asideText={asOfTime ? resultMessages.formatAsOf(asOfTime) : undefined}
     >
       <div className={joinClassNames("grid items-start gap-4", isSplit && "lg:grid-cols-[698fr_1046fr]")}>
