@@ -11,7 +11,7 @@ RUN cp "$(ls libs/*.jar | grep -v -- '-plain\.jar$' | head -n 1)" app.jar \
 
 # 2단계: 실행 이미지 (Java 21 JRE, root 아님)
 FROM eclipse-temurin:21-jre
-# 실행 계정 번호: 서버의 backend.env 소유자와 같아야 읽힘 (docs/dev/DEPLOYMENT.md 4절)
+# 실행 계정 번호: 서버의 backend.env 소유자와 같아야 읽힘
 ARG APPLICATION_USER_ID=10001
 RUN groupadd --gid "${APPLICATION_USER_ID}" seoulit \
     && useradd --uid "${APPLICATION_USER_ID}" --gid seoulit --no-create-home --shell /usr/sbin/nologin seoulit \
