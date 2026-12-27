@@ -24,3 +24,16 @@ export function hasKoreanOfficialText(official: OfficialPlace, uiLanguage: UiLan
     extras?.reservationStatus,
   ].some(containsHangul);
 }
+
+interface RefreshableAnalysis {
+  uiLanguage?: UiLanguage | null;
+  places: Array<{ official: OfficialPlace | null }>;
+}
+
+/** 결과를 만든 언어가 지금 화면 언어이고 공식 정보 글에 한글이 남았을 때만 번역을 기다리는 중 (다른 언어로 만든 결과는 다시 읽어도 안 바뀜) */
+export function isWaitingForTranslation(analysis: RefreshableAnalysis | null, uiLanguage: UiLanguage): boolean {
+  if (analysis === null || (analysis.uiLanguage && analysis.uiLanguage !== uiLanguage)) {
+    return false;
+  }
+  return analysis.places.some((place) => place.official !== null && hasKoreanOfficialText(place.official, uiLanguage));
+}

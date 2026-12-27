@@ -43,3 +43,48 @@ test("장소 이름은 화면 언어 제목 > 서버가 고른 이름, 한국어
   assert.equal(toLocalizedPlaceName(place([{ language: "ko", title: "경복궁" }], "경복궁"), "ko"), "경복궁");
   assert.equal(toLocalizedPlaceName({ displayName: "Seoul Forest" }, "fr"), "Seoul Forest");
 });
+
+// 번역 자동 반영: 재조회 대상 판단과 결과 합치기 (고른 장소·타임라인은 그대로)
+const analysis = (overrides = {}) => ({
+  shareId: "share1", uiLanguage: "de", timeline: { marker: 1 },
+  places: [
+    { placeMentionId: 7, displayName: "Seoul Forest", official: official({ summary: "서울숲" }) },
+    { placeMentionId: 9, displayName: "Palace", official: null },
+  ],
+  ...overrides,
+});
+
+test("결과를 만든 언어가 화면 언어이고 한글이 남았을 때만 번역을 기다림", async () => {
+  const { isWaitingForTranslation } = await import("../src/core/hasKoreanOfficialText.ts");
+  assert.equal(isWaitingForTranslation(analysis(), "de"), true);
+  assert.equal(isWaitingForTranslation(analysis(), "fr"), false);
+  assert.equal(isWaitingForTranslation(analysis(), "ko"), false);
+  assert.equal(isWaitingForTranslation(null, "de"), false);
+  assert.equal(isWaitingForTranslation(analysis({ places: [{ placeMentionId: 7, displayName: "A", official: official({ summary: "Forest" }) }] }), "de"), false);
+});
+
+test("다시 읽은 결과는 같은 번호 장소의 글만 바꾸고 나머지는 그대로", async () => {
+  const { mergeTranslatedPlaces } = await import("../src/core/mergeTranslatedPlaces.ts");
+  const current = analysis();
+  const refreshed = analysis({
+    timeline: null,
+    places: [
+      { placeMentionId: 9, displayName: "Palace", official: null },
+      { placeMentionId: 7, displayName: "Seoul-Wald", official: official({ summary: "Seoul-Wald" }) },
+      { placeMentionId: 99, displayName: "New", official: null },
+    ],
+  });
+  const merged = mergeTranslatedPlaces(current, refreshed);
+  assert.deepEqual(merged.places.map((place) => place.placeMentionId), [7, 9]);
+  assert.equal(merged.places[0].official.summary, "Seoul-Wald");
+  assert.equal(merged.places[0].displayName, "Seoul-Wald");
+  assert.equal(merged.places[1], current.places[1]);
+  assert.equal(merged.timeline, current.timeline);
+  assert.equal(merged.shareId, "share1");
+});
+
+test("바뀐 것이 없으면 같은 결과 객체를 돌려줘 화면이 다시 그려지지 않음", async () => {
+  const { mergeTranslatedPlaces } = await import("../src/core/mergeTranslatedPlaces.ts");
+  const current = analysis();
+  assert.equal(mergeTranslatedPlaces(current, JSON.parse(JSON.stringify(current))), current);
+});

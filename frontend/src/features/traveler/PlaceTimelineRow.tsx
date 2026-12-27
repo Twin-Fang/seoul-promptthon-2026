@@ -15,6 +15,9 @@ import { ICON_NAME_BY_PLACE_KIND } from "@/design/placeKindIcons";
 import { toAnalyzedPlaceKind } from "./toAnalyzedPlaceKind";
 import { toPlaceMoment } from "./toPlaceMoment";
 import { toPlaceDotClassName, toPlaceSource } from "./toPlaceSource";
+import { toPlaceMcpTools } from "./mcpToolSources";
+import { McpToolMark } from "@/features/shared/McpToolMark";
+import { getMcpMessages } from "@/i18n/mcpMessages";
 import type { VideoTimelineStatus } from "./useVideoTimeline";
 
 // 시안 폭(1760)에서 카드 320 이 한 줄에 다 들어가는 장소 수
@@ -148,6 +151,12 @@ export function PlaceTimelineRow({
                       <span className="font-normal text-text-muted"> · {messages.videoTimeline.foundInVideoBadge}</span>
                     )}
                   </span>
+                  {/* 이 카드 값을 확인한 MCP 도구 (재단 안내 조회 전 기준) */}
+                  <McpToolMark
+                    toolNames={toPlaceMcpTools(place, false)}
+                    label={getMcpMessages(messages.uiLanguage).toolMarkLabel}
+                    className="mt-3"
+                  />
                 </button>
               </li>
             );

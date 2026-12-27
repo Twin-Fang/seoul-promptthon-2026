@@ -42,3 +42,6 @@ export function readShareIdFromPath(pathname: string): string | null {
 
 // 개인정보처리방침
 export const PRIVACY_POLICY_PATH = "/terms/privacy";
+
+// 외부 AI 에이전트용 MCP 안내 화면 (/mcp 는 MCP 서버 주소라 따로 둠)
+export const MCP_GUIDE_PATH = "/mcp-guide";

@@ -12,7 +12,7 @@ import {
 } from "./mockAnalysisFixture";
 import { buildMockInspirations } from "./mockInspirationFixture";
 import { mockSeoulCards } from "./mockSeoulCardFixture";
-import { mockEngineStatus, mockSavedPlaceStatistics, mockWeeklyReport } from "./mockDashboardFixture";
+import { mockEngineStatus, mockMcpTools, mockSavedPlaceStatistics, mockWeeklyReport } from "./mockDashboardFixture";
 import {
   mockOperatorAreas,
   mockOperatorBriefing,
@@ -20,6 +20,7 @@ import {
 } from "./mockOperatorFixture";
 import { buildMockOperatorTodos, MOCK_TODO_RESOLUTIONS_PATH, resolveMockTodoResolution } from "./mockTodoResolutionFixture";
 import { buildMockLikedAnalysis, buildMockTimelineResponse } from "./mockTimelineFixture";
+import { MOCK_PROMPT_SETTINGS_PATH, resolveMockPromptSetting } from "./mockPromptSettingFixture";
 
 // 분석 호출 대기 흉내 (진행 표시 확인용)
 const MOCK_ANALYSIS_DELAY_MILLISECONDS = 4000;
@@ -131,6 +132,13 @@ export async function resolveMockJson<ResponseBody>(
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
     return resolveMockTodoResolution(pathWithoutQuery, requestBody) as ResponseBody;
   }
+  if (pathWithoutQuery.startsWith(MOCK_PROMPT_SETTINGS_PATH)) {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    const promptResponse = resolveMockPromptSetting(pathWithoutQuery, requestBody);
+    if (promptResponse !== undefined) {
+      return promptResponse as ResponseBody;
+    }
+  }
   await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
   return resolveMockDashboardJson(pathWithoutQuery, path) as ResponseBody;
 }
@@ -224,6 +232,16 @@ function resolveMockDashboardJson(pathWithoutQuery: string, path: string): unkno
   }
   if (pathWithoutQuery === "/api/admin/place-index/rebuild") {
     return { isStarted: true };
+  }
+  // 엔진 MCP 서버 tools/list (외부 에이전트 안내 화면): 백엔드 두 도구와 같은 이름·설명
+  if (pathWithoutQuery === "/mcp") {
+    return {
+      jsonrpc: "2.0",
+      id: 1,
+      result: {
+        tools: mockMcpTools,
+      },
+    };
   }
   if (pathWithoutQuery === "/api/admin/mcp-info") {
     return {

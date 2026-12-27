@@ -2,93 +2,149 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>서울릿 발표 덱 초안</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서울릿 발표 덱</title>
+<!--
+  서울릿 본선 발표 덱 (#435)
+  - 컨셉: concepts/index.html 1안 "화이트" (흰 바탕, 검은 글자, 파랑은 지금 보는 단계에만)
+  - 조작: → ↓ Space PageDown 다음 / ← ↑ PageUp 이전 / Home End / f 전체 화면 / ?grid 전체 보기
+  - 영상 넣는 법: videos/ 폴더에 파일을 두고 .screen 의 data-video 에 경로를 적는다 (예: data-video="videos/04.mp4").
+    단계 문구 강조 시각은 각 .step 의 data-at (초) 으로 맞춘다. 비워 두면 "녹화 영상 자리"가 보인다.
+  - 노란 점선 표시(.tbd)는 아직 확인하지 않은 값이다. 확인되면 표시를 지우고 숫자만 고친다.
+  - 대본: SCRIPT.md, 쪽별 근거와 심사 항목 연결: DECK-DECISIONS.md
+-->
 <style>
 @font-face { font-family: P; src: url(assets/PretendardVariable.woff2) format("woff2"); font-weight: 45 920; }
+:root { --ink: #171717; --sub: #555; --mute: #8a8a8a; --line: #e6e6e6; --blue: #1f5fd1; --frame: #e9eaec; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { background: #000; font-family: P, sans-serif; word-break: keep-all; overflow: hidden; }
-.slide { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; padding: 52px 72px 72px; background: #fff; color: #000; display: none; flex-direction: column; transform: translate(-50%, -50%) scale(var(--s, 1)); }
-.slide.on { display: flex; }
-h1 { font-size: 52px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
-.body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
-.pno { position: absolute; right: 48px; bottom: 26px; font-size: 18px; }
-.src { position: absolute; left: 72px; bottom: 26px; font-size: 16px; color: #555; }
+html, body { background: #000; font-family: P, sans-serif; word-break: keep-all; overflow: hidden; color: var(--ink); }
 ul { list-style: none; }
+code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+/* 쪽 틀 1280 x 720 */
+.slide { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; padding: 42px 72px 0; background: #fff; display: none; flex-direction: column; overflow: hidden; transform: translate(-50%, -50%) scale(var(--s, 1)); }
+.slide.on { display: flex; }
+.slide > header h1 { font-size: 48px; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; }
+.slide > header .lead { font-size: 24px; font-weight: 500; color: var(--sub); margin-top: 10px; }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding-bottom: 64px; }
+.slide > footer { position: absolute; left: 72px; right: 72px; bottom: 0; height: 52px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #6b6b6b; }
+
+/* 확인 필요 표시 */
+.tbd { display: inline-block; font-family: P, sans-serif; font-style: normal; font-weight: 600; font-size: 15px; line-height: 1.3; color: #8a5300; background: #fff4d6; border: 2px dashed #e0a100; border-radius: 6px; padding: 1px 8px; vertical-align: middle; white-space: nowrap; letter-spacing: 0; }
+
+/* PC 브라우저 창 틀 */
+.win { border-radius: 12px; overflow: hidden; background: var(--frame); box-shadow: 0 18px 50px rgba(0,0,0,.18); }
+.win .bar { position: relative; height: 34px; display: flex; align-items: center; gap: 7px; padding-left: 14px; }
+.win .bar i { width: 11px; height: 11px; border-radius: 50%; background: #b9bcc1; }
+.win .bar span { margin-left: 18px; font-size: 13px; color: #5b5f66; }
+.screen { position: relative; aspect-ratio: 1440 / 900; background: #f6f7f8; overflow: hidden; }
+.screen img, .screen video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.screen .empty { position: absolute; inset: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 32px; border: 2px dashed #c8ccd2; border-radius: 8px; }
+.screen .empty b { font-size: 28px; font-weight: 700; }
+.screen .empty span { font-size: 20px; color: var(--sub); line-height: 1.5; }
+.screen .rec { position: absolute; right: 14px; bottom: 14px; background: rgba(0,0,0,.72); color: #fff; font-size: 15px; font-weight: 600; padding: 7px 14px; border-radius: 999px; }
 
 /* 표지, 시연 */
-.center { align-items: center; text-align: center; }
-.cover .name { font-size: 140px; font-weight: 850; letter-spacing: -.04em; line-height: 1.15; }
-.cover .line { font-size: 42px; font-weight: 600; margin-top: 20px; }
-.cover .team { font-size: 24px; margin-top: 72px; }
+.cover { padding: 0; }
+.cover .left { position: absolute; left: 72px; top: 168px; }
+.cover .name { font-size: 140px; font-weight: 800; letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
+.cover .line { font-size: 36px; font-weight: 500; line-height: 1.45; margin-top: 44px; }
+.cover .win { position: absolute; left: 640px; top: 150px; width: 568px; }
+.cover.demo .name { font-size: 96px; }
+.cover.demo .win { left: 600px; width: 608px; }
 
 /* 두 칸 비교 */
 .two { display: grid; grid-template-columns: 1fr 1fr; }
-.two > div { padding: 20px 48px; text-align: center; }
-.two > div + div { border-left: 2px solid #000; }
-.two h2 { font-size: 28px; font-weight: 600; }
-.two strong { display: block; font-size: 44px; font-weight: 800; margin-top: 40px; line-height: 1.35; }
-.two p { font-size: 28px; margin-top: 28px; }
-.takeaway { font-size: 34px; font-weight: 700; text-align: center; margin-top: 64px; }
+.two > div { padding: 8px 40px; }
+.two > div:first-child { padding-left: 0; }
+.two > div + div { border-left: 1px solid #d9d9d9; }
+.two h2 { font-size: 24px; font-weight: 600; color: var(--blue); }
+.two strong { display: block; font-size: 44px; font-weight: 800; margin-top: 22px; line-height: 1.3; letter-spacing: -.02em; }
+.two p { font-size: 24px; margin-top: 22px; color: var(--sub); }
+.takeaway { font-size: 30px; font-weight: 700; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
 
 /* 서비스 소개 */
-.versus { text-align: center; }
-.versus .other { font-size: 34px; }
-.versus .ours { font-size: 60px; font-weight: 800; line-height: 1.35; margin-top: 24px; letter-spacing: -.02em; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 64px; }
-.pair div { border-top: 2px solid #000; padding-top: 20px; text-align: center; }
-.pair b { display: block; font-size: 32px; }
-.pair span { display: block; font-size: 24px; margin-top: 8px; }
+.versus .other { font-size: 30px; color: var(--sub); }
+.versus .ours { font-size: 56px; font-weight: 800; line-height: 1.32; margin-top: 18px; letter-spacing: -.025em; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 56px; }
+.pair div { border-left: 1px solid #d9d9d9; padding-left: 30px; }
+.pair b { display: block; font-size: 30px; }
+.pair span { display: block; font-size: 22px; margin-top: 8px; color: var(--sub); }
 
-/* 기능 쪽: 영상 + 설명 3개 */
-.feature { display: grid; grid-template-columns: 720px 1fr; gap: 52px; align-items: center; }
-.video { height: 460px; border: 2px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; padding: 32px; }
-.video b { font-size: 34px; }
-.video span { font-size: 24px; }
-.feature li + li { margin-top: 52px; }
-.feature li b { display: block; font-size: 32px; font-weight: 800; }
-.feature li span { display: block; font-size: 22px; margin-top: 10px; white-space: nowrap; }
+/* 기능 쪽: 창 틀 영상 + 단계 3개 */
+.feature { display: grid; grid-template-columns: 700px 1fr; gap: 64px; align-items: center; }
+.steps { position: relative; padding-left: 32px; }
+.steps::before { content: ""; position: absolute; left: 5px; top: 14px; bottom: 30px; width: 2px; background: #d9dde3; }
+.step { position: relative; }
+.step + .step { margin-top: 46px; }
+.step::before { content: ""; position: absolute; left: -32px; top: 10px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--blue); }
+.step b { display: block; font-size: 27px; font-weight: 750; }
+.step p { font-size: 19px; color: var(--sub); margin-top: 8px; line-height: 1.45; }
+.step .tbd { margin-top: 8px; }
+/* 영상이 재생될 때만 지금 단계를 파랑, 나머지는 흐리게 */
+.steps.synced .step { opacity: .38; transition: opacity .25s; }
+.steps.synced .step.now { opacity: 1; }
+.steps.synced .step.now b { color: var(--blue); }
+.steps.synced .step.now::before { background: var(--blue); }
 
 /* 구조 */
-.flow { display: flex; align-items: stretch; justify-content: space-between; }
-.flow div { width: 240px; border: 2px solid #000; padding: 28px 12px; text-align: center; }
-.flow b { display: block; font-size: 27px; }
-.flow span { display: block; font-size: 20px; margin-top: 10px; }
-.flow i { align-self: center; font-style: normal; font-size: 36px; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 72px; }
-.stats div { text-align: center; }
-.stats div + div { border-left: 2px solid #000; }
-.stats b { display: block; font-size: 52px; font-weight: 800; }
-.stats span { display: block; font-size: 22px; margin-top: 12px; }
+.flow { display: grid; grid-template-columns: 1fr 36px 1fr 36px 1fr 36px 1fr; align-items: stretch; }
+.flow > div { border: 1px solid #cfd3d8; border-radius: 10px; padding: 24px 14px; text-align: center; }
+.flow b { display: block; font-size: 24px; }
+.flow span { display: block; font-size: 17px; margin-top: 10px; color: var(--sub); line-height: 1.45; }
+.flow i { align-self: center; text-align: center; font-style: normal; font-size: 26px; color: var(--mute); }
+.flow .ai { border-color: var(--blue); }
+.flow .ai b { color: var(--blue); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 52px; }
+.stats > div { border-left: 1px solid #d9d9d9; padding: 4px 28px; }
+.stats .num { font-size: 60px; font-weight: 750; letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
+.stats .num em { font-style: normal; font-size: .4em; margin-left: 6px; letter-spacing: 0; }
+.stats b { display: block; font-size: 22px; margin-top: 16px; }
+.stats p { font-size: 17px; color: var(--sub); margin-top: 6px; }
+.stats .tbd { margin-top: 10px; }
 
 /* 안전장치, 연계 */
-.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-.grid4 div, .grid3 div { border: 2px solid #000; text-align: center; padding: 48px 24px; }
-.grid4 b, .grid3 b { display: block; font-size: 36px; font-weight: 800; }
-.grid4 span, .grid3 span { display: block; font-size: 23px; margin-top: 16px; line-height: 1.5; }
-.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
-.grid3 div { padding: 64px 20px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; }
+.grid4 > div, .grid3 > div { border: 1px solid #cfd3d8; border-radius: 12px; padding: 26px 28px; }
+.grid4 b, .grid3 b { display: block; font-size: 28px; font-weight: 750; }
+.grid4 p, .grid3 p { font-size: 19px; margin-top: 10px; color: var(--sub); line-height: 1.5; }
+.grid4 small, .grid3 small { display: block; font-size: 15px; color: var(--blue); margin-top: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.grid3 > div { padding: 34px 26px; }
+.grid3 code { font-size: 15px; color: var(--ink); background: #f1f3f5; border-radius: 4px; padding: 1px 6px; }
+.handover { font-size: 20px; color: var(--sub); margin-top: 30px; }
+.handover b { color: var(--ink); }
 
 /* 전체 보기 (?grid) */
 body.grid { background: #888; overflow: auto; }
-body.grid #deck { display: grid; grid-template-columns: repeat(3, 640px); gap: 16px; padding: 16px; }
+body.grid #deck { display: grid; grid-template-columns: repeat(auto-fill, 640px); gap: 16px; padding: 16px; }
 body.grid .slide { display: flex; position: relative; left: 0; top: 0; transform: none; zoom: .5; }
+
+/* 인쇄로 확인할 때: 한 쪽에 한 장 */
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  html, body { background: #fff; overflow: visible; }
+  .slide { display: flex; position: relative; left: 0; top: 0; transform: none; page-break-after: always; break-after: page; }
+}
 </style>
 </head>
 <body>
 <main id="deck">
 
-<!-- 1 -->
+<!-- 01 표지 -->
 <section class="slide cover">
-  <div class="body center">
+  <div class="left">
     <div class="name">서울릿</div>
-    <div class="line">숏폼으로 발견하는 서울 관광 정보와 트렌드</div>
-    <div class="team">팀 룸룸</div>
+    <div class="line">숏폼으로 발견하는<br>서울 관광 정보와 트렌드</div>
   </div>
+  <div class="win"><div class="bar"><i></i><i></i><i></i><span>seoulit.suhsaechan.kr</span></div>
+    <div class="screen"><img src="assets/home-desktop.png" alt="서울릿 첫 화면"></div></div>
+  <footer><span class="mono">팀 룸룸 <em class="tbd">팀명 확인 필요</em> · 2026 서울관광 프롬프톤 Track 2</span><span class="mono pno"></span></footer>
 </section>
 
-<!-- 2 -->
+<!-- 02 문제 정의 -->
 <section class="slide">
-  <h1>문제 정의</h1>
+  <header><h1>문제 정의</h1><p class="lead">쇼츠에서 본 곳을 찾아가기까지, 관광객도 재단도 손으로 합니다</p></header>
   <div class="body">
     <div class="two">
       <div>
@@ -99,155 +155,172 @@ body.grid .slide { display: flex; position: relative; left: 0; top: 0; transform
       <div>
         <h2>서울관광재단</h2>
         <strong>외국인은 지금<br>어디에 끌릴까?</strong>
-        <p>영상 속 관심을 알 방법이 없습니다</p>
+        <p>영상을 하나하나 보고 장소를 옮겨 적습니다</p>
       </div>
     </div>
-    <p class="takeaway">발견은 30초, 방문 준비는 하나하나 검색</p>
+    <p class="takeaway">발견은 영상 한 편, 방문 준비는 하나하나 검색</p>
   </div>
+  <footer><span class="mono">서론</span><span class="mono pno"></span></footer>
 </section>
 
-<!-- 3 -->
+<!-- 03 서비스 소개 -->
 <section class="slide">
-  <h1>서비스 소개</h1>
+  <header><h1>서비스 소개</h1><p class="lead">영상 링크 하나로 장소, 공식 정보, 트렌드를 잇습니다</p></header>
   <div class="body">
     <div class="versus">
       <p class="other">챗봇은 묻는 말에 답합니다</p>
       <p class="ours">서울릿은 이름을 몰라도<br>영상에서 찾아 줍니다</p>
     </div>
     <div class="pair">
-      <div><b>관광객에게</b><span>방문에 필요한 정보</span></div>
-      <div><b>재단에는</b><span>외국인 관심 트렌드</span></div>
+      <div><b>관광객에게</b><span>찾은 장소의 방문 정보와 가는 길</span></div>
+      <div><b>재단에는</b><span>외국인 관심 트렌드와 할 일 목록</span></div>
     </div>
   </div>
+  <footer><span class="mono">서론</span><span class="mono pno"></span></footer>
 </section>
 
-<!-- 4 -->
+<!-- 04 장소 찾기 -->
 <section class="slide">
-  <h1>장소 찾기</h1>
+  <header><h1>장소 찾기</h1><p class="lead">쇼츠 링크 하나로 영상 속 장소를 장면별로 찾습니다</p></header>
   <div class="body">
     <div class="feature">
-      <div class="video"><b>▶ 녹화 영상</b><span>비짓서울TV 쇼츠 링크를 넣으면<br>장면마다 장소가 나타나는 모습</span></div>
-      <ul>
-        <li><b>링크 붙여넣기</b><span>쇼츠 주소 하나면 됩니다</span></li>
-        <li><b>화면과 음성 분석</b><span>간판, 자막, 말소리에서 찾습니다</span></li>
-        <li><b>장면별 장소</b><span>몇 초에 어디인지 지도에 표시</span></li>
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span>seoulit.suhsaechan.kr</span></div>
+        <div class="screen" data-video=""><div class="empty"><b>녹화 영상 자리</b><span>쇼츠 링크를 넣으면 단계가 켜지고<br>장면마다 장소가 나타나는 모습 (7~10초)</span><em class="tbd">영상 녹화 필요</em></div></div></div>
+      <ul class="steps">
+        <li class="step" data-at="0"><b>링크 붙여넣기</b><p>쇼츠 주소 하나면 됩니다</p></li>
+        <li class="step" data-at="3"><b>화면·자막·말소리 판독</b><p>간판, 자막, 들린 말에서 이름을 찾습니다</p></li>
+        <li class="step" data-at="6"><b>장면별 장소</b><p>몇 초에 어디인지 지도에 표시합니다</p></li>
       </ul>
     </div>
   </div>
+  <footer><span class="mono">본론 · 외국인 관광객</span><span class="mono pno"></span></footer>
 </section>
 
-<!-- 5 -->
+<!-- 05 장소 정보 -->
 <section class="slide">
-  <h1>장소 정보</h1>
+  <header><h1>장소 정보</h1><p class="lead">찾은 장소에 공식 관광정보와 지금 상황을 붙입니다</p></header>
   <div class="body">
     <div class="feature">
-      <div class="video"><b>▶ 녹화 영상</b><span>장소를 누르면<br>서울관광재단 정보가 열리는 모습</span></div>
-      <ul>
-        <li><b>재단 공식 정보</b><span>소개, 운영시간, 요금, 사진</span></li>
-        <li><b>지금 상황</b><span>혼잡도와 날씨를 함께 확인</span></li>
-        <li><b>비짓서울 연결</b><span>공식 안내 페이지로 이동</span></li>
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span>seoulit.suhsaechan.kr</span></div>
+        <div class="screen" data-video=""><div class="empty"><b>녹화 영상 자리</b><span>장소를 누르면 공식 정보와<br>"지금 가도 괜찮을까요"가 열리는 모습</span><em class="tbd">영상 녹화 필요</em></div></div></div>
+      <ul class="steps">
+        <li class="step" data-at="0"><b>공식 관광정보</b><p>소개, 운영시간, 사진은 원문에서만 가져옵니다</p><em class="tbd">"재단 공식정보" 표기 확인 필요</em></li>
+        <li class="step" data-at="3"><b>지금 가도 괜찮을까요</b><p>혼잡도, 날씨, 대기질을 AI가 한 줄로 정리</p></li>
+        <li class="step" data-at="6"><b>9개 언어</b><p>영어, 일본어, 중국어 간체·번체 등으로 봅니다</p></li>
       </ul>
     </div>
   </div>
+  <footer><span class="mono">본론 · 외국인 관광객</span><span class="mono pno"></span></footer>
 </section>
 
-<!-- 6 -->
+<!-- 06 방문 준비 -->
 <section class="slide">
-  <h1>방문 준비</h1>
+  <header><h1>방문 준비</h1><p class="lead">가는 방법과 근처 즐길 거리까지 한 화면에서 이어집니다</p></header>
   <div class="body">
     <div class="feature">
-      <div class="video"><b>▶ 녹화 영상</b><span>가는 방법과 주변 정보까지<br>한 화면에서 이어지는 모습</span></div>
-      <ul>
-        <li><b>가는 방법</b><span>지하철, 버스, 따릉이, 주차장</span></li>
-        <li><b>근처 즐길 거리</b><span>맛집, 카페, 행사</span></li>
-        <li><b>관광안내센터</b><span>손님이 가져온 영상으로 안내</span></li>
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span>seoulit.suhsaechan.kr</span></div>
+        <div class="screen" data-video=""><div class="empty"><b>녹화 영상 자리</b><span>가는 방법, 근처 맛집·행사, 지도 앱 열기가<br>한 화면에서 이어지는 모습</span><em class="tbd">영상 녹화 필요</em></div></div></div>
+      <ul class="steps">
+        <li class="step" data-at="0"><b>가는 방법</b><p>가까운 역과 정류장, 따릉이·주차장 대수</p></li>
+        <li class="step" data-at="3"><b>근처 즐길 거리</b><p>맛집, 카페, 주변 행사</p></li>
+        <li class="step" data-at="6"><b>지도 앱과 공유</b><p>Google 지도·네이버·카카오맵, 공유 링크와 QR</p></li>
       </ul>
     </div>
   </div>
+  <footer><span class="mono">본론 · 외국인 관광객</span><span class="mono pno"></span></footer>
 </section>
 
-<!-- 7 -->
+<!-- 07 관심 트렌드 -->
 <section class="slide">
-  <h1>관심 트렌드</h1>
+  <header><h1>관심 트렌드</h1><p class="lead">외국어 쇼츠에서 외국인이 지금 끌리는 곳을 매주 셉니다</p></header>
   <div class="body">
     <div class="feature">
-      <div class="video"><b>▶ 녹화 영상</b><span>재단 화면에서<br>이번 주 인기 장소를 보는 모습</span></div>
-      <ul>
-        <li><b>외국어 쇼츠 수집</b><span>영어, 일본어, 중국어 영상</span></li>
-        <li><b>주간 인기 장소</b><span>조회, 좋아요, 댓글로 매긴 순위</span></li>
-        <li><b>언어별 관심</b><span>어느 언어에서 뜨는지 확인</span></li>
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span>seoulit.suhsaechan.kr/admin</span></div>
+        <div class="screen" data-video=""><div class="empty"><b>녹화 영상 자리</b><span>재단 운영자 화면에서<br>뜨는 지역과 이번 주 동향을 보는 모습</span><em class="tbd">영상 녹화 필요</em></div></div></div>
+      <ul class="steps">
+        <li class="step" data-at="0"><b>외국어 쇼츠 수집</b><p>영어, 일본어, 중국어 여행 쇼츠를 모읍니다</p></li>
+        <li class="step" data-at="3"><b>뜨는 지역</b><p>급상승과 새로 등장한 곳을 나눠 봅니다</p></li>
+        <li class="step" data-at="6"><b>동향과 AI 브리핑</b><p>그래프 5종과 한 주 요약</p></li>
       </ul>
     </div>
   </div>
+  <footer><span class="mono">본론 · 서울관광재단</span><span class="mono pno"></span></footer>
 </section>
 
-<!-- 8 -->
+<!-- 08 콘텐츠 발굴 -->
 <section class="slide">
-  <h1>콘텐츠 발굴</h1>
+  <header><h1>콘텐츠 발굴</h1><p class="lead">영상에는 자주 나오는데 비짓서울에 없는 곳을 할 일로 바꿉니다</p></header>
   <div class="body">
     <div class="feature">
-      <div class="video"><b>▶ 녹화 영상</b><span>공식 데이터에 없는 장소 목록과<br>요약 보고서를 받는 모습</span></div>
-      <ul>
-        <li><b>새 콘텐츠 후보</b><span>인기인데 공식 데이터에 없는 곳</span></li>
-        <li><b>번역 보강 후보</b><span>외국어 설명이 비어 있는 곳</span></li>
-        <li><b>주간 보고서</b><span>AI가 요약하고 파일로 저장</span></li>
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span>seoulit.suhsaechan.kr/admin</span></div>
+        <div class="screen" data-video=""><div class="empty"><b>녹화 영상 자리</b><span>할 일 목록에서 근거 영상을 열어<br>확인하는 모습</span><em class="tbd">영상 녹화 필요</em></div></div></div>
+      <ul class="steps">
+        <li class="step" data-at="0"><b>새로 만들기</b><p>영상에 여러 번 나오는데 비짓서울에 없는 곳</p></li>
+        <li class="step" data-at="3"><b>번역 보강</b><p>비짓서울에 있지만 그 언어 안내가 없는 곳</p></li>
+        <li class="step" data-at="6"><b>정보 오래됨</b><p>고친 지 오래된 곳. 근거 영상으로 바로 확인</p></li>
       </ul>
     </div>
   </div>
+  <footer><span class="mono">본론 · 서울관광재단</span><span class="mono pno"></span></footer>
 </section>
 
-<!-- 9 -->
+<!-- 09 서비스 구조 -->
 <section class="slide">
-  <h1>서비스 구조</h1>
+  <header><h1>서비스 구조</h1><p class="lead">AI는 읽고 고르기만 하고, 사실은 공식 데이터에서만 나옵니다</p></header>
   <div class="body">
     <div class="flow">
-      <div><b>쇼츠 링크</b><span>관광객 입력<br>재단 수집</span></div><i>→</i>
-      <div><b>AI 영상 판독</b><span>화면, 음성, 글에서<br>장소 이름 찾기</span></div><i>→</i>
-      <div><b>공공데이터 확인</b><span>관광 데이터와 지도로<br>실제 장소인지 대조</span></div><i>→</i>
-      <div><b>재단 공식 정보</b><span>확인된 장소에<br>상세 정보 연결</span></div>
+      <div><b>쇼츠 링크</b><span>관광객이 붙여넣기<br>재단이 수집</span></div><i>→</i>
+      <div class="ai"><b>AI 영상 판독</b><span>화면, 음성, 글에서<br>장소 이름만 뽑기</span></div><i>→</i>
+      <div><b>공식 데이터 대조</b><span>의미 검색 + 키워드 검색<br>AI는 후보 안에서만 선택</span></div><i>→</i>
+      <div><b>상세·실시간 정보</b><span>공식 상세 정보와<br>서울 실시간 도시데이터</span></div>
     </div>
     <div class="stats">
-      <div><b>27곳 중 21곳</b><span>실제 쇼츠 15건에서 찾은 장소</span></div>
-      <div><b>350개</b><span>자동 테스트</span></div>
-      <div><b>Claude Code</b><span>AI 코딩 에이전트와 개발</span></div>
+      <div><div class="num">10,567<em>곳</em></div><b>대조하는 관광 장소</b><p>9개 언어 글</p><em class="tbd">출처 확인 필요</em></div>
+      <div><div class="num">0<em>건</em></div><b>틀린 장소 확정</b><p>48곳 시험에서 36곳 확정</p><em class="tbd">측정 기록 확인 필요</em></div>
+      <div><div class="num">1,000<em>여 개</em></div><b>자동 테스트</b><p>Claude Code 에이전트와 함께 개발</p></div>
     </div>
   </div>
-  <p class="src">출처: 서울릿 팀 측정 2026</p>
+  <footer><span class="mono">출처: 자동 테스트 수는 저장소 develop 기준 (2026-12-22, 백엔드 607 · 프론트 296 · AI 102). 노란 표시 값은 확인 전 임시값</span><span class="mono pno"></span></footer>
 </section>
 
-<!-- 10 -->
+<!-- 10 안전장치 -->
 <section class="slide">
-  <h1>안전장치</h1>
+  <header><h1>안전장치</h1><p class="lead">영상 속 글은 명령이 아니라 데이터로만 읽습니다</p></header>
   <div class="body">
     <div class="grid4">
-      <div><b>숨긴 지시 차단</b><span>영상에 적힌 글은 명령으로 따르지 않습니다</span></div>
-      <div><b>불확실한 장소 제외</b><span>확인되지 않으면 안내하지 않습니다</span></div>
-      <div><b>동의한 정보만 저장</b><span>개인 정보는 동의했을 때만 받습니다</span></div>
-      <div><b>관리자 화면 보호</b><span>로그인해야 열립니다</span></div>
+      <div><b>숨긴 지시 차단</b><p>영상 글을 읽는 AI에는 도구 권한이 없고, 명령 문구가 보이면 경고합니다</p><small>명령 주입 점검 10건 통과</small></div>
+      <div><b>모르면 미확인</b><p>AI가 고른 장소를 코드가 다시 확인하고, 맞지 않으면 안내하지 않습니다</p></div>
+      <div><b>키와 개인정보</b><p>키는 서버에만 둡니다. 로그인 없이 쓰고, IP와 붙여 넣은 글 원문은 저장하지 않습니다</p><small>저장소 비밀값 스캔 0건</small></div>
+      <div><b>외부가 멈춰도</b><p>재시도, 보조 모델, 저장 결과로 이어 가고, 예시 값에는 배지를 붙입니다</p></div>
     </div>
   </div>
+  <footer><span class="mono">출처: 기능명세서 측정값, 컴플라이언스 기록 (2026-11-25)</span><span class="mono pno"></span></footer>
 </section>
 
-<!-- 11 -->
+<!-- 11 AI 컨시어지 연계 -->
 <section class="slide">
-  <h1>AI 컨시어지 연계</h1>
+  <header><h1>AI 컨시어지 연계</h1><p class="lead">서울릿 엔진을 재단 컨시어지가 그대로 불러 쓸 수 있습니다</p></header>
   <div class="body">
     <div class="grid3">
-      <div><b>비짓서울</b><span>찾은 장소를<br>공식 안내 페이지로 연결</span></div>
-      <div><b>AI 컨시어지</b><span>"영상으로 장소 찾기"를<br>불러 쓸 수 있는 기능으로 제공</span></div>
-      <div><b>관광안내센터</b><span>손님이 보여 준 영상으로<br>바로 안내</span></div>
+      <div><b>AI 컨시어지</b><p>"이 영상 어디야?"에 바로 답하는 도구</p><small><code>extract_places_from_video</code></small></div>
+      <div><b>재단 운영팀</b><p>이번 주 외국인 관심 장소 보고서</p><small><code>weekly_trend_report</code></small></div>
+      <div><b>관광안내센터</b><p>손님이 보여 준 영상 링크를 주소 하나로 바로 엽니다</p><small><code>/?url=영상 주소</code></small></div>
     </div>
-    <p class="takeaway">영상에서 생긴 관심을 방문과 체류로 잇겠습니다</p>
+    <p class="handover"><b>넘겨받는 것:</b> 소스코드 · MCP 서버 · 시스템 프롬프트 · SBOM 2종 · 운영 안내서</p>
   </div>
+  <footer><span class="mono">결론</span><span class="mono pno"></span></footer>
 </section>
 
-<!-- 12 -->
-<section class="slide cover">
-  <div class="body center">
+<!-- 12 라이브 시연 -->
+<section class="slide cover demo">
+  <div class="left">
     <div class="name">라이브 시연</div>
-    <div class="line">링크 → 장소 → 가는 길 → 영어 화면</div>
-    <div class="team">seoulit.suhsaechan.kr</div>
+    <div class="line">링크 → 장소 → 가는 길<br>→ 다른 언어 화면</div>
+    <p style="margin-top:28px"><em class="tbd">시연 화면 (홈 / 타임라인) 확정 필요</em></p>
   </div>
+  <div class="win"><div class="bar"><i></i><i></i><i></i><span>seoulit.suhsaechan.kr</span></div>
+    <div class="screen"><img src="assets/home-desktop.png" alt="서울릿 첫 화면"><span class="rec">LIVE</span></div></div>
+  <footer><span class="mono">seoulit.suhsaechan.kr</span><span class="mono pno"></span></footer>
 </section>
 
 </main>
@@ -255,11 +328,33 @@ body.grid .slide { display: flex; position: relative; left: 0; top: 0; transform
 const slides = [...document.querySelectorAll('.slide')];
 const total = String(slides.length).padStart(2, '0');
 slides.forEach((slide, index) => {
-  if (index === 0) return;
-  const number = document.createElement('p');
-  number.className = 'pno';
-  number.textContent = `${String(index + 1).padStart(2, '0')} / ${total}`;
-  slide.append(number);
+  const number = slide.querySelector('.pno');
+  if (number) number.textContent = `${String(index + 1).padStart(2, '0')} / ${total}`;
+});
+
+// 영상 칸: data-video 에 경로가 있을 때만 영상을 만들고, 재생 시각에 맞춰 옆 단계 문구를 강조한다
+const videoBySlide = new Map();
+document.querySelectorAll('.screen[data-video]').forEach((screen) => {
+  const source = screen.dataset.video.trim();
+  if (!source) return;
+  const video = document.createElement('video');
+  video.src = source;
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'auto';
+  screen.replaceChildren(video);
+  const slide = screen.closest('.slide');
+  const steps = slide.querySelector('.steps');
+  if (steps) {
+    steps.classList.add('synced');
+    const items = [...steps.querySelectorAll('.step')];
+    video.addEventListener('timeupdate', () => {
+      let currentIndex = 0;
+      items.forEach((item, i) => { if (video.currentTime >= Number(item.dataset.at || 0)) currentIndex = i; });
+      items.forEach((item, i) => item.classList.toggle('now', i === currentIndex));
+    });
+  }
+  videoBySlide.set(slide, video);
 });
 
 if (location.search.includes('grid')) {
@@ -269,6 +364,9 @@ if (location.search.includes('grid')) {
   const show = (index) => {
     current = Math.min(Math.max(index, 0), slides.length - 1);
     slides.forEach((slide, i) => slide.classList.toggle('on', i === current));
+    videoBySlide.forEach((video, slide) => {
+      if (slide === slides[current]) { video.currentTime = 0; video.play().catch(() => {}); } else { video.pause(); }
+    });
     history.replaceState(null, '', `#${current + 1}`);
   };
   const fit = () => document.documentElement.style.setProperty('--s', Math.min(innerWidth / 1280, innerHeight / 720));

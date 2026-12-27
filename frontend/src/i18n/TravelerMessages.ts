@@ -63,6 +63,8 @@ export interface TravelerMessages {
   captionLabel: string;
   captionPlaceholder: string;
   eitherInputHint: string;
+  // 결과 머리줄 입력 칸 안내 문구: 좁은 폭에서도 잘리지 않는 짧은 형태, 전체 뜻은 compactInputPlaceholder (접근성 이름)
+  compactInputShortPlaceholder: string;
   compactInputPlaceholder: string;
   compactAnalyzeButton: string;
   findButton: string;

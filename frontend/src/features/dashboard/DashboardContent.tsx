@@ -27,6 +27,7 @@ import { MismatchMarkedPlaces } from "./MismatchMarkedPlaces";
 import { PlaceIndexSection } from "./PlaceIndexSection";
 import { ProcessingCostBody } from "./ProcessingCostBody";
 import { ProfileStatisticsSection } from "./ProfileStatisticsSection";
+import { PromptSettingsSection } from "./PromptSettingsSection";
 import { ReportTools } from "./ReportTools";
 import { SavedPlacesSection } from "./SavedPlacesSection";
 import { shiftWeekStart } from "./shiftWeekStart";
@@ -250,6 +251,7 @@ export function DashboardContent() {
         >
           {(engineStatus) => <EngineStatusBody engineStatus={engineStatus} />}
         </DashboardSection>
+        <PromptSettingsSection />
         <McpInfoSection />
       </div>
 
