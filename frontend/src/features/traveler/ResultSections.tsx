@@ -1,6 +1,7 @@
 import type { AnalyzedPlace } from "@/api/seoulitApiTypes";
 import { formatSeoulClockTime } from "@/core/seoulitFormatters";
 import { InlineStatus } from "@/design/components/InlineStatus";
+import { getMcpMessages } from "@/i18n/mcpMessages";
 import { getResultMessages } from "@/i18n/ResultMessages";
 import type { TravelerMessages } from "@/i18n/TravelerMessages";
 import { DirectionsDetails } from "./DirectionsDetails";
@@ -12,6 +13,7 @@ import { PlaceMapLinkPills } from "./PlaceMapLinkPills";
 import { SafetyCardGrid } from "./SafetyCardGrid";
 import { ProgramCardGrid } from "./ProgramCardGrid";
 import { ResultCardSection } from "./ResultCardSection";
+import type { ResultSectionId } from "./resultSectionIds";
 import type { ResultSectionContent } from "./toResultSectionContent";
 
 interface ResultSectionsProps {
@@ -28,7 +30,10 @@ interface ResultSectionsProps {
 export function ResultSections({ place, content, isLoading, hasFailed, currentVideoId = null, messages }: ResultSectionsProps) {
   const resultMessages = getResultMessages(messages.uiLanguage);
   const { sectionNames } = resultMessages;
-  const { nowModel, cards, safetyCards, transitCards, transitFetchedAt, hasTransitHint, availableSectionIds, rawData } = content;
+  const { nowModel, cards, safetyCards, transitCards, transitFetchedAt, hasTransitHint, availableSectionIds, rawData, mcpToolsBySection } = content;
+  // 구역 제목 아래 작은 출처 표시: 그 구역 카드를 채운 MCP 도구
+  const toolMarkLabel = getMcpMessages(messages.uiLanguage).toolMarkLabel;
+  const toMcpTools = (sectionId: ResultSectionId) => ({ toolNames: mcpToolsBySection[sectionId], label: toolMarkLabel });
 
   // 시안 구역 간격 164
   return (
@@ -39,25 +44,26 @@ export function ResultSections({ place, content, isLoading, hasFailed, currentVi
         </InlineStatus>
       )}
       {hasFailed && <InlineStatus tone="warning">{messages.nearbyErrorText}</InlineStatus>}
-      {nowModel && <NowSection model={nowModel} messages={messages} />}
+      {nowModel && <NowSection model={nowModel} mcpTools={toMcpTools("now")} messages={messages} />}
       {cards.spots.length > 0 && (
-        <ResultCardSection sectionId="visit" title={resultMessages.nearbySpotsTitle} count={cards.spots.length}>
+        <ResultCardSection sectionId="visit" mcpTools={toMcpTools("visit")} title={resultMessages.nearbySpotsTitle} count={cards.spots.length}>
           <SpotCardRow cards={cards.spots} messages={messages} isDetailButtonShown />
         </ResultCardSection>
       )}
       {cards.restaurants.length > 0 && (
-        <ResultCardSection sectionId="food" title={resultMessages.nearbyFoodTitle} count={cards.restaurants.length}>
+        <ResultCardSection sectionId="food" mcpTools={toMcpTools("food")} title={resultMessages.nearbyFoodTitle} count={cards.restaurants.length}>
           <FoodCardList cards={cards.restaurants} messages={messages} />
         </ResultCardSection>
       )}
       {cards.events.length > 0 && (
-        <ResultCardSection sectionId="events" title={resultMessages.nearbyCultureTitle} count={cards.events.length}>
+        <ResultCardSection sectionId="events" mcpTools={toMcpTools("events")} title={resultMessages.nearbyCultureTitle} count={cards.events.length}>
           <SpotCardRow cards={cards.events} messages={messages} isDetailButtonShown={false} />
         </ResultCardSection>
       )}
       {availableSectionIds.includes("directions") && (
         <ResultCardSection
           sectionId="directions"
+          mcpTools={toMcpTools("directions")}
           title={sectionNames.directions}
           // 조회 전에는 같은 자리에 장소 선택 안내
           asideText={
@@ -74,12 +80,12 @@ export function ResultSections({ place, content, isLoading, hasFailed, currentVi
         </ResultCardSection>
       )}
       {safetyCards.length > 0 && (
-        <ResultCardSection sectionId="safety" title={sectionNames.safety} asideText={resultMessages.safetyDisclaimerText}>
+        <ResultCardSection sectionId="safety" mcpTools={toMcpTools("safety")} title={sectionNames.safety} asideText={resultMessages.safetyDisclaimerText}>
           <SafetyCardGrid cards={safetyCards} messages={messages} />
         </ResultCardSection>
       )}
       {cards.programs.length > 0 && (
-        <ResultCardSection sectionId="programs" title={sectionNames.programs} count={cards.programs.length}>
+        <ResultCardSection sectionId="programs" mcpTools={toMcpTools("programs")} title={sectionNames.programs} count={cards.programs.length}>
           <ProgramCardGrid cards={cards.programs} messages={messages} />
         </ResultCardSection>
       )}

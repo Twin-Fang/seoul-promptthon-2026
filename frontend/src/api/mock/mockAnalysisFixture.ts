@@ -16,6 +16,7 @@ const mockMatchedPlaces: AnalyzedPlace[] = [
     evidence: "익선동 감꽃당 에그타르트",
     confidence: "high",
     matchStatus: "MATCHED",
+    verifiedSources: ["visitSeoul", "tourApi"],
     official: {
       contentId: "ENP031927",
       baseId: "031927",
@@ -54,6 +55,7 @@ const mockMatchedPlaces: AnalyzedPlace[] = [
     evidence: "then walked to Gyeongbokgung in hanbok",
     confidence: "high",
     matchStatus: "MATCHED",
+    verifiedSources: ["visitSeoul", "tourApi"],
     official: {
       contentId: "ENP000123",
       baseId: "000123",
@@ -70,6 +72,11 @@ const mockMatchedPlaces: AnalyzedPlace[] = [
     },
     realtime: null,
     realtimeUnavailableReason: "KEY_NOT_CONFIGURED",
+    // 대조 후보 (결과 화면 MCP 확인 과정의 판정 과정 확인용)
+    matchCandidates: [
+      { contentId: "ENP000123", title: "Gyeongbokgung Palace", address: "161, Sajik-ro, Jongno-gu, Seoul", source: "BOTH", similarity: 0.93, isChosen: true },
+      { contentId: "ENP000456", title: "National Palace Museum of Korea", address: "12, Hyoja-ro, Jongno-gu, Seoul", source: "VECTOR", similarity: 0.71, isChosen: false },
+    ],
   },
   {
     placeMentionId: 33,
@@ -79,6 +86,7 @@ const mockMatchedPlaces: AnalyzedPlace[] = [
     evidence: "ended with bindaetteok at Gwangjang Market",
     confidence: "medium",
     matchStatus: "MATCHED",
+    verifiedSources: ["visitSeoul"],
     official: {
       contentId: "ENP000456",
       baseId: "000456",
@@ -106,6 +114,8 @@ const mockUnverifiedPlace: AnalyzedPlace = {
   evidence: "best salt bread in Seongsu",
   confidence: "low",
   matchStatus: "UNVERIFIED",
+  // 공식 데이터 대조 (match_place) 를 거쳤지만 확인한 출처 없음
+  verifiedSources: [],
   official: null,
   realtime: null,
   realtimeUnavailableReason: "NOT_MATCHED",

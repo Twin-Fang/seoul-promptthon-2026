@@ -23,6 +23,7 @@ import kr.twinfang.seoulit.common.SeoulitException;
 import kr.twinfang.seoulit.inspiration.Inspiration;
 import kr.twinfang.seoulit.inspiration.InspirationService;
 import kr.twinfang.seoulit.liveinfo.LiveInfoCache;
+import kr.twinfang.seoulit.nearby.NearbyNameLocalizer;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -159,8 +160,9 @@ class PlaceShortsServiceTest {
     class InspirationServiceTest {
 
         private final AnalysisRepository analysisRepository = mock(AnalysisRepository.class);
-        private final InspirationService inspirationService =
-                new InspirationService(analysisRepository, new LiveInfoCache(), new ObjectMapper());
+        private final NearbyNameLocalizer nearbyNameLocalizer = mock(NearbyNameLocalizer.class);
+        private final InspirationService inspirationService = new InspirationService(
+                analysisRepository, new LiveInfoCache(), new ObjectMapper(), nearbyNameLocalizer);
 
         private InspirationCandidate candidate(long analysisId, long videoId, String channelTitle) {
             return new InspirationCandidate(
@@ -241,6 +243,49 @@ class PlaceShortsServiceTest {
             inspirationService.findInspirations("KO");
 
             verify(analysisRepository, org.mockito.Mockito.times(1)).findInspirationCandidates(any(), eq(2L), any());
+        }
+
+        // 이름 선택 규칙 하나: 화면 언어 공식 이름 > 번역 > 영어 > 한국어 (칩마다 같음)
+        @Test
+        void picksNamesWithOneRuleAcrossChips() {
+            givenCandidates("zh-TW", candidate(1, 10, "채널A"));
+            givenResponse(1, "{\"places\":["
+                    + "{\"displayName\":\"景福宮\",\"matchStatus\":\"MATCHED\",\"nameOriginal\":\"경복궁\","
+                    + "\"official\":{\"availableLanguages\":[\"zh-TW\"]}},"
+                    + "{\"displayName\":\"Seongsu Cloud Bridge\",\"matchStatus\":\"MATCHED\",\"nameOriginal\":\"성수 구름다리\","
+                    + "\"official\":{\"availableLanguages\":[\"en\"],\"extras\":{\"titles\":[{\"language\":\"ko\",\"title\":\"성수구름다리\"}]}}},"
+                    + "{\"displayName\":\"반포대교 달빛무지개분수\",\"matchStatus\":\"UNVERIFIED\"}]}");
+            when(nearbyNameLocalizer.findStoredNamesOrQueue(any(), eq("zh-TW")))
+                    .thenReturn(java.util.Map.of("성수구름다리", "聖水雲橋", "반포대교 달빛무지개분수", "半浦大橋月光彩虹噴泉"));
+
+            Inspiration inspiration = inspirationService.findInspirations("zh-TW").get(0);
+
+            assertThat(inspiration.placeNames()).containsExactly("景福宮", "聖水雲橋", "半浦大橋月光彩虹噴泉");
+        }
+
+        // 번역이 아직 없으면 영어 이름, 영어도 없으면 한국어 이름 (한 칩 안에서도 같은 규칙)
+        @Test
+        void fallsBackToEnglishThenKoreanWhileTranslationIsPending() {
+            givenCandidates("ja", candidate(1, 10, "채널A"));
+            givenResponse(1, "{\"places\":["
+                    + "{\"displayName\":\"Myeongdong\",\"matchStatus\":\"MATCHED\",\"nameOriginal\":\"명동\","
+                    + "\"official\":{\"extras\":{\"titles\":[{\"language\":\"ko\",\"title\":\"명동\"}]}}},"
+                    + "{\"displayName\":\"호텔 스카이파크 센트럴 명동점\",\"matchStatus\":\"MATCHED\"}]}");
+            when(nearbyNameLocalizer.findStoredNamesOrQueue(any(), eq("ja"))).thenReturn(java.util.Map.of());
+
+            assertThat(inspirationService.findInspirations("ja").get(0).placeNames())
+                    .containsExactly("Myeongdong", "호텔 스카이파크 센트럴 명동점");
+        }
+
+        // 한국어 화면은 이름 번역 조회를 하지 않음
+        @Test
+        void doesNotTranslateNamesForKoreanScreen() {
+            givenCandidates("ko", candidate(1, 10, "채널A"));
+            givenResponse(1, placesJson("창덕궁", "MATCHED", "광장시장", "MATCHED"));
+
+            inspirationService.findInspirations("ko");
+
+            verifyNoInteractions(nearbyNameLocalizer);
         }
     }
 }

@@ -24,6 +24,7 @@ export const travelerMessagesChineseSimplified: TravelerMessages = {
     "Instagram Reels？请在此粘贴文案或简介。仅读取一次，不会保存。",
   eitherInputHint: "只填链接或只填文案都可以。",
   compactInputPlaceholder: "输入 Shorts 链接或地点描述",
+  compactInputShortPlaceholder: "链接或地点描述",
   compactAnalyzeButton: "开始分析",
   findButton: "查找地点",
   emptyInputMessage: "请先粘贴 YouTube 链接或文案。",

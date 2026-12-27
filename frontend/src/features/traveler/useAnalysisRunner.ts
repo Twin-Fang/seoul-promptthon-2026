@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeTranslatedPlaces } from "@/core/mergeTranslatedPlaces";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { streamAnalysis } from "@/api/analysisStreamClient";
 import { createAnalysis } from "@/api/seoulitApiClient";
@@ -236,5 +237,26 @@ export function useAnalysisRunner() {
     [],
   );
 
-  return { state, startAnalysis, mergeTimeline };
+  // 뒤에서 끝난 번역은 같은 공유 ID 의 결과에 장소 글만 합침 (고른 장소·화면 상태는 그대로)
+  const mergeTranslation = useCallback((shareId: string, refreshedResponse: AnalysisResponse) => {
+    setState((previousState) => {
+      if (previousState.completed?.analysis.shareId !== shareId) {
+        return previousState;
+      }
+      const mergedAnalysis = mergeTranslatedPlaces(previousState.completed.analysis, refreshedResponse);
+      if (mergedAnalysis === previousState.completed.analysis) {
+        return previousState;
+      }
+      const completed: CompletedAnalysis = { ...previousState.completed, analysis: mergedAnalysis };
+      writeSessionSnapshot(
+        getBrowserSessionStorage(),
+        LAST_ANALYSIS_STORAGE_KEY,
+        { ...completed, analysis: withoutTimelineImages(completed.analysis) },
+        new Date().toISOString(),
+      );
+      return { ...previousState, completed };
+    });
+  }, []);
+
+  return { state, startAnalysis, mergeTimeline, mergeTranslation };
 }

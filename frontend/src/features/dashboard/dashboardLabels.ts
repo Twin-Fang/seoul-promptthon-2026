@@ -17,6 +17,7 @@ const errorTextByCode: Record<string, string> = {
     "YouTube 연동 전이라 수집할 수 없습니다.",
   EXTERNAL_QUOTA_LIMIT:
     "YouTube 하루 사용 한도를 다 써서 새 영상을 모으지 못했습니다. 지금까지 모은 자료는 그대로 볼 수 있습니다.",
+  DATA_SERVER_FAILED: "데이터 서버 호출이 실패했습니다. 잠시 뒤 다시 시도해 주세요.",
   INTERNAL_ERROR: "서버에서 예상하지 못한 오류가 났습니다.",
   NETWORK_ERROR: "서버에 연결하지 못했습니다. 네트워크를 확인해 주세요.",
   UNEXPECTED_RESPONSE:

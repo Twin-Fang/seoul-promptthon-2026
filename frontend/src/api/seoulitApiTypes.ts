@@ -71,6 +71,8 @@ export interface OfficialPlace {
   missingLanguages: string[];
   sourceFetchedAt: string | null;
   extras?: OfficialPlaceExtras | null;
+  // 글을 AI 로 번역해 채운 값이 있으면 true (화면의 "AI 번역" 표시, 예전 결과는 없음)
+  isTranslated?: boolean;
 }
 
 export interface CongestionForecast {

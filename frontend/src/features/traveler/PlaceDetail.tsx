@@ -17,6 +17,10 @@ import { EvidenceChecklist } from "./EvidenceChecklist";
 import { FoundationInfoPanel } from "./FoundationInfoPanel";
 import { LocatedPlaceFacts } from "./LocatedPlaceFacts";
 import { MatchDecision } from "./MatchDecision";
+import { McpCallTrail } from "./McpCallTrail";
+import { toPlaceMcpTools } from "./mcpToolSources";
+import { McpToolMark } from "@/features/shared/McpToolMark";
+import { getMcpMessages } from "@/i18n/mcpMessages";
 import { OfficialPlaceExtraFacts, OfficialPlaceFacts } from "./OfficialPlaceFacts";
 import { OpenStatusLine } from "./OpenStatusLine";
 import { hasPlaceDots, PlaceDetailMap } from "./PlaceDetailMap";
@@ -67,6 +71,17 @@ export function PlaceDetail({
   const mapUrl = isVerified || locatedPlace !== null ? preferredMapUrl : null;
   const hasMap = hasPlaceDots(places);
   const hasCandidates = matchCandidates.length > 0 && locatedPlace === null;
+  // 이 장소 값을 채운 MCP 도구 (예전 저장 결과는 빈 목록 > 판정 과정만 자세한 정보에)
+  const mcpTools = toPlaceMcpTools(place, foundationInfo !== null);
+  const matchDecision = hasCandidates ? (
+    <MatchDecision
+      matchCandidates={matchCandidates}
+      retrievalMode={retrievalMode}
+      placeName={place.nameOriginal}
+      chosenOfficialTitle={isVerified ? (place.official?.title ?? null) : null}
+      messages={messages}
+    />
+  ) : null;
   const subtitles = [
     place.nameOriginal !== placeName ? place.nameOriginal : null,
     messages.toCategoryName(toAnalyzedPlaceKind(place)),
@@ -120,6 +135,7 @@ export function PlaceDetail({
               </Badge>
             </p>
           )}
+          <McpToolMark toolNames={mcpTools} label={getMcpMessages(messages.uiLanguage).toolMarkLabel} className="mt-2.5" />
           {contentId && (
             <div className="mt-2">
               <OpenStatusLine contentId={contentId} messages={messages} />
@@ -164,6 +180,11 @@ export function PlaceDetail({
           <PlaceFeedback shareId={shareId} placeMentionId={place.placeMentionId} messages={messages} />
         )}
 
+        {/* 값을 채운 MCP 도구와 AI 판정 과정 (펼쳐 봄) */}
+        {mcpTools.length > 0 && (
+          <McpCallTrail place={place} toolNames={mcpTools} matchDecision={matchDecision} messages={messages} />
+        )}
+
         {/* 재단 공식 정보와 판정 과정은 필요할 때만 펼쳐 본다. */}
         <Collapsible summary={resultMessages.moreInfoTitle}>
             <div className="flex flex-col gap-4 pt-4">
@@ -184,15 +205,8 @@ export function PlaceDetail({
                   {messages.formatSourceFetchedAt(formatSeoulDateTime(place.official.sourceFetchedAt))}
                 </p>
               )}
-              {hasCandidates && (
-                <MatchDecision
-                  matchCandidates={matchCandidates}
-                  retrievalMode={retrievalMode}
-                  placeName={place.nameOriginal}
-                  chosenOfficialTitle={isVerified ? (place.official?.title ?? null) : null}
-                  messages={messages}
-                />
-              )}
+              {/* MCP 확인 과정이 없는 예전 결과만 판정 과정을 여기에 */}
+              {mcpTools.length === 0 && matchDecision}
               {/* 분석 결과(공식 정보, 대조 응답, 후보)와 재단 응답 원본 */}
               <RawDataList data={{ place, foundation: foundationInfo?.raw ?? foundationInfo }} messages={messages} />
             </div>

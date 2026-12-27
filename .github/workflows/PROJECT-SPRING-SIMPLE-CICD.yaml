@@ -112,7 +112,7 @@ env:
   # 📦 Volume mount settings
   # true: enable volume mount (creates the directory if missing)
   # false: disable volume mount (default)
-  # true: 서버의 backend.env (API 키·DB 접속) 를 컨테이너가 읽음 (docs/dev/DEPLOYMENT.md 4절)
+  # true: 서버의 backend.env (API 키·DB 접속) 를 컨테이너가 읽음
   ENABLE_VOLUME_MOUNT: "true"
   VOLUME_HOST_PATH: "/volume1/projects/seoul-promptthon-2026"
   VOLUME_CONTAINER_PATH: "/mnt/seoul-promptthon-2026"

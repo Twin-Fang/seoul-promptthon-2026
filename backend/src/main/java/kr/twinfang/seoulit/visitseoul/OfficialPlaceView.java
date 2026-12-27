@@ -5,8 +5,10 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Map;
 import kr.twinfang.seoulit.common.SeoulTime;
 import kr.twinfang.seoulit.placelanguage.PlaceTermTranslations;
+import kr.twinfang.seoulit.placelanguage.SubwayInfoStationNames;
 
 /**
  * 공식 장소 정보 1건(특정 언어판): 장소 카드의 official 칸
@@ -26,7 +28,18 @@ public record OfficialPlaceView(
         List<String> missingLanguages,
         OffsetDateTime sourceFetchedAt,
         // 상세에만 있는 값 (검색 색인 대체·예전 저장 결과는 null)
-        OfficialPlaceExtras extras) {
+        OfficialPlaceExtras extras,
+        // 글을 AI로 번역해 채운 값이 있는지 (응답 사본에만 켜짐, 화면의 "AI 번역" 표시, 예전 저장 결과는 false)
+        boolean isTranslated) {
+
+    // 번역 표시 없는 값 (저장 결과·대조 결과)
+    public OfficialPlaceView(
+            String contentId, String baseId, String title, String summary, String address, String subwayInfo,
+            String operatingHours, Double latitude, Double longitude, List<String> availableLanguages,
+            List<String> missingLanguages, OffsetDateTime sourceFetchedAt, OfficialPlaceExtras extras) {
+        this(contentId, baseId, title, summary, address, subwayInfo, operatingHours, latitude, longitude,
+                availableLanguages, missingLanguages, sourceFetchedAt, extras, false);
+    }
 
     /**
      * 상세(변환된 형식) > 공식 장소 정보
@@ -49,7 +62,8 @@ public record OfficialPlaceView(
                 availableLanguages,
                 VisitSeoulLanguages.findMissingLanguages(availableLanguages),
                 readFetchedAt(detail),
-                OfficialPlaceExtras.fromJson(detail.path("extras")));
+                OfficialPlaceExtras.fromJson(detail.path("extras")),
+                false);
     }
 
     /**
@@ -73,12 +87,33 @@ public record OfficialPlaceView(
     }
 
     /**
-     * 지하철 안내의 노선 이름 > 화면 언어 (나머지 값은 그대로)
+     * 지하철 안내의 노선 이름 > 화면 언어 (역 이름·나머지 값은 그대로)
      */
     public OfficialPlaceView withLocalizedSubwayInfo(String language) {
+        return withLocalizedSubwayInfo(language, Map.of());
+    }
+
+    /**
+     * 지하철 안내의 역 이름(번역한 이름이 있는 역만)·노선 이름 > 화면 언어 (나머지 값은 그대로)
+     */
+    public OfficialPlaceView withLocalizedSubwayInfo(String language, Map<String, String> translatedStationByKoreanName) {
+        String stationLocalizedInfo = SubwayInfoStationNames.replaceStationNames(subwayInfo, translatedStationByKoreanName);
         return new OfficialPlaceView(
-                contentId, baseId, title, summary, address, PlaceTermTranslations.toSubwayInfoText(subwayInfo, language),
-                operatingHours, latitude, longitude, availableLanguages, missingLanguages, sourceFetchedAt, extras);
+                contentId, baseId, title, summary, address, PlaceTermTranslations.toSubwayInfoText(stationLocalizedInfo, language),
+                operatingHours, latitude, longitude, availableLanguages, missingLanguages, sourceFetchedAt, extras,
+                isTranslated || (subwayInfo != null && !subwayInfo.equals(stationLocalizedInfo)));
+    }
+
+    /**
+     * 화면 언어로 바꾼 글 > 사본 (요약, 주소, 운영시간, 추가 값의 글 / AI 번역이 섞였으면 번역 표시)
+     */
+    public OfficialPlaceView withLocalizedTexts(
+            String localizedSummary, String localizedAddress, String localizedOperatingHours,
+            OfficialPlaceExtras localizedExtras, boolean hasAiTranslation) {
+        return new OfficialPlaceView(
+                contentId, baseId, title, localizedSummary, localizedAddress, subwayInfo, localizedOperatingHours,
+                latitude, longitude, availableLanguages, missingLanguages, sourceFetchedAt, localizedExtras,
+                isTranslated || hasAiTranslation);
     }
 
     public boolean hasCoordinates() {

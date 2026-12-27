@@ -3,7 +3,7 @@
  * 실제 모드에서는 이 파일을 불러오지 않음
  */
 import { resolveMockNearbyDetail } from "./mockNearbyDetailFixture";
-import { mockCityNow, mockNearbyInfo, mockTransit } from "./mockPlaceInfoFixture";
+import { mockCityNow, mockFoundationInfoWithImages, mockNearbyInfo, mockTransit } from "./mockPlaceInfoFixture";
 import { SeoulitApiError } from "../SeoulitApiError";
 import type { AnalysisRequest, AnalysisResponse } from "../seoulitApiTypes";
 import {
@@ -12,7 +12,7 @@ import {
 } from "./mockAnalysisFixture";
 import { buildMockInspirations } from "./mockInspirationFixture";
 import { mockSeoulCards } from "./mockSeoulCardFixture";
-import { mockEngineStatus, mockSavedPlaceStatistics, mockWeeklyReport } from "./mockDashboardFixture";
+import { mockEngineStatus, mockMcpTools, mockSavedPlaceStatistics, mockWeeklyReport } from "./mockDashboardFixture";
 import {
   mockOperatorAreas,
   mockOperatorBriefing,
@@ -20,6 +20,7 @@ import {
 } from "./mockOperatorFixture";
 import { buildMockOperatorTodos, MOCK_TODO_RESOLUTIONS_PATH, resolveMockTodoResolution } from "./mockTodoResolutionFixture";
 import { buildMockLikedAnalysis, buildMockTimelineResponse } from "./mockTimelineFixture";
+import { MOCK_PROMPT_SETTINGS_PATH, resolveMockPromptSetting } from "./mockPromptSettingFixture";
 
 // 분석 호출 대기 흉내 (진행 표시 확인용)
 const MOCK_ANALYSIS_DELAY_MILLISECONDS = 4000;
@@ -131,6 +132,13 @@ export async function resolveMockJson<ResponseBody>(
     await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
     return resolveMockTodoResolution(pathWithoutQuery, requestBody) as ResponseBody;
   }
+  if (pathWithoutQuery.startsWith(MOCK_PROMPT_SETTINGS_PATH)) {
+    await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
+    const promptResponse = resolveMockPromptSetting(pathWithoutQuery, requestBody);
+    if (promptResponse !== undefined) {
+      return promptResponse as ResponseBody;
+    }
+  }
   await waitMilliseconds(MOCK_DEFAULT_DELAY_MILLISECONDS);
   return resolveMockDashboardJson(pathWithoutQuery, path) as ResponseBody;
 }
@@ -140,7 +148,9 @@ function resolveMockDashboardJson(pathWithoutQuery: string, path: string): unkno
     return mockRouteResponse;
   }
   if (pathWithoutQuery === "/api/places/official-info") {
-    return { status: "notFound", info: null };
+    // 감꽃당만 재단 사진 3장 (운영의 비짓서울 사진 403 재현용), 나머지는 정보 없음
+    const isGamkkotdang = new URLSearchParams(path.split("?")[1] ?? "").get("contentId") === "ENP031927";
+    return isGamkkotdang ? { status: "ok", info: mockFoundationInfoWithImages } : { status: "notFound", info: null };
   }
   // 재단 운영자 화면 (할 일, 뜨는 지역, AI 브리핑, 관련 비짓서울 콘텐츠)
   if (pathWithoutQuery === "/api/admin/operator/todos") {
@@ -222,6 +232,16 @@ function resolveMockDashboardJson(pathWithoutQuery: string, path: string): unkno
   }
   if (pathWithoutQuery === "/api/admin/place-index/rebuild") {
     return { isStarted: true };
+  }
+  // 엔진 MCP 서버 tools/list (외부 에이전트 안내 화면): 백엔드 두 도구와 같은 이름·설명
+  if (pathWithoutQuery === "/mcp") {
+    return {
+      jsonrpc: "2.0",
+      id: 1,
+      result: {
+        tools: mockMcpTools,
+      },
+    };
   }
   if (pathWithoutQuery === "/api/admin/mcp-info") {
     return {

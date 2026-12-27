@@ -114,6 +114,27 @@ public class PlaceTextTranslator {
     }
 
     /**
+     * 칸 이름 > 원문 묶음의 저장된 번역만 바로 돌려줌 (응답을 늦추지 않음), 저장 안 된 칸은 뒤에서 번역해 다음 요청부터 사용
+     * 같은 장소의 translate와 같은 저장소·키·검사·하루 한도를 씀
+     */
+    public Map<String, String> findStoredOrTranslateInBackground(
+            String placeId, String language, Map<String, String> sourceTextByField) {
+        if (sourceTextByField.isEmpty() || VisitSeoulLanguages.findSupportedLanguage(language).isEmpty()) {
+            return Map.of();
+        }
+        String storedKey = buildTranslationKey(placeId, language, sourceTextByField);
+        Map<String, String> storedTextByField = findStored(storedKey).orElse(Map.of());
+        Map<String, String> missingSourceByField = new LinkedHashMap<>(sourceTextByField);
+        missingSourceByField.keySet().removeAll(storedTextByField.keySet());
+        String missingKey = buildTranslationKey(placeId, language, missingSourceByField);
+        if (!missingSourceByField.isEmpty() && !isRecentlyFailed(missingKey)
+                && runningByKey.putIfAbsent(missingKey, new CompletableFuture<>()) == null) {
+            startTranslation(missingKey, storedKey, placeId, language, sourceTextByField, missingSourceByField);
+        }
+        return storedTextByField;
+    }
+
+    /**
      * 장소 이름 목록의 저장된 번역 (장소 ID > 번역한 이름, 저장된 것만)
      */
     public Map<String, String> findStoredNames(Map<String, String> koreanNameByPlaceId, String language) {

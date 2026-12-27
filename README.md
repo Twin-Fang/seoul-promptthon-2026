@@ -1,7 +1,7 @@
 ﻿# Seoul Tourism Promptthon 2026
 
 Planning notes for the 2026 Seoul Tourism Promptthon (prompt2026.sto.or.kr).
-The rules require core code to be built on site. `backend/` and `frontend/` hold a pre-event demo prototype; whether it can be carried into the event is for the team to check against the rules.
+`backend/` and `frontend/` hold the SEOULIT service.
 
 개발계획서 초안과 수정 이력은 [개발계획서 버전 안내](docs/application/README.md)에서 확인합니다.
 
@@ -124,6 +124,6 @@ scripts/check-licenses.sh        # SBOM 재생성 + 라이선스 점검 (GPL·AG
 ---
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## 최신 버전 : v0.40.4 (2026-12-12)
+## 최신 버전 : v0.41.0 (2026-12-27)
 
 [전체 버전 기록 보기](CHANGELOG.md)

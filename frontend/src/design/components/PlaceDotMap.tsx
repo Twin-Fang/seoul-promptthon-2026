@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap, Marker } from "leaflet";
 import { joinClassNames } from "../joinClassNames";
 import { GOOGLE_MAPS_API_KEY } from "../maps/loadGoogleMaps";
-import { createPlaceDotElement, setPlaceDotSelected, syncPlaceDotGlowPhase } from "../maps/placeDotElement";
+import { createPlaceDotElement, setPlaceDotLabel, setPlaceDotSelected, syncPlaceDotGlowPhase, toPlaceDotGeometryKey } from "../maps/placeDotElement";
 import { GooglePlaceDotMap } from "./GooglePlaceDotMap";
 
 export interface PlaceDot {
@@ -65,9 +65,16 @@ function LeafletPlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUn
   useEffect(() => {
     callbacksRef.current = { onDotSelected, onMapUnavailable };
   }, [onDotSelected, onMapUnavailable]);
+  // 지도는 위치·색이 바뀔 때만 다시 만듦 (번역으로 이름만 바뀌면 확대·중심 유지)
+  const latestDotsRef = useRef(dots);
+  useEffect(() => {
+    latestDotsRef.current = dots;
+  }, [dots]);
+  const geometryKey = toPlaceDotGeometryKey(dots);
 
   // 지도 만들기 (Leaflet 은 window 가 필요 > 동적 로드)
   useEffect(() => {
+    const dots = latestDotsRef.current;
     let isDisposed = false;
     let map: LeafletMap | null = null;
     import("leaflet")
@@ -115,7 +122,7 @@ function LeafletPlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUn
       setMapState(null);
       map?.remove();
     };
-  }, [dots]);
+  }, [geometryKey]);
 
   // 선택 반영: 크기·그림자와 맨 위 순서만 바꿈 (지도는 다시 만들지 않음)
   useEffect(() => {
@@ -126,6 +133,7 @@ function LeafletPlaceDotMap({ dots, selectedId, onDotSelected, mapLabel, onMapUn
       const placeDot = mapState.markers.get(dot.id);
       const isSelected = dot.id === selectedId;
       if (placeDot !== undefined) {
+        setPlaceDotLabel(placeDot.element, dot.label);
         setPlaceDotSelected(placeDot.element, isSelected);
         placeDot.marker.setZIndexOffset(isSelected ? 1000 : 0);
       }

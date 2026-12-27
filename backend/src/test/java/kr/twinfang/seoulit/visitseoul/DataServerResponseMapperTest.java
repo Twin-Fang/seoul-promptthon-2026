@@ -8,9 +8,16 @@ import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
 import kr.twinfang.seoulit.calllog.CallTrace;
+import kr.twinfang.seoulit.config.SeoulitProperties;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -356,4 +363,89 @@ class DataServerResponseMapperTest {
         assertThat(VisitSeoulLanguages.toEnglishName("unknown")).isEqualTo("English");
     }
 }
+
+    // 관리자 설정 도구: 인자 이름, 재시도 (update_setting은 이력이 두 번 남지 않게 1회만)
+    @Nested
+    class SettingToolCallTest {
+
+    private static final String INTERNAL_ERROR_BODY = """
+            {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"INTERNAL: internal error"}],"isError":true}}
+            """;
+
+    @Test
+    void sendsUpdateSettingOnceEvenWhenDataServerFails() throws Exception {
+        try (RecordingDataServer dataServer = new RecordingDataServer(INTERNAL_ERROR_BODY)) {
+            VisitSeoulMcpClient client = dataServer.createClient();
+
+            assertThatThrownBy(() -> client.updateSetting("placeAreaJudgePrompt", "", "admin", null))
+                    .isInstanceOf(McpResponseException.class)
+                    .hasMessageContaining("INTERNAL:");
+            assertThatThrownBy(client::listSettings).isInstanceOf(McpResponseException.class);
+
+            assertThat(dataServer.requestBodies).hasSize(3);
+            JsonNode updateCall = objectMapper.readTree(dataServer.requestBodies.get(0)).path("params");
+            assertThat(updateCall.path("name").asText()).isEqualTo("update_setting");
+            assertThat(updateCall.path("arguments").path("key").asText()).isEqualTo("placeAreaJudgePrompt");
+            assertThat(updateCall.path("arguments").path("value").asText()).isEmpty();
+            assertThat(updateCall.path("arguments").path("changedBy").asText()).isEqualTo("admin");
+            assertThat(updateCall.path("arguments").has("reason")).isFalse();
+            // list_settings는 1회 재시도
+            assertThat(objectMapper.readTree(dataServer.requestBodies.get(2)).path("params").path("name").asText())
+                    .isEqualTo("list_settings");
+            assertThat(dataServer.authorizations).containsOnly("Bearer data-server-token");
+        }
+    }
+
+    @Test
+    void readsSettingHistoryWithKeyAndLimit() throws Exception {
+        String historyBody = """
+                {"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"items":[{"key":"placeAreaJudgePrompt",
+                 "oldValue":null,"newValue":"new","changedBy":"admin","reason":null,"changedAt":"2026-12-21T01:00:00.000Z"}]},
+                 "isError":false}}
+                """;
+        try (RecordingDataServer dataServer = new RecordingDataServer(historyBody)) {
+            JsonNode content = dataServer.createClient().fetchSettingHistory("placeAreaJudgePrompt", 20);
+
+            assertThat(content.path("items").get(0).path("newValue").asText()).isEqualTo("new");
+            JsonNode arguments = objectMapper.readTree(dataServer.requestBodies.get(0)).path("params").path("arguments");
+            assertThat(arguments.path("key").asText()).isEqualTo("placeAreaJudgePrompt");
+            assertThat(arguments.path("limit").asInt()).isEqualTo(20);
+        }
+    }
+    }
+
+    // 고정 응답을 돌려주고 요청 본문과 인증 헤더를 모으는 로컬 HTTP 서버
+    private final class RecordingDataServer implements AutoCloseable {
+
+        private final HttpServer httpServer;
+        private final List<String> requestBodies = new CopyOnWriteArrayList<>();
+        private final List<String> authorizations = new CopyOnWriteArrayList<>();
+
+        private RecordingDataServer(String responseBody) throws Exception {
+            httpServer = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+            httpServer.createContext("/mcp", exchange -> {
+                requestBodies.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                authorizations.add(exchange.getRequestHeaders().getFirst("Authorization"));
+                byte[] responseBytes = responseBody.getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, responseBytes.length);
+                exchange.getResponseBody().write(responseBytes);
+                exchange.close();
+            });
+            httpServer.start();
+        }
+
+        private VisitSeoulMcpClient createClient() {
+            String endpointUrl = "http://127.0.0.1:" + httpServer.getAddress().getPort() + "/mcp";
+            SeoulitProperties seoulitProperties = new SeoulitProperties(
+                    null, null, null, new SeoulitProperties.VisitSeoul(endpointUrl, "data-server-token", 5),
+                    null, null);
+            return new VisitSeoulMcpClient(seoulitProperties, new McpResponseParser(objectMapper), mapper);
+        }
+
+        @Override
+        public void close() {
+            httpServer.stop(0);
+        }
+    }
 }

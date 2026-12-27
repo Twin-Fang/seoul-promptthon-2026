@@ -1,4 +1,5 @@
 /** 모의 모드 전용: 장소 주변·실시간 정보 예시 */
+import type { OfficialInfo } from "../seoulitOfficialInfoApiTypes";
 import type { CityNow, Transit } from "../seoulitLiveInfoApiTypes";
 
 // 주변 정보 예시 (시설, 맛집, 행사, 가볼 만한 곳, 프로그램)
@@ -47,4 +48,21 @@ export const mockTransit: Transit = {
   busStops: [{ name: "창덕궁 앞", distanceMeters: 160, arrivals: [{ route: "109", firstArrival: "4분 후" }] }],
   parkingLots: [{ name: "낙원상가 공영주차장", capacity: 120, parkedCount: 88 }],
   bikeStations: [{ name: "종로5가 지하쇼핑센터 14번출구", distanceMeters: 180, availableBikes: 7, totalRacks: 10 }],
+};
+
+// 재단 공식 정보 예시 (사진 주소는 운영과 같은 비짓서울 형태)
+export const mockFoundationInfoWithImages: OfficialInfo = {
+  language: "en",
+  title: "Gamkkotdang",
+  summary: null,
+  hours: null,
+  closedDays: null,
+  usageFee: null,
+  address: null,
+  phone: null,
+  homepage: null,
+  subwayInfo: null,
+  images: [72834, 72835, 72836].map(
+    (parentSn) => `https://api.visitseoul.net/comm/getImage?srvcId=MEDIA&parentSn=${parentSn}&fileTy=MEDIA&fileNo=1&thumbTy=M`,
+  ),
 };

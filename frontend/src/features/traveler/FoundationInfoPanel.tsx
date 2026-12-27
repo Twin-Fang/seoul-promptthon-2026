@@ -46,8 +46,8 @@ export function FoundationInfoPanel({
   } | null>(null);
   // 차례가 되어 조회를 시작한 요청 (대기 중인 카드는 아무것도 안 그림)
   const [startedRequestKey, setStartedRequestKey] = useState<string | null>(null);
-  // 불러오지 못한 사진 주소 (재단 서버가 403 을 돌려주는 사진은 자리를 숨김)
-  const [failedImageUrls, setFailedImageUrls] = useState<string[]>([]);
+  // 실제로 열린 사진 주소 (재단 서버가 403 을 돌려주는 사진은 열리지 않아 자리가 생기지 않음)
+  const [loadedImageUrls, setLoadedImageUrls] = useState<string[]>([]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -104,7 +104,7 @@ export function FoundationInfoPanel({
     { label: messages.phoneLabel, factText: info.phone },
     { label: factMessages.tagsLabel, factText: info.tags?.join(", ") },
   ].filter((fact) => fact.factText);
-  const visibleImageUrls = info.images.filter((imageUrl) => !failedImageUrls.includes(imageUrl));
+  const hasLoadedImage = info.images.some((imageUrl) => loadedImageUrls.includes(imageUrl));
   const homepageUrl = toSafeExternalUrl(info.homepage);
   const officialPageUrl = toSafeExternalUrl(info.officialPageUrl ?? null);
 
@@ -114,25 +114,23 @@ export function FoundationInfoPanel({
         <h4 className="label-caps">{messages.foundationInfoTitle}</h4>
         {info.isTranslated && <AiBadge label={aiTranslationLabelByLanguage[uiLanguage]} />}
       </div>
-      {visibleImageUrls.length > 0 && (
-        <ul className="grid grid-cols-3 gap-2">
-          {visibleImageUrls.map((imageUrl) => (
-            <li key={imageUrl}>
-              {/* 재단 이미지를 그대로 보여 주므로 next/image 대신 img 사용 */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={imageUrl}
-                alt={info.title ?? messages.foundationInfoTitle}
-                width={320}
-                height={240}
-                loading="lazy"
-                onError={() => setFailedImageUrls((urls) => [...urls, imageUrl])}
-                className="aspect-4/3 w-full rounded-field object-cover"
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* 열린 사진만 자리를 차지함: 못 연 사진은 숨긴 채 두어 빈 칸·깜빡임 없이 공식 사진(위 카드)만 보임 */}
+      <ul className={hasLoadedImage ? "grid grid-cols-3 gap-2" : "hidden"}>
+        {info.images.map((imageUrl) => (
+          <li key={imageUrl} className={loadedImageUrls.includes(imageUrl) ? "animate-fade" : "hidden"}>
+            {/* 재단 이미지를 그대로 보여 주므로 next/image 대신 img 사용 */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={imageUrl}
+              alt={info.title ?? messages.foundationInfoTitle}
+              width={320}
+              height={240}
+              onLoad={() => setLoadedImageUrls((urls) => (urls.includes(imageUrl) ? urls : [...urls, imageUrl]))}
+              className="aspect-4/3 w-full rounded-field object-cover"
+            />
+          </li>
+        ))}
+      </ul>
       {info.summary && (
         <p className="text-sm break-words whitespace-pre-line text-text-muted">
           {info.summary}

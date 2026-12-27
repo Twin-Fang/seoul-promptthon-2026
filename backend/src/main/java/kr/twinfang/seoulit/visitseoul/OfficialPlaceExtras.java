@@ -59,6 +59,17 @@ public record OfficialPlaceExtras(
                 extras);
     }
 
+    /**
+     * 화면 언어로 바꾼 글 > 사본 (휴무, 대상, 요금, 장소, 예약 상태 / 나머지 값은 그대로)
+     */
+    public OfficialPlaceExtras withLocalizedTexts(
+            String localizedClosedDays, String localizedAudience, String localizedPriceText, String localizedVenue,
+            String localizedReservationStatus) {
+        return new OfficialPlaceExtras(
+                imageUrl, homepage, phone, localizedClosedDays, localizedAudience, localizedPriceText, isFree,
+                startsOn, endsOn, localizedVenue, localizedReservationStatus, accessibility, titles, raw);
+    }
+
     private static Map<String, String> readAccessibility(JsonNode accessibility) {
         Map<String, String> textByName = new LinkedHashMap<>();
         accessibility.fieldNames().forEachRemaining(name -> {

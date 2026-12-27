@@ -23,6 +23,19 @@ export function createPlaceDotElement({ colorClassName, label, onSelected }: Pla
   return element;
 }
 
+/** 지도를 다시 만들어야 하는 값(번호, 좌표, 색)만 이어 붙인 키: 이름 번역처럼 위치가 같은 갱신은 같은 키라 지도 확대·중심이 유지됨 */
+export function toPlaceDotGeometryKey(
+  dots: ReadonlyArray<{ id: number; latitude: number; longitude: number; colorClassName: string }>,
+): string {
+  return dots.map((dot) => `${dot.id}:${dot.latitude}:${dot.longitude}:${dot.colorClassName}`).join("|");
+}
+
+/** 도움말·접근성 이름만 바꿈 (지도는 그대로) */
+export function setPlaceDotLabel(element: HTMLElement, label: string) {
+  element.title = label;
+  element.setAttribute("aria-label", label);
+}
+
 /** 선택 표시: 고른 원만 크게 + 그림자 */
 export function setPlaceDotSelected(element: HTMLElement, isSelected: boolean) {
   element.dataset.isSelected = String(isSelected);

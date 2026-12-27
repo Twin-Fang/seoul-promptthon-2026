@@ -27,6 +27,7 @@ export const travelerMessagesRussian: TravelerMessages = {
     "Reels из Instagram? Вставьте сюда подпись или описание. Текст читается один раз и не сохраняется.",
   eitherInputHint: "Достаточно ссылки или подписи.",
   compactInputPlaceholder: "Введите ссылку на Shorts или описание места",
+  compactInputShortPlaceholder: "Ссылка, место",
   compactAnalyzeButton: "Анализировать",
   findButton: "Найти места",
   emptyInputMessage: "Сначала вставьте ссылку на YouTube или подпись.",

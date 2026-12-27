@@ -49,10 +49,10 @@ export function toNowEvents(
 ): { count: number; events: NowEvent[] } {
   const all: NowEvent[] =
     liveEvents && liveEvents.length > 0
-      ? liveEvents.map((event) => ({ title: event.name, period: toEventPeriodText(event.period, todayText), isFree: event.isPaid === "N" }))
+      ? liveEvents.map((event) => ({ title: event.name, period: toEventPeriodText(event.period, todayText, now), isFree: event.isPaid === "N" }))
       : (nearbyEvents ?? []).filter((event) => isEventOpenFromToday(event, now)).map((event) => ({
           title: event.title,
-          period: toEventPeriodText(event.startsOn && event.endsOn ? `${event.startsOn}~${event.endsOn}` : (event.startsOn ?? event.endsOn), todayText),
+          period: toEventPeriodText(event.startsOn && event.endsOn ? `${event.startsOn}~${event.endsOn}` : (event.startsOn ?? event.endsOn), todayText, now),
           isFree: event.isFree === true,
         }));
   const named = all.filter((event) => event.title.trim() !== "").map((event) => ({ ...event, title: toCleanEventTitle(event.title) }));
